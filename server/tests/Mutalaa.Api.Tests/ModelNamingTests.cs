@@ -171,7 +171,7 @@ public partial class ModelNamingTests
             "review_yz_kaydi_check", "quran_marker_kind_check", "quran_marker_secde_turu_check", "quran_marker_check",
             "release_talep_check", "source_dosya_sha256_check", "audio_timing_file_sha256_check", "lemma_gloss_content_hash_check", "lemma_dalga_dalga_check",
             "lemma_onay_yolu_check", "lemma_tr_onayli_onay_yolu_check", "lemma_otomatik_kanit_check", "tr_root_index_unit_hash_check",
-            "xref_gate_set_sinifi_check", "xref_gate_sonuc_check", "xref_gate_rapor_sha256_check",
+            "xref_gate_set_sinifi_check", "xref_gate_sonuc_check", "xref_gate_rapor_sha256_check", "xref_gate_alt_tur_check",
         ];
 
         OnAllModels(model =>
