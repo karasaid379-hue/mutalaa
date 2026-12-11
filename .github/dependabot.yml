@@ -44,3 +44,11 @@ updates:
         applies-to: version-updates
         patterns: ['*']
         update-types: [minor, patch]
+    # Exact-pinned on purpose; bumped by hand after a measurement (Teknoloji yigini §4.2):
+    # - snowballstemmer: must give the same stems as the device-side Turkish stemmer (K-36 item 6).
+    # - zeyrek: the lemma analyses behind the A18 kok gate measurements (K-51).
+    ignore:
+      - dependency-name: snowballstemmer
+        update-types: ['version-update:semver-minor', 'version-update:semver-patch']
+      - dependency-name: zeyrek
+        update-types: ['version-update:semver-minor', 'version-update:semver-patch']
