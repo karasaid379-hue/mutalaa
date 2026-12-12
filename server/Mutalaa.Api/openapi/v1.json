@@ -2478,6 +2478,177 @@
           }
         }
       }
+    },
+    "/api/v1/lugat/sources/{source_id}": {
+      "get": {
+        "tags": [
+          "lugat"
+        ],
+        "summary": "Lügat kaynağının kaynaklı madde sayılarını ve onaylanacak maddelerin özetini (ETag) döndürür.",
+        "operationId": "getLugatSource",
+        "parameters": [
+          {
+            "name": "source_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LugatSourceDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/lugat/sources/{source_id}/approve": {
+      "post": {
+        "tags": [
+          "lugat"
+        ],
+        "summary": "Kaynağın tanımlı kaynaklı aday maddelerini tek işlemde onaylar (yalnız admin; If-Match onaylanacak maddelerin özeti).",
+        "operationId": "approveLugatSource",
+        "parameters": [
+          {
+            "name": "source_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "Onaylanacak maddelerin özeti (GET /lugat/sources/{source_id} ETag değeri): \"{64 küçük harf onaltılık}\" (yalnız güçlü ve tek etiket).",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LugatSourceApproveBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LugatSourceApprovalResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Precondition Failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Precondition Required",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3270,6 +3441,83 @@
             "type": "string"
           },
           "parola": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "LugatSourceApprovalResult": {
+        "required": [
+          "source_id",
+          "review_id",
+          "onaylanan_madde_sayisi",
+          "kapatilan_review_sayisi",
+          "ozet"
+        ],
+        "type": "object",
+        "properties": {
+          "source_id": {
+            "type": "string"
+          },
+          "review_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "onaylanan_madde_sayisi": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "kapatilan_review_sayisi": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "ozet": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "LugatSourceApproveBody": {
+        "required": [
+          "gerekce"
+        ],
+        "type": "object",
+        "properties": {
+          "gerekce": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "LugatSourceDto": {
+        "required": [
+          "source_id",
+          "kaynak_madde_sayisi",
+          "onaylanacak_madde_sayisi",
+          "onayli_madde_sayisi",
+          "ozet"
+        ],
+        "type": "object",
+        "properties": {
+          "source_id": {
+            "type": "string"
+          },
+          "kaynak_madde_sayisi": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "onaylanacak_madde_sayisi": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "onayli_madde_sayisi": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "ozet": {
             "type": "string"
           }
         },
@@ -5312,6 +5560,9 @@
     },
     {
       "name": "risale"
+    },
+    {
+      "name": "lugat"
     }
   ]
 }

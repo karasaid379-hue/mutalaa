@@ -27,6 +27,7 @@ public static class EditorEndpoints
         editor.MapWordFixEndpoints();
         editor.MapReleaseEndpoints();
         editor.MapRisaleBookEndpoints();
+        editor.MapLugatSourceEndpoints();
 
         return editor;
     }

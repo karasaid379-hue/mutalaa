@@ -1,7 +1,6 @@
 using System.Security.Claims;
 using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Primitives;
 using Microsoft.OpenApi;
 using Mutalaa.Api.Auth;
 using Mutalaa.Api.Problems;
@@ -254,28 +253,12 @@ public static class RisaleBookEndpoints
     }
 
     /// <summary>Baslik yoksa 428; <c>*</c>, zayif etiket, liste ya da bozuk bicim 400 (yalniz <c>"{64 hex}"</c> gecerli).</summary>
-    private static IResult? ParseIfMatch(HttpRequest request, out string digest)
-    {
-        digest = string.Empty;
-        StringValues values = request.Headers.IfMatch;
-        if (values.Count == 0 || (values.Count == 1 && string.IsNullOrWhiteSpace(values[0])))
-        {
-            return ApiProblem.Create(
-                StatusCodes.Status428PreconditionRequired,
-                ProblemCodes.SurumGerekli,
-                "If-Match başlığı zorunludur; kitap özetini (ETag) gönderin.");
-        }
-
-        if (values.Count == 1 && RisaleBookApproval.TryParseEtag(values[0], out digest))
-        {
-            return null;
-        }
-
-        return ApiProblem.Create(
-            StatusCodes.Status400BadRequest,
-            ProblemCodes.Dogrulama,
+    private static IResult? ParseIfMatch(HttpRequest request, out string digest) =>
+        DigestIfMatch.Parse(
+            request,
+            out digest,
+            "If-Match başlığı zorunludur; kitap özetini (ETag) gönderin.",
             "If-Match yalnız tek ve güçlü bir kitap özeti kabul eder: \"{64 küçük harf onaltılık}\" (\"*\", W/ ve liste yok).");
-    }
 
     private static IResult NotFound() =>
         ApiProblem.Create(StatusCodes.Status404NotFound, ProblemCodes.Bulunamadi, "Kitap bulunamadı.");
