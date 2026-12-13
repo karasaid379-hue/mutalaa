@@ -4,8 +4,8 @@
 
 1. `data/gelen/elmalili-meal-epub/<tarih>/meal-i-serif.epub` (archive.org, kilitteki oge) bayt
    olarak okunur ve `elmalili_meal.lock.json` ile karsilastirilir (boyut, SHA-256 ve SHA-1);
-   tutmazsa cikis 2. Ham kopya `data/raw`'a alinir. Dosya yalniz VERI olarak okunur: `zipfile`
-   ile bellekte (cikarilmaz), uye sayisi ve boyutu sinirli.
+   tutmazsa cikis 2. Ham kopya `data/raw`'a alinir. Dosya yalniz VERI olarak okunur:
+   `arsiv_guvenli.GuvenliZip` ile bellekte (cikarilmaz); ad, sifre, oran, sayi ve boyut sinirli.
 2. `OEBPS/text/chapNN.xhtml` uyeleri `html.parser` ile okunur (standart kitaplik; ac-kapa
    etiketleri tabloda olmayan her sey cikis 2). Her `<h2>` bir sure baslar (sure numarasi basligin
    sirasidir; baslik metni ayristirilmaz: 114 baslik beklenir). Sureye ait `<p>` metinleri tek
@@ -20,10 +20,8 @@ tanigin bir ozelligidir, hata degil. Tanik "ozgun baskiya sadakat" degildir (K-4
 """
 
 import hashlib
-import io
 import re
 import unicodedata
-import zipfile
 from html.parser import HTMLParser
 from typing import Final
 
@@ -32,6 +30,7 @@ from mutalaa_pipeline.anchor import kanonik_metin
 from mutalaa_pipeline.anchor.ayet_sayilari import AYET_SAYILARI
 from mutalaa_pipeline.export.ortak import GirdiHatasi
 from mutalaa_pipeline.ingest import meal_ortak
+from mutalaa_pipeline.ingest.arsiv_guvenli import GuvenliZip, ZipSiniri
 from mutalaa_pipeline.ingest.base import RawFile
 from mutalaa_pipeline.ingest.meal_kaynaklari import BOLUM_EPUB, KAYNAK_EPUB
 from mutalaa_pipeline.ingest.meal_kilit import MealKilidi, kilit_ozeti, kilit_yukle
@@ -43,6 +42,9 @@ BOLUM_UYE: Final = re.compile(r"OEBPS/text/chap[0-9]{2}\.xhtml")
 ISARET: Final = re.compile(r"\(([0-9]{1,3})(?:-([0-9]{1,3}))?\)")
 EN_COK_UYE: Final = 64
 EN_BUYUK_UYE_BAYT: Final = 4 << 20
+EPUB_SINIRI: Final = ZipSiniri(
+    en_cok_zip_bayt=64 << 20, en_cok_uye=EN_COK_UYE, en_cok_uye_bayt=EN_BUYUK_UYE_BAYT
+)
 # Okunan etiketler; tabloda olmayan etiket cikis 2 verir (kati okuma).
 ETIKETLER: Final = frozenset({"html", "head", "meta", "title", "link", "body", "h1", "h2", "p"})
 GOVDE_ETIKETLERI: Final = frozenset({"h1", "h2", "p"})
@@ -86,27 +88,21 @@ class _Ayristirici(HTMLParser):
 
 def epub_okuma(veri: bytes) -> list[str]:
     """EPUB baytlarindan sure basina metin akisi (sure sirasinda); 114 sure bekler."""
-    try:
-        arsiv = zipfile.ZipFile(io.BytesIO(veri))
-    except zipfile.BadZipFile:
-        raise GirdiHatasi("epub: zip degil") from None
-    with arsiv:
-        uyeler = [bilgi for bilgi in arsiv.infolist() if BOLUM_UYE.fullmatch(bilgi.filename)]
-        if len(arsiv.infolist()) > EN_COK_UYE or not uyeler:
-            raise GirdiHatasi("epub: uye sayisi beklenen disinda")
-        akislar: list[str] = []
-        for bilgi in sorted(uyeler, key=lambda b: b.filename):
-            if bilgi.file_size > EN_BUYUK_UYE_BAYT:
-                raise GirdiHatasi("epub: uye cok buyuk")
-            try:
-                govde = arsiv.read(bilgi).decode("utf-8")
-            except UnicodeDecodeError:
-                raise GirdiHatasi("epub: bolum UTF-8 degil") from None
-            ayristirici = _Ayristirici()
-            ayristirici.feed(govde)
-            ayristirici.close()
-            for paragraflar in ayristirici.sureler:
-                akislar.append(" ".join(paragraflar))
+    arsiv = GuvenliZip(veri, EPUB_SINIRI)  # yol, sifre, oran ve boyut denetimi (A19.1)
+    uyeler = sorted(ad for ad in arsiv.adlar() if BOLUM_UYE.fullmatch(ad))
+    if not uyeler:
+        raise GirdiHatasi("epub: uye sayisi beklenen disinda")
+    akislar: list[str] = []
+    for ad in uyeler:
+        try:
+            govde = arsiv.oku(ad).decode("utf-8")
+        except UnicodeDecodeError:
+            raise GirdiHatasi("epub: bolum UTF-8 degil") from None
+        ayristirici = _Ayristirici()
+        ayristirici.feed(govde)
+        ayristirici.close()
+        for paragraflar in ayristirici.sureler:
+            akislar.append(" ".join(paragraflar))
     if len(akislar) != 114:
         raise GirdiHatasi(f"epub: {len(akislar)} sure basligi var; 114 bekleniyor")
     return akislar

@@ -23,8 +23,8 @@ from risale_yardimci import (
 from mutalaa_pipeline.anchor import parse, risale
 from mutalaa_pipeline.export.ortak import GirdiHatasi
 from mutalaa_pipeline.ingest import risale_diyanet as D
+from mutalaa_pipeline.ingest.arsiv_guvenli import GuvenliZip
 from mutalaa_pipeline.ingest.risale_md import md_coz
-from mutalaa_pipeline.ingest.risale_zip import GuvenliZip
 
 KOK_DOSYASI = Path(__file__).resolve().parents[2]
 
