@@ -3,6 +3,8 @@ slug = "tecrid-ar"
 tur = "hadis"
 baslik = "Tecrîd-i Sarîh Arapça metni"
 atif_metni = "Tecrîd-i Sarîh, Arapça metin. Özgün baskıdan Mütâlaa tarafından aktarılmıştır."
+# K-53 madde 1: hazır Arapça metin kod noktası dizisiyle saklanır; NFC ve düzeltme yok.
+metin_degismez = true
 notlar = '''
 Yazar Zebîdî (TDV İA: https://islamansiklopedisi.org.tr/zebidi-ahmed-b-ahmed).
 Hazır dijital kopyalar: OpenITI (Zenodo sürümü) ve Shamela 2009 tarihli Risâle baskısına dayanır; editör Buhârî numaralarını ve zevâid hadislerini eklemiştir (Doğrulanacak).

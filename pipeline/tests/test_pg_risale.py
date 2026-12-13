@@ -430,6 +430,7 @@ def test_source_varsa_yalniz_betimleyici_alan_guncellenir(tmp_path: Path) -> Non
         "notice_text": None,
         "alinma_tarihi": None,
         "dosya_sha256": None,
+        "metin_degismez": False,
     }
     db = SahteBaglanti()
 

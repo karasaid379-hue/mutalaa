@@ -32,7 +32,8 @@ TARIH = "2026-10-28"
 BILDIRIM = "Deneme bildirimi\n\n  Ikinci satir \n"
 KAPILAR = ("G-KAY", "G-BUT", "G-CAP", "G-NOR")
 TUM_GECTI = dict.fromkeys(KAPILAR, "gecti")
-# `icerik.source` hedef sema: 16 sutun, `id` yok (birincil anahtar `slug`).
+# `icerik.source` hedef sema: 17 sutun, `id` yok (birincil anahtar `slug`). `metin_degismez`
+# `AddHadithLayer` gocuyle sona eklendi (K-53 madde 1).
 HEDEF_SUTUNLAR = (
     "slug",
     "tur",
@@ -50,6 +51,7 @@ HEDEF_SUTUNLAR = (
     "notlar",
     "created_at",
     "updated_at",
+    "metin_degismez",
 )
 
 
@@ -523,7 +525,7 @@ def test_baska_kaynaga_ait_capa_cikis_2(tmp_path: Path, conn: psycopg.Connection
 
 @pytest.mark.veritabani
 def test_source_tablosu_hedef_sutunlara_sahip(conn: psycopg.Connection) -> None:
-    """Sema A07'nin yeniden uretilen ilk gocudur: `icerik.source` 16 sutun, `id` yok."""
+    """`icerik.source` 17 sutun, `id` yok (A07 ilk gocu + `AddHadithLayer`)."""
     sutunlar = [
         str(satir_[0])
         for satir_ in conn.execute(
@@ -641,6 +643,52 @@ def test_source_varsa_yalniz_betimleyici_alan_guncellenir(
 
 
 @pytest.mark.veritabani
+def test_metin_degismez_ilk_eklemede_yazilir(tmp_path: Path, conn: psycopg.Connection) -> None:
+    """K-53 madde 1: bayrak TOML'dan gelir; bayraksiz kayit false yazilir."""
+    s = senaryo_kur(tmp_path, metin_degismez=True)
+    zincir_kur(s)
+    assert calistir(s, conn) == 0
+    bayraklar = dict(
+        conn.execute(
+            "SELECT slug, metin_degismez FROM icerik.source WHERE slug = ANY(%s)", ([ANA, EK],)
+        ).fetchall()
+    )
+    assert bayraklar == {ANA: True, EK: False}
+
+
+@pytest.mark.veritabani
+def test_metin_degismez_her_yuklemede_toml_ile_esitlenir(
+    tmp_path: Path, conn: psycopg.Connection
+) -> None:
+    """Koruma bayragi yalniz ilk eklemede degil, her yuklemede TOML degerine getirilir."""
+    s = senaryo_kur(tmp_path)
+    zincir_kur(s)
+    assert calistir(s, conn) == 0
+
+    def bayrak() -> object:
+        satir_ = conn.execute(
+            "SELECT metin_degismez FROM icerik.source WHERE slug = %s", (ANA,)
+        ).fetchone()
+        assert satir_ is not None
+        return satir_[0]
+
+    assert bayrak() is False
+    toml_yeniden(s, ANA, metin_degismez=True)  # var olan satira bayrak eklendi
+    zincir_kur(s)
+    assert calistir(s, conn) == 0
+    assert (sayilar(s)["kaynak_guncellenen"], sayilar(s)["kaynak_degismeyen"]) == (1, 1)
+    assert bayrak() is True
+    conn.execute("UPDATE icerik.source SET metin_degismez = false WHERE slug = %s", (ANA,))
+    zincir_kur(s)
+    assert calistir(s, conn) == 0  # veritabanindaki elle kaldirilmis bayrak geri gelir
+    assert sayilar(s)["kaynak_guncellenen"] == 1
+    assert bayrak() is True
+    zincir_kur(s)
+    assert calistir(s, conn) == 0  # ikinci kosu: degisiklik yok
+    assert (sayilar(s)["kaynak_guncellenen"], sayilar(s)["kaynak_degismeyen"]) == (0, 2)
+
+
+@pytest.mark.veritabani
 def test_surum_cozulemezse_cikis_2(tmp_path: Path, conn: psycopg.Connection) -> None:
     s = senaryo_kur(tmp_path, surum=None)
     zincir_kur(s)
@@ -697,15 +745,30 @@ def test_betimleyici_alanlar_k39_madde_3() -> None:
     assert qa.KAPILAR == ("G-KAY", "G-BUT", "G-CAP", "G-NOR")
 
 
+def test_koruma_alanlari_her_yuklemede_guncellenir() -> None:
+    """K-53 madde 1: `metin_degismez` betimleyici degil, koruma alanidir; her yuklemede yazilir."""
+    assert pg.KORUMA_ALANLARI == ("metin_degismez",)
+    assert pg.GUNCELLENEN_ALANLAR == pg.BETIMLEYICI_ALANLAR + pg.KORUMA_ALANLARI
+    assert '"metin_degismez"' in pg.SELECT_SOURCE.as_string()
+    assert "metin_degismez" in pg.INSERT_SOURCE
+
+
+@pytest.mark.parametrize("deger", [True, False])
+def test_istenen_metin_degismez_kayittan(tmp_path: Path, deger: bool) -> None:
+    kaynak = _ana_kaynak(senaryo_kur(tmp_path, metin_degismez=deger))
+    istenen = pg._istenen(kaynak, _hazirlik_ornegi(kaynak))
+    assert istenen["metin_degismez"] is deger
+
+
 def test_insert_ve_select_yalniz_hedef_sutunlari_kullanir() -> None:
     ekleme = re.search(r"INSERT INTO icerik\.source \((.*?)\) VALUES", pg.INSERT_SOURCE)
     assert ekleme is not None
     eklenen = [sutun.strip() for sutun in ekleme.group(1).split(",")]
     assert set(eklenen) <= set(HEDEF_SUTUNLAR)
     assert "id" not in eklenen
-    assert set(pg.BETIMLEYICI_ALANLAR) <= set(HEDEF_SUTUNLAR)
+    assert set(pg.GUNCELLENEN_ALANLAR) <= set(HEDEF_SUTUNLAR)
     secim = pg.SELECT_SOURCE.as_string()
-    for alan in pg.BETIMLEYICI_ALANLAR:
+    for alan in pg.GUNCELLENEN_ALANLAR:
         assert f'"{alan}"' in secim
     for eski in ("license", "lisans", "kurul", "embed_ok", "kisitlar", "yeniden_kontrol"):
         assert eski not in pg.INSERT_SOURCE
@@ -748,7 +811,7 @@ def test_insert_parametreleri_sutunlarla_ayni_sirada_ve_eksiksiz(tmp_path: Path)
     assert parametreler == sutunlar  # yer tutucu adi sutun adidir ve ayni siradadir
     kaynak = _ana_kaynak(senaryo_kur(tmp_path))
     istenen = pg._istenen(kaynak, _hazirlik_ornegi(kaynak))
-    assert tuple(istenen) == pg.BETIMLEYICI_ALANLAR
+    assert tuple(istenen) == pg.GUNCELLENEN_ALANLAR
     assert set(pg._ekleme_parametreleri(kaynak, istenen)) == set(parametreler)
 
 

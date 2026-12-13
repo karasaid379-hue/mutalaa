@@ -183,17 +183,23 @@ BETIMLEYICI_ALANLAR: Final = (
     "alinma_tarihi",
     "dosya_sha256",
 )
+# K-53 madde 1: koruma bayragi betimleyici degildir ama ayni kuralla HER yuklemede TOML degerine
+# getirilir (yalniz ilk eklemede yazilan `tur`, `yazar`, `provider`, `baski_bilgisi`, `notlar`
+# alanlarindan farkli): veritabanindaki bayrak kayittan sapamaz.
+KORUMA_ALANLARI: Final = ("metin_degismez",)
+GUNCELLENEN_ALANLAR: Final = BETIMLEYICI_ALANLAR + KORUMA_ALANLARI
 TURETILMIS_ALANLAR: Final = ("ar_norm", "provenance", "data_version", "ord", "ayah_range")
 # K-39 madde 3: satir yoksa TOML'daki butun alanlarla eklenir (alinma ve ozet ham dosyadan).
 INSERT_SOURCE: Final = (
     "INSERT INTO icerik.source (slug, tur, baslik, yazar, surum, provider, kaynak_url,"
-    " alinma_tarihi, dosya_sha256, baski_bilgisi, atif_metni, atif_url, notice_text, notlar)"
+    " alinma_tarihi, dosya_sha256, baski_bilgisi, atif_metni, atif_url, notice_text, notlar,"
+    " metin_degismez)"
     " VALUES (%(slug)s, %(tur)s::icerik.source_kind, %(baslik)s, %(yazar)s, %(surum)s,"
     " %(provider)s, %(kaynak_url)s, %(alinma_tarihi)s, %(dosya_sha256)s, %(baski_bilgisi)s,"
-    " %(atif_metni)s, %(atif_url)s, %(notice_text)s, %(notlar)s)"
+    " %(atif_metni)s, %(atif_url)s, %(notice_text)s, %(notlar)s, %(metin_degismez)s)"
 )
 SELECT_SOURCE: Final = sql.SQL("SELECT {} FROM icerik.source WHERE slug = %s FOR UPDATE").format(
-    sql.SQL(", ").join(sql.Identifier(alan) for alan in BETIMLEYICI_ALANLAR)
+    sql.SQL(", ").join(sql.Identifier(alan) for alan in GUNCELLENEN_ALANLAR)
 )
 
 BAGLANTI = Callable[[], psycopg.Connection]
@@ -909,8 +915,22 @@ def _alinma(ham: Sequence[Mapping[str, str]]) -> tuple[date | None, str | None]:
     return tarih, ham[0]["sha256"]
 
 
+def metinli_inceleme_denetle(kaynak: Kaynak) -> None:
+    """K-53 madde 1: hat `metin_degismez` kaynagin birimi icin metin tasiyan inceleme acmaz.
+
+    Metin tasiyan inceleme satiri (`hedef_tablo = 'unit'`, `alan = 'metin'`, `onerilen.metin`)
+    acan her yukleyici bunu hazirlikta (dosya onkosullarindan once) ve yuklemenin basinda cagirir;
+    bayrakli kaynakta `GirdiHatasi` (cikis 2).
+    """
+    if kaynak.metin_degismez:
+        raise GirdiHatasi(
+            f"kaynak {_g(kaynak.slug)}: metin_degismez; bu yukleyici metin tasiyan inceleme"
+            " satiri acar (K-53 madde 1)"
+        )
+
+
 def _istenen(kaynak: Kaynak, h: Hazirlik) -> dict[str, object]:
-    """Betimleyici alanlarin istenen degerleri (`BETIMLEYICI_ALANLAR` sirasinda)."""
+    """Her yuklemede esitlenen alanlarin istenen degerleri (`GUNCELLENEN_ALANLAR` sirasinda)."""
     alinma, dosya_sha = _alinma(h.ham[kaynak.slug])
     return {
         "baslik": kaynak.baslik,
@@ -921,11 +941,12 @@ def _istenen(kaynak: Kaynak, h: Hazirlik) -> dict[str, object]:
         "notice_text": h.bildirimler[kaynak.slug],
         "alinma_tarihi": alinma,
         "dosya_sha256": dosya_sha,
+        "metin_degismez": kaynak.metin_degismez,
     }
 
 
 def _ekleme_parametreleri(kaynak: Kaynak, istenen: Mapping[str, object]) -> dict[str, object]:
-    """`INSERT_SOURCE` parametreleri: betimleyici alanlar ve yalniz ilk eklemede yazilanlar."""
+    """`INSERT_SOURCE` parametreleri: her yuklemede esitlenenler ve yalniz ilk eklemede yazilan."""
     return {
         **istenen,
         "slug": kaynak.slug,
@@ -942,8 +963,9 @@ def _ekleme_parametreleri(kaynak: Kaynak, istenen: Mapping[str, object]) -> dict
 def _source_satirlari(conn: psycopg.Connection, h: Hazirlik) -> dict[str, int]:
     """K-39 madde 3: yoksa butun TOML alanlariyla ekler, varsa betimleyici alanlari gunceller.
 
-    Betimleyici alan yalniz farkliysa yazilir. Var olan satirda oteki sutunlara (`tur`, `yazar`,
-    `provider`, `baski_bilgisi`, `notlar`) hat dokunmaz.
+    Betimleyici alan ve koruma bayragi (`metin_degismez`, K-53 madde 1) yalniz farkliysa
+    yazilir. Var olan satirda oteki sutunlara (`tur`, `yazar`, `provider`, `baski_bilgisi`,
+    `notlar`) hat dokunmaz.
     """
     sayac = {"kaynak_eklenen": 0, "kaynak_guncellenen": 0, "kaynak_degismeyen": 0}
     mevcutlar: dict[str, dict[str, object] | None] = {}
@@ -962,7 +984,7 @@ def _source_satirlari(conn: psycopg.Connection, h: Hazirlik) -> dict[str, int]:
             sayac["kaynak_eklenen"] += 1
             continue
         degisen: dict[str, object] = {}
-        for alan in BETIMLEYICI_ALANLAR:
+        for alan in GUNCELLENEN_ALANLAR:
             deger = istenen[alan]
             if alan in ("alinma_tarihi", "dosya_sha256") and deger is None:
                 continue  # ham dosyadan cozulemeyen turetilmis deger veritabanini silmez

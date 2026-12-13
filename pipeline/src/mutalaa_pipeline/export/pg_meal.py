@@ -34,6 +34,9 @@ durumda kayit varsa yenisi acilmaz; birimin acik bir metin incelemesi varsa yeni
 girer. Kayitlar tek ifadede, tanik skoruna gore ARTAN sirada (skoru olmayan sona, sonra `ord`)
 eklenir; kimlik sirasi bu yuzden dusuk uyumlu ayetleri one alir.
 
+`metin_degismez` kaynak (K-53 madde 1) bu yukleyiciye girmez: her birim icin metin tasiyan
+inceleme acildigindan hazirlik ve yukleme `pg.metinli_inceleme_denetle` ile cikis 2 verir.
+
 Iletiler yalniz sayi, capa ve alan adi tasir; metin yazilmaz. Sayaclar: `staging`, `eklenen`,
 `guncellenen`, `degismeyen`, `korunan`, `korunan_duzeltilmis`, `review_eklenen`,
 `review_yeniden_kuyruk`, `review_kaynak_farki`, `bekleyen_kaynak_farki`, `tr_stem_dolan`,
@@ -63,6 +66,7 @@ from mutalaa_pipeline.export.pg import (
     _qa_denetle,
     _zincir,
     _zincir_denetle,
+    metinli_inceleme_denetle,
 )
 from mutalaa_pipeline.export.pg_yapi import _dosya_oku
 from mutalaa_pipeline.lineage import OZET_DESENI, UNITS_ADI
@@ -186,6 +190,7 @@ def hazirla(
     """Veritabanina dokunmadan tum dosya onkosullarini denetler (meal kaynagi)."""
     kaynak_idleri = (source_id, *ek_kaynaklar)
     kaynaklar = ctx.require_sources(kaynak_idleri)  # G-KAY: kayit gecerli, atif_metni dolu
+    metinli_inceleme_denetle(kaynaklar[source_id])  # K-53 madde 1
     anchor_run_id, klasor, manifest = _anchor_calismasi(ctx, source_id, run)
     if not lineage.ciktilar_saglam(ctx.veri_kok, manifest):
         raise GirdiHatasi("anchor calistirmasinin ciktilari saglam degil")
@@ -411,6 +416,7 @@ def yukle(conn: psycopg.Connection, ctx: RunContext, h: Hazirlik) -> dict[str, i
     Siralama onemlidir: sayaclar ve inceleme kayitlari birim eklenmeden ONCE hesaplanir (yeni
     birimler `u_anchor IS NULL` olarak ilk yukleme sayilir).
     """
+    metinli_inceleme_denetle(h.kaynaklar[h.source_id])  # K-53 madde 1: SQL'den once
     _staging_yukle(conn, h.meal_satirlari)
     _denetimler(conn, h.source_id)
     conn.execute("DROP TABLE IF EXISTS pg_temp.meal_durum")
