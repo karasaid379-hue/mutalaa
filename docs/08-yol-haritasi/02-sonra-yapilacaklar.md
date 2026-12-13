@@ -1,6 +1,6 @@
 # Sonra yapılacaklar
 
-> **Sürüm:** 1.5 · **Tarih:** 12 Kasım 2026 · **Durum:** Taslak
+> **Sürüm:** 1.6 · **Tarih:** 14 Aralık 2026 · **Durum:** Taslak
 > **Bağlı kararlar:** [K-22](../00-ozet/02-karar-defteri.md#k-22--gelir-modeli) · [K-01](../00-ozet/02-karar-defteri.md#k-01--ad-mütâlaa) · [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-20](../00-ozet/02-karar-defteri.md#k-20--barındırma) · [K-38](../00-ozet/02-karar-defteri.md#k-38--kaynak-edinimi-dijital-öncelikli-kanıtla-yükseltme) · [K-41](../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme) · [K-49](../00-ozet/02-karar-defteri.md#k-49--elmalılı-mealleri-hazır-metin-yolu-ve-ocrın-proje-sonuna-ertelenmesi) · [K-50](../00-ozet/02-karar-defteri.md#k-50--yapay-zekâ-işlerinin-proje-sonuna-ertelenmesi-hazır-anlam-adayları-qac-sözlüğü-ve-kelime-anlamı-görünürlüğü)
 
 Bu liste park alanıdır. Bir faza girmeyen ama unutulmaması gereken işler burada durur. Her madde neden önemli olduğunu, ne zaman yeniden açılacağını, ilk somut adımı ve ilgili kararı yazar. Bir madde ele alınınca karar defterine yeni bir karar olarak işlenir ve burada "Kapandı" diye işaretlenir. S-01 ile S-10 brifteki listeden, S-13 ile S-14 bu dosyanın ve koordinasyon notlarının eklediği maddelerdir; S-15 K-49 ile eklendi (11 Kasım 2026); S-16 K-50 ile eklendi (12 Kasım 2026). Madde numaraları sabittir; yeniden kullanılmaz ve yeniden numaralandırılmaz.
@@ -100,7 +100,7 @@ Proje sahibi bu maddenin kayda geçmesini özellikle istedi. [K-22](../00-ozet/0
 - **Kapsadığı kitaplar.**
   - Elmalılı tefsir (A37): hazır metin uygun çıkmazsa OCR; çıkarsa özgün baskıyla karşılaştırma.
   - Elmalılı meali, özgün baskıyla karşılaştırma (A16): orijinal ve sadeleştirilmiş mealin baskı esasının belgelenmesi, CER ve sadeleştirme izi, "temel metin" sayılması.
-  - Tecrîd-i Sarîh Türkçesi (A19): `_djvu.txt` katmanı uygun değilse ilgili ciltlerin OCR'ı.
+  - Tecrîd-i Sarîh 1975–1981 takımı (A19): metin Diyanet 2019 ePUB'ından gelir (K-53 madde 5); takımın OCR'ı yalnız özgün baskıyla karşılaştırma istenirse.
   - Risale-i Nur (A20): hazır metin yetmezse; Osmanlıca harfli metin ve sözlük taramaları zaten ayrı iştir.
 - **İlgili karar.** K-49, [K-38](../00-ozet/02-karar-defteri.md#k-38--kaynak-edinimi-dijital-öncelikli-kanıtla-yükseltme).
 
