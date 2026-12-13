@@ -56,7 +56,7 @@ public static partial class GateEvaluator
         Dictionary<string, int> unitsBySource = new(StringComparer.Ordinal);
         Dictionary<string, int> includedBySource = new(StringComparer.Ordinal);
 
-        // Capa onekli paketler (Risale kitaplari: 87 paket tek kaynaktan beslenir) birimi (onek, kaynak) ciftiyle sayar; yalniz onekini bildiren paketlerin
+        // Capa onekli paketler (Risale kitaplari: 93 paket tek kaynaktan beslenir) birimi (onek, kaynak) ciftiyle sayar; yalniz onekini bildiren paketlerin
         // onekleri izlenir, boylece oneksiz paketlerde ek is yoktur.
         HashSet<string> trackedPrefixes = new(input.Packs.Where(p => p.AnchorPrefix is not null).Select(p => p.AnchorPrefix!), StringComparer.Ordinal);
         PrefixCounts prefixUnits = new();

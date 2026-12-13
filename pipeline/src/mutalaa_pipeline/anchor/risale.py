@@ -62,6 +62,8 @@ SIRA_TURLERI: Final = (
     "isaret",
     "hasiye",
     "parca",
+    "ukde",  # Cevsen ukdesi (K-52 madde 12)
+    "sure",  # Hizbu'l-Kur'an'da sure numarasiyla (K-52 madde 12); yalniz evrad kitabinda uretilir
 )
 # Numarasiz sabit bolum adlari.
 SABIT_BOLUMLER: Final = ("mukaddime", "zeyl", "hatime")
@@ -78,13 +80,19 @@ METIN_KAYNAKLARI: Final = ("rnk",)
 # Eski siniflama: kitabin Diyanet'teki karsiligi (diyanet: ayni ad; derleme: bolum derlemesi;
 # rnk: Diyanet'te yok). Karsilastirma ve rapor icin saklanir; metin kaynagini belirlemez.
 DIYANET_KARSILIKLARI: Final = ("diyanet", "derleme", "rnk")
-RNK_RAFLARI: Final = ("tr", "tr_k", "osm", "ar", "ar_k")
-# Dil -> RNK rafi (K-52 madde 1) ve slug eki.
+EVR_RAFI: Final = "evr"
+RNK_RAFLARI: Final = ("tr", "tr_k", "osm", "ar", "ar_k", EVR_RAFI)
+# Dil -> RNK rafi (K-52 madde 1 ve 16) ve slug eki. `evr` (Evrad) rafinda Arapca ve Turkce kitap
+# vardir; slug eki yoktur (K-52 madde 4).
 _DIL_RAFLARI: Final[dict[str, tuple[str, ...]]] = {
-    "tr": ("tr", "tr_k"),
+    "tr": ("tr", "tr_k", EVR_RAFI),
     "ota": ("osm",),
-    "ar": ("ar", "ar_k"),
+    "ar": ("ar", "ar_k", EVR_RAFI),
 }
+# `evr` rafindan alinmayan kitaplar (K-52 madde 1): Kur'an birimleri yalniz Tanzil'den gelir, proje
+# meali Elmalili'dir; `resimli*` kitaplarin metin dosyasi yoktur.
+EVR_ALINMAYAN: Final = frozenset({"kuran", "kuranmeal"})
+EVR_ALINMAYAN_ONEKI: Final = "resimli"
 
 
 class RisaleHatasi(ValueError):
@@ -144,8 +152,9 @@ def bolum_kalibi(ad: str) -> BolumKalibi | None:
     """Bolum adi bir kalibi taniyorsa `BolumKalibi`, taniyamiyorsa `None`.
 
     Kaliplar: `soz-{n}`, `mektup-{n}`, `lema-{n}`, `sua-{n}`, `makam-{n}`, `hakikat-{n}`,
-    `nukte-{n}`, `mesele-{n}`, `isaret-{n}`, `hasiye-{n}`, `parca-{n}`, `mukaddime`, `zeyl`,
-    `hatime`. Numara baslangicta sifirsiz olmalidir (`soz-01` bir kalip degildir).
+    `nukte-{n}`, `mesele-{n}`, `isaret-{n}`, `hasiye-{n}`, `parca-{n}`, `ukde-{n}`, `sure-{n}`,
+    `mukaddime`, `zeyl`, `hatime`. Numara baslangicta sifirsiz olmalidir (`soz-01` bir kalip
+    degildir).
     """
     if ad in SABIT_BOLUMLER:
         return BolumKalibi(ad)
@@ -184,7 +193,12 @@ _TUR_SOZCUKLERI: Final[dict[str, str]] = {
     "nukte": "nukte",
     "mesele": "mesele",
     "isaret": "isaret",
+    "ukde": "ukde",  # "1. ukde" -> `ukde-1` (Cevsen; K-52 madde 12)
 }
+# Hizbu'l-Kur'an icindekiler basligi "{n}-{sure adi}" (n sure numarasi, 1..114) -> `sure-{n}`.
+# Yalniz evrad kitabinda uygulanir (`sure_bolum_adi`): baska kitaplarda "1- ..." bicimli baslik var.
+SURE_SAYISI: Final = 114
+_SURE_BASLIGI: Final = re.compile(r"\s*(?P<n>[1-9][0-9]{0,2})\s*-\s*\S")
 # Turkce sira sayilari (ASCII'ye katlanmis): birler, onlar ve onluk siralari.
 _SIRA_BIRLER: Final[dict[str, int]] = {
     "birinci": 1,
@@ -242,8 +256,8 @@ def baslik_bolum_adi(baslik: str) -> str | None:
 
     Taninan bicimler: `{sira sozcugu} {tur}` (ornegin "Yirmi Besinci Soz"), `{n}. {tur}` ve
     `{tur} {n}` (n kanonik pozitif tam sayi) ile tek basina `Mukaddime`, `Zeyl`, `Hatime`. Tur:
-    soz, mektup, lema, sua, makam, hakikat, nukte, mesele, isaret. Harf buyuklugu, sapkali harf
-    ve kesme isareti `slug_turet` ile katlanir. Basligin ardindan baska sozcuk gelen
+    soz, mektup, lema, sua, makam, hakikat, nukte, mesele, isaret, ukde. Harf buyuklugu,
+    sapkali harf ve kesme isareti `slug_turet` ile katlanir. Basligin ardindan baska sozcuk gelen
     ("Birinci Soz'un Zeyli") ya da turu olmayan baslik kalibi tanimaz; slug basliktan turetilir.
     """
     try:
@@ -267,6 +281,19 @@ def baslik_bolum_adi(baslik: str) -> str | None:
     if n is None or not 1 <= n <= MAX_SAYI:
         return None
     return sira_adi(tur, n)
+
+
+def sure_bolum_adi(baslik: str) -> str | None:
+    """Hizbu'l-Kur'an basligi "{n}-{sure adi}" ise `sure-{n}` (1 <= n <= 114), degilse `None`.
+
+    Numara icindekiler basligindan gelir (K-52 madde 12); sure adi okunmaz ve dogrulanmaz.
+    Yalniz evrad kitabinda cagrilir: Risale kitaplarinda "1- ..." bicimli baslik vardir.
+    """
+    eslesme = _SURE_BASLIGI.match(baslik)
+    if eslesme is None:
+        return None
+    n = int(eslesme.group("n"))
+    return sira_adi("sure", n) if n <= SURE_SAYISI else None
 
 
 def _sira_ya_da_sayi(parcalar: Sequence[str]) -> int | None:
@@ -487,6 +514,11 @@ class Kitap:
     def paket_kimligi(self) -> str:
         return paket_kimligi(self.slug)
 
+    @property
+    def evrad(self) -> bool:
+        """`evr` rafindaki evrad kitabi mi (K-52 madde 16; Risale kulliyatinin kitabi sayilmaz)."""
+        return self.rnk is not None and self.rnk.raf == EVR_RAFI
+
 
 def _hata(mesaj: str) -> RisaleHatasi:
     return RisaleHatasi("BICIM", mesaj)
@@ -633,13 +665,26 @@ def _kitap(deger: object, nerede: str) -> Kitap:
 
 
 def _tutarlilik(kitap: Kitap, nerede: str) -> None:
-    """Dil, yon, slug eki, metin kaynagi ve baglanti alanlari birbiriyle uyumlu olmali."""
+    """Dil, yon, slug eki, metin kaynagi ve baglanti alanlari birbiriyle uyumlu olmali.
+
+    Slug eki (K-52 madde 4): Osmanlica `-osmanlica`, Arapca `-arapca`; `evr` rafindaki evrad
+    kitabi dilinden bagimsiz eksizdir (aslen Arapca eserde ek, Turkcesi varmis izlenimi verirdi).
+    """
     beklenen_yon = "ltr" if kitap.dil == "tr" else "rtl"
     ek_osmanlica, ek_arapca = kitap.slug.endswith(OSMANLICA_EKI), kitap.slug.endswith(ARAPCA_EKI)
     if kitap.yon != beklenen_yon:
         raise _hata(f"{nerede}: dil {kitap.dil} icin yon {beklenen_yon} olmali")
-    if (kitap.dil == "ota") != ek_osmanlica or (kitap.dil == "ar") != ek_arapca:
+    evrad = kitap.rnk is not None and kitap.rnk.raf == EVR_RAFI
+    beklenen_osmanlica = kitap.dil == "ota" and not evrad
+    beklenen_arapca = kitap.dil == "ar" and not evrad
+    if ek_osmanlica != beklenen_osmanlica or ek_arapca != beklenen_arapca:
         raise _hata(f"{nerede}: slug eki dille uyusmuyor (K-52 madde 4)")
+    if evrad and kitap.rnk is not None:
+        uid = kitap.rnk.uid
+        if uid in EVR_ALINMAYAN or uid.startswith(EVR_ALINMAYAN_ONEKI):
+            raise _hata(f"{nerede}: evr rafindaki bu kitap alinmaz (K-52 madde 1)")
+        if kitap.rnk.bolunme is not None:
+            raise _hata(f"{nerede}: evrad kitabi bolunmez")
     if kitap.dil != "tr" and (kitap.diyanet_karsiligi != "rnk" or kitap.diyanet is not None):
         raise _hata(f"{nerede}: Osmanlica ve Arapca kitabin Diyanet karsiligi yoktur")
     if (kitap.diyanet_karsiligi == "diyanet") != (kitap.diyanet is not None):

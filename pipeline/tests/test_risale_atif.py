@@ -429,6 +429,18 @@ def test_g_but_iktibas_ar_isareti_disinda_ve_blok(s: Senaryo) -> None:
     assert any("alinti" in b for b in kapi(blokta, "G-BUT"))
 
 
+def test_g_but_evrad_rafinda_blok_icindeki_iktibas_kabul_edilir(s: Senaryo) -> None:
+    g = girdi(s)
+    p3 = sirasi(g, ":p3", "iktibas")
+    blokta = satir_degistir(g, p3, src_span=[0, len(D2)])
+    src = blokta.satirlar[p3]["src_anchor"]
+    assert isinstance(src, str) and g.birimler[src].raf == ""  # provenance yok: raf bos
+    birimler = dict(blokta.birimler)
+    birimler[src] = dataclasses.replace(birimler[src], raf="evr")
+    evrad = degistir(blokta, birimler=birimler)
+    assert not any("alinti" in b for b in kapi(evrad, "G-BUT"))
+
+
 def test_g_but_atif_metinden_uretilemiyorsa(s: Senaryo) -> None:
     g = girdi(s)
     sira = sirasi(g, ":p1", "atif")

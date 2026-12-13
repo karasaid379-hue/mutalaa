@@ -3,7 +3,7 @@
 `mutalaa ingest risale --source risale-rnk-metin` icin hazir govde (CLI kaydi `cli_risale.py`'de
 yapilir):
 
-1. `data/gelen/risale-baski-rnk/<tarih>/` altindaki 85 kitabin `.txt` ve `.json` dosyalari ve
+1. `data/gelen/risale-baski-rnk/<tarih>/` altindaki 91 RNK dosyasinin `.txt` ve `.json` dosyalari ve
    `shelves.json` bayt olarak okunur; boyut, SHA-256 ve MD5 `risale_rnk.lock.json` ile
    karsilastirilir. Tutmazsa HER DURUMDA cikis 2 (`data/raw`'a hicbir sey yazilmaz). Dosyalar
    yalniz VERI olarak okunur, hicbir sey calistirilmaz.
@@ -14,8 +14,9 @@ yapilir):
    yan dosyalar: `sayfalar.jsonl` (sayfa kirilma konumlari, A20.3 `page_map` girdisi),
    `yapi.jsonl` (bos ve ayirac satirlari), `kitaplar.jsonl` (dosya duzeyi bilgi ve sayilar).
 
-K-52 madde 2: bu kaynak 85 RNK dosyasinin (87 kitap) tamaminin birimlerini uretir; Diyanet
-birim olarak yuklenmez. Hata iletileri metin tasimaz.
+K-52 madde 2 ve 16: bu kaynak 91 RNK dosyasinin (93 kitap: 87 Risale kitabi ve `evr` rafindan
+alti evrad kitabi) tamaminin birimlerini uretir; Diyanet birim olarak yuklenmez. Hata iletileri
+metin tasimaz.
 """
 
 import hashlib

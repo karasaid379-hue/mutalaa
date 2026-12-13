@@ -1,0 +1,13 @@
+# A20 (2026-12-13) · kaynak: docs/04-icerik/01-kaynaklar.md §3.5 · karar: K-52 madde 16
+slug = "risale-mealler-rnk"
+tur = "sozluk"
+baslik = "RNK Neşriyat uygulaması mealler dosyası"
+surum = "hash-mealler-78832e5cf2fe-2026-12-13"
+provider = "rnknesriyat.com"
+kaynak_url = "https://rnknesriyat.com/res/metinler/diger/mealler.txt"
+atif_metni = "Mealler: RNK Neşriyat uygulaması mealler dosyası (eser adı ve mütercim dosyada beyan edilmemiştir)."
+notlar = '''
+K-52 madde 16: RNK'nın diger/mealler.txt dosyası yalnız tedarik edilir ve kilitlenir; kullanımı ayrı karardır. Hatta alınmaz, birim ve xref üretmez.
+Sürüm: shelves.json diger.hash_mealler (dosyanın MD5'i 78832e5cf2fefd2c3fccaefb6e98a8e8; indirmede doğrulandı). SHA-256 5c7752738df1f935ded1089b84f9ec6197cb76aefa46433ac9d68f47d234a2fd, 1.450.706 bayt. Alma: data/gelen/risale-mealler-rnk/2026-12-13/ (mealler.txt, SHA256SUMS).
+Biçim (ölçüm data/reports/a20/mealler-olcum.json; metin yazılmaz): UTF-8, BOM yok, CR yok, son satır sonu yok; 5.839 satır, her satır | ile ayrılmış üç alan (Arapça ibare, Türkçe meal, kaynak). Üçüncü alan 4.084 satırda boş; dolu olanlar çoğunlukla sure adı ve sure:âyet biçiminde.
+Mütercim ve eser künyesi dosyada yoktur; hafızadan yazılmaz, boş kalır.'''

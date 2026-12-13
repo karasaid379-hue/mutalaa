@@ -359,6 +359,7 @@ def test_ilk_yukleme_ekleme_sql_ve_parametreleri(tmp_path: Path) -> None:
         "eklenen": 4,
         "ayni_kalan": 0,
         "guncellenen": 0,
+        "kaynak_yenilenen": 0,
         "metin_degisti": 0,
         "atlanan_onayli": 0,
         "atlanan_metin_degisti": 0,
@@ -548,6 +549,73 @@ def test_metin_degisti_hata_degil_sayilir_ve_satir_degismez(
     # metin ve content_hash SET listesinde yok: hicbir yazma ifadesi bunlara dokunmaz
     for metin_, _ in db.sorgular("UPDATE icerik.unit u SET"):
         assert "metin =" not in _set_sutunlari(metin_)
+
+
+YENILE_CAPALARI = pg_risale.KAYNAK_YENILE_CAPALAR.split(" AND (u.metin", 1)[0]
+
+
+def test_kaynak_dosyasi_degisen_taslak_birim_yenilenir_rev_artar(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """K-52 madde 7: kilitli yeni dosyadan gelen metin farki taslak birimi yeniler."""
+    s = senaryo_kur(tmp_path)
+    zincir_kur(s)
+    capa = "rn:deneme-kitap:soz-1:p2"
+    db = SahteBaglanti(
+        esle(
+            ("count(*) FILTER", SahteSonuc([(0, 0, 0)])),
+            (YENILE_CAPALARI, SahteSonuc([(capa,)])),
+            ("UPDATE icerik.unit AS u SET", SahteSonuc(rowcount=1)),
+            ("INSERT INTO icerik.unit", SahteSonuc(rowcount=0)),
+            ("UPDATE icerik.unit u SET", SahteSonuc(rowcount=0)),
+        )
+    )
+    capsys.readouterr()
+    assert calistir(s, db) == 0
+    assert sayilar(s)["kaynak_yenilenen"] == 1
+    assert sayilar(s)["metin_degisti"] == 0
+    assert sayilar(s)["ayni_kalan"] == 3
+    (yenile,) = db.sorgular("UPDATE icerik.unit AS u SET")
+    metin, params = yenile
+    sutunlar = _set_sutunlari(metin)
+    for gerekli in ("metin", "content_hash", "role", "attrs", "rev", "provenance", "run_id"):
+        assert gerekli in sutunlar
+    for yasak in ("status", "metin_durumu", "successors", "source_id", "anchor"):
+        assert yasak not in sutunlar
+    kosul = metin.split(" WHERE ", 1)[1]
+    assert "u.metin_durumu = 'taslak'" in kosul and "'sha256'" in kosul
+    assert "rev = u.rev + 1" in metin
+    assert isinstance(params, tuple) and len(params) == 1
+    uyarilar = " ".join(str(u) for u in son_rapor(s).get("uyarilar", []))
+    assert "yenilendi" in uyarilar and capa in uyarilar
+    assert "Deneme paragrafi" not in uyarilar
+
+
+def test_kaynak_yenileme_sayisi_tutmazsa_geri_alinir(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    s = senaryo_kur(tmp_path)
+    zincir_kur(s)
+    db = SahteBaglanti(
+        esle(
+            ("count(*) FILTER", SahteSonuc([(0, 0, 0)])),
+            ("UPDATE icerik.unit AS u SET", SahteSonuc(rowcount=0)),
+            (YENILE_CAPALARI, SahteSonuc([("rn:deneme-kitap:soz-1:p2",)])),
+        )
+    )
+    capsys.readouterr()
+    assert calistir(s, db) == 2
+    assert "kaynak yenileme sayisi" in capsys.readouterr().err
+    assert db.islemler[0].durum == "geri_alindi"
+    assert db.sorgular("INSERT INTO icerik.unit") == []
+
+
+def test_ayni_kaynaktan_metin_farki_yenilenmez() -> None:
+    # metin_degisti ve yenileme kumeleri kesisimsiz: biri sha256 esit, oteki farkli ister
+    assert "IS NOT DISTINCT FROM (s.provenance ->> 'sha256')" in pg_risale.METIN_DEGISTI_CAPALAR
+    assert "IS NOT DISTINCT FROM (s.provenance ->> 'sha256')" in pg_risale.SAYAC
+    assert "IS DISTINCT FROM (s.provenance ->> 'sha256')" in pg_risale.KAYNAK_YENILE
+    assert "IS NOT DISTINCT" not in pg_risale.KAYNAK_YENILE
 
 
 def test_baska_kaynaktaki_capa_cikis_2_ve_geri_alinir(tmp_path: Path) -> None:
@@ -936,3 +1004,152 @@ def test_gercek_onayli_satira_yazilmaz_taslak_metni_degismez(
     assert surum[f"rn:{KITAP}:soz-1:p3"].endswith("deneme-2.0")
     metinler = {r[0]: r[2] for r in ana}
     assert metinler[f"rn:{KITAP_OTA}:soz-1:p1"] == "Deneme paragrafi 1. Ikinci cumle 1."
+
+
+def _kaynak_surumu(sha: str, **degisim: object) -> list[dict[str, object]]:
+    """Varsayilan satirlar; p2'nin kaynak dosyasi ozeti `sha`, istenirse metni farkli."""
+    satirlar = varsayilan_satirlar()
+    satirlar[1] = satir(
+        2,
+        provenance={"file": "deneme.txt", "sha256": sha, "konum": {"satir": [2]}},
+        **degisim,
+    )
+    return satirlar
+
+
+def _yayin_ekle(conn: psycopg.Connection, paket: str, durum: str = "yayinlandi") -> None:
+    conn.execute(
+        "INSERT INTO icerik.release (surum, derleme, durum, manifest, data_version, olusturan)"
+        " VALUES ('deneme-yayin-1', 'dev', %s, %s::jsonb, 'deneme', 'deneme')",
+        (durum, json.dumps({"packs": [{"pack_id": paket}]})),
+    )
+
+
+def _baglanti_ekle(conn: psycopg.Connection, kaynak: str, hedef: str, durum: str) -> None:
+    conn.execute(
+        "INSERT INTO icerik.xref (src_anchor, dst_anchor, type, score, confidence, origin,"
+        " status, data_version) VALUES (%s, %s, 'atif', 1, 1, 'editor', %s, 'd')",
+        (kaynak, hedef, durum),
+    )
+
+
+def _inceleme_ekle(conn: psycopg.Connection, capa: str) -> None:
+    conn.execute(
+        "INSERT INTO icerik.review (hedef_tablo, hedef_anahtar, alan, eylem, koken, oneren)"
+        " VALUES ('unit', %s, 'metin', 'duzelt', 'editor', 'deneme')",
+        (capa,),
+    )
+
+
+ENGELLER: dict[str, tuple[Callable[[psycopg.Connection, str], None], str]] = {
+    "kitap-paketi": (lambda c, _: _yayin_ekle(c, f"risale-{KITAP}"), "yayimlanmis pakette"),
+    "dizin-paketi": (lambda c, _: _yayin_ekle(c, "risale-dizin"), "yayimlanmis pakette"),
+    "geri-cekilen-yayin": (
+        lambda c, _: _yayin_ekle(c, f"risale-{KITAP}", "geri_cekildi"),
+        "yayimlanmis pakette",
+    ),
+    "onayli-kaynak-ucu": (
+        lambda c, capa: _baglanti_ekle(c, capa, "q:1:1", "onayli"),
+        "baglanti veya birim incelemesi",
+    ),
+    "red-kaynak-ucu": (
+        lambda c, capa: _baglanti_ekle(c, capa, "q:1:1", "red"),
+        "baglanti veya birim incelemesi",
+    ),
+    "onayli-hedef-ucu": (
+        lambda c, capa: _baglanti_ekle(c, "q:1:1", capa, "onayli"),
+        "baglanti veya birim incelemesi",
+    ),
+    "birim-incelemesi": (_inceleme_ekle, "baglanti veya birim incelemesi"),
+}
+
+
+@pytest.mark.veritabani
+@pytest.mark.parametrize("engel", ["yok", *ENGELLER])
+def test_gercek_kaynak_yenileme_yayin_ve_onayli_baglantida_durur(
+    tmp_path: Path, conn: psycopg.Connection, capsys: pytest.CaptureFixture[str], engel: str
+) -> None:
+    s = senaryo_kur(tmp_path)
+    capa = f"rn:{KITAP}:soz-1:p2"
+    zincir_kur(s, _kaynak_surumu("a" * 64))
+    assert calistir(s, lambda: conn) == 0
+    if engel != "yok":
+        ENGELLER[engel][0](conn, capa)
+    yeni = "Deneme paragrafi 2 yeni. Ikinci cumle 2."
+    zincir_kur(s, _kaynak_surumu("b" * 64, metin=yeni))
+    capsys.readouterr()
+
+    kod = calistir(s, lambda: conn)
+
+    metin, rev = conn.execute(
+        "SELECT metin, rev FROM icerik.unit WHERE anchor = %s", (capa,)
+    ).fetchone() or ("", 0)
+    if engel == "yok":
+        assert (kod, metin, rev) == (0, yeni, 2)
+        assert sayilar(s)["kaynak_yenilenen"] == 1
+    else:
+        assert kod == 1
+        assert metin != yeni and rev == 1
+        assert ENGELLER[engel][1] in ansisiz(capsys.readouterr().err)
+
+
+@pytest.mark.veritabani
+@pytest.mark.parametrize(
+    ("durum", "yeni_ozet", "metin_farkli", "ek", "beklenen"),
+    [
+        ("onayli", False, True, "yeni-capa", 1),
+        ("onayli", True, True, "yeni-capa", 1),
+        ("taslak", False, True, "yeni-capa", 1),
+        ("onayli", True, True, "yenilenen-taslak", 1),
+        ("onayli", True, True, "yok", 0),
+        ("onayli", False, True, "yok", 0),
+        ("onayli", True, False, "yeni-capa", 0),
+    ],
+    ids=[
+        "onayli-yeni-capa",
+        "onayli-dosya-degisti-yeni-capa",
+        "taslak-ayni-dosya-yeni-capa",
+        "onayli-yaninda-taslak-yenileniyor",
+        "onayli-yerinde-duzeltme-uyari",
+        "onayli-yalniz-metin-farki",
+        "onayli-ayni-metin-ekleme",
+    ],
+)
+def test_gercek_yenilenmeyen_birimde_capa_kaymasi_durdurur(
+    tmp_path: Path,
+    conn: psycopg.Connection,
+    durum: str,
+    yeni_ozet: bool,
+    metin_farkli: bool,
+    ek: str,
+    beklenen: int,
+) -> None:
+    s = senaryo_kur(tmp_path)
+    capa = f"rn:{KITAP}:soz-1:p2"
+    zincir_kur(s, _kaynak_surumu("a" * 64))
+    assert calistir(s, lambda: conn) == 0
+    conn.execute("UPDATE icerik.unit SET metin_durumu = %s WHERE anchor = %s", (durum, capa))
+    degisim: dict[str, object] = (
+        {"metin": "Deneme paragrafi 2 kaymis. Ikinci cumle 2."} if metin_farkli else {}
+    )
+    satirlar = _kaynak_surumu(("b" if yeni_ozet else "a") * 64, **degisim)
+    if ek == "yeni-capa":
+        satirlar.insert(3, satir(4))
+    if ek == "yenilenen-taslak":
+        satirlar[2] = satir(
+            3,
+            metin="Deneme paragrafi 3 yeni. Ikinci cumle 3.",
+            provenance={"file": "deneme.txt", "sha256": "b" * 64, "konum": {"satir": [3]}},
+        )
+    zincir_kur(s, satirlar)
+
+    assert calistir(s, lambda: conn) == beklenen
+
+    eklendi = conn.execute(
+        "SELECT count(*) FROM icerik.unit WHERE anchor = %s", (f"rn:{KITAP}:soz-1:p4",)
+    ).fetchone()
+    assert eklendi == (int(ek == "yeni-capa" and beklenen == 0),)
+    p3 = conn.execute(
+        "SELECT metin FROM icerik.unit WHERE anchor = %s", (f"rn:{KITAP}:soz-1:p3",)
+    ).fetchone()
+    assert p3 == ("Deneme paragrafi 3. Ikinci cumle 3.",)

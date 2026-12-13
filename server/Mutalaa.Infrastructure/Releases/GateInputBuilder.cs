@@ -14,7 +14,7 @@ namespace Mutalaa.Infrastructure.Releases;
 /// <item>Kaynak kaydi = source tablosunda satir VE <c>{sourcesDir}/{slug}.toml</c> dosyasi (dosya yoksa kayitsiz sayilir; icerigi okunmaz).
 /// Kapiya giren kaynaklar: butun source satirlari + icerigi olan paketlerin zorunlu kaynaklari (satiri yoksa kayitsiz, P-01).</item>
 /// <item>Paket: icerigi (birim, yapi satiri ya da sozluk verisi: kok, lemma, anlam, QAC kelime morfolojisi) yoksa HasContent = false ("icerik-yok"; kaynaklari kapiya sokulmaz). Zorunlu olmayan kaynak yalniz
-/// satiri varsa pakete bagli sayilir. Capa onekli paket (Risale kitap paketi, PackDefinition.AnchorPrefix) icin birim sayimi (onek, kaynak) ciftine bakar: 87 kitap
+/// satiri varsa pakete bagli sayilir. Capa onekli paket (Risale kitap paketi, PackDefinition.AnchorPrefix) icin birim sayimi (onek, kaynak) ciftine bakar: 93 kitap
 /// ayni kaynaktan (risale-rnk-metin) beslenir ve her kitap yalniz kendi birimlerine sahiptir. risale-dizin yapi satiri (sayfa eslemesi) tek basina icerik sayilmaz:
 /// metin yoksa dizin de yoktur.</item>
 /// <item>Birim: IsAiDraft = onaysiz birimin yz_modeli dolu review satiri var; HasSuccessors = successors en az bir ogeli dizi ('[]' ve JSON null bos sayilir).</item>

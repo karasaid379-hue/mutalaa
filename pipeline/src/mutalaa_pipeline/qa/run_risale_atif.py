@@ -19,7 +19,7 @@ from typing import Final
 
 from mutalaa_pipeline import cikis
 from mutalaa_pipeline.enrich import kuran_metni
-from mutalaa_pipeline.enrich.risale_atif import KAYNAK_ID, XREFS_ADI
+from mutalaa_pipeline.enrich.risale_atif import KAYNAK_ID, XREFS_ADI, birim_rafi
 from mutalaa_pipeline.export.ortak import GirdiHatasi
 from mutalaa_pipeline.ingest.risale_kaynaklari import KAYNAK_RNK
 from mutalaa_pipeline.komut_ortak import komutu_yurut
@@ -95,6 +95,7 @@ def _birimleri_topla(anchor: Calisma, istenen: set[str]) -> dict[str, AtifBirimi
             [m for m in marks if isinstance(m, dict)],
             dil if isinstance(dil, str) else "",
             ozet,
+            birim_rafi(satir.veri.get("provenance")),
         )
     return sonuc
 

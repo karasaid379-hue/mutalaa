@@ -55,7 +55,7 @@
         "ad": "Sözler",
         "cilt": 1
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "mektubat",
@@ -114,7 +114,7 @@
         "ad": "Mektubat",
         "cilt": 2
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "lemalar",
@@ -170,7 +170,7 @@
         "ad": "Lem'alar",
         "cilt": 3
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "sualar",
@@ -208,7 +208,7 @@
         "ad": "Şualar",
         "cilt": 4
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "tarihce-i-hayat",
@@ -242,7 +242,7 @@
         "ad": "Tarihçe-i Hayat",
         "cilt": 5
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "mesnevi-i-nuriye",
@@ -278,7 +278,7 @@
         "ad": "Mesnevi-i Nuriye",
         "cilt": 6
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "isaratul-icaz",
@@ -325,7 +325,7 @@
         "ad": "İşârâtü'l-İ'caz",
         "cilt": 7
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "sikke-i-tasdik-i-gaybi",
@@ -353,7 +353,7 @@
         "ad": "Sikke-i Tasdik-i Gaybî",
         "cilt": 8
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "barla-lahikasi",
@@ -393,7 +393,7 @@
         "ad": "Barla Lâhikası",
         "cilt": 9
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "kastamonu-lahikasi",
@@ -426,7 +426,7 @@
         "ad": "Kastamonu Lâhikası",
         "cilt": 10
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "emirdag-lahikasi-1",
@@ -461,7 +461,7 @@
         "ad": "Emirdağ Lâhikası 1",
         "cilt": 11
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "emirdag-lahikasi-2",
@@ -494,7 +494,7 @@
         "ad": "Emirdağ Lâhikası 2",
         "cilt": 12
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "asa-yi-musa",
@@ -540,7 +540,7 @@
         "ad": "Asâ-yı Musa",
         "cilt": 13
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "muhakemat",
@@ -566,7 +566,7 @@
         "ad": "Muhakemat",
         "cilt": 14
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "divan-i-harb-i-orfi",
@@ -587,7 +587,7 @@
         "ad": "Divan-ı Harb-i Örfî",
         "cilt": 15
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "genclik-rehberi",
@@ -608,7 +608,7 @@
         "ad": "Gençlik Rehberi",
         "cilt": 16
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "hanimlar-rehberi",
@@ -629,7 +629,7 @@
         "ad": "Hanımlar Rehberi",
         "cilt": 17
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "hutbe-i-samiye",
@@ -650,7 +650,7 @@
         "ad": "Hutbe-i Şamiye",
         "cilt": 18
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "isarat",
@@ -688,7 +688,7 @@
           ]
         }
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "konferans",
@@ -709,7 +709,7 @@
         "ad": "Konferans",
         "cilt": 20
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "munazarat",
@@ -730,7 +730,7 @@
         "ad": "Münâzarat",
         "cilt": 21
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "nur-cesmesi",
@@ -751,7 +751,7 @@
         "ad": "Nur Çeşmesi",
         "cilt": 22
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "nurun-ilk-kapisi",
@@ -772,7 +772,7 @@
         "ad": "Nur'un İlk Kapısı",
         "cilt": 23
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "sunuhat",
@@ -810,7 +810,7 @@
           ]
         }
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "tuluat",
@@ -848,7 +848,7 @@
           ]
         }
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "iman-ve-kufur-muvazeneleri",
@@ -864,7 +864,7 @@
         "ad": "İman ve Küfür Muvazeneleri",
         "cilt": 24
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "asar-i-bediiyye",
@@ -880,7 +880,7 @@
         "ad": "Asâr-ı Bedîiyye",
         "cilt": 25
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "ilk-eserler",
@@ -896,7 +896,7 @@
         "ad": "İlk Eserler",
         "cilt": 26
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "ayetul-kubra",
@@ -912,7 +912,7 @@
         "ad": "Âyetü'l-Kübra",
         "cilt": 27
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "bediuzzaman-cevap-veriyor",
@@ -928,7 +928,7 @@
         "ad": "Bediüzzaman Cevap Veriyor",
         "cilt": 28
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "elhuccetuzzehra",
@@ -944,7 +944,7 @@
         "ad": "Elhüccetüzzehra",
         "cilt": 29
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "ene-ve-zerre",
@@ -960,7 +960,7 @@
         "ad": "Ene ve Zerre",
         "cilt": 30
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "hakikat-nurlari",
@@ -976,7 +976,7 @@
         "ad": "Hakikat Nurları",
         "cilt": 31
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "hasir-risalesi",
@@ -992,7 +992,7 @@
         "ad": "Haşir Risalesi",
         "cilt": 32
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "hastalar-risalesi",
@@ -1008,7 +1008,7 @@
         "ad": "Hastalar Risalesi",
         "cilt": 33
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "hizmet-rehberi",
@@ -1024,7 +1024,7 @@
         "ad": "Hizmet Rehberi",
         "cilt": 34
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "ihlas-risaleleri",
@@ -1040,7 +1040,7 @@
         "ad": "İhlas Risaleleri",
         "cilt": 35
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "ihtiyarlar-risalesi",
@@ -1056,7 +1056,7 @@
         "ad": "İhtiyarlar Risalesi",
         "cilt": 36
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "ikinci-sua",
@@ -1072,7 +1072,7 @@
         "ad": "İkinci Şua",
         "cilt": 37
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "iman-hakikatleri",
@@ -1088,7 +1088,7 @@
         "ad": "İman Hakikatleri",
         "cilt": 38
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "kucuk-sozler",
@@ -1104,7 +1104,7 @@
         "ad": "Küçük Sözler",
         "cilt": 39
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "latif-nukteler",
@@ -1120,7 +1120,7 @@
         "ad": "Latif Nükteler",
         "cilt": 40
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "meyve-risalesi",
@@ -1136,7 +1136,7 @@
         "ad": "Meyve Risalesi",
         "cilt": 41
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "miftahul-iman",
@@ -1152,7 +1152,7 @@
         "ad": "Miftahu'l-İman",
         "cilt": 42
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "mirac-ve-sakk-i-kamer",
@@ -1168,7 +1168,7 @@
         "ad": "Mirac ve Şakk-ı Kamer",
         "cilt": 43
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "mirkatus-sunnet",
@@ -1184,7 +1184,7 @@
         "ad": "Mirkatü's-Sünnet",
         "cilt": 44
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "mucizat-i-ahmediye",
@@ -1200,7 +1200,7 @@
         "ad": "Mu'cizât-ı Ahmediye",
         "cilt": 45
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "mucizat-i-kuraniye",
@@ -1216,7 +1216,7 @@
         "ad": "Mu'cizat-ı Kur'âniye",
         "cilt": 46
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "munacat",
@@ -1232,7 +1232,7 @@
         "ad": "Münâcat",
         "cilt": 47
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "nur-aleminin-bir-anahtari",
@@ -1248,7 +1248,7 @@
         "ad": "Nur Aleminin bir Anahtarı",
         "cilt": 48
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "on-ucuncu-sua",
@@ -1264,7 +1264,7 @@
         "ad": "On Üçüncü Şua",
         "cilt": 49
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "otuzuncu-lema",
@@ -1280,7 +1280,7 @@
         "ad": "Otuzuncu Lem'a",
         "cilt": 50
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "otuz-uc-pencere",
@@ -1296,7 +1296,7 @@
         "ad": "Otuz Üç Pencere",
         "cilt": 51
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "rahmet-ve-sefkat-ilaclari",
@@ -1312,7 +1312,7 @@
         "ad": "Rahmet ve Şefkat İlaçları",
         "cilt": 52
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "ramazan-iktisat-sukur",
@@ -1328,7 +1328,7 @@
         "ad": "Ramazan İktisat Şükür",
         "cilt": 53
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "tabiat-risalesi",
@@ -1344,7 +1344,7 @@
         "ad": "Tabiat Risalesi",
         "cilt": 54
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "uhuvvet-risalesi",
@@ -1360,7 +1360,7 @@
         "ad": "Uhuvvet Risalesi",
         "cilt": 55
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "vesvese-ve-hikmetul-istiaze",
@@ -1376,7 +1376,7 @@
         "ad": "Vesvese ve Hikmetü'l-İstiâze",
         "cilt": 56
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "yirmi-dorduncu-mektup",
@@ -1392,7 +1392,7 @@
         "ad": "Yirmi Dördüncü Mektup",
         "cilt": 57
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "yirmi-ucuncu-soz",
@@ -1408,7 +1408,7 @@
         "ad": "Yirmi Üçüncü Söz",
         "cilt": 58
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "zuhretun-nur",
@@ -1424,7 +1424,7 @@
         "ad": "Zühretü'n-Nur",
         "cilt": 59
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "asa-yi-musa-osmanlica",
@@ -1440,7 +1440,7 @@
         "ad": "عصاىِ موسى",
         "cilt": 60
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "barla-lahikasi-osmanlica",
@@ -1456,7 +1456,7 @@
         "ad": "بارلا لاحقه‌سى",
         "cilt": 61
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "emirdag-lahikasi-1-osmanlica",
@@ -1472,7 +1472,7 @@
         "ad": "أميرطاغ لاحقه‌سى-١",
         "cilt": 62
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "emirdag-lahikasi-2-osmanlica",
@@ -1488,7 +1488,7 @@
         "ad": "أميرطاغ لاحقه‌سى-٢",
         "cilt": 63
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "isaratul-icaz-osmanlica",
@@ -1504,7 +1504,7 @@
         "ad": "إشاراتُ ‌الإعجاز",
         "cilt": 64
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "kastamonu-lahikasi-osmanlica",
@@ -1520,7 +1520,7 @@
         "ad": "قسطمونى لاحقه‌سى",
         "cilt": 65
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "lemalar-osmanlica",
@@ -1536,7 +1536,7 @@
         "ad": "لمعه‌لر",
         "cilt": 66
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "mektubat-osmanlica",
@@ -1552,7 +1552,7 @@
         "ad": "مكتوبات",
         "cilt": 67
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "mesnevi-i-nuriye-osmanlica",
@@ -1568,7 +1568,7 @@
         "ad": "مثنوئِ نوريه",
         "cilt": 68
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "sozler-osmanlica",
@@ -1584,7 +1584,7 @@
         "ad": "سوزلر",
         "cilt": 69
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "sualar-osmanlica",
@@ -1600,7 +1600,7 @@
         "ad": "شعاعلر",
         "cilt": 70
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "tarihce-i-hayat-osmanlica",
@@ -1616,7 +1616,7 @@
         "ad": "تاريخچۀِ حيات",
         "cilt": 71
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "asa-yi-musa-arapca",
@@ -1632,7 +1632,7 @@
         "ad": "عصا موسى",
         "cilt": 72
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "iman-ve-kufur-muvazeneleri-arapca",
@@ -1648,7 +1648,7 @@
         "ad": "الموازنات",
         "cilt": 73
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "isaratul-icaz-arapca",
@@ -1664,7 +1664,7 @@
         "ad": "إشارات الإعجاز",
         "cilt": 74
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "lemalar-arapca",
@@ -1680,7 +1680,7 @@
         "ad": "اللمعات",
         "cilt": 75
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "mektubat-arapca",
@@ -1696,7 +1696,7 @@
         "ad": "المكتوبات",
         "cilt": 76
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "melahik-arapca",
@@ -1712,7 +1712,7 @@
         "ad": "الملاحق",
         "cilt": 77
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "mesnevi-i-nuriye-arapca",
@@ -1728,7 +1728,7 @@
         "ad": "المثنوي العربي النوري",
         "cilt": 78
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "saykalul-islam-arapca",
@@ -1744,7 +1744,7 @@
         "ad": "صيقل الإسلام",
         "cilt": 79
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "sozler-arapca",
@@ -1760,7 +1760,7 @@
         "ad": "الكلمات",
         "cilt": 80
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "sualar-arapca",
@@ -1776,7 +1776,7 @@
         "ad": "الشعاعات",
         "cilt": 81
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "hasir-risalesi-arapca",
@@ -1792,7 +1792,7 @@
         "ad": "رسالة الحشر",
         "cilt": 82
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "hastalar-risalesi-arapca",
@@ -1808,7 +1808,7 @@
         "ad": "رسالة إلى كل مريض ومبتلى",
         "cilt": 83
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "kucuk-sozler-arapca",
@@ -1824,7 +1824,7 @@
         "ad": "كلمات صغيرة",
         "cilt": 84
       },
-      "dogrulandi": false
+      "dogrulandi": true
     },
     {
       "slug": "yirmi-ucuncu-soz-arapca",
@@ -1840,7 +1840,103 @@
         "ad": "الإيمان وتكامل الانسان",
         "cilt": 85
       },
-      "dogrulandi": false
+      "dogrulandi": true
+    },
+    {
+      "slug": "hizbul-hakaik",
+      "baslik": "Hizbü'l-Hakâik",
+      "dil": "ar",
+      "yon": "rtl",
+      "metin_kaynagi": "rnk",
+      "diyanet_karsiligi": "rnk",
+      "diyanet": null,
+      "rnk": {
+        "raf": "evr",
+        "uid": "hizbulhakaik",
+        "ad": "Hizbü'l-Hakâik",
+        "cilt": 86
+      },
+      "dogrulandi": true
+    },
+    {
+      "slug": "cevsenul-kebir",
+      "baslik": "Cevşenü'l-Kebîr",
+      "dil": "ar",
+      "yon": "rtl",
+      "metin_kaynagi": "rnk",
+      "diyanet_karsiligi": "rnk",
+      "diyanet": null,
+      "rnk": {
+        "raf": "evr",
+        "uid": "cevsen",
+        "ad": "Cevşenü'l-Kebîr",
+        "cilt": 87
+      },
+      "dogrulandi": true
+    },
+    {
+      "slug": "hizbul-kuran",
+      "baslik": "Hizbü'l-Kur'an",
+      "dil": "ar",
+      "yon": "rtl",
+      "metin_kaynagi": "rnk",
+      "diyanet_karsiligi": "rnk",
+      "diyanet": null,
+      "rnk": {
+        "raf": "evr",
+        "uid": "hizbkuran",
+        "ad": "Hizbü'l-Kur'an",
+        "cilt": 88
+      },
+      "dogrulandi": true
+    },
+    {
+      "slug": "tesbihat",
+      "baslik": "Tesbihat",
+      "dil": "ar",
+      "yon": "rtl",
+      "metin_kaynagi": "rnk",
+      "diyanet_karsiligi": "rnk",
+      "diyanet": null,
+      "rnk": {
+        "raf": "evr",
+        "uid": "tesbihat",
+        "ad": "Tesbihat",
+        "cilt": 89
+      },
+      "dogrulandi": true
+    },
+    {
+      "slug": "mealli-cevsen",
+      "baslik": "Mealli Cevşen",
+      "dil": "tr",
+      "yon": "ltr",
+      "metin_kaynagi": "rnk",
+      "diyanet_karsiligi": "rnk",
+      "diyanet": null,
+      "rnk": {
+        "raf": "evr",
+        "uid": "cevsenmeal",
+        "ad": "Mealli Cevşen",
+        "cilt": 90
+      },
+      "dogrulandi": true
+    },
+    {
+      "slug": "celcelutiye",
+      "baslik": "Celcelutiye",
+      "dil": "tr",
+      "yon": "ltr",
+      "metin_kaynagi": "rnk",
+      "diyanet_karsiligi": "rnk",
+      "diyanet": null,
+      "rnk": {
+        "raf": "evr",
+        "uid": "celcelutiye",
+        "ad": "Celcelutiye",
+        "cilt": 91
+      },
+      "dogrulandi": true
     }
   ]
 }

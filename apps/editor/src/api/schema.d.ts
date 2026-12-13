@@ -516,6 +516,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/lugat/sources/{source_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lügat kaynağının kaynaklı madde sayılarını ve onaylanacak maddelerin özetini (ETag) döndürür. */
+        get: operations["getLugatSource"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/lugat/sources/{source_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Kaynağın tanımlı kaynaklı aday maddelerini tek işlemde onaylar (yalnız admin; If-Match onaylanacak maddelerin özeti). */
+        post: operations["approveLugatSource"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -700,6 +734,29 @@ export interface components {
         LoginRequest: {
             email: string;
             parola: string;
+        };
+        LugatSourceApprovalResult: {
+            source_id: string;
+            /** Format: int64 */
+            review_id: number;
+            /** Format: int32 */
+            onaylanan_madde_sayisi: number;
+            /** Format: int32 */
+            kapatilan_review_sayisi: number;
+            ozet: string;
+        };
+        LugatSourceApproveBody: {
+            gerekce: null | string;
+        };
+        LugatSourceDto: {
+            source_id: string;
+            /** Format: int64 */
+            kaynak_madde_sayisi: number;
+            /** Format: int64 */
+            onaylanacak_madde_sayisi: number;
+            /** Format: int64 */
+            onayli_madde_sayisi: number;
+            ozet: string;
         };
         PatternAddResult: {
             /** Format: int64 */
@@ -3024,6 +3081,138 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RisaleBookApproveResult"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Precondition Failed */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Precondition Required */
+            428: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    getLugatSource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LugatSourceDto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    approveLugatSource: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Onaylanacak maddelerin özeti (GET /lugat/sources/{source_id} ETag değeri): "{64 küçük harf onaltılık}" (yalnız güçlü ve tek etiket). */
+                "If-Match": string;
+            };
+            path: {
+                source_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LugatSourceApproveBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LugatSourceApprovalResult"];
                 };
             };
             /** @description Bad Request */

@@ -42,7 +42,7 @@ public sealed record PackSourceBinding(string Slug, PackSourceRole Role, bool Re
 /// Katalogdaki bir paket (manifest satirinin kaynagi: Icerik paketleri 5). SchemaVersion her zaman <see cref="PackFormat.SchemaVersion"/>'dur.
 /// CarriesQuranStructure: paket quran_word, quran_marker ve page_map tablolarini doldurur (yalniz core).
 /// CarriesLexicon: paket word_morph, root, lemma (QAC Arapca ve Turkce, K-51 madde 9), lemma_gloss, tr_root_index ve tr_form tablolarini doldurur (yalniz kelime-kok).
-/// Book: Risale kitap paketi (risale-{kitap}, A20.4): yalniz unit tasir (arama tablosu, xref_idx ve page_map yoktur); birimleri kaynagin (87 kitap tek
+/// Book: Risale kitap paketi (risale-{kitap}, A20.4): yalniz unit tasir (arama tablosu, xref_idx ve page_map yoktur); birimleri kaynagin (93 kitap tek
 /// kaynaktan, risale-rnk-metin, gelir) capa oneki <see cref="AnchorPrefix"/> ile ayrilir; dil ve yon pack_meta'ya yazilir.
 /// IndexesBooks: risale-dizin: unit yerine unit_ref ile icerigi olmayan unit_fts ve unit_tri satirlari, Risale uclu xref_idx, page_map ve lugat (Glossary kaynaklari) tasir.
 /// </summary>

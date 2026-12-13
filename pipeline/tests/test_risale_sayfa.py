@@ -274,8 +274,8 @@ def test_cilt_tablosu_gercek_tablo_kalici_cilt_alanindan() -> None:
     tablo = kitaplar()
     cilt = S.cilt_tablosu(tablo)
     dosyalar = {(k.rnk.raf, k.rnk.uid) for k in tablo if k.rnk}
-    assert len(cilt) == len(dosyalar) == 85  # 87 kitap, bolunen sunuhat tek RNK dosyasi
-    assert sorted(cilt.values()) == list(range(1, 86))  # tekil, 1'den kesintisiz
+    assert len(cilt) == len(dosyalar) == 91  # 93 kitap, bolunen sunuhat tek RNK dosyasi
+    assert sorted(cilt.values()) == list(range(1, 92))  # tekil, 1'den kesintisiz
     assert max(cilt.values()) <= S.SMALLINT_USTU
     assert all(cilt[f"{k.rnk.raf}/{k.rnk.uid}"] == k.rnk.cilt for k in tablo if k.rnk)
     assert "tr_k/sunuhat" in cilt and next(iter(cilt)) == "tr/sozler"

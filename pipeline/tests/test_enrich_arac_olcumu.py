@@ -11,6 +11,7 @@ from typing import Any
 import pytest
 
 from mutalaa_pipeline.enrich import arac_olcumu as olcum
+from mutalaa_pipeline.qa.gold import setler
 from mutalaa_pipeline.staged import satir_baytlari
 
 DIZI = "ابت ثجح خدذ هوز"  # sentetik
@@ -307,3 +308,47 @@ def test_tanzil_gercek_dosya_sayilari() -> None:
     assert len(ayetler) == 6236
     assert (ayetler[0][0], ayetler[0][1]) == (1, 1)
     assert (ayetler[-1][0], ayetler[-1][1]) == (114, 6)
+
+
+def _surumlu_birimler(yol: Path, *surumler: str) -> Path:
+    birimler = _birimler()
+    for i, b in enumerate(birimler):
+        b["data_version"] = f"risale-rnk-metin@{surumler[i % len(surumler)]}"
+    yol.parent.mkdir(parents=True, exist_ok=True)
+    yol.write_bytes(b"".join(satir_baytlari(b) for b in birimler))
+    return yol
+
+
+def test_gorev_seti_a18_bicimiyle_etiketsiz_ve_idempotent(tmp_path: Path) -> None:
+    units = _surumlu_birimler(tmp_path / "staged" / "kosu" / "units.jsonl", "deneme-surum-1")
+    sayi, klasor = olcum.gorev_uret(units, tmp_path, n=30)
+    assert sayi == 30 and klasor.parent == tmp_path / "gold" / "risale-atif"
+    manifest = json.loads((klasor / setler.MANIFEST_ADI).read_bytes())
+    setler.manifest_dogrula(manifest)
+    assert manifest["etiket_durumu"] == "etiketlenmemis" and manifest["ornek_sayisi"] == 30
+    assert manifest["kaynak"][0]["surum"] == "deneme-surum-1"
+    # kayitli komut oldugu gibi calistirilabilir: butun zorunlu argumanlar, mutlak yol yok
+    komut = str(manifest["uretim_komutu"])
+    assert "--units ../data/staged/kosu/units.jsonl --veri ../data --n 30" in komut
+    assert str(tmp_path) not in komut
+    satirlar = [json.loads(s) for s in (klasor / setler.ORNEKLER_ADI).read_bytes().splitlines()]
+    for satir in satirlar:
+        setler.ornek_dogrula(satir)
+        assert satir["etiket"] is None and "text" not in satir
+        assert satir["kaynak"]["surum"] == "deneme-surum-1"
+    assert olcum.gorev_uret(units, tmp_path, n=30) == (30, klasor)
+    assert len(list(klasor.parent.iterdir())) == 1
+
+
+def test_gorev_seti_karisik_kaynak_surumunu_reddeder(tmp_path: Path) -> None:
+    units = _surumlu_birimler(tmp_path / "units.jsonl", "deneme-surum-1", "deneme-surum-2")
+    with pytest.raises(olcum.GirdiHatasi):
+        olcum.gorev_uret(units, tmp_path, n=30)
+    assert not (tmp_path / "gold").exists()
+
+
+def test_gorev_seti_veri_disindaki_birim_dosyasini_reddeder(tmp_path: Path) -> None:
+    units = _surumlu_birimler(tmp_path / "disarida" / "units.jsonl", "deneme-surum-1")
+    with pytest.raises(olcum.GirdiHatasi):
+        olcum.gorev_uret(units, tmp_path / "data", n=30)
+    assert not (tmp_path / "data").exists()

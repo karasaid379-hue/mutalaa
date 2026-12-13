@@ -24,9 +24,14 @@ BIRIM KURALLARI (K-52 madde 8 ve 11, K-26; hat Risale metnini DUZELTMEZ):
   `content_hash`, `role`, `attrs`, `rev`, `status`, `successors` ve durum SET listesinde yoktur.
 * Capa varsa ve `metin_durumu <> 'taslak'` (incelemede, onayli, red) satira HIC yazilmaz
   (`atlanan_onayli`; ozeti ya da metni staged'den farkli olani ayrica `atlanan_metin_degisti`).
-* Capa varsa, TASLAK ve metin ya da `content_hash` farkliysa bu yukleme hatasi DEGIL,
-  `metin_degisti` sayilir ve uyari yazilir: satir DEGISTIRILMEZ (Risale metni duzeltilmez;
-  kaynak guncellenirse yeniden capalama kurali Capa semasi §9'dadir, burada uygulanmaz).
+* Capa varsa, TASLAK, metin ya da `content_hash` farkli VE birimin kaynak dosyasi degismisse
+  (`provenance.sha256` staged'de farkli: kilitli yeni RNK dosyasi; K-52 madde 7, degisen kitap
+  guncel dosyayla girer) satir kaynaktan YENILENIR: `metin`, `content_hash`, `role`, `attrs` ve
+  turetilmis sutunlar staged'den gelir, `rev` bir artar (`kaynak_yenilenen`). Capa ayni kalir
+  (Capa semasi §9: metin degisir, capa degismez; capalar ilk `dev` yayinindan once donmaz).
+* Capa varsa, TASLAK ve metin ya da `content_hash` farkli ama kaynak dosya AYNIysa bu yukleme
+  hatasi DEGIL, `metin_degisti` sayilir ve uyari yazilir: satir DEGISTIRILMEZ (Risale metni
+  duzeltilmez; ayni dosyadan farkli metin ayristirici degisikligidir).
 * Baska bir `source_id` altindaki capa islemi geri aldirir (cikis 2); veritabaninda olup staged'de
   olmayan capa (capa durur kurali) islemi geri aldirir (cikis 1).
 * Turkce (`attrs.dil = 'tr'`) taslak birimde `tr_stem IS NULL` ise `tr_stem` veritabanindaki
@@ -34,8 +39,8 @@ BIRIM KURALLARI (K-52 madde 8 ve 11, K-26; hat Risale metnini DUZELTMEZ):
   kitapta `tr_*` hep NULL'dur; yalniz `ar_norm` dolar (K-52 madde 4).
 
 Iletiler ve rapor yalniz sayi, capa ve alan adi tasir; metin yazilmaz. Sayaclar: `staging`,
-`kitap`, `eklenen`, `ayni_kalan`, `guncellenen`, `metin_degisti`, `atlanan_onayli`,
-`atlanan_metin_degisti`, `tr_stem_dolan`.
+`kitap`, `eklenen`, `ayni_kalan`, `guncellenen`, `kaynak_yenilenen`, `metin_degisti`,
+`atlanan_onayli`, `atlanan_metin_degisti`, `tr_stem_dolan`.
 """
 
 import json
@@ -61,6 +66,7 @@ from mutalaa_pipeline.adimlar.risale import (
     rn_yolu,
 )
 from mutalaa_pipeline.anchor import content_hash
+from mutalaa_pipeline.anchor.risale import DIZIN_PAKETI, capa_paket_kimligi
 from mutalaa_pipeline.export import pg_lugat, pg_risale_atif
 from mutalaa_pipeline.export.ortak import GirdiHatasi
 from mutalaa_pipeline.export.pg import (
@@ -400,12 +406,63 @@ UPDATE_UNIT: Final = (
     " IS DISTINCT FROM (s.parent_path, s.ord, s.marks, s.sentences, s.ar_norm, s.tr_narrow,"
     " s.tr_wide, s.tr_stem, s.provenance, s.data_version)"
 )
+# Kaynak dosyasi degismis (`provenance.sha256` farkli) taslak birimde metin farki: satir kaynaktan
+# yenilenir (K-52 madde 7). Ayni dosyadan gelen metin farki burada YOK (`metin_degisti`).
+_KAYNAK_DEGISTI: Final = (
+    "u.metin_durumu = 'taslak'"
+    " AND (u.provenance ->> 'sha256') IS DISTINCT FROM (s.provenance ->> 'sha256')"
+    " AND (u.metin IS DISTINCT FROM s.metin OR u.content_hash <> s.content_hash)"
+)
+KAYNAK_YENILE: Final = (
+    "UPDATE icerik.unit AS u SET metin = s.metin, content_hash = s.content_hash, role = s.role,"
+    " attrs = s.attrs, parent_path = s.parent_path, ord = s.ord, marks = s.marks,"
+    " sentences = s.sentences, ar_norm = s.ar_norm, tr_narrow = s.tr_narrow,"
+    " tr_wide = s.tr_wide, tr_stem = s.tr_stem, provenance = s.provenance,"
+    " data_version = s.data_version, rev = u.rev + 1, run_id = %s::uuid, updated_at = now()"
+    " FROM pg_temp.staging_risale s"
+    " WHERE u.anchor = s.anchor AND u.source_id = s.source_id AND " + _KAYNAK_DEGISTI
+)
+KAYNAK_YENILE_CAPALAR: Final = (
+    "SELECT u.anchor FROM icerik.unit u JOIN pg_temp.staging_risale s ON s.anchor = u.anchor"
+    " WHERE " + _KAYNAK_DEGISTI + " ORDER BY u.anchor"
+)
+# Yenileme yalniz yayin oncesi ve baglantisiz birimde (K-26: yayimlanan capa baska metne kaymaz).
+YENILEME_YAYINDA: Final = (
+    "SELECT DISTINCT p ->> 'pack_id' FROM icerik.release r,"
+    " jsonb_array_elements(r.manifest -> 'packs') p"
+    # `geri_cekildi` yayin da cihazlara ulasmistir (geri alma onceki guncel yayini boyle isaretler).
+    " WHERE r.durum IN ('yayinlandi', 'geri_cekildi') AND p ->> 'pack_id' = ANY(%s) ORDER BY 1"
+)
+YENILEME_BAGLI: Final = (
+    "SELECT (SELECT count(*) FROM icerik.xref x WHERE x.status IN ('onayli', 'red')"
+    " AND (x.src_anchor = ANY(%s) OR x.dst_anchor = ANY(%s)))"
+    " + (SELECT count(*) FROM icerik.review v WHERE v.hedef_tablo = 'unit'"
+    " AND v.hedef_anahtar = ANY(%s))"
+)
+# Yenilenmeyecek birimde metin farki varken AYNI KITABA metin yazilacaksa (yeni capa ya da
+# kaynaktan yenilenecek taslak) kitap eski ve yeni paragraflarin karisimi olur: capalar kayar,
+# paragraf yinelenir ya da kaybolur (K-26). Kitaba hicbir sey yazilmiyorsa fark yalniz uyaridir.
+CAPA_KAYMASI: Final = (
+    "WITH yazilan_kitap AS (SELECT DISTINCT split_part(y.anchor, ':', 2) AS kitap"
+    " FROM pg_temp.staging_risale y LEFT JOIN icerik.unit z ON z.anchor = y.anchor"
+    " WHERE z.anchor IS NULL OR (z.metin_durumu = 'taslak'"
+    " AND (z.provenance ->> 'sha256') IS DISTINCT FROM (y.provenance ->> 'sha256')"
+    " AND (z.metin IS DISTINCT FROM y.metin OR z.content_hash <> y.content_hash)))"
+    " SELECT u.anchor FROM icerik.unit u JOIN pg_temp.staging_risale s ON s.anchor = u.anchor"
+    " WHERE u.source_id = s.source_id"
+    " AND (u.metin IS DISTINCT FROM s.metin OR u.content_hash <> s.content_hash)"
+    " AND NOT (u.metin_durumu = 'taslak'"
+    " AND (u.provenance ->> 'sha256') IS DISTINCT FROM (s.provenance ->> 'sha256'))"
+    " AND split_part(u.anchor, ':', 2) IN (SELECT kitap FROM yazilan_kitap)"
+    " ORDER BY u.anchor"
+)
 # Var olan satirlarin durumu (INSERT'ten ONCE): taslak + metin farki, taslak olmayan, taslak
 # olmayan + metin farki. Ucu de ayri kumelerdir (ilk ikisi kesisimsiz); `metin` karsilastirmasi
 # yalniz capasi var olan satirlara uygulanir.
 SAYAC: Final = (
     "SELECT count(*) FILTER (WHERE u.metin_durumu = 'taslak' AND (u.content_hash <> s.content_hash"
-    " OR u.metin IS DISTINCT FROM s.metin)),"
+    " OR u.metin IS DISTINCT FROM s.metin)"
+    " AND (u.provenance ->> 'sha256') IS NOT DISTINCT FROM (s.provenance ->> 'sha256')),"
     " count(*) FILTER (WHERE u.metin_durumu <> 'taslak'),"
     " count(*) FILTER (WHERE u.metin_durumu <> 'taslak' AND (u.content_hash <> s.content_hash"
     " OR u.metin IS DISTINCT FROM s.metin))"
@@ -414,7 +471,9 @@ SAYAC: Final = (
 METIN_DEGISTI_CAPALAR: Final = (
     "SELECT u.anchor FROM icerik.unit u JOIN pg_temp.staging_risale s ON s.anchor = u.anchor"
     " WHERE u.metin_durumu = 'taslak' AND (u.content_hash <> s.content_hash"
-    " OR u.metin IS DISTINCT FROM s.metin) ORDER BY u.anchor"
+    " OR u.metin IS DISTINCT FROM s.metin)"
+    " AND (u.provenance ->> 'sha256') IS NOT DISTINCT FROM (s.provenance ->> 'sha256')"
+    " ORDER BY u.anchor"
 )
 TR_STEM_NULL: Final = (
     "SELECT anchor, metin FROM icerik.unit WHERE source_id = %s AND metin_durumu = 'taslak'"
@@ -501,6 +560,34 @@ def _denetimler(conn: psycopg.Connection, source_id: str) -> None:
         raise QaKaldi(f"content_hash metnin SHA-256'si degil ({len(bozuk)}): {_capalar(bozuk)}")
 
 
+def _yenileme_denetle(conn: psycopg.Connection, capalar: Sequence[str]) -> None:
+    """Kaynaktan yenilenecek birim yayimlanmis pakette ya da onayli baglantida olamaz."""
+    paketler = sorted({capa_paket_kimligi(c) for c in capalar} | {DIZIN_PAKETI})
+    yayinda = _capa_listesi(conn, YENILEME_YAYINDA, (paketler,))
+    if yayinda:
+        raise QaKaldi(
+            f"kaynak degisti ama kitap yayimlanmis pakette ({_capalar(yayinda)}): capalar"
+            " baska metne kayabilir, birimler yenilenmez (K-26); karar gerekir"
+        )
+    bagli = conn.execute(YENILEME_BAGLI, (list(capalar),) * 3).fetchone()
+    if bagli is not None and int(bagli[0]) > 0:
+        raise QaKaldi(
+            f"yenilenecek birimlerde onayli ya da reddedilmis baglanti veya birim incelemesi var"
+            f" ({int(bagli[0])}): birimler yenilenmez; karar gerekir"
+        )
+
+
+def _kayma_denetle(conn: psycopg.Connection) -> None:
+    """Yenilenmeyen birimlerde capa kaymasi belirtisi varsa hicbir satir yazilmadan durur."""
+    kayan = _capa_listesi(conn, CAPA_KAYMASI)
+    if kayan:
+        raise QaKaldi(
+            f"yenilenmeyen birimde metin farki varken ayni kitaba yeni capa ya da yenilenen"
+            f" taslak yaziliyor ({len(kayan)}: {_capalar(kayan)}): capalar kayabilir, hicbir"
+            " satir yazilmaz (K-26); karar gerekir"
+        )
+
+
 def _tr_stem_doldur(conn: psycopg.Connection, source_id: str) -> int:
     """`tr_stem IS NULL` Turkce taslak birimde `tr_stem`i veritabanindaki metinden hesaplar."""
     bos = conn.execute(TR_STEM_NULL, (source_id,)).fetchall()
@@ -538,6 +625,14 @@ def yukle(conn: psycopg.Connection, ctx: RunContext, h: Hazirlik) -> dict[str, i
     _denetimler(conn, h.source_id)
     metin_degisti, atlanan, atlanan_degisti = _say3(conn, SAYAC)
     degisen = _capa_listesi(conn, METIN_DEGISTI_CAPALAR) if metin_degisti else []
+    if metin_degisti or atlanan_degisti:
+        _kayma_denetle(conn)
+    yenilenen_capalar = _capa_listesi(conn, KAYNAK_YENILE_CAPALAR)
+    if yenilenen_capalar:
+        _yenileme_denetle(conn, yenilenen_capalar)
+    yenilenen = conn.execute(KAYNAK_YENILE, (ctx.run_id,)).rowcount if yenilenen_capalar else 0
+    if yenilenen != len(yenilenen_capalar):
+        raise GirdiHatasi("kaynak yenileme sayisi capa listesiyle tutmuyor")
     eklenen = conn.execute(INSERT_UNIT, (ctx.run_id,)).rowcount
     guncellenen = conn.execute(UPDATE_UNIT, (ctx.run_id,)).rowcount
     tr_stem_dolan = _tr_stem_doldur(conn, h.source_id)
@@ -546,14 +641,20 @@ def yukle(conn: psycopg.Connection, ctx: RunContext, h: Hazirlik) -> dict[str, i
             f"{metin_degisti} taslak birimde metin ya da content_hash staged'den farkli:"
             f" degistirilmedi (Risale metni duzeltilmez): {_capalar(degisen)}"
         )
+    if yenilenen:
+        ctx.uyar(
+            f"{yenilenen} taslak birim degisen kaynak dosyasindan yenilendi (K-52 madde 7):"
+            f" {_capalar(yenilenen_capalar)}"
+        )
     if atlanan_degisti:
         ctx.uyar(f"{atlanan_degisti} taslak olmayan birimde metin staged'den farkli: dokunulmadi")
     return {
         "staging": yazilan,
         "kitap": girdi.kitap_sayisi,
         "eklenen": eklenen,
-        "ayni_kalan": yazilan - eklenen - guncellenen - metin_degisti - atlanan,
+        "ayni_kalan": yazilan - eklenen - guncellenen - yenilenen - metin_degisti - atlanan,
         "guncellenen": guncellenen,
+        "kaynak_yenilenen": yenilenen,
         "metin_degisti": metin_degisti,
         "atlanan_onayli": atlanan,
         "atlanan_metin_degisti": atlanan_degisti,

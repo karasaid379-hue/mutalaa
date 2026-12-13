@@ -50,8 +50,8 @@ public partial class RisalePackTests
         using JsonDocument document = JsonDocument.Parse(File.ReadAllBytes(RepoFiles.PathOf("shared/data/risale-kitaplar.json")));
         JsonElement[] rows = [.. document.RootElement.GetProperty("kitaplar").EnumerateArray()];
 
-        Assert.Equal(87, rows.Length);
-        Assert.Equal(87, RisaleBookTable.Default.Count);
+        Assert.Equal(93, rows.Length);
+        Assert.Equal(93, RisaleBookTable.Default.Count);
         Assert.Equal(rows.Select(r => r.GetProperty("slug").GetString()!), RisaleBookTable.Default.Select(b => b.Slug));
 
         foreach (JsonElement row in rows)
@@ -70,17 +70,17 @@ public partial class RisalePackTests
             Assert.False(pack.IndexesBooks);
         }
 
-        // 87 kitap + risale-dizin + risale-test-ornek.
-        Assert.Equal(89, Catalog.All.Count(p => p.PackId.StartsWith("risale-", StringComparison.Ordinal)));
-        Assert.Equal(87, Catalog.All.Count(p => p.Book is not null && p.Book.Volume is not null));
+        // 93 kitap (87 Risale + 6 evrad; K-52 madde 16) + risale-dizin + risale-test-ornek.
+        Assert.Equal(95, Catalog.All.Count(p => p.PackId.StartsWith("risale-", StringComparison.Ordinal)));
+        Assert.Equal(93, Catalog.All.Count(p => p.Book is not null && p.Book.Volume is not null));
     }
 
     [Fact]
-    public void Book_languages_and_directions_follow_k_51_osmanlica_and_arabic_are_rtl()
+    public void Book_languages_and_directions_follow_k_52_osmanlica_and_arabic_are_rtl()
     {
-        Assert.Equal(61, RisaleBookTable.Default.Count(b => b.Language == "tr"));
+        Assert.Equal(63, RisaleBookTable.Default.Count(b => b.Language == "tr"));
         Assert.Equal(12, RisaleBookTable.Default.Count(b => b.Language == "ota"));
-        Assert.Equal(14, RisaleBookTable.Default.Count(b => b.Language == "ar"));
+        Assert.Equal(18, RisaleBookTable.Default.Count(b => b.Language == "ar"));
         Assert.All(RisaleBookTable.Default, b => Assert.Equal(b.Language == "tr" ? "ltr" : "rtl", b.Direction));
         Assert.Equal(("tr", "ltr"), (Book(BookSozler).Language, Book(BookSozler).Direction));
         Assert.Equal(("ota", "rtl"), (Book(BookOsmanlica).Language, Book(BookOsmanlica).Direction));

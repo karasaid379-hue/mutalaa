@@ -8,8 +8,9 @@ RNK Neşriyat kitap dosyasi (`{raf}/{uid}.txt`) satir satir ayristirilir:
   ortali paragraf (ayirac olmayan virgul zinciri) tek bosluk girintili de ayni sekilde sayilir.
 * `<`, `&`, `€`, `∑` ile baslayip `>` ile biten satirlar baslik birimidir; girintili satirlar
   (3 sutun: 3 bosluk, 2 bosluk + `\\`, 2 bosluk + `∫`) paragraf basidir; 1 bosluklu ve girintisiz
-  satirlar ayni paragrafa eklenir (ar ve ar_k raflarinda girinti yoktur: her girintisiz satir
-  paragraf, `#n` sonrasi devam yalniz onceki satir cumle sonu degilse).
+  satirlar ayni paragrafa eklenir (ar, ar_k ve evr raflarinda girinti yoktur: her girintisiz
+  satir paragraf, `#n` sonrasi devam yalniz onceki satir cumle sonu degilse; evr rafinda
+  `~...@` blogunu kapatan satirdan sonra devam yoktur, K-52 madde 16).
 * `{...}` dipnot ayri `hasiye` birimi olur (cok satirli dipnotun ic paragraflari ayri birim); ana
   paragrafta `t: "hasiye"` isareti ek noktasini verir.
 * Isaret karakterleri (`~ @ | \\ < > { } € ∑ ∫ ﹛ ﹜ § ÷ ` % ½ & ,`) birim metninden cikarilir ve
@@ -31,9 +32,10 @@ from collections import Counter
 from dataclasses import dataclass, field
 from typing import Final
 
+from mutalaa_pipeline.anchor.risale import EVR_RAFI
 from mutalaa_pipeline.export.ortak import GirdiHatasi
 
-AYRISTIRICI_SURUMU: Final = "2"
+AYRISTIRICI_SURUMU: Final = "3"
 
 BOM: Final = "\ufeff"
 
@@ -75,7 +77,8 @@ YARIM: Final = "\u00bd"
 
 SAYFA_DESENI: Final = re.compile("#[0-9]+")
 AYIRAC_DESENI: Final = re.compile(r",[* ]*>")
-AR_RAFLARI: Final = frozenset({"ar", "ar_k"})
+# Arapca raf paragraf kurali (K-52 madde 16): evrad rafi `evr` de bu kurala girer.
+AR_RAFLARI: Final = frozenset({"ar", "ar_k", EVR_RAFI})
 
 # Cumle sonu (ar raflarinda sayfa sonrasi devam kurali): son isaret ve kapanis karakterleri.
 _CUMLE_SONLARI: Final = ".?!\u2026\u061f\u06dd"
@@ -98,6 +101,10 @@ S12_KUMESI: Final = frozenset(
         0xEEE3,
         0xEEE4,
         0xEEE5,
+        # Mealli Cevsen'de (evr/cevsenmeal) 5'er kez: soldan saga gomme ve bicim sonu (bidi).
+        # Bayt bayt kalir (K-52 madde 5).
+        0x202A,
+        0x202C,
     }
 )
 _DENETLENEN_KATEGORILER: Final = frozenset({"Cc", "Cf", "Zs", "Zl", "Zp", "Co", "Cs", "Cn"})
@@ -209,6 +216,19 @@ def cumle_sonu_mu(metin: str) -> bool:
     return kesik != "" and kesik[-1] in _CUMLE_SONLARI
 
 
+def _blokla_biter(b: Birim) -> bool:
+    """Birim metni bir `~...@` blogunun kapanisiyla mi bitiyor (sondaki bosluk sayilmaz).
+
+    Ham satirin sonuna degil birime bakilir: kapanistan sonra satir ici dipnot gelebilir ya da
+    blok cok satirli bir dipnotun kapanis satirinda kapanabilir.
+    """
+    son = max(
+        (int(str(i["e"])) for i in b.isaretler if i.get("t") == "ar" and i.get("tur") == "blok"),
+        default=None,
+    )
+    return son is not None and b.metin[son:].strip() == ""
+
+
 # ---------------------------------------------------------------------------
 # Ayristirici
 
@@ -225,6 +245,11 @@ class _Hasiye:
 class _Ayristirici:
     def __init__(self, raf: str) -> None:
         self.ar_raf = raf in AR_RAFLARI
+        # Evrad rafi: sayfa sinirinda iki ayri `~...@` blogu birlesmez (Cevsen ukdesi ve
+        # Hizbu'l-Kur'an ayeti). Paragrafin metni bir blogun kapanisiyla bitiyorsa sonraki
+        # sayfanin satiri devam degildir; acik blok yokken gelen `~` satiri da yeni blok, yani
+        # yeni paragraftir. Dipnot metne girmedigi icin bu durumu degistirmez.
+        self.blok_sonu_paragraf = raf == EVR_RAFI
         self.birimler: list[Birim] = []
         self.sayfalar: list[SayfaKaydi] = []
         self.yapi: list[tuple[int, str]] = []
@@ -580,7 +605,7 @@ class _Ayristirici:
             self.tara(no, satir, girinti, girinti)
             return
         # devam adayi (girinti 0 ya da 1)
-        if self.ar_raf and girinti == 0 and not self._ar_devam():
+        if self.ar_raf and girinti == 0 and not self._ar_devam(ilk):
             self.tur["paragraf_basi_ar"] += 1
             b = self.yeni_paragraf(no)
             self.cur = b
@@ -594,10 +619,18 @@ class _Ayristirici:
             self.birlestir(self.acik, no, satir[0])
         self.tara(no, satir, 0, girinti)
 
-    def _ar_devam(self) -> bool:
-        """ar raflarinda girintisiz satir devam mi: sayfa sonrasi ve onceki cumle bitmemis."""
+    def _ar_devam(self, ilk: str) -> bool:
+        """ar raflarinda girintisiz satir devam mi: sayfa sonrasi ve onceki cumle bitmemis.
+
+        Evrad rafinda ayrica: paragraf metni bir blogun kapanisiyla bitiyorsa ya da satir (ilk
+        karakteri `ilk`) yeni bir `~` blogu acarken acik blok yoksa devam degildir.
+        """
         if self.acik is None or not self.bekleyen:
             return False
+        if self.blok_sonu_paragraf:
+            acik_blok = any(a["c"] == AR_ACILIS for a in self.acik.yigin)
+            if _blokla_biter(self.acik) or (ilk == AR_ACILIS and not acik_blok):
+                return False
         return not cumle_sonu_mu(self.acik.metin)
 
     def _hasiye_satiri(self, no: int, satir: str) -> None:

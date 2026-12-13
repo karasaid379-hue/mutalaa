@@ -73,8 +73,10 @@ def veri_surumu(kaynak_surumu: str, units_sha256: str) -> str:
     return f"{KAYNAK}@{kaynak_surumu}/{units_sha256[:12]}"
 
 
-def _birimler(units: Path) -> Iterator[tuple[str, str, list[dict[str, object]], str, str]]:
-    """`(capa, metin, marks, dil, content_hash)`; metni olmayan birim atlanir."""
+def _birimler(
+    units: Path,
+) -> Iterator[tuple[str, str, list[dict[str, object]], str, str, str]]:
+    """`(capa, metin, marks, dil, content_hash, raf)`; metni olmayan birim atlanir."""
     for satir in satirlari_akit(units, f"anchor {KAYNAK_RNK} units.jsonl"):
         metin = satir.veri.get("text")
         if not isinstance(metin, str) or metin == "":
@@ -86,12 +88,21 @@ def _birimler(units: Path) -> Iterator[tuple[str, str, list[dict[str, object]], 
             raise GirdiHatasi(f"{satir.etiket}: satir {satir.no}: marks, attrs ya da ozet yok")
         dil = attrs.get("dil")
         yield (
-            satir.metin("anchor"),
-            metin,
-            [m for m in marks if isinstance(m, dict)],
-            dil if isinstance(dil, str) else "",
-            ozet,
+            *_birim_alanlari(satir.metin("anchor"), metin, marks, dil, ozet),
+            risale_atif.birim_rafi(satir.veri.get("provenance")),
         )
+
+
+def _birim_alanlari(
+    capa: str, metin: str, marks: list[object], dil: object, ozet: str
+) -> tuple[str, str, list[dict[str, object]], str, str]:
+    return (
+        capa,
+        metin,
+        [m for m in marks if isinstance(m, dict)],
+        dil if isinstance(dil, str) else "",
+        ozet,
+    )
 
 
 def tespitleri_uret(
@@ -109,7 +120,7 @@ def tespitleri_uret(
     tespitler: list[Tespit] = []
     dil_haritasi: dict[str, str] = {}
     sayac: Counter[str] = Counter()
-    for capa, metin, marks, dil, ozet in _birimler(units):
+    for capa, metin, marks, dil, ozet, raf in _birimler(units):
         sayac["birim"] += 1
         sayac["ar_isareti"] += sum(1 for m in marks if m.get("t") == "ar")
         bulunan = risale_atif.birimden_tespitler(
@@ -120,6 +131,7 @@ def tespitleri_uret(
             ayet_kelime=ayet_kelime,
             src_hash=ozet[:SRC_HASH_UZUNLUGU],
             dil=dil,
+            raf=raf,
         )
         if bulunan:
             dil_haritasi[capa] = dil
