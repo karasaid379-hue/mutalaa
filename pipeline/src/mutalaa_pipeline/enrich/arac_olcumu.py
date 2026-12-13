@@ -11,6 +11,10 @@ olcum kaydini okumak icin kalir:
         -m mutalaa_pipeline.enrich.arac_olcumu kos --arac quran-toolkit ...
     uv run --directory pipeline python -I -X utf8 -m mutalaa_pipeline.enrich.arac_olcumu rapor ...
 
+`gorev` alt komutu Risale atif altin setinin gorev dosyalarini A18 manifest bicimiyle
+`data/gold/risale-atif/<surum>/` altina yazar (metin yok, etiket bos; K-51 madde 10). A18'in
+`atif` seti sentetik kapi setidir, bu gorevler o ada yazilmaz.
+
 Etiket yoktur (Iktibas tespiti §10, Risale altin seti: etiketleme insan adimi İ-13): sonuc
 kesinlik ve duyarlilik DEGILDIR; raporda "etiketlenmemis" diye yazilir. Olculenler: araclar arasi
 uyum, hiz, bellek, hata, aday sayisi ve skor dagilimi, `ar` isaretleriyle hizalanma, `alinti`
@@ -42,6 +46,7 @@ from mutalaa_pipeline.enrich.risale_atif import DiziEslesmesi, DiziTespitcisi
 from mutalaa_pipeline.export.ortak import GirdiHatasi
 from mutalaa_pipeline.ingest.tanzil_bicim import ayristir
 from mutalaa_pipeline.normalize.arabic import normalize_ar
+from mutalaa_pipeline.qa.gold import setler
 from mutalaa_pipeline.staged import satir_baytlari, satirlari_akit
 
 TOHUM: Final = 20261113
@@ -50,6 +55,12 @@ KONTROL_ADEDI: Final = 120
 ARACLAR: Final = ("ijaza", "quran-detector", "quran-toolkit")
 RAPOR_ADI: Final = "a20-atif-araclari.json"
 ORNEK_YOLU: Final = "gold/risale-atif/ornek.jsonl"
+GOREV_SETI: Final = "risale-atif"
+GOREV_KAYNAGI: Final = "risale-rnk-metin"
+GOREV_YONTEMI: Final = "etiketlenmemis (K-51 madde 10; insan etiketi istege bagli, I-13)"
+GOREV_KOMUTU: Final = (
+    "uv run --directory pipeline python -I -X utf8 -m mutalaa_pipeline.enrich.arac_olcumu gorev"
+)
 HAM_KLASORU: Final = "staged/a20-atif-olcum"
 RAPOR_SURUMU: Final = 1
 KISA_KELIME_ESIGI: Final = 4  # Iktibas tespiti §7/§10: 4 kelimeden kisa = kisa
@@ -223,6 +234,61 @@ def ornek_uret(units: Path, cikti: Path, n: int = ORNEKLEM_BOYUTU, tohum: int = 
     if not (cikti.is_file() and cikti.read_bytes() == baytlar):
         cikti.write_bytes(baytlar)
     return len(secilen)
+
+
+def gorev_satiri(aday: Aday, kaynak_surumu: str) -> dict[str, object]:
+    """Etiketlenecek tek paragraf: capa, ozet ve tabaka; `etiket` bos, metin yok."""
+    return {
+        "id": aday.anchor,
+        "sinif": "silver",
+        "kaynak": {"source_id": GOREV_KAYNAGI, "surum": kaynak_surumu, "madde": aday.anchor},
+        "dogrulama_yontemi": GOREV_YONTEMI,
+        "uretim_komutu": GOREV_KOMUTU,
+        "content_hash": aday.content_hash,
+        "kitap": aday.kitap,
+        "dil": aday.dil,
+        "tabaka": aday.tabaka,
+        "etiket": None,
+    }
+
+
+def gorev_uret(
+    units: Path,
+    veri_kok: Path,
+    kaynak_surumu: str,
+    n: int = ORNEKLEM_BOYUTU,
+    tohum: int = TOHUM,
+) -> tuple[int, Path]:
+    """Gorev setini yazar; ayni icerik var olan surumu dondurur. `(ornek sayisi, klasor)`."""
+    adaylar = [a for v in birimleri_oku(units) if (a := aday_olustur(v)) is not None]
+    ornekler = [gorev_satiri(a, kaynak_surumu) for a in orneklem_sec(adaylar, n, tohum)]
+    if not ornekler:
+        raise GirdiHatasi("gorev seti bos: units.jsonl icinde aday paragraf yok")
+    taslak: dict[str, object] = {
+        "sinif": "silver",
+        "olcum_turu": "dogruluk",
+        "kaynak": [
+            {"source_id": GOREV_KAYNAGI, "surum": kaynak_surumu, "madde": "units", "rol": "arac"}
+        ],
+        "dogrulama_yontemi": GOREV_YONTEMI,
+        "uretim_komutu": GOREV_KOMUTU,
+        "tohum": tohum,
+        "etiket_durumu": "etiketlenmemis",
+    }
+    manifest, baytlar = setler.set_hazirla(GOREV_SETI, taslak, ornekler)
+    kok = veri_kok / setler.GOLD_KLASORU / GOREV_SETI
+    ozet8 = str(manifest["surum"])[-8:]
+    for var in sorted(kok.glob(f"*-{ozet8}")):
+        dosya = var / setler.ORNEKLER_ADI
+        if dosya.is_file() and dosya.read_bytes() == baytlar:
+            return len(ornekler), var
+    klasor = kok / str(manifest["surum"])
+    klasor.mkdir(parents=True, exist_ok=False)
+    (klasor / setler.ORNEKLER_ADI).write_bytes(baytlar)
+    (klasor / setler.MANIFEST_ADI).write_bytes(
+        (json.dumps(manifest, ensure_ascii=True, sort_keys=True, indent=2) + "\n").encode("ascii")
+    )
+    return len(ornekler), klasor
 
 
 def ornegi_oku(yol: Path) -> list[dict[str, Any]]:
@@ -853,6 +919,12 @@ def _argumanlar(argv: Sequence[str] | None) -> argparse.Namespace:
     o.add_argument("--cikti", type=Path, required=True)
     o.add_argument("--n", type=int, default=ORNEKLEM_BOYUTU)
     o.add_argument("--tohum", type=int, default=TOHUM)
+    g = alt.add_parser("gorev", help="atif altin seti gorev dosyalarini yazar (etiketsiz)")
+    g.add_argument("--units", type=Path, required=True)
+    g.add_argument("--veri", type=Path, required=True, help="data/ klasoru")
+    g.add_argument("--kaynak-surumu", required=True)
+    g.add_argument("--n", type=int, default=ORNEKLEM_BOYUTU)
+    g.add_argument("--tohum", type=int, default=TOHUM)
     k = alt.add_parser("kos", help="tek araci kosar (uv run --with <paket>==<surum> ile)")
     k.add_argument("--arac", choices=ARACLAR, required=True)
     k.add_argument("--units", type=Path, required=True)
@@ -876,6 +948,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         if a.komut == "ornek":
             sayi = ornek_uret(a.units, a.cikti, a.n, a.tohum)
             print(f"ornek: {sayi} paragraf -> {a.cikti.name}")
+        elif a.komut == "gorev":
+            sayi, klasor = gorev_uret(a.units, a.veri, a.kaynak_surumu, a.n, a.tohum)
+            print(f"gorev: {sayi} paragraf -> {GOREV_SETI}/{klasor.name}")
         elif a.komut == "kos":
             ham = kos(
                 a.arac, a.units, a.ornek, a.tanzil_uthmani, a.tanzil_simple, a.calisma, a.cikti

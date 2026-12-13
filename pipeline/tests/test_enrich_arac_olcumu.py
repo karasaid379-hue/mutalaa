@@ -11,6 +11,7 @@ from typing import Any
 import pytest
 
 from mutalaa_pipeline.enrich import arac_olcumu as olcum
+from mutalaa_pipeline.qa.gold import setler
 from mutalaa_pipeline.staged import satir_baytlari
 
 DIZI = "ابت ثجح خدذ هوز"  # sentetik
@@ -307,3 +308,19 @@ def test_tanzil_gercek_dosya_sayilari() -> None:
     assert len(ayetler) == 6236
     assert (ayetler[0][0], ayetler[0][1]) == (1, 1)
     assert (ayetler[-1][0], ayetler[-1][1]) == (114, 6)
+
+
+def test_gorev_seti_a18_bicimiyle_etiketsiz_ve_idempotent(tmp_path: Path) -> None:
+    units = tmp_path / "units.jsonl"
+    units.write_bytes(b"".join(satir_baytlari(b) for b in _birimler()))
+    sayi, klasor = olcum.gorev_uret(units, tmp_path, "2026-01-01", n=30)
+    assert sayi == 30 and klasor.parent == tmp_path / "gold" / "risale-atif"
+    manifest = json.loads((klasor / setler.MANIFEST_ADI).read_bytes())
+    setler.manifest_dogrula(manifest)
+    assert manifest["etiket_durumu"] == "etiketlenmemis" and manifest["ornek_sayisi"] == 30
+    satirlar = [json.loads(s) for s in (klasor / setler.ORNEKLER_ADI).read_bytes().splitlines()]
+    for satir in satirlar:
+        setler.ornek_dogrula(satir)
+        assert satir["etiket"] is None and "text" not in satir
+    assert olcum.gorev_uret(units, tmp_path, "2026-01-01", n=30) == (30, klasor)
+    assert len(list(klasor.parent.iterdir())) == 1
