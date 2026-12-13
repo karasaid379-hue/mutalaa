@@ -129,6 +129,27 @@ public sealed class PackCatalog
     /// <summary>Fikstur kitabinin page_map duzen adi: fikstur cildi (1) Sozler cildiyle (1) cakisir, ayri duzen adi (layout, volume, page) anahtarini ayirir.</summary>
     public const string RisaleFixturePageLayout = "rnk-baski-test";
 
+    /// <summary>Kutub-i Sitte Arapca metninin kaynagi (metin_degismez; K-53 madde 1).</summary>
+    public const string HadithArabicSlug = "hadis-ahmedbaset";
+
+    /// <summary>
+    /// Kutub-i Sitte numara kaynagi (K-53 madde 5): birim vermez, pakette atif rolundedir. Capa numaralari bu kaynaktan geldigi icin zorunludur
+    /// (core'daki tanzil-simple-clean gibi: satiri yoksa P-01).
+    /// </summary>
+    public const string HadithNumberingSlug = "hadis-fawaz-ar";
+
+    /// <summary>
+    /// Tecrid tanigi (Risale 2009 Shamela nushasi; K-53 madde 5): birim yuklemez; yalniz bir baglanti satirinin veri kaynagiysa kunyede listelenir.
+    /// </summary>
+    public const string TecridWitnessSlug = "tecrid-shamela";
+
+    /// <summary>
+    /// Kitap basina Kutub-i Sitte Turkcesi (A19.7). Hepsi istege baglidir: yuklenmemis kitap paketi dusurmez; her Arapca hadisin Turkcesi sarti
+    /// (K-53 madde 3) hattin hadis-karsilik denetimindedir, kapida degildir.
+    /// </summary>
+    public static IReadOnlyList<string> HadithTurkishSlugs { get; } =
+        ["hadis-tr-buhari", "hadis-tr-muslim", "hadis-tr-ebu-davud", "hadis-tr-tirmizi", "hadis-tr-nesai", "hadis-tr-ibn-mace"];
+
     private readonly Dictionary<string, PackDefinition> _byId;
     private readonly Dictionary<string, PackDefinition> _byAnchorPrefix;
 
@@ -212,13 +233,19 @@ public sealed class PackCatalog
                 new PackSourceBinding("tecrid-ar", PackSourceRole.Content, Required: true),
                 new PackSourceBinding("tecrid-naim", PackSourceRole.Content, Required: false),
                 new PackSourceBinding("tecrid-miras", PackSourceRole.Content, Required: false),
+                new PackSourceBinding(TecridWitnessSlug, PackSourceRole.Attribution, Required: false),
             ]),
         new PackDefinition(
             "hadis-kutub-i-sitte",
-            "Kütüb-i Sitte (Arapça)",
+            "Kütüb-i Sitte (Arapça ve Türkçe)",
             Bundled: false,
             DependsOn: [CorePackId],
-            Sources: [new PackSourceBinding("hadis-fawaz-ar", PackSourceRole.Content, Required: true)]),
+            Sources:
+            [
+                new PackSourceBinding(HadithArabicSlug, PackSourceRole.Content, Required: true),
+                .. HadithTurkishSlugs.Select(slug => new PackSourceBinding(slug, PackSourceRole.Content, Required: false)),
+                new PackSourceBinding(HadithNumberingSlug, PackSourceRole.Attribution, Required: true),
+            ]),
         .. RisaleDefinitions(RisaleBookTable.Default),
     ]);
 

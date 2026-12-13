@@ -54,10 +54,6 @@ public class PackCatalogTests
     public void Future_packs_are_listed_and_kelime_kok_is_in_the_catalog_but_audio_is_not()
     {
         Assert.Equal(["elmalili-tefsir"], Catalog.Get("tefsir-elmalili").Sources.Select(s => s.Slug));
-        Assert.Equal(
-            ["tecrid-ar", "tecrid-miras", "tecrid-naim"],
-            Catalog.Get("hadis-tecrid").Sources.Select(s => s.Slug).Order(StringComparer.Ordinal));
-        Assert.Equal(["hadis-fawaz-ar"], Catalog.Get("hadis-kutub-i-sitte").Sources.Select(s => s.Slug));
         Assert.True(Catalog.TryGet("kelime-kok", out PackDefinition? kelimeKok));
         Assert.Equal(["core"], kelimeKok.DependsOn);
         Assert.False(kelimeKok.Bundled);
@@ -70,6 +66,45 @@ public class PackCatalogTests
         Assert.DoesNotContain(Catalog.All, p => p.PackId.StartsWith("ses-", StringComparison.Ordinal));
         Assert.False(Catalog.TryGet(null, out _));
         Assert.Throws<KeyNotFoundException>(() => Catalog.Get("yok"));
+    }
+
+    [Fact]
+    public void Tecrid_pack_requires_the_arabic_text_and_keeps_the_witness_as_optional_attribution()
+    {
+        PackDefinition tecrid = Catalog.Get("hadis-tecrid");
+
+        Assert.Equal(["core"], tecrid.DependsOn);
+        Assert.False(tecrid.Bundled);
+        Assert.Equal(
+            [
+                ("tecrid-ar", PackSourceRole.Content, true),
+                ("tecrid-naim", PackSourceRole.Content, false),
+                ("tecrid-miras", PackSourceRole.Content, false),
+                ("tecrid-shamela", PackSourceRole.Attribution, false),
+            ],
+            tecrid.Sources.Select(s => (s.Slug, s.Role, s.Required)));
+    }
+
+    [Fact]
+    public void Kutub_pack_takes_arabic_from_ahmedbaset_optional_turkish_per_book_and_fawaz_as_attribution()
+    {
+        PackDefinition kutub = Catalog.Get("hadis-kutub-i-sitte");
+
+        Assert.Equal("Kütüb-i Sitte (Arapça ve Türkçe)", kutub.Title);
+        Assert.Equal(["core"], kutub.DependsOn);
+        Assert.False(kutub.Bundled);
+        Assert.Equal(
+            [
+                ("hadis-ahmedbaset", PackSourceRole.Content, true),
+                ("hadis-tr-buhari", PackSourceRole.Content, false),
+                ("hadis-tr-muslim", PackSourceRole.Content, false),
+                ("hadis-tr-ebu-davud", PackSourceRole.Content, false),
+                ("hadis-tr-tirmizi", PackSourceRole.Content, false),
+                ("hadis-tr-nesai", PackSourceRole.Content, false),
+                ("hadis-tr-ibn-mace", PackSourceRole.Content, false),
+                ("hadis-fawaz-ar", PackSourceRole.Attribution, true),
+            ],
+            kutub.Sources.Select(s => (s.Slug, s.Role, s.Required)));
     }
 
     [Fact]

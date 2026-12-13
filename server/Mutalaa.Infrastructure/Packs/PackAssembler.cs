@@ -15,7 +15,7 @@ namespace Mutalaa.Infrastructure.Packs;
 /// <summary>
 /// Bir paketin butun satirlarini kapi sonucuna gore toplar (A13.3). Pakete yalniz Domain'in sectigi birimler (GateResult.IncludedUnits),
 /// kaynaklar (IncludedSources) ve baglantilar (XrefVerdict.Included) girer; metin aynen aktarilir (Tanzil bayt bayt). Kur'an ayeti etiketi
-/// "{sure}:{ayet}"dir (sure adlari onaylanana kadar), digerlerinde capa metnidir. sure tablosu bos kalir: adlar onayli degildir, ad uydurulmaz.
+/// "{sure}:{ayet}"dir (sure adlari onaylanana kadar), hadis birimlerinde HadithLabels, Risale kitaplarinda RisaleLabels, digerlerinde capa metnidir. sure tablosu bos kalir: adlar onayli degildir, ad uydurulmaz.
 /// Satir sirasi PackRows'a aittir (capa bayt sirasi); burada siralama yapilmaz.
 /// kelime-kok (CarriesLexicon, K-50 madde 9): word_morph = quran_word'un QAC sutunlari (yalniz Dictionary rolundeki kaynaklarin morph_source'u) uzerine
 /// kapidan gecen (IncludedLexicals) onayli quran_word_fix; root ve lemma yalniz Dictionary kaynaklarindan (kaynak kapidan girmis olmali: P-12) ve lemma
@@ -654,7 +654,7 @@ public static class PackAssembler
         unit.Ord,
         unit.AyahLo,
         unit.AyahLo is null || unit.AyahHi is null ? null : unit.AyahHi - 1,
-        book is null ? LabelOf(unit.Kind, unit.Anchor) : RisaleLabels.Build(book, unit),
+        LabelFor(unit, book),
         unit.Metin,
         unit.Marks,
         unit.SentencesJson,
@@ -663,6 +663,17 @@ public static class PackAssembler
         unit.Status,
         string.Equals(unit.MetinDurumu, ApprovedLabel, StringComparison.Ordinal) ? 1 : 0,
         unit.Successors);
+
+    // Risale kitabi ve hadis birimi okunur etiket alir; digerleri LabelOf kuralinda kalir.
+    private static string LabelFor(UnitRow unit, RisaleBook? book)
+    {
+        if (book is not null)
+        {
+            return RisaleLabels.Build(book, unit);
+        }
+
+        return unit.Kind is "hadis" or "hadis_ceviri" ? HadithLabels.Build(unit) : LabelOf(unit.Kind, unit.Anchor);
+    }
 
     // quran_word capasi q:{sure}:{ayet}:{kelime}; ayet birimi son iki nokta ust uste isaretine kadardir.
     private static string AyahAnchorOfWord(string wordAnchor)

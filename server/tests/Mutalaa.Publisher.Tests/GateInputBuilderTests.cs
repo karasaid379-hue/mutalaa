@@ -155,6 +155,32 @@ public class GateInputBuilderTests
     }
 
     [Fact]
+    public void A_turkish_hadith_source_with_a_row_but_no_units_does_not_drop_the_pack()
+    {
+        // hadis-kutub-i-sitte: Arapca ve numara kaynagi zorunlu, Turkce kitaplar istege bagli. tr-buhari'nin satiri var ama birimi henuz yok.
+        EditorialSnapshot snapshot = PackTestData.Snapshot();
+        EditorialSnapshot changed = With(
+            snapshot,
+            sources:
+            [
+                .. snapshot.Sources,
+                PackTestData.Source("hadis-ahmedbaset", "hadis"),
+                PackTestData.Source("hadis-fawaz-ar", "hadis"),
+                PackTestData.Source("hadis-tr-buhari", "hadis_ceviri"),
+            ],
+            units: [.. snapshot.Units, PackTestData.Unit("h:buhari:1", "hadis-ahmedbaset", "hadis")]);
+
+        GateInput input = Build(changed);
+        GateResult result = GateEvaluator.Evaluate(BuildFlavor.Dev, input);
+
+        GatePack pack = input.Packs.Single(p => p.PackId == "hadis-kutub-i-sitte");
+        Assert.True(pack.HasContent);
+        Assert.Equal(["hadis-ahmedbaset", "hadis-tr-buhari", "hadis-fawaz-ar"], pack.SourceSlugs);
+        Assert.False(result.Rejected, result.Report.ToJson());
+        Assert.Contains("hadis-kutub-i-sitte", result.IncludedPacks);
+    }
+
+    [Fact]
     public void Unit_flags_map_status_ai_draft_and_successors()
     {
         EditorialSnapshot snapshot = PackTestData.Snapshot();
