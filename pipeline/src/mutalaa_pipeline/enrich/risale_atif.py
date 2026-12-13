@@ -34,6 +34,7 @@ from mutalaa_pipeline.anchor import (
     sort_key,
     try_parse,
 )
+from mutalaa_pipeline.anchor.risale import EVR_RAFI
 from mutalaa_pipeline.enrich import arapca_dizi, atif_gramer, atif_guven
 from mutalaa_pipeline.export.ortak import GirdiHatasi
 from mutalaa_pipeline.staged import satir_baytlari
@@ -358,6 +359,20 @@ def xrefs_yaz_baglam(ctx: "RunContext", satirlar: Iterable[XrefSatiri]) -> linea
 # --- birimden tespit --------------------------------------------------------------------
 
 ISARET_YALNIZ_ALINTI: Final = frozenset({"ota", "ar"})  # tum metni Arap harfli kitaplar (A20.7a)
+# Evrad rafi (K-52 madde 16): Arapca evrad kitabinin metni dua ve ayet bloklaridir, `alinti`
+# isareti tasimaz; bloklar araca verilir (yoksa bu kitaplarda hic iktibas adayi cikmaz).
+BLOK_ARACA_RAFLARI: Final = frozenset({EVR_RAFI})
+
+
+def birim_rafi(provenance: object) -> str:
+    """Birimin RNK rafi (`provenance.raf`); yoksa bos dize."""
+    raf = provenance.get("raf") if isinstance(provenance, dict) else None
+    return raf if isinstance(raf, str) else ""
+
+
+def yalniz_alinti(dil: str | None, raf: str | None = None) -> bool:
+    """Birimde araca yalniz `alinti` isaretleri mi verilir (Osmanlica ve Arapca, evrad haric)."""
+    return dil in ISARET_YALNIZ_ALINTI and raf not in BLOK_ARACA_RAFLARI
 
 
 def _dst_aralik(parca: Parca, ayet_kelime: int | None) -> tuple[tuple[int, int] | None, bool]:
@@ -446,13 +461,15 @@ def birimden_tespitler(
     ayet_kelime: AyetKelimeSayisi | None = None,
     src_hash: str | None = None,
     dil: str | None = None,
+    raf: str | None = None,
 ) -> list[Tespit]:
     """Bir Risale biriminden atif (gramer) ve iktibas (arac) tespitlerini cikarir.
 
     Acik atiflar butun metinde aranir (dipnot gostermeleri de ayni gramerle). Arapca dizilerde
     yalniz `ar` isaretli araliklar araca verilir; arac yoksa yalniz atiflar uretilir. Osmanlica
     ve Arapca kitapta (`dil` `ota`, `ar`) bloklar atlanir, yalniz `alinti` isaretleri araca
-    verilir: butun metin Arap harfli oldugu icin blok tek basina aday uretmez (A20.7a).
+    verilir: butun metin Arap harfli oldugu icin blok tek basina aday uretmez (A20.7a). Evrad
+    rafinda (`raf` `evr`) Arapca kitabin bloklari da araca verilir (`yalniz_alinti`).
     `min_skor` binde; `ayet_kelime(sure, ayet)` QAC kelime sayisini verir (kapsama icin).
     """
     sonuc: list[Tespit] = []
@@ -487,7 +504,7 @@ def birimden_tespitler(
     if tespitci is None:
         return sonuc
     for dizi in arapca_dizi.isaretlerden(metin, marks):
-        if dil in ISARET_YALNIZ_ALINTI and dizi.tur != arapca_dizi.TUR_ALINTI:
+        if yalniz_alinti(dil, raf) and dizi.tur != arapca_dizi.TUR_ALINTI:
             continue
         for es in tespitci.tespit_et(dizi.metin):
             if not 0 <= es.bas < es.son <= dizi.uzunluk:

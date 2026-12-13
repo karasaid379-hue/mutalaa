@@ -584,12 +584,14 @@ def test_rnk_idempotent_ayni_baytlar_ayni_cikti() -> None:
 # kilit ve gercek kilit dosyasi (yalniz sayilar)
 
 
-def test_rnk_kilit_dosyasi_85_kitap_tabloyla_uyumlu() -> None:
+def test_rnk_kilit_dosyasi_91_dosya_tabloyla_uyumlu() -> None:
     kilit = kilit_yukle()
-    assert len(kilit.kitaplar) == 85
+    assert len(kilit.kitaplar) == 91
+    assert kilit.gelen_tarih == "2026-12-13"  # K-52 madde 7: tek tarih, butun set yeniden
     kilit_tablo_uyumu(kilit)
-    assert len(rnk_dosyalari()) == 85
-    assert len(kitaplar()) == 87
+    assert len(rnk_dosyalari()) == 91
+    assert len(kitaplar()) == 93
+    assert sum(1 for ad in kilit.kitaplar if ad.startswith("evr/")) == 6
     sunuhat = rnk_dosyalari()[("tr_k", "sunuhat")]
     assert {k.slug for k in sunuhat} == {"sunuhat", "tuluat", "isarat"}
     assert kilit_ozeti(kilit) == kilit_ozeti(kilit_yukle())
@@ -598,10 +600,10 @@ def test_rnk_kilit_dosyasi_85_kitap_tabloyla_uyumlu() -> None:
 def test_rnk_kilit_toplamlari_olcumle_ayni() -> None:
     kilit = kilit_yukle()
     k = list(kilit.kitaplar.values())
-    assert sum(x.sayi("sayfa_sayisi") for x in k) == 26009
+    assert sum(x.sayi("sayfa_sayisi") for x in k) == 26673
     assert sum(1 for x in k if x.mantiksal("bom")) == 19
     assert sum(1 for x in k if x.sayi("cr_satir") > 0) == 7
-    assert sum(x.sayi("baslik_satiri") for x in k) == 8552
+    assert sum(x.sayi("baslik_satiri") for x in k) == 8585
     karakter: Counter[str] = Counter()
     isaret: Counter[str] = Counter()
     for x in k:
@@ -609,15 +611,18 @@ def test_rnk_kilit_toplamlari_olcumle_ayni() -> None:
         isaret.update(x.sayilar("isaretler"))
     assert karakter["U+200F"] == 20 and karakter["U+00AD"] == 25
     assert karakter["U+EEE3"] == karakter["U+EEE4"] == karakter["U+EEE5"] == 1
-    assert isaret["~"] == isaret["@"] == 15804
+    assert isaret["~"] == isaret["@"] == 20449
+    # bidi gomme karakterleri yalniz Mealli Cevsen'de (K-52 madde 5 listesine eklenmesi bekler)
+    bidi = {ad for ad, x in kilit.kitaplar.items() if "U+202A" in x.sayilar("karakterler")}
+    assert bidi == {"evr/cevsenmeal"} and karakter["U+202A"] == karakter["U+202C"] == 5
     assert all(int(kod[2:], 16) in R.S12_KUMESI for kod in karakter)  # kilit disi karakter yok
     mesnevi = kilit.kitaplar["ar/ar_mesnevi"]
     assert [kod for _, kod in mesnevi.ozel_kullanim()] == ["U+EEE3", "U+EEE4", "U+EEE5"]
 
 
-def test_rnk_kilit_dosyalari_katalog_ve_171_dosya() -> None:
+def test_rnk_kilit_dosyalari_katalog_ve_183_dosya() -> None:
     dosyalar = kilit_dosyalari(kilit_yukle())
-    assert len(dosyalar) == 171  # 85 x (txt + json) + shelves.json
+    assert len(dosyalar) == 183  # 91 x (txt + json) + shelves.json
     assert any(d.ad == "shelves.json" for d in dosyalar)
 
 
@@ -627,7 +632,7 @@ def test_rnk_tablo_hepsi_rnk_kaynakli_ve_diyanet_karsiligi() -> None:
     assert Counter(k.diyanet_karsiligi for k in harita.values()) == {
         "diyanet": 25,
         "derleme": 34,
-        "rnk": 28,
+        "rnk": 34,
     }
 
 

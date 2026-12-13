@@ -1,16 +1,16 @@
-# A20.0 (2026-11-12) · kaynak: docs/04-icerik/01-kaynaklar.md §3.5 · karar: K-52 madde 2, 3 ve 4
+# A20.0 (2026-11-12; yeniden tedarik 2026-12-13) · kaynak: docs/04-icerik/01-kaynaklar.md §3.5 · karar: K-52 madde 2, 3, 4 ve 16
 slug = "risale-rnk-metin"
 tur = "risale"
-baslik = "RNK Neşriyat, Risale-i Nur Külliyatı (birincil metin kaynağı; Türkçe, Osmanlıca ve Arapça kitapların tamamı)"
+baslik = "RNK Neşriyat, Risale-i Nur Külliyatı (birincil metin kaynağı; Türkçe, Osmanlıca ve Arapça kitapların tamamı ve altı evrad kitabı)"
 yazar = "Said Nursî"
-surum = "katalog-sha256-55634c134c99-2026-11-12"
+surum = "katalog-sha256-c571b3f3117e-2026-12-13"
 provider = "rnknesriyat.com"
 kaynak_url = "https://rnknesriyat.com/res/metinler/json_files/shelves.json"
 atif_metni = "Risale-i Nur Külliyatı, Said Nursî; RNK Neşriyat baskısı (RNK uygulaması içeriği)."
 notlar = '''
-K-52 madde 1-3 (13 Kasım 2026 kararı: RNK yayınlarına öncelik): RNK Türkçe (tr, tr_k), Osmanlıca (osm) ve Arapça (ar, ar_k) raflarındaki bütün kitapların birimleri, çapaları ve metni bu kaynaktan gelir; birincil metin kaynağıdır. Derleme kitaplar kendi slug'ı, kendi rn: çapaları ve kendi metniyle girer; metin RNK'dan alınır.
+K-52 madde 1-3 (13 Kasım 2026 kararı: RNK yayınlarına öncelik): RNK Türkçe (tr, tr_k), Osmanlıca (osm) ve Arapça (ar, ar_k) raflarındaki bütün kitapların (87) ve evr rafındaki altı evrad kitabının (madde 16; toplam 93 kitap, 91 RNK dosyası) birimleri, çapaları ve metni bu kaynaktan gelir; birincil metin kaynağıdır. Evrad kitaplarının slug'ı eksizdir; paragraf kuralı Arapça raflarınkidir; kitaplardaki âyetler Risale metni olarak saklanır, Tanzil ile bağı q: hedefli xref adaylarıdır. Derleme kitaplar kendi slug'ı, kendi rn: çapaları ve kendi metniyle girer; metin RNK'dan alınır.
 Diyanet deposu (risale-asil-nusha) karşılaştırma ve doğrulama verisidir, birim olarak yüklenmez; karşılaştırma raporu kitap başına yazılır, Diyanet'te olup RNK'da bulunmayan ya da farklı olan kısım raporlanır, metne eklenmez.
-Dosyalar risale-baski-rnk ile aynıdır (data/gelen/risale-baski-rnk/2026-11-12/); ikinci kez indirilmez.
+Dosyalar risale-baski-rnk ile aynıdır (data/gelen/risale-baski-rnk/2026-12-13/; kilit ingest/risale_rnk.lock.json tek gelen_tarih taşır); ikinci kez indirilmez.
 Metin üçüncü taraf kanonik metindir: bayt bayt saklanır, NFC uygulanmaz (K-26). RNK işaretleme karakterleri birim metninden çıkarılır ve marks'a yazılır (t: "rnk"); yalnız #n sayfa işaretleri ve ,* * *> ayraç satırları birim üretmez. Anlamı veriden çıkmayan işaret yorumlanmaz.
-Arapça kitapların mütercimi ve Osmanlıca baskıların künyesi RNK verisinde yoktur; hafızadan yazılmaz, editör doldurur (İ-24).
+Arapça kitapların mütercimi, Mealli Cevşen meali ile Celcelûtiye tercümesinin mütercimi ve Osmanlıca baskıların künyesi RNK verisinde yoktur; hafızadan yazılmaz, boş kalır (İ-24). Evrad kitaplarında Diyanet karşılaştırması yapılmaz (Diyanet deposunda yoklar).
 Birimler taslak girer; kitap bazında toplu onayla açılır (K-52 madde 11).'''

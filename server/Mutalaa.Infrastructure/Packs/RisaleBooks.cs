@@ -45,7 +45,7 @@ public static class RisaleBookTable
 
     private static readonly string[] Directions = ["ltr", "rtl"];
 
-    /// <summary>Gomulu dosyadan okunan 87 kitap (dosya sirasi).</summary>
+    /// <summary>Gomulu dosyadan okunan 93 kitap (dosya sirasi).</summary>
     public static IReadOnlyList<RisaleBook> Default { get; } = LoadEmbedded();
 
     /// <summary>Gomulu kaynagin baytlari (senkron testi dosyayla bayt bayt karsilastirir).</summary>

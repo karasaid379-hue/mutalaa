@@ -6,7 +6,7 @@ using Mutalaa.Domain.Tests.Support;
 namespace Mutalaa.Domain.Tests;
 
 /// <summary>
-/// Capa onekli paketler (A20.4): birden cok paket tek kaynaktan beslenir (87 Risale kitabi, risale-rnk-metin). Paketin "icerik-yok" karari yalniz kendi onekli
+/// Capa onekli paketler (A20.4): birden cok paket tek kaynaktan beslenir (93 Risale paketi, risale-rnk-metin). Paketin "icerik-yok" karari yalniz kendi onekli
 /// birimlerine bakar; baska kitabin onayli birimi paketi sokmaz. Girdi sentetiktir (kitap slug'lari ve "p{n}" capalari yalniz kimliktir).
 /// </summary>
 public class GateAnchorPrefixTests

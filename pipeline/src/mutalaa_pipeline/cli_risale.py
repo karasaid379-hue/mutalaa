@@ -63,7 +63,7 @@ def kaydet(ingest_app: typer.Typer) -> None:
     ) -> None:
         """Gelen Risale dosyalarini kilitle karsilastirir, raw'a alir, staged uretir (cikis 0, 2).
 
-        `risale-rnk-metin`: RNK txt + json (85 kitap). `risale-asil-nusha`: Diyanet zip'i.
+        `risale-rnk-metin`: RNK txt + json (91 dosya, 93 kitap). `risale-asil-nusha`: Diyanet zip'i.
         `test-risale-ornek`: sentetik fikstur (dosya almaz; `--gelen-tarih` ve `--kilit-oner` yok).
         """
         from mutalaa_pipeline.config import ayarlar_yukle

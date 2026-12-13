@@ -251,6 +251,23 @@ def test_osmanlica_ve_arapca_kitapta_yalniz_alinti_isareti() -> None:
         assert len(arac.cagrilar) == beklenen, dil
 
 
+def test_evrad_rafinda_arapca_kitabin_bloklari_da_araca_verilir() -> None:
+    marks = [{"t": "ar", "s": 0, "e": len(DIZI), "tur": "blok"}]
+    for dil, raf, beklenen in (
+        ("ar", "evr", 1),
+        ("ar", "ar", 0),
+        ("ar", None, 0),
+        ("ota", "osm", 0),
+        ("tr", "evr", 1),
+    ):
+        arac = SahteArac()
+        risale_atif.birimden_tespitler(SRC, DIZI, marks, tespitci=arac, dil=dil, raf=raf)
+        assert len(arac.cagrilar) == beklenen, (dil, raf)
+    assert risale_atif.yalniz_alinti("ar") and not risale_atif.yalniz_alinti("ar", "evr")
+    assert risale_atif.birim_rafi({"raf": "evr"}) == "evr"
+    assert risale_atif.birim_rafi(None) == risale_atif.birim_rafi({"raf": 3}) == ""
+
+
 def test_min_skor_suzer_ve_arac_yoksa_yalniz_atif() -> None:
     marks = [{"t": "ar", "s": 0, "e": len(DIZI), "tur": "blok"}]
     assert (

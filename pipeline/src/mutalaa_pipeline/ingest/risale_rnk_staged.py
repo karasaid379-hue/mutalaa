@@ -44,6 +44,7 @@ from mutalaa_pipeline.anchor.risale import (
     parca_slug,
     rn_capa,
     slug_turet,
+    sure_bolum_adi,
 )
 from mutalaa_pipeline.export.ortak import GirdiHatasi, kati_json
 from mutalaa_pipeline.ingest.base import StagedUnit
@@ -52,6 +53,11 @@ from mutalaa_pipeline.ingest.risale_rnk import (
     Birim,
     KitapAyristirma,
     ayristir,
+)
+from mutalaa_pipeline.ingest.risale_rnk_bolum_yedegi import (
+    YedekDugum,
+    YedekSonucu,
+    yedek_olaylari,
 )
 from mutalaa_pipeline.normalize import search_keys
 
@@ -220,12 +226,14 @@ def bolum_agaci(
     dugumler: tuple[Dugum, ...],
     *,
     parca_adi: Callable[[int], str] | None = None,
+    sure_kalibi: bool = False,
 ) -> BolumAgaci:
     """Bolum yollari, baslik zincirleri ve istatistik.
 
     Kardes adlari `(etkin ust, kitap parcasi)` anahtariyla tekil kalir (ayni bolum agacindaki uc
     kitap, ornegin Sunuhat/Tuluat/Isarat, birbirine `-2` eki yaptirmaz). `parca_adi(sayfa)` kitap
     slug'ini verir; verilirse ilk duzey dugum kitap slug'iyla ayni adi tasidiginda daraltilir.
+    `sure_kalibi` (yalniz evrad kitabi): "{n}-{sure adi}" basligi `sure-{n}` olur (K-52 madde 12).
     """
     istatistik: Counter[str] = Counter()
     yollar: list[tuple[str, ...]] = []
@@ -244,7 +252,7 @@ def bolum_agaci(
         parca = parca_adi(d.sayfa) if parca_adi is not None else ""
         lahika = lahika_mi(parca)
         anahtar = (etkin[d.ust], parca)
-        kalip = baslik_bolum_adi(gorunen)
+        kalip = (sure_bolum_adi(gorunen) if sure_kalibi else None) or baslik_bolum_adi(gorunen)
         # Baslikten turetilen slug; daraltma ve (Lahika disinda) ad icin. Lahikada yalniz
         # daraltma sinamasi icin hesaplanir, sayaclari kirletmez.
         baslik_slugu = (
@@ -371,9 +379,41 @@ def kitap_donustur(
             uyari["bolunme_son_sayfa_asildi"] += 1
         return parca_sec(parca_listesi, sayfa)
 
-    agac = bolum_agaci(bilgi.dugumler, parca_adi=lambda sayfa: parca_sec(parca_listesi, sayfa).slug)
+    evrad = ilk_kitap.evrad
+    agac = bolum_agaci(
+        bilgi.dugumler,
+        parca_adi=lambda sayfa: parca_sec(parca_listesi, sayfa).slug,
+        sure_kalibi=evrad,
+    )
     yollar = list(agac.yollar)
     dugumler = bilgi.dugumler
+
+    # --- 0. gecis: baslik satiri -> json dugumu ----------------------------------------
+    dugum_of: dict[int, int] = {}  # baslik birimi -> eslesen dugum
+    sayfa_uyumsuz = 0
+    ptr = 0
+    for b in a.birimler:
+        if b.tur != "baslik":
+            continue
+        secilen = _eslestir(dugumler, ptr, b.metin, sayfa_of(b.ilk_satir))
+        if secilen is None:
+            uyari["baslik_eslesmedi"] += 1
+            continue
+        j, uyumlu = secilen
+        ptr = j + 1
+        dugum_of[b.sira] = j
+        if not uyumlu:
+            sayfa_uyumsuz += 1
+    eslesen_dugum = len(dugum_of)
+    if sayfa_uyumsuz:
+        uyari["baslik_sayfa_uyumsuz"] += sayfa_uyumsuz
+    # Bolum acilis olaylari: birim sirasi -> o birimde acilan dugumler (artan sira; sonuncusu
+    # gecerli olur). Evrad kitabinda basligi eslesmeyen dugum yedek kuralla acilir.
+    olaylar: dict[int, list[int]] = {sira: [j] for sira, j in dugum_of.items()}
+    yedek = _yedek(a, dugumler, dugum_of, sayfa_of) if evrad else None
+    if yedek is not None:
+        for sira, liste in yedek.olaylar.items():
+            olaylar[sira] = sorted({*olaylar.get(sira, []), *liste})
 
     # --- 1. gecis: bolum, parca, numara ------------------------------------------------
     n = len(a.birimler)
@@ -382,14 +422,10 @@ def kitap_donustur(
     bolum_dugumu: list[int] = [0] * n  # birimin bolumunun json dugumu (baslik zinciri icin)
     numara: list[int] = [0] * n  # paragraf: p{n}; hasiye: dipnot icindeki paragraf p{k}
     hasiye_no: dict[int, int] = {}  # birim sirasi -> bolumdeki hasiye sirasi (1 tabanli)
-    dugum_of: dict[int, int] = {}
     sayac_p: Counter[tuple[str, tuple[str, ...]]] = Counter()
     sayac_h: Counter[tuple[str, tuple[str, ...]]] = Counter()
     suanki: tuple[str, ...] = ()
     suanki_dugum = 0
-    ptr = 0
-    eslesen_dugum = 0
-    sayfa_uyumsuz = 0
     for b in a.birimler:
         sayfa = sayfa_of(b.ilk_satir)
         if b.tur == "hasiye":
@@ -411,27 +447,16 @@ def kitap_donustur(
                 hasiye_no[b.sira] = sayac_h[anahtar]
             numara[b.sira] = b.ic_sira + 1
             continue
-        if b.tur == "baslik":
-            secilen = _eslestir(dugumler, ptr, b.metin, sayfa)
-            if secilen is not None:
-                j, uyumlu = secilen
-                ptr = j + 1
-                suanki = yollar[j]
-                suanki_dugum = j
-                eslesen_dugum += 1
-                dugum_of[b.sira] = j
-                if not uyumlu:
-                    sayfa_uyumsuz += 1
-            else:
-                uyari["baslik_eslesmedi"] += 1
+        acilan = olaylar.get(b.sira)
+        if acilan:
+            suanki_dugum = acilan[-1]
+            suanki = yollar[suanki_dugum]
         parca_ad[b.sira] = parca_of(sayfa).slug
         bolum[b.sira] = suanki
         bolum_dugumu[b.sira] = suanki_dugum
         anahtar = (parca_ad[b.sira], suanki)
         sayac_p[anahtar] += 1
         numara[b.sira] = sayac_p[anahtar]
-    if sayfa_uyumsuz:
-        uyari["baslik_sayfa_uyumsuz"] += sayfa_uyumsuz
 
     # --- 2. gecis: capalar ----------------------------------------------------------------
     capalar: list[str] = [""] * n
@@ -473,6 +498,16 @@ def kitap_donustur(
                 attrs["json_dugum"] = {"sira": dugum_sirasi, "pageNo": dugumler[dugum_sirasi].sayfa}
             else:
                 attrs["baslik_duzeysiz"] = True
+        if yedek is not None and b.sira in yedek.olaylar:
+            acilan_dugum = olaylar[b.sira][-1]
+            kural = yedek.kural.get(acilan_dugum)
+            if kural is not None:
+                # Basligi eslesmeyen dugum bu birimde acildi (evrad yedek kurali; metin yok).
+                attrs["bolum_acilisi"] = {
+                    "dugum": acilan_dugum,
+                    "pageNo": dugumler[acilan_dugum].sayfa,
+                    "kural": kural,
+                }
         if b.tur == "hasiye":
             attrs["hasiye_no"] = hasiye_no[b.sira]
             attrs["etiket_bicimi"] = b.ozellik.get("etiket_bicimi")
@@ -534,7 +569,57 @@ def kitap_donustur(
         "ayristirici": AYRISTIRICI_SURUMU,
         "uyarilar": dict(sorted(uyari.items())),
     }
+    if yedek is not None:
+        kitap["bolum_yedegi"] = dict(sorted(yedek.istatistik.items()))
     return KitapSonucu(birimler, sayfalar, yapi, kitap, uyari, a)
+
+
+def _yedek(
+    a: KitapAyristirma,
+    dugumler: tuple[Dugum, ...],
+    dugum_of: dict[int, int],
+    sayfa_of: Callable[[int], int | None],
+) -> YedekSonucu:
+    """Evrad kitabi: basligi eslesmeyen dugumlerin acilis birimleri (`risale_rnk_bolum_yedegi`).
+
+    Kok dugum ve ustu daraltilan dugum (bolum yolu ustuyle ayni) yedek kurala girmez. Ayni birimde
+    birden cok dugum acilirsa yalniz sonuncusu birim alir (`yedek_bos_bolum`); acilis sirasi json
+    sirasini bozarsa `yedek_sira_disi` sayilir.
+    """
+    eslesen = set(dugum_of.values())
+    adaylar: list[YedekDugum] = []
+    for d in dugumler:
+        if d.ust is None or d.sira in eslesen:
+            continue
+        sure_adi = sure_bolum_adi(d.baslik or d.metin_kitapta)
+        kalip = bolum_kalibi(sure_adi) if sure_adi is not None else None
+        adaylar.append(YedekDugum(d.sira, d.sayfa, kalip.n if kalip is not None else None))
+    sonuc = yedek_olaylari(a.birimler, a.sayfalar, adaylar, sayfa_of, dugum_of)
+    tum: dict[int, set[int]] = {}
+    for sira, liste in sonuc.olaylar.items():
+        tum.setdefault(sira, set()).update(liste)
+    for sira, j in dugum_of.items():
+        tum.setdefault(sira, set()).add(j)
+
+    def ata_mi(ata: int, j: int) -> bool:
+        ust = dugumler[j].ust
+        while ust is not None:
+            if ust == ata:
+                return True
+            ust = dugumler[ust].ust
+        return False
+
+    onceki = -1
+    for sira in sorted(tum):
+        dugum_listesi = sorted(tum[sira])
+        son = dugum_listesi[-1]
+        for j in dugum_listesi[:-1]:
+            # ust dugum ile ilk alt dugumu ayni birimde acilir (dogal); kardes ise bos kalir
+            sonuc.istatistik["yedek_ic_ice_acilis" if ata_mi(j, son) else "yedek_bos_bolum"] += 1
+        if dugum_listesi[0] < onceki:
+            sonuc.istatistik["yedek_sira_disi"] += 1
+        onceki = son
+    return sonuc
 
 
 def _eslestir(

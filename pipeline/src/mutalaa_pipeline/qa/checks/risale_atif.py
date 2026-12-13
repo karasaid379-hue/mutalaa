@@ -11,9 +11,9 @@ Bulgular ASCII ve kisadir: yalniz satir numarasi, capa, sayi ve alan adi tasir; 
   sayi; `evidence` izinli anahtar ve metinsiz deger, `source_id = risale-atif-dizini`;
   `src_anchor` birimi anchor ciktisinda, `src_span` birim metnine sigar ve iki ucu birlesen
   isaretin ustune dusmez; `iktibas` araligi bir `ar` isaretinin icindedir (Osmanlica ve Arapca
-  kitapta `alinti` isaretinin); `atif` satiri birim metninden ayni gramerle yeniden uretilir;
-  `evidence.src_hash` birimin `content_hash` degerinin ilk 16 hanesidir; `dst_anchor` Tanzil'de
-  var olan bir ayettir ve `dst_span` ayetin kelime sayisina sigar.
+  kitapta, evrad rafi haric, `alinti` isaretinin); `atif` satiri birim metninden ayni gramerle
+  yeniden uretilir; `evidence.src_hash` birimin `content_hash` degerinin ilk 16 hanesidir;
+  `dst_anchor` Tanzil'de var olan bir ayettir ve `dst_span` ayetin kelime sayisina sigar.
 * G-CAP: `src_anchor` gramere uyan, kanonik Risale paragraf capasi; `dst_anchor` kanonik ayet
   capasi; `dst_span` kelime araligi olarak `to_unit_span` ile ayni birim ve araligi verir; dogal
   anahtar `(type, src_anchor, src_span, dst_anchor, dst_span)` tekil ve satirlar capa sirasinda
@@ -53,6 +53,7 @@ class AtifBirimi:
     marks: Sequence[Mapping[str, object]]
     dil: str
     content_hash: str
+    raf: str = ""  # RNK rafi (`provenance.raf`); evrad rafinda bloklar da araca verilir
 
 
 @dataclass
@@ -212,7 +213,7 @@ def _src_denetle(
         icinde = [d for d in diziler if d.bas <= bas and son <= d.son]
         if not icinde:
             bulgular["ar_isareti"].append(_no(i))
-        elif birim.dil in ISARET_YALNIZ_ALINTI and all(
+        elif risale_atif.yalniz_alinti(birim.dil, birim.raf) and all(
             d.tur != arapca_dizi.TUR_ALINTI for d in icinde
         ):
             bulgular["blok"].append(_no(i))

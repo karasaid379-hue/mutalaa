@@ -61,7 +61,7 @@ public sealed record GatePack(
     string? AnchorPrefix = null)
 {
     /// <summary>
-    /// Capanin ilk iki parcasi ("rn:sozler:soz-10:p1" icin "rn:sozler"; tek parcali capa kendisi). Kaynagi paylasan paketlerde (87 Risale kitabi tek
+    /// Capanin ilk iki parcasi ("rn:sozler:soz-10:p1" icin "rn:sozler"; tek parcali capa kendisi). Kaynagi paylasan paketlerde (93 Risale paketi tek
     /// kaynaktan, risale-rnk-metin, gelir) birimin hangi pakete ait oldugunu belirler; capa ayristirilmaz, yalniz dizgi kesilir.
     /// </summary>
     public static string PrefixOf(string anchor)
