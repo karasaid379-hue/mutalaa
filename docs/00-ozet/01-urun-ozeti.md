@@ -1,7 +1,7 @@
 # Ürün Özeti
 
-> **Sürüm:** 1.3 · **Tarih:** 1 Kasım 2026 · **Durum:** Onaylı
-> **Bağlı kararlar:** [K-01, K-02, K-07, K-08, K-25](./02-karar-defteri.md) · [K-41](./02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme) · [K-42](./02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük)
+> **Sürüm:** 1.4 · **Tarih:** 13 Aralık 2026 · **Durum:** Onaylı
+> **Bağlı kararlar:** [K-01, K-02, K-07, K-08, K-25](./02-karar-defteri.md) · [K-53](./02-karar-defteri.md#k-53--hadis-hatları-metin-değişmezliği-kalıcı-hadis-kimliği-ve-arapça--türkçe-eşleme) · [K-41](./02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme) · [K-42](./02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük)
 
 ## Tek cümlede
 
@@ -52,7 +52,7 @@ Diyanet, vavtv, Hayrat, Açık Kuran, Quran.com ve Risale uygulamaları incelend
 ## İlk sürüm (v1) bir bakışta
 
 - **Platform:** iOS ve Android (Expo). Web mobilden sonra (Next.js 16).
-- **İçerik:** Kur'an-ı Kerîm metni ve Elmalılı meali; hadis (Tecrîd-i Sarîh Arapça + Ahmed Naim ve Kâmil Miras Türkçesi, Kütüb-i Sitte Arapça); Risale-i Nur (metin, adresler, âyet atıf dizini, baskı sayfa eşlemesi, lügat). Elmalılı tefsir metni v1.x'te. Kitaplar sonra.
+- **İçerik:** Kur'an-ı Kerîm metni ve Elmalılı meali; hadis (Tecrîd-i Sarîh Arapça + Ahmed Naim ve Kâmil Miras Türkçesi, Kütüb-i Sitte Arapça + hazır Türkçe çeviri; her Arapça hadis Türkçesiyle eşli); Risale-i Nur (metin, adresler, âyet atıf dizini, baskı sayfa eşlemesi, lügat). Elmalılı tefsir metni v1.x'te. Kitaplar sonra.
 - **Yayın:** Her içerik editör onayından ve Yayınlayıcının kalite kapısından geçtikçe mağaza sürümüne girer ([K-42](./02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük)). Her kaynağın atıf satırı Ayarlar › Kaynaklar ekranında görünür.
 - **Ses:** Popüler okuyucuların hazır dijital kayıtları kullanılır, hafız sesi alınmaz; dosyalar kendi içerik deposundan sunulur ([K-40](./02-karar-defteri.md#k-40--ses-kaynağı-hazır-dijital-tilavet-kaynakları), [K-41](./02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme)).
 - **Hesap:** Yok. Uygulama hesapsız ve çevrimdışı tam çalışır.

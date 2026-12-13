@@ -55,7 +55,7 @@ Ortak bayraklar: `--dry-run`, `--force`, `--config <dosya>`; `--limit N` yalnız
 | Kapı | Denetim |
 |---|---|
 | G-KAY | Kaynak kaydı geçerli; `atif_metni` dolu; kanonik kaynakta `notice_text` kaynağın kendi bildirimiyle bayt bayt aynı |
-| G-BUT | Beklenen sayılar (114 sure, 6.236 âyet); boş birim yok (istisna: `attrs.birlesik_ile` taşıyan birleşik meal birimi); kontrol karakteri yok; üçüncü taraf metni bayt bayt aynı; kendi metnimiz NFC |
+| G-BUT | Beklenen sayılar (114 sure, 6.236 âyet); boş birim yok (istisna: `attrs.birlesik_ile` taşıyan birleşik meal birimi); kontrol karakteri yok; Tanzil ve dönüşümsüz alınan metin bayt bayt aynı; `metin_degismez` kaynakta aynı ham dosya ve çıkarıcıdan aynı kod noktası dizisi yeniden üretilir (K-53); çıkarılmış metin ham dosya ve çıkarıcıdan yeniden üretilebilir; kendi metnimiz NFC |
 | G-CAP | Çapa gramere uyar, tekildir, önceki sürümdeki her çapa durur, `content_hash` tutar, aralıklar geçerli |
 | G-HIZ | Her `q:{s}:{a}` için her meal kaynağında (`meal:elmalili`, `meal:elmalili-sade`) bir birim ya da `birlesik_ile` bağı; tefsir aralıkları âyet sınırında; Tecrîd–Buhârî eşlemesi çelişkisiz. Meal için sert kapı: kalırsa `export pg` yapılmaz |
 | G-MET | OCR ve aktarım: CER eşiği, imlâ tutarlılığı, `⟦?⟧` işareti kalmadı. Hazır metin yolundaki meal için uygulanmaz (K-49 madde 12; OCR ile S-15) |
@@ -75,7 +75,7 @@ Her aşama, dosyasındaki `## Tedarik` bölümüyle başlar (`asama` becerisi, 2
 - `data/raw`'a yalnız içerik hattı yazar.
 
 **Kaynak kaydı** (`pipeline/sources/{kimlik}.toml`)
-- Zorunlu alanlar: `slug`, `tur`, `baslik`, `atif_metni`. İsteğe bağlı: `yazar`, `surum`, `provider`, `kaynak_url`, `atif_url`, `notice_text`, `baski_bilgisi`, `notlar`. Bilinmeyen alan hatadır.
+- Zorunlu alanlar: `slug`, `tur`, `baslik`, `atif_metni`. İsteğe bağlı: `yazar`, `surum`, `provider`, `kaynak_url`, `atif_url`, `notice_text`, `baski_bilgisi`, `notlar`, `metin_degismez` (mantıksal, varsayılan false; K-53 madde 1: hazır Arapça hadis). Bilinmeyen alan hatadır.
 - `notice_text` kaynağın kendi bildirimidir ve bayt bayt kopyalanır.
 - `uv run mutalaa sources check` biçimi ve zorunlu alanları denetler (çıkış `0` ya da `2`). Kaydı olmayan kaynak hatta alınmaz.
 

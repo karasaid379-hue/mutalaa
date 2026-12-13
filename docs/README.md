@@ -1,7 +1,7 @@
 # Mütâlaa · Proje Dokümanları
 
-> **Sürüm:** 1.2 · **Tarih:** 1 Kasım 2026 · **Durum:** Onaylı (v1 planı)
-> **Bağlı kararlar:** [K-23](./00-ozet/02-karar-defteri.md#k-23--doküman-yeri) · [K-31](./00-ozet/02-karar-defteri.md#k-31--geliştirme-aracı-claude-code) · [K-42](./00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük)
+> **Sürüm:** 1.3 · **Tarih:** 13 Aralık 2026 · **Durum:** Onaylı (v1 planı)
+> **Bağlı kararlar:** [K-53](./00-ozet/02-karar-defteri.md#k-53--hadis-hatları-metin-değişmezliği-kalıcı-hadis-kimliği-ve-arapça--türkçe-eşleme) · [K-23](./00-ozet/02-karar-defteri.md#k-23--doküman-yeri) · [K-31](./00-ozet/02-karar-defteri.md#k-31--geliştirme-aracı-claude-code) · [K-42](./00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük)
 
 **Mütâlaa**, Kur'an-ı Kerîm'i mushaf sayfasında, karşısında Elmalılı meali ve yanında âyeti izleyen tefsiriyle okutan, seçilen hafızla dinleten ve bir kelimeye ya da kelime grubuna dokununca Kur'an'da, tefsirde, hadiste ve Risale-i Nur'da nerede geçtiğini gösterip okunan yere geri döndüren, çevrimdışı çalışan bir mobil okuma ve öğrenme uygulamasıdır.
 
@@ -37,7 +37,7 @@ Bu klasör (`docs/`), 16–18 Ekim 2026 araştırma ve beyin fırtınası oturum
 
 | Konu | Karar |
 |---|---|
-| İçerik | Kur'an + Elmalılı meali, hadis (Tecrîd-i Sarîh + Kütüb-i Sitte Arapça), Risale-i Nur (metin, atıf dizini, lügat); kitaplar sonra |
+| İçerik | Kur'an + Elmalılı meali, hadis (Tecrîd-i Sarîh ve Kütüb-i Sitte, Arapça ve Türkçe), Risale-i Nur (metin, atıf dizini, lügat); kitaplar sonra |
 | Kaynak ve yayın | Her aşama tedarikle başlar; kaynaklar kayıtlı ve atıflıdır; mağazaya yalnız editör onayından ve kalite kapısından geçen içerik girer |
 | Mushaf | A · Medine düzeni, B · Türk hattı, C · akan metin; kullanıcı seçer |
 | Platform | Önce mobil (Expo SDK 57 → 58), web sonra (Next.js 16) |

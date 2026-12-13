@@ -1,15 +1,15 @@
 # Hadis Hazırlığı
-> **Sürüm:** 1.4 · **Tarih:** 11 Kasım 2026 · **Durum:** Taslak
-> **Bağlı kararlar:** [K-04](../00-ozet/02-karar-defteri.md#k-04--hadis-kaynakları) · [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-25](../00-ozet/02-karar-defteri.md#k-25--i̇lkeler) · [K-26](../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-27](../00-ozet/02-karar-defteri.md#k-27--tek-bağlantı-tablosu) · [K-38](../00-ozet/02-karar-defteri.md#k-38--kaynak-edinimi-dijital-öncelikli-kanıtla-yükseltme) · [K-49](../00-ozet/02-karar-defteri.md#k-49--elmalılı-mealleri-hazır-metin-yolu-ve-ocrın-proje-sonuna-ertelenmesi)
+> **Sürüm:** 1.5 · **Tarih:** 13 Aralık 2026 · **Durum:** Taslak
+> **Bağlı kararlar:** [K-53](../00-ozet/02-karar-defteri.md#k-53--hadis-hatları-metin-değişmezliği-kalıcı-hadis-kimliği-ve-arapça--türkçe-eşleme) · [K-04](../00-ozet/02-karar-defteri.md#k-04--hadis-kaynakları) · [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-25](../00-ozet/02-karar-defteri.md#k-25--i̇lkeler) · [K-26](../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-27](../00-ozet/02-karar-defteri.md#k-27--tek-bağlantı-tablosu) · [K-38](../00-ozet/02-karar-defteri.md#k-38--kaynak-edinimi-dijital-öncelikli-kanıtla-yükseltme) · [K-49](../00-ozet/02-karar-defteri.md#k-49--elmalılı-mealleri-hazır-metin-yolu-ve-ocrın-proje-sonuna-ertelenmesi)
 
-K-04 gereği Tecrîd-i Sarîh (Arapça metin ve Türkçesi: Babanzâde Ahmed Naim ile Kâmil Miras ciltleri, tam takım) ile Kütüb-i Sitte'nin Arapça metni birlikte işlenir. Paketler `hadis-tecrid` ve `hadis-kutub-i-sitte` adını taşır. Çapalar `h:{koleksiyon}:{no}` (Arapça) ve `ht:{ceviri}:{koleksiyon}:{no}` (çeviri) biçimindedir; örnek `h:tecrid:15`, `ht:naim:tecrid:15`, `h:buhari:52`.
+K-04 gereği Tecrîd-i Sarîh (Arapça metin ve Türkçesi: Babanzâde Ahmed Naim ile Kâmil Miras ciltleri, tam takım) ile Kütüb-i Sitte'nin altı kitabı Arapça ve Türkçe birlikte işlenir. Her Arapça hadis kendi Türkçesiyle eşlenir ([K-53](../00-ozet/02-karar-defteri.md#k-53--hadis-hatları-metin-değişmezliği-kalıcı-hadis-kimliği-ve-arapça--türkçe-eşleme) madde 3). Paketler `hadis-tecrid` ve `hadis-kutub-i-sitte` adını taşır. Çapalar `h:{koleksiyon}:{no}` (Arapça) ve `ht:{ceviri}:{koleksiyon}:{no}` (çeviri) biçimindedir; örnek `h:tecrid:15`, `ht:naim:tecrid:15`, `h:buhari:52`.
 
 ## 1. Kaynak ilkesi
 
 Kaynak; göreve uygunluk, eksiksizlik, baskı esasının belgelenmesi, biçim, sürümün sabitlenebilmesi ve doğrudan alınabilirlik ölçütleriyle seçilir ([K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) madde 1). Başvuru, onay ya da API anahtarı isteyen kaynak seçilmez. Önce hazır dijital metin aranır; tarama ve OCR yedek yoldur (K-38). Dosyaları Claude Code indirir: her kaynak `data/gelen/<kaynak>/<YYYY-AA-GG>/` altında yeni bir klasöre iner ve klasörde `SHA256SUMS` bulunur. Adresler, sürümler ve sayımlar A19 `## Tedarik` bölümündedir.
 
-- **Arapça metin.** Tecrîd'in Arapçası hazır dijital kaynaktan gelir (harekeli Shamela dışa aktarımı birincil, OpenITI sürümü karşılaştırma); özgün baskı görüntüleri sayfa eşlemesi ve doğrulama içindir. Kütüb-i Sitte'nin Arapçası iki JSON veri setinden alınır (bölüm 4).
-- **Türkçe metin.** Tecrîd'in Türkçesi Diyanet'in 13 ciltlik takımından gelir; cilt 1–3 Ahmed Naim, cilt 4–12 Kâmil Miras çevirisidir (bölüm 3). Yapay zekâ hadis çevirmez (K-25).
+- **Arapça metin.** Tecrîd'in Arapçası hazır dijital kaynaktan gelir (harekeli Shamela dışa aktarımı birincil, OpenITI sürümü tanık); 1322 baskısının görüntüleri yalnız görüntü kaynağıdır (S-15). Kütüb-i Sitte'nin Arapçası iki JSON veri setinden alınır (bölüm 4). Bu metinler değişmezdir: kaynak kaydı `metin_degismez = true` taşır, birim metni kod çözümünden sonraki kod noktası dizisidir, NFC uygulanmaz ve metin düzeltilmez ([K-53](../00-ozet/02-karar-defteri.md#k-53--hadis-hatları-metin-değişmezliği-kalıcı-hadis-kimliği-ve-arapça--türkçe-eşleme) madde 1).
+- **Türkçe metin.** Tecrîd'in Türkçesi Diyanet'in 13 ciltlik takımından gelir; cilt 1–3 Ahmed Naim, cilt 4–12 Kâmil Miras çevirisidir (bölüm 3). Kapı 2'yi geçemeyen cildin Türkçesi Diyanet 2019 baskısından alınır. Kütüb-i Sitte'nin Türkçesi kitap başına hazır, çevirmeni ve baskısı belli metinden gelir (bölüm 4). Türkçe metin çıkarılmış metindir: ilk kayıtta NFC uygulanır ve düzeltilebilir. Yapay zekâ hadis çevirmez (K-25).
 - **Baskı esası.** Hazır veri setlerinin baskı esası çoğu zaman belirsizdir; asıl sorun kaynak belgelerinin zayıflığıdır (rapor). Baskı esası belgelenmemiş set temel metin olmaz (K-38): metin `taslak` girer ve editör onayından geçer; numaralandırma ve baskı esası ölçümle belirlenir (bölüm 4 ve 5).
 - **Metne alınmayanlar.** Baskılardaki sadeleştirme, editoryal ek, şerh, modern dipnot ve fihrist birim olmaz; cilt 13 "Kılavuz" metin kaynağı değildir.
 - **Görünürlük.** Onaylı hadis birimi her derlemeye girer. Onaysız birim `dev` ve `internal` derlemelerinde "doğrulanmamış" rozetiyle görünür, `public`'e girmez (K-42 madde 5; [Yayın süreci](../07-yayin/01-yayin-sureci.md) §3).
@@ -18,57 +18,75 @@ Kaynak; göreve uygunluk, eksiksizlik, baskı esasının belgelenmesi, biçim, s
 
 | Parça | Kayıt | Kaynak ve işleniş |
 |---|---|---|
-| Tecrîd Arapça metni | `tecrid-ar` | Harekeli Shamela dışa aktarımı (archive.org `0001Htm48_201901`, `1145Htm.zip`) birincil; OpenITI `TajridSarih` sürümü (harekesiz) yapı ve karşılaştırma için; özgün baskı görüntüleri (archive.org `AAlexandrina-103522`, Kahire 1322) sayfa eşlemesi ve doğrulama için |
-| Ahmed Naim Türkçesi (cilt 1–3) | `tecrid-naim` | Diyanet 13 ciltlik takım (Ankara 1976–1980, Latin harfli): archive.org metin katmanı ilk geçiş, PDF görüntüleri OCR ve doğrulama için |
+| Tecrîd Arapça metni | `tecrid-ar` (`metin_degismez`) | Harekeli Shamela dışa aktarımı (archive.org `0001Htm48_201901`, `1145Htm.zip`) birincil; OpenITI `TajridSarih` sürümü (harekesiz) yapı ve tanık; 1322 baskısının görüntüleri (archive.org `AAlexandrina-103522`, el-Matbaatü'l-Hayriyye; baskı yeri üst veride yok; hadisler numarasız) yalnız görüntü kaynağı |
+| Ahmed Naim Türkçesi (cilt 1–3) | `tecrid-naim` | Diyanet 13 ciltlik takım (Ankara 1975–1981, cilt bazında 4., 5. ve 6. baskı, basımevi cilde göre değişir; Latin harfli): archive.org metin katmanı, Kapı 2 denetimiyle |
 | Kâmil Miras Türkçesi (cilt 4–12) | `tecrid-miras` | Aynı takım; cilt 13 "Kılavuz"dur ve metin kaynağı değildir |
-| Kütüb-i Sitte Arapça metni (altı kitap) | `hadis-ahmedbaset` (A19.0'da açılır), `hadis-fawaz-ar` | AhmedBaset/hadith-json `v1.2.0` metin kaynağı; fawazahmed0/hadith-api numara sistemi ve harekesiz sürüm; yedek OpenITI Shamela sürümleri |
+| Tecrîd Türkçesi, 2019 baskısı | `tecrid-diyanet-2019` (A19.2'de açılır) | Diyanet 2019, 8 cilt, ePUB (archive.org `buhari_tecrid-i_sarih`); Tecrîd sıra numarası 1–2189 (ön bulgu; Doğrulanacak, A19.1) ve hadis başına Buhârî numarası. Kapı 2'yi geçemeyen cildin Türkçesi ve Buhârî numarası başvurusu; metin rolü Kapı 1'de kesinleşir |
+| Kütüb-i Sitte Arapça metni (altı kitap) | `hadis-ahmedbaset` (`metin_degismez`; A19.2'de açılır), `hadis-fawaz-ar` | AhmedBaset/hadith-json `v1.2.0` metin kaynağı; fawazahmed0/hadith-api numara sistemleri ve atıf (metin kaynağı değil) |
+| Kütüb-i Sitte bâb yapısı | `hadis-openiti` (A19.2'de açılır) | OpenITI Shamela sürümleri: kitap › bâb yapısı ve tanık (Kapı 3) |
+| Kütüb-i Sitte Türkçesi (altı kitap) | `hadis-tr-*` (ön öneri; A19.2'de açılır) | archive.org'daki hazır çeviriler (bölüm 4); fawazahmed0 `tur-*` yalnız son yedek |
 | Sıhhat derecesi etiketleri | — | Yok; sonra (bölüm 8) |
 
 Ölçümler (A19, 2 Kasım 2026; yalnız sayım ve yapı): Shamela dosyasında 2.253 numaralı hadis (numaralar 1…2.254); AhmedBaset altı kitapta 34.178 kayıt (boş Arapça kayıt 0); fawazahmed0 altı kitapta 34.532 kayıt (379'unun Arapça metni boş).
 
 ## 3. Naim ve Miras ciltleri (Doğrulanacak)
 
-Kaynaklar cilt paylarını farklı anlatır. Küre'deki Miras maddesine göre Kâmil Miras III. cildin müsveddesini hazırladı ve IV–XII. ciltleri (İstanbul 1938–1948) tamamladı ([Küre: Miras](https://kureansiklopedi.com/tr/detay/miras-kamil)); buna göre Naim'in payı I–II. ciltler ve belki III. cildin bir kısmıdır. Diyanet takımının künye satırlarından okunan ön eşleme cilt 1–3 Ahmed Naim, cilt 4–12 Kâmil Miras, cilt 13 "Kılavuz"dur.
+Diyanet takımının künye satırlarından okunan ön eşleme cilt 1–3 Ahmed Naim, cilt 4–12 Kâmil Miras, cilt 13 "Kılavuz"dur. Bu belgenin önceki sürümünde [Küre: Miras](https://kureansiklopedi.com/tr/detay/miras-kamil) maddesinden aktarılan "Miras III. cildin müsveddesini hazırladı" bilgisi A19 plan okumasında (13 Aralık 2026) yanlış aktarım çıktı ve kaldırıldı: III. cildi Naim hazırladı, Miras gözden geçirip yayımladı (aşağıdaki Hansu ve TDV İA anlatımı). Naim'in çevirisi 574 numaralı hadiste biter (A19 plan okuması; İ-14 künye ve önsözle doğrular).
 
 Doğrulama listesi:
 - [ ] Her cildin künye sayfasında mütercim adı ve baskı yılı.
 - [ ] Önsöz ve sonsözlerde çevirinin kimden kime geçtiğine dair ifade.
 - [ ] Kütüphane kayıtlarında cilt başına mütercim.
-- [ ] Naim'in çevirisinin bittiği hadis numarası.
+- [ ] Naim'in çevirisinin bittiği hadis numarası (ön bulgu: 574; İ-14 doğrular).
+- [ ] Kütüb-i Sitte Türkçe kaynaklarının künyesi: mütercim, yayınevi, yıl (Buhârî DOCX ve Ebû Dâvûd'un mütercimi okunmadı; Nesâî kaynağında künye yok; bölüm 4).
 - [ ] Ciltlerde Arapça blokların basılı olduğunun görüntüden teyidi ve cilt başına sayfa sayısı (yalnız cilt 1 için ölçüldü: 768 yaprak).
 - [ ] Ciltlerdeki çeviri dışı açıklama, giriş ve fihrist bölümlerinin sınırları (bunlar birim olmaz).
 
 Kural: Her Türkçe birim `ceviri` alanı taşır: `naim` ya da `miras`. Çapalar buna göre `ht:naim:tecrid:{no}` ya da `ht:miras:tecrid:{no}` olur. Cilt → çeviri eşlemesi `pipeline/mutalaa.toml` içinde `[baski.tecrid-diyanet]` altında durur ve ön eşlemeyle başlar. Çapalardaki `ceviri` değeri bu eşlemeden geldiği için editör doğrulaması (İ-14) ilk `internal` derlemeden önce tamamlanır.
 
-**Kaynak bulguları (okuma 27 Ekim 2026 ve A19 tedarik ölçümü, 2 Kasım 2026).** Ayrıntı: [Kaynaklar](./01-kaynaklar.md) §3.4.
-- **Naim ve Miras payı.** Hansu'ya göre ([Küre: et-Tecrîdü's-sarîh](https://kureansiklopedi.com/tr/detay/et-tecridus-sarih), 20.11.2024) Naim mukaddimeyle 477 hadisi iki cilt hâlinde yayımladı (İstanbul 1346/1928), III. cildi hazırladı ama yayımlanmadan 1934'te öldü; Kâmil Miras III. cildi gözden geçirip yayımladı. Aynı maddede Naim'in çevirdiği hadis sayısı 589, baskıda görünen 574 olarak geçiyor; fark ve 477 ile ilişki açık. [TDV İA Babanzâde maddesi](https://islamansiklopedisi.org.tr/babanzade-ahmed-naim) "ilk üç cilt"i Naim'e verir. Fark, Miras'ın payının anılıp anılmamasından gelebilir (çıkarım). Yukarıdaki "Miras III. cildin müsveddesini hazırladı" bilgisiyle ([Küre: Miras](https://kureansiklopedi.com/tr/detay/miras-kamil)) Hansu'nun anlatımı uyuşmuyor; ciltlerin künye ve önsözleriyle sınanır (doğrulama listesinin ilk iki maddesi).
-- **Türkçe metin.** Seçilen kaynak Diyanet'in 13 ciltlik takımıdır ("Sahîh-i Buhârî Muhtasarı Tecrîd-i Sarîh Tercemesi ve Şerhi", Başbakanlık Basımevi, Ankara 1976–1980, 4.–6. baskılar, Latin harfli). Metin katmanı archive.org'da 13 tek ciltlik öğededir (ABBYY FineReader, toplam 12.552.425 bayt); görüntüler `buharitecridisarih` öğesinde 13 PDF'tir (toplam 622.842.078 bayt). Metin katmanında Arapça harf yoktur ve Türkçe harf bozuklukları vardır; katman ilk geçiştir, CER bölüm 7'deki yöntemle ölçülür. 8 ciltlik sonraki baskıların kopyaları künyesi okunmadan ve sadeleştirme taraması yapılmadan kullanılmaz. İTÜ Dijital Koleksiyonlar kaydı (1926–1928, cilt 1–3, "Osmanlıca") yalnız üst veri gösterir; Diyanet ePUB'ı (yayin.diyanet.gov.tr, 1. cilt ISBN 9789751970602) arama özetine göre modern bir baskıdır ve Miras ciltlerini de içerir, birincil sayfa açılmadı. İkisi de seçilmedi.
-- **Arapça hazır metinler.** Birincil kaynak Shamela dışa aktarımıdır (archive.org `0001Htm48_201901`, `1145Htm.zip`; windows-1256 kodlu tek `.htm`; Arapça harf 509.250, hareke kod noktası 343.607; 2.253 numaralı hadis, numaralar 1…2.254). OpenITI `TajridSarih` sürümü (`master` ve `pre-clean` etiketi; harekesiz; `pre-clean`'de 91 kitap başlığı ve 88 zevâid notu) yapı ve karşılaştırma içindir. İki kopya da Risâle 2009 baskısına dayanıyor; zevâid hadisleri ve Buhârî numaraları eklenmiş. Kahire 1322 baskısının taraması (archive.org `AAlexandrina-103522`) görüntü kaynağıdır; hazır OCR metni zayıf olduğu için (hareke harf başına 0,002) metin kaynağı sayılmaz.
+**Kaynak bulguları (okuma 27 Ekim 2026, A19 tedarik ölçümü 2 Kasım 2026, A19 plan okuması 13 Aralık 2026).** Ayrıntı: [Kaynaklar](./01-kaynaklar.md) §3.4.
+- **Naim ve Miras payı.** Hansu'ya göre ([Küre: et-Tecrîdü's-sarîh](https://kureansiklopedi.com/tr/detay/et-tecridus-sarih), 20.11.2024) Naim mukaddimeyle 477 hadisi iki cilt hâlinde yayımladı (İstanbul 1346/1928), III. cildi hazırladı ama yayımlanmadan 1934'te öldü; Kâmil Miras III. cildi gözden geçirip yayımladı. Aynı maddede Naim'in çevirdiği hadis sayısı 589, baskıda görünen 574 olarak geçiyor. [TDV İA Babanzâde maddesi](https://islamansiklopedisi.org.tr/babanzade-ahmed-naim) "ilk üç cilt"i Naim'e verir. Bu iki anlatım ön eşlemeyle (cilt 1–3 Naim) uyuşur; Naim'in payı 574 numaralı hadiste biter. 589 ile 574 arasındaki fark ve 477 ile ilişki açıktır; ciltlerin künye ve önsözleriyle sınanır (doğrulama listesinin ilk iki maddesi, İ-14).
+- **Türkçe metin.** Seçilen kaynak Diyanet'in 13 ciltlik takımıdır ("Sahîh-i Buhârî Muhtasarı Tecrîd-i Sarîh Tercemesi ve Şerhi", Ankara 1975–1981, cilt bazında 4., 5. ve 6. baskı, basımevi cilde göre değişir; Latin harfli). Metin katmanı archive.org'da 13 tek ciltlik öğededir (ABBYY FineReader, toplam 12.552.425 bayt); görüntüler `buharitecridisarih` öğesinde 13 PDF'tir (toplam 622.842.078 bayt). Tecrîd numarası ciltler boyunca 1–2189 süreklidir; Naim bazı hadisleri birleştirmiştir (ön bulgu; Doğrulanacak, A19.1). Metin katmanında Arapça harf yoktur ve Türkçe harf bozuklukları vardır; katman Kapı 2 ölçütleriyle denetlenir (bölüm 7). Diyanet 2019 baskısının ePUB'ı (8 cilt; archive.org `buhari_tecrid-i_sarih`, `Tecridi_Sarih_epub.zip`) sadeleştirilmemiş ama editoryal işlenmiş yeni dizgidir; Tecrîd sıra numarasını korur ve hadis başına Buhârî numarası verir. Kapı 2'yi geçemeyen cildin Türkçesi ve Tecrîd → Buhârî eşlemesinin başvurusu buradan gelir; metin rolü Kapı 1'de kesinleşir. Öteki 8 ciltlik kopya (`sahihi-buhari-muhtasari-tecridi-sarih-tercumesiveserhi-03`) künyesi okunmadan kullanılmaz. İTÜ Dijital Koleksiyonlar kaydı (1926–1928, cilt 1–3, "Osmanlıca") yalnız üst veri gösterir ve seçilmedi.
+- **Arapça hazır metinler.** Birincil kaynak Shamela dışa aktarımıdır (archive.org `0001Htm48_201901`, `1145Htm.zip`; windows-1256 kodlu tek `.htm`; Arapça harf 509.250, hareke kod noktası 343.607; 2.253 numaralı hadis, numaralar 1…2.254). OpenITI `TajridSarih` sürümü (sabit commit `271ff65` ve `pre-clean` etiketi; harekesiz; `pre-clean`'de 91 kitap başlığı ve 88 zevâid notu) yapı ve tanık içindir. İki kopya da Risâle 2009 baskısına dayanır; her hadisten sonra Buhârî numarası verilir. Bâb düzeyi yoktur: başlıklar kitap adlarıdır; Megâzî ve Tefsîr'de ayrıca kitap dışı alt başlıklar vardır. Zevâid iki ayrı ektir: (a) Risâle editörünün el yazmasından eklediği birkaç hadis numaralı dizinin içindedir; (b) Dağıstânî'nin 105 zevâid hadisi (ön bulgu; Doğrulanacak, A19.1) Shamela elektronik nüshasının ekidir, numarasızdır ve ayıklanır. 1322 baskısının taraması (archive.org `AAlexandrina-103522`; el-Matbaatü'l-Hayriyye; baskı yeri üst veride yok; hadisler numarasız) yalnız görüntü kaynağıdır: numara sınaması bu görüntülerle yapılamaz ve hazır OCR metni zayıf olduğu için (hareke harf başına 0,002) metin kaynağı sayılmaz.
 - **Arapça metnin yazarı.** Tecrîd'in müellifi Zebîdî'dir ([TDV İA](https://islamansiklopedisi.org.tr/zebidi-ahmed-b-ahmed)).
 
-## 4. Kütüb-i Sitte Arapça veri seti seçenekleri
+## 4. Kütüb-i Sitte veri seti seçenekleri (Arapça ve Türkçe)
 
-Kütüb-i Sitte için iki veri seti birlikte alınır: AhmedBaset'te boş Arapça kayıt yoktur ve kitap adları Arapçadır; fawazahmed0'da Sunnah.com numarası (`hadithnumber`) ve harekesiz sürüm vardır, ama 379 kaydın Arapça metni boştur. fawazahmed0'daki normalleştirilmiş benzersiz metinlerin %99,7–99,9'u AhmedBaset'te de bulunduğu için numara eşlemesi metinle yapılır.
+Kütüb-i Sitte için iki Arapça veri seti birlikte alınır: AhmedBaset'te boş Arapça kayıt yoktur ve kitap adları Arapçadır; fawazahmed0 numara sistemlerini ve harekesiz sürümü verir, ama 379 kaydın Arapça metni boştur. fawazahmed0'daki normalleştirilmiş benzersiz metinlerin %99,7–99,9'u AhmedBaset'te de bulunduğu için numara eşlemesi metinle yapılır. fawazahmed0 alanları: `hadithnumber` Sunnah.com numarası değildir; Buhârî ve dört Sünen'de Abdülbâkî ya da neşir numarası, Müslim'de Darussalam (2007) sıra numarasıdır. Sunnah.com "Reference" numarası `arabicnumber` alanındadır. İki JSON setinde bâb yoktur; bâb OpenITI sürümlerinden alınır (Kapı 3).
 
 | Seçenek | Ne veriyor | Sorun | Hüküm |
 |---|---|---|---|
-| fawazahmed0/hadith-api | 20 Arapça ve 8 Türkçe koleksiyon ([editions.json](https://raw.githubusercontent.com/fawazahmed0/hadith-api/1/editions.json)); altı kitapta 34.532 kayıt; Sunnah.com numarası (`hadithnumber`); harekeli ve harekesiz sürüm | README metinlerin kaynağını belgelemiyor; numaralandırmanın dayandığı baskı belirsiz; 379 kaydın Arapça metni boş | Numara sistemi (`sunnah-com`) ve harekesiz sürüm için `hadis-fawaz-ar`; Türkçe ve İngilizce sürümler alınmaz (çevirmen belgelenmemiş) |
-| AhmedBaset/hadith-json | `v1.2.0` etiketi; `the_9_books` altında altı kitapta 34.178 hadis (boş Arapça kayıt 0), harekeli Arapça ve İngilizce, Arapça kitap adları; depo genelinde 50.884 hadis ve 17 kitap ([README](https://raw.githubusercontent.com/AhmedBaset/hadith-json/main/README.md)) | Numaraların hangi baskıya karşılık geldiği doğrulanmadı (A19.2); `idInBook` numarası fawazahmed0 `hadithnumber` değerinden farklı bir sıradır; kayıtların çoğu NFC değil | Metin kaynağı `hadis-ahmedbaset`; İngilizce sürüm alınmaz |
+| fawazahmed0/hadith-api | 20 Arapça ve 8 Türkçe koleksiyon ([editions.json](https://raw.githubusercontent.com/fawazahmed0/hadith-api/1/editions.json)); altı kitapta 34.532 kayıt; `hadithnumber` ve `arabicnumber` numaraları; harekeli ve harekesiz sürüm | README metinlerin kaynağını belgelemiyor; 379 kaydın Arapça metni boş; Türkçe sürümlerde çevirmen "Unknown", metne şerh karışık, Nesâî'nin çoğu boş | Numara sistemleri ve atıf için `hadis-fawaz-ar` (metin kaynağı değil); `tur-*` sürümleri yalnız son yedek; İngilizce alınmaz |
+| AhmedBaset/hadith-json | `v1.2.0` etiketi; `the_9_books` altında altı kitapta 34.178 hadis (boş Arapça kayıt 0), harekeli Arapça ve İngilizce, Arapça kitap adları; depo genelinde 50.884 hadis ve 17 kitap ([README](https://raw.githubusercontent.com/AhmedBaset/hadith-json/main/README.md)) | `idInBook` baskı numarası değil, sürümden sürüme değişebilen sayaçtır; `main` bazı kayıtlarda Arapça metni 1–2 kod noktası değiştirir; kayıtların çoğu NFC değil; Türkçe yok | Metin kaynağı `hadis-ahmedbaset` (`metin_degismez`; sürüm Kapı 1); İngilizce sürüm alınmaz |
 | Sunnah.com API | "You will need an API key"; "a portion of our data"; çevrimdışı döküm henüz yok ([Sunnah.com](https://sunnah.com/developers)) | API anahtarı ister; verinin yalnız bir bölümünü sunar | Seçilmedi |
-| OpenITI Shamela sürümleri | Altı kitap, mARkdown, harekesiz, sayfa işaretli, baskı künyeli | Harekesiz; hadis sayısı ve numaralama ölçülmedi | Yedek: iki veri setinin örtüşmesi bir kitapta düşük çıkarsa devreye girer |
-| Kendi sayısallaştırmamız | Basılı nüshalardan OCR | Harekeli Arapça OCR emek ister; baskı seçimi numaralandırma kararına bağlı | Son yol: hazır metinler baskı esasını belgeleyemezse |
+| OpenITI Shamela sürümleri | Altı kitap, mARkdown, harekesiz, sayfa işaretli, baskı künyeli, kitap › bâb başlıkları | Harekesiz; hadis sayısı ve numaralama ölçülmedi | `hadis-openiti`: bâb yapısı ve tanık (A19.1'de indirilir ve ölçülür); iki veri setinin örtüşmesi bir kitapta düşük çıkarsa metin yedeği |
+| Kendi sayısallaştırmamız | Basılı nüshalardan OCR | Harekeli Arapça OCR emek ister; baskı seçimi numaralandırma kararına bağlı | Son yol (S-15): hazır metinler baskı esasını belgeleyemezse |
+
+**Kütüb-i Sitte Türkçesi (A19 tedarik taraması, 13 Aralık 2026).** Altı kitabın beşinde tam çevirinin hazır metin katmanı archive.org'da vardır. Buhârî ve Tirmizî için özgün DOCX vardır (OCR'sız, birincil); öteki `_djvu.txt` katmanları OCR kökenlidir ve Kapı 2 ölçütleri kitap başına onlara da uygulanır. Künyeler aşağıdaki gibidir; "okunmadı" denilenler İ-14'te doğrulanır.
+
+| Kitap | Birincil (archive.org öğesi) | Biçim | Numara | Yedek |
+|---|---|---|---|---|
+| Buhârî | `SahihiBuhariAcklamala` · `Sahihi Buhari açıklamalı.docx` (mütercim tam okunmadı; "M. Sofuoğlu" notu) | DOCX 8.145.853 bayt | 1–7563, 98 kitap (Fethu'l-Bârî/Sunnah.com) | `MamBuhariSahihIBuhariHadisler` (Sofuoğlu, Ötüken 1987; numarasız) |
+| Müslim | `sahih-muslim-turkce-tercumesi-cild-1-8` (Mehmed Sofuoğlu, İrfan 1982) | 8 `_djvu.txt`, yaklaşık 8,0 MB | Kitap içi sıra + Fuâd Abdülbâkî ("161 — (98)") | `sahihi-muslim-tercemesi-03` |
+| Ebû Dâvûd | `hadis-kitaplar-turkce` · `SuneniEbuDavud…` (Şamil; mütercim okunmadı) | `_djvu.txt` 15.247.156 bayt | Muhyiddin Abdülhamid olası; ölçülecek | `EbuDavud_201812` |
+| Tirmizî | `Sunen_i_Tirmizi` · `Süneni_Tirmizi.docx` (Abdullah Parlıyan, Konya 2004) | DOCX 1.558.232 bayt | 1–3956 | `hadis-kitaplar-turkce` · `Snen-Trmz-compressed` |
+| Nesâî | `sunen-nesai` (künye yok) | `_djvu.txt` 2.634.870 bayt | 1–5662, 52 kitap; standarttan farklı | `Sunen-iNesai-Grundig`; standart numaralı tam aday yok |
+| İbn Mâce | `SunenIIbnMace` (Haydar Hatipoğlu, Kahraman) | `_djvu.txt` 12.692.245 bayt | Fuâd Abdülbâkî olası; ölçülecek | fawazahmed0 `tur-ibnmajah` (künyesiz) |
+
+Nesâî'de Arapçaya bağlama numarayla değil kitap + kitap içi sırayla ve metin uzunluğu oranıyla yapılır; bağlanma oranı %98'in altındaysa durulur ve proje sahibine sorulur. Çevirmeni ve baskısı belli, indirilebilir hazır metin bulunamayan kitapta da durulur; yapay zekâ çevirisi seçenek değildir (K-25). Kaynak kimlikleri (ön öneri) `hadis-tr-buhari`, `hadis-tr-muslim`, `hadis-tr-ebu-davud`, `hadis-tr-tirmizi`, `hadis-tr-nesai`, `hadis-tr-ibn-mace`; çeviri slug'ları mütercim soyadından türetilir ve Kapı 1'de kesinleşir.
 
 **Önerilen yol.**
-1. Tecrîd'in Arapça metni harekeli Shamela dışa aktarımından alınır. OpenITI sürümüyle normalleştirilmiş karşılaştırma raporu üretilir (A05 normalleştiricisi); farklar `review` kuyruğuna düşer. Özgün baskı görüntüleri (Kahire 1322) sayfa eşlemesi ve doğrulama içindir.
-2. Kütüb-i Sitte'nin metni AhmedBaset'ten alınır (eksiksiz, Arapça kitap adlarıyla). fawazahmed0 kayıtları normalleştirilmiş metinle eşleştirilir; eşleşenler için `sunnah-com` numara sistemi eşleme tablosuna yazılır. Eşleşmeyen kayıtlar ve fawazahmed0'daki 379 boş kayıt rapora girer.
-3. Bir kitapta iki veri setinin örtüşmesi düşük çıkarsa o kitap için baskı künyeli OpenITI Shamela sürümü devreye girer.
-4. Hazır kaynakların hiçbiri baskı esasını belgeleyemezse numaralandırma kararında seçilen baskının nüshasından kendi sayısallaştırmamız yapılır (K-38).
-5. Seçilen kaynak `source` kaydıyla izlenir; her birim ve bağlantı kaynak kimliğini taşıdığı için kalite sorunu çıkan bir veri seti yayından önce tek hamlede dışarıda bırakılabilir (K-27).
-6. Üçüncü taraf veri setinden gelen Arapça metin dağıtıldığı hâliyle, NFC uygulanmadan saklanır. Kendi taramamızdan aktarılan metin bizim ürettiğimiz metindir ve ilk kayıtta NFC'ye çevrilir (K-26). HTML, EPUB ya da PDF'ten çıkarılan metin için çıkarılmış metin türü geçerlidir ([K-38](../00-ozet/02-karar-defteri.md#k-38--kaynak-edinimi-dijital-öncelikli-kanıtla-yükseltme), madde 3; [Çapa şeması](../03-veri/01-capa-semasi.md#7-kanonik-metin-ve-content_hash) §7).
+1. Tecrîd'in Arapça metni harekeli Shamela dışa aktarımından alınır. OpenITI sürümüyle normalleştirilmiş karşılaştırma raporu üretilir (A05 normalleştiricisi). Metin değişmez olduğu için farklar metni değiştirmez; rapora girer. 1322 baskısının görüntüleri yalnız görüntü kaynağıdır (S-15).
+2. Kütüb-i Sitte'nin Arapça metni AhmedBaset'ten alınır (eksiksiz, Arapça kitap adlarıyla). fawazahmed0 kayıtları normalleştirilmiş metinle eşleştirilir; eşleşenler için numara satırları `hadith_number_map`'e yazılır (sistem adları Kapı 1'de). Eşleşmeyen kayıtlar ve fawazahmed0'daki 379 boş kayıt rapora girer.
+3. Kütüb-i Sitte'nin Türkçesi yukarıdaki tablodan kitap başına alınır ve her Türkçe kayıt Arapça hadise bağlanır (bölüm 5.2).
+4. Bir kitapta iki Arapça veri setinin örtüşmesi düşük çıkarsa o kitap için baskı künyeli OpenITI Shamela sürümü devreye girer.
+5. Hazır kaynakların hiçbiri baskı esasını belgeleyemezse numaralandırma kararında seçilen baskının nüshasından kendi sayısallaştırmamız yapılır (K-38; S-15).
+6. Seçilen kaynak `source` kaydıyla izlenir; her birim ve bağlantı kaynak kimliğini taşıdığı için kalite sorunu çıkan bir veri seti yayından önce tek hamlede dışarıda bırakılabilir (K-27).
+7. Metin değişmezliği ([K-53](../00-ozet/02-karar-defteri.md#k-53--hadis-hatları-metin-değişmezliği-kalıcı-hadis-kimliği-ve-arapça--türkçe-eşleme) madde 1): `metin_degismez` kaynakların (`tecrid-ar`, `hadis-ahmedbaset`) birim metni ham dosyanın kod çözümünden sonra sürümlü çıkarıcının ürettiği kod noktası dizisidir; NFC uygulanmaz, metin düzeltilmez. Korunan şey kod noktası dizisidir, dosya baytları değildir; bayt koruması ham dosyada ve `provenance` soy kaydındadır. Türkçe hadis kaynakları çıkarılmış metindir: ilk kayıtta NFC uygulanır ve düzeltilebilir ([K-38](../00-ozet/02-karar-defteri.md#k-38--kaynak-edinimi-dijital-öncelikli-kanıtla-yükseltme), madde 3; [Çapa şeması](../03-veri/01-capa-semasi.md#7-kanonik-metin-ve-content_hash) §7).
 
 ## 5. Numaralandırma kararı: `h:{koleksiyon}:{no}` (Açık soru)
 
-Çapalar hiçbir sürümde yeniden numaralanmaz (K-26). Notlar, yer imleri ve `xref` satırları hadis çapasına bağlanacağı için bu karar ilk hadis çapası bir `internal` derlemeye girmeden verilmelidir.
+Çapalar hiçbir sürümde yeniden numaralanmaz (K-26). Notlar, yer imleri ve `xref` satırları hadis çapasına bağlanacağı için taban numaralama hiçbir hadis çapası üretilmeden önce seçilir (A19 Kapı 1). Kimlik ile baskı numarasının ayrımı karara bağlıdır (bölüm 5.1); açık olan, koleksiyon başına taban numaralamanın seçimidir.
 
 Kaynak edinimi yolu (bölüm 4; K-38) bütün kitaplara uygulanır: baskı esası belgelenmemiş set temel metin olmaz ve numaralandırma baskı esasına göre seçilir.
 
@@ -76,27 +94,37 @@ Kaynak edinimi yolu (bölüm 4; K-38) bütün kitaplara uygulanır: baskı esas�
 
 | Seçenek | Açıklama | Artı | Eksi |
 |---|---|---|---|
-| A. Kaynak baskı numarası | Her koleksiyonda adı belli bir baskının sürekli numarası (baskı seçimi Doğrulanacak) | Basılı atıflarla uyumlu; bir platforma bağlı değil | Dijital metnin bu baskıyla hizalı olması gerekir |
-| B. Sunnah.com numarası | Platformun numaralandırması; fawazahmed0 `hadithnumber` değerleri bu sistemdedir | Çevrimiçi paralel bağlantı kolay; veri bu kaynaktan gelirse doğal uyum | Platform bağımlılığı; numaralandırma değişebilir |
+| A. Kaynak baskı numarası | Her koleksiyonda adı belli bir baskının sürekli numarası (baskı seçimi Doğrulanacak); fawazahmed0 `hadithnumber` Buhârî ve dört Sünen'de bu türdendir (Abdülbâkî ya da neşir numarası) | Basılı atıflarla uyumlu; bir platforma bağlı değil | Dijital metnin bu baskıyla hizalı olması gerekir |
+| B. Sunnah.com numarası | Platformun numaralandırması; fawazahmed0'da `arabicnumber` alanındadır ("Reference") | Çevrimiçi paralel bağlantı kolay | Platform bağımlılığı; numaralandırma değişebilir |
 | C. Kendi sıra numaramız | 1'den başlayan iç numara | Tam denetim | Dışarıda anlamı yok; eşleme tablosu yine gerekir |
 | D. Kitap-bâb-hadis bileşik numarası | ör. 2.12.3 | Okunur konum | Gramerdeki tek `{no}` alanına uymaz; gramer değişikliği ister |
 
-**Öneri.** Kütüb-i Sitte için A seçeneği; Tecrîd için basılı Tecrîd numarası (`h:tecrid:{no}`; numaranın ciltler boyunca sürekli olup olmadığı Doğrulanacak). Diğer numara sistemleri eşleme tablosunda tutulur.
+**Öneri (A19 Kapı 1'de karara bağlanır).** Beş kitapta kaynak baskı numarası, Müslim'de Darussalam tamsayısı (gramer değişmez); kesirli kayıt kuralı ölçülen sayıyla seçilir. Tecrîd için Risâle 2009 (Shamela, 1–2254) ile Diyanet (1–2189) (ön bulgu; Doğrulanacak, A19.1) numarasından biri taban olur; seçenekler ve ölçüm A19 aşama dosyasındadır. Diğer numara sistemleri eşleme tablosunda tutulur.
 
-> **Uyarı (okuma 27 Ekim 2026).** Shamela ve OpenITI'deki Tecrîd Arapçası Risâle 2009 baskısına dayanıyor; editör Buhârî numaralarını ve 105 zevâid hadisini eklemiş (Doğrulanacak). Bu yüzden o kopyaların numaralandırması basılı Tecrîd numarasından farklı olabilir. `h:tecrid` numaralarıyla örtüşmesi sınanmadan bu numaralar eşleme tablosuna ya da çapaya girmez. Sınama Diyanet ciltlerinin ve özgün baskı görüntülerinin numaralarıyla yapılır; zevâid hadisleri ayıklanır (A19.2).
+> **Uyarı.** Shamela ve OpenITI'deki Tecrîd Arapçası Risâle 2009 baskısına dayanır ve Diyanet ciltlerinin numaralarından farklıdır (Diyanet 1–2189, ciltler boyunca sürekli; Naim bazı hadisleri birleştirmiştir) (ön bulgu; Doğrulanacak, A19.1). Bağ Buhârî numarası köprüsüyle ölçülür. 1322 baskısının görüntülerinde hadisler numarasızdır; numara sınaması bu görüntülerle yapılamaz. Dağıstânî'nin 105 zevâid hadisi (ön bulgu; Doğrulanacak, A19.1) (Shamela elektronik nüshasının numarasız eki) ayıklanır; Risâle editörünün el yazmasından eklediği birkaç hadis numaralı dizinin içindedir.
 
-**Ölçüm (A19, 2 Kasım 2026).** fawazahmed0'daki normalleştirilmiş benzersiz metinlerin %99,7–99,9'u AhmedBaset'te de bulunur (AhmedBaset'te olup fawazahmed0'da bulunmayan benzersiz metin: Müslim 181, Tirmizî 144, Nesâî 99), ama aynı numarada aynı metin oranı düşüktür (fawazahmed0 `hadithnumber` ve AhmedBaset `idInBook` karşılaştırması: Buhârî 272/7.268, Müslim 0/7.269, Ebû Dâvûd 905/5.272, Tirmizî 744/3.889, Nesâî 156/5.672, İbn Mâce 0/4.336). İki numara sistemi farklıdır; eşleme metinle yapılır. fawazahmed0'da kesirli alt numara sayısı Buhârî 26, Tirmizî 42, Nesâî 7, İbn Mâce 2'dir; alt numaralar (`2564a`) gramerde yoktur ([Çapa şeması](../03-veri/01-capa-semasi.md) ÇŞ-3) ve gerekiyorsa bu kararda ele alınır.
+**Ölçüm (A19, 2 Kasım 2026).** fawazahmed0'daki normalleştirilmiş benzersiz metinlerin %99,7–99,9'u AhmedBaset'te de bulunur (AhmedBaset'te olup fawazahmed0'da bulunmayan benzersiz metin: Müslim 181, Tirmizî 144, Nesâî 99), ama aynı numarada aynı metin oranı düşüktür (fawazahmed0 `hadithnumber` ve AhmedBaset `idInBook` karşılaştırması: Buhârî 272/7.268, Müslim 0/7.269, Ebû Dâvûd 905/5.272, Tirmizî 744/3.889, Nesâî 156/5.672, İbn Mâce 0/4.336). İki numara sistemi farklıdır; eşleme metinle yapılır. `idInBook` baskı numarası değil, sürümden sürüme değişebilen bir sayaçtır. fawazahmed0'da kesirli alt numara sayısı Buhârî 26, Tirmizî 42, Nesâî 7, İbn Mâce 2'dir; alt numaralar (`2564a`) gramerde yoktur ([Çapa şeması](../03-veri/01-capa-semasi.md) ÇŞ-3) ve gerekiyorsa Kapı 1'de ele alınır.
 
-Eşleme tablosu (editoryal adı `hadith_number_map`, [Editoryal veritabanı](../03-veri/02-editoryal-veritabani.md) §11):
+### 5.1 Kalıcı kimlik ve baskı numaraları
+
+[K-53](../00-ozet/02-karar-defteri.md#k-53--hadis-hatları-metin-değişmezliği-kalıcı-hadis-kimliği-ve-arapça--türkçe-eşleme) madde 2:
+- `h:{koleksiyon}:{n}` ve `ht:{ceviri}:{koleksiyon}:{n}` hadisin kalıcı kimliğidir. Bir kez verilir; hiçbir baskı numarası değişince yeniden numaralanmaz. `n` ilk atamada taban numaralamaya eşit başlar, sonra baskıdan bağımsızdır.
+- Tabanda numarası olmayan ya da kesirli kayıt var olan kimliği kaydırmaz: Kapı 1 kuralıyla ya ana birime eklenir ya da taban dizinin sonundan yeni kimlik alır.
+- Baskı numaraları yalnız `hadith_number_map`'te durur. Bir numara birden çok hadise (`birlesik`), bir hadis birden çok numaraya (Risâle 2009, Diyanet, Buhârî, Sunnah.com) bağlanabilir; bölünmüş hadis `parca` ve `ord` sırasıyla tutulur.
+- Çapa kilidi: her hadis kaynağının kilit dosyası (`*.lock.json`, `--kilit-oner`) çapa → (sistem, numara, `content_hash`) listesini tutar. Yeniden alımda kilitteki çapa başka hadise gider ya da kaybolursa G-CAP kırmızıdır (çıkış 2); yeni kayıt yalnız yeni çapa alır.
+
+Eşleme tablosu (editoryal adı `hadith_number_map`, kesin şema [Editoryal veritabanı](../03-veri/02-editoryal-veritabani.md) §11):
 
 ```sql
--- Öneri; kesin şema Editoryal veritabanı dosyasında
+-- Türkçe adlarla özet; kesin şema Editoryal veritabanı dosyasında
 CREATE TABLE hadis_numara_esleme (
   koleksiyon text NOT NULL,          -- 'buhari'
-  sistem     text NOT NULL,          -- 'kaynak-baski', 'sunnah-com' (numaralandırma etiketi), 'tecrid'
+  sistem     text NOT NULL,          -- 'kaynak-baski', 'sunnah-com', 'darussalam', 'tecrid-diyanet', 'risale-2009' … (kesin liste Kapı 1)
   numara     text NOT NULL,          -- sistemdeki numara
   capa       text NOT NULL,          -- 'h:buhari:52'
-  PRIMARY KEY (koleksiyon, sistem, numara)
+  iliski     text NOT NULL,          -- 'tam', 'parca', 'birlesik'
+  sira       int,                    -- bölünmüş ve birleşik kayıtta sıra (ord)
+  PRIMARY KEY (koleksiyon, sistem, numara, capa)
 );
 
 CREATE TABLE hadis_konum (            -- akademik mod gezinmesi: kitap › bâb › hadis
@@ -107,41 +135,53 @@ CREATE TABLE hadis_konum (            -- akademik mod gezinmesi: kitap › bâb 
 );
 ```
 
-Kitap › bâb › hadis gezinmesi hadis okuyucusunun akademik modunda kullanılır. Karar proje sahibince verilip karar defterine yeni madde olarak eklenir. Pakette ayrı bir `hadis_konum` tablosu yoktur (editoryal adı `hadith_location`, [Editoryal veritabanı](../03-veri/02-editoryal-veritabani.md) §11); kitap › bâb konumu paketteki `unit` tablosunun genel alanlarıyla taşınır: `parent_path` (içindekiler yolu), `label`, `ord` ve kitap ile bâb numarası ve adı için `attrs` ([İçerik paketleri](../03-veri/03-icerik-paketleri.md) §3.2; öneri).
+Kitap › bâb › hadis gezinmesi hadis okuyucusunun akademik modunda kullanılır. Bâb verisi OpenITI'den gelir; bir kitapta kayıtların en az %98'i bir bâba bağlanırsa o kitapta bâb atıfı çözülür (K-53 madde 4, Kapı 3). Taban numaralama kararı K-53'e eklenir. Pakette ayrı bir `hadis_konum` tablosu yoktur (editoryal adı `hadith_location`, [Editoryal veritabanı](../03-veri/02-editoryal-veritabani.md) §11); kitap › bâb konumu paketteki `unit` tablosunun genel alanlarıyla taşınır: `parent_path` (içindekiler yolu), `label`, `ord` ve kitap ile bâb numarası ve adı için `attrs` ([İçerik paketleri](../03-veri/03-icerik-paketleri.md) §3.2; öneri).
+
+### 5.2 Arapça ↔ Türkçe eşleme
+
+[K-53](../00-ozet/02-karar-defteri.md#k-53--hadis-hatları-metin-değişmezliği-kalıcı-hadis-kimliği-ve-arapça--türkçe-eşleme) madde 3. Her Arapça hadis kendi Türkçesiyle eşlenir; bu, A19'un bitiş şartıdır.
+- **Eşleme çapanın içindedir.** Türkçe birim eşlendiği Arapça hadisin numarasını taşır: `h:buhari:N` ile `ht:{ceviri}:buhari:N` aynı hadistir; Tecrîd'de de aynı kural geçerlidir. Türkçe baskının kendi numarası çapaya değil, yalnız `hadith_number_map`'e yazılır. Arapça ↔ Türkçe ilişki için yeni `xref_type` açılmaz.
+- **Birleşik ve bölünmüş çift.** Birleşik Türkçe metin tek `ht:` birimidir ve kapsadığı ilk Arapça numarayı taşır; ötekiler `attrs.kapsar` ve `hadith_number_map` (`iliski = 'birlesik'`, `ord`) ile bağlanır. Tek Arapça hadise düşen birden çok Türkçe kayıt (bölünmüş) tek `ht:{ceviri}:{koleksiyon}:N` biriminde, baskıdaki sırayla birleşir; Türkçe baskı numaraları `hadith_number_map`'te `iliski = 'parca'` ve `ord` ile tutulur. Böylece her Arapça çapaya tek `ht:` birimi düşer.
+- **Sinyaller.** Her çift için en az iki bağımsız sinyal aranır: numara (aynı sistem ya da `hadith_number_map` köprüsü), yapı (kitap ve bâb içi sıra), Türkçe baskıdaki Arapça blokla bulanık karşılaştırma (`ar_norm`; OCR'lı blok saklanmaz), içerik (uzunluk oranı, özel adlar, sayılar, âyet atıfları).
+- **Durumlar.** `kesin`: iki ya da daha çok sinyal aynı Arapça hadisi gösterir. `zayif`: tek sinyal; çift kurulur, `attrs.eslesme = "zayif"` ile işaretlenir ve inceleme satırı açılır. `eslesmedi`: hiçbir sinyal yok.
+- **Kabul (her kitap için ayrı).** Arapça birimlerin %100'ü bir Türkçe karşılığa bağlı; `eslesmedi` 0; `kesin` oranı en az %98. Tutmazsa o kitap yüklenmez ve sayılar çapa listesiyle proje sahibine sunulur. Kaynakta gerçekten çevirisi bulunmayan hadis gerekçeli listeye yazılır ve proje sahibinin kararı olmadan kabul edilmez.
+- **Denetim.** `qa` denetimi `hadis-karsilik` iki yönü sayar (Arapçası olmayan Türkçe birim de hatadır). Sonuçlar `data/reports/a19-eslesme-<koleksiyon>.json` dosyasına yazılır. Kitap başına tabakalı 30 çiftlik örneklem listesi otomatik üretilir ve İ-11 hadis turuna girdi olur.
 
 ## 6. Tecrîd numaralarını Buhârî numaralarına eşleme
 
 Amaç: Tecrîd hadisinden Buhârî'deki tam rivayete geçiş, Naim çevirisini Kütüb-i Sitte Arapçasına bağlama ve bağlantı panelinde "aynı hadis" gösterimi.
 
-1. **Basılı gösterge.** Shamela metni her hadisten sonra Sahîh-i Buhârî numarasını verir; bu numaraların biçimi ve dayandığı numaralama A19.2'de ölçülür. Tecrîd ciltleri Buhârî'deki kitap ya da bâb bilgisini veriyorsa o da ayrıştırılır (Doğrulanacak).
+1. **Basılı gösterge.** Shamela metni her hadisten sonra Sahîh-i Buhârî numarasını verir; bu numaraların biçimi ve dayandığı numaralama A19.1'de ölçülür. Diyanet 2019 baskısı da hadis başına Buhârî numarası verir ve başvuru olarak kullanılır. Tecrîd ciltleri Buhârî'deki kitap ya da bâb bilgisini veriyorsa o da ayrıştırılır (Doğrulanacak).
 2. **Metin hizalaması.** İki taraf (Tecrîd ve bölüm 4'te alınan Buhârî metni) iktibas tespitindeki normalizasyondan geçer: harekeler ve tatvil silinir; أ إ آ ٱ → ا, ى → ي, ة → ه ([İktibas tespiti](../05-capraz-referans/02-iktibas-tespiti.md)). Buhârî metninden 3–4 kelimelik n-gram ters indeksi oluşturulur; aday eşleşmeler Smith-Waterman hizalamasıyla genişletilir ve kapsama oranı kaydedilir.
 3. **Sıra kısıtı.** Tecrîd'in Buhârî'nin kitap sırasını izlediği doğrulanırsa eşleme dinamik programlamayla sıralı tutulur; sıradan sapan eşleşmeler incelemeye düşer.
 4. **Tekrarlar.** Buhârî bir hadisi birden fazla yerde verebilir. Birden fazla aday varsa Tecrîd başlığıyla aynı kitaptaki aday birincil, diğerleri ikincil bağlantı olur.
 5. **İnsan onayı.** Her eşleme editör panelinde Arapça metinler yan yana gösterilerek onaylanır.
 
-**Saklama.** Ara çözüm olarak `xref` satırı: `type = 'atif'`, `origin = 'hat'`, `status = 'aday'`, `evidence = {"iliski": "muhtasar-asli", "kapsama": 0.92, "yontem": "hizalama"}`. Bu ilişki için ayrı bir `xref.type` değeri (ör. `paralel`) eklenip eklenmeyeceği Açık soru ([Bağlantı modeli](../05-capraz-referans/01-baglanti-modeli.md)). `atif` insan onayı isteyen bir türdür: `aday` eşleme satırları yalnız `dev` ve `internal` derlemelerinde görünür, `public`'e yalnız onaylı satırlar girer (P-07).
+**Saklama.** Ara çözüm olarak `xref` satırı: `type = 'atif'`, `origin = 'hat'`, `status = 'aday'`, `evidence = {"iliski": "muhtasar-asli", "kapsama": 0.92, "yontem": "hizalama"}`; ek alanlar `guven`, `belirsiz`, `cakisma`. Bu ilişki için ayrı bir `xref.type` değeri (ör. `paralel`) eklenip eklenmeyeceği Açık soru ([Bağlantı modeli](../05-capraz-referans/01-baglanti-modeli.md)); ön öneri eklenmemesidir (`evidence.iliski` yeter) ve A19 Kapı 3'te kesinleşir. `atif` insan onayı isteyen bir türdür: `aday` eşleme satırları yalnız `dev` ve `internal` derlemelerinde görünür, `public`'e yalnız onaylı satırlar girer (P-07).
 
-**QA.** Ciltlere göre tabakalı 200 Tecrîd hadisi elle eşlenir ve altın set olur. Birincil eşleme için kesinlik ve duyarlılık raporlanır. Öneri eşiği: otomatik önerilen birincil eşlemelerde kesinlik ≥ 0,98; altına düşerse bütün eşlemeler tek tek onaylanır.
+**Güven ([K-53](../00-ozet/02-karar-defteri.md#k-53--hadis-hatları-metin-değişmezliği-kalıcı-hadis-kimliği-ve-arapça--türkçe-eşleme) madde 4).** `evidence.guven`: Shamela'daki Buhârî göstergesi, metin hizalaması ve Diyanet 2019 Buhârî numarası uyumluysa en az 0,95; ikisi uyumluysa 0,8; yalnız hizalama en çok 0,7. En iyi iki adayın puan farkı 0,05'ten küçükse ikisi de `belirsiz` işaretli aday kalır; göstergeyle hizalama çelişirse göstergeli aday yazılır, öteki `cakisma` ile. Bütün eşleme satırları `aday`dır.
+
+**QA.** Elle eşlenmiş altın set kurulmaz; İ-13 ve [K-51](../00-ozet/02-karar-defteri.md#k-51--bağlantı-katmanı-ofsetli-tabloların-korunması-otomatik-türkçe--kök-onayı-değerlendirme-setleri-ve-yayın-kapısı) madde 10 kullanıcıdan etiket istemez. Başvuru hazır basılı veridir: Diyanet 2019 baskısının hadis başına Buhârî numarası. Ölçüm raporu hizalama sonucu, Shamela göstergesi ve Diyanet 2019 numarasının uyumunu verir.
 
 ## 7. OCR ihtiyacı (S-15'e ertelendi)
 
-- **Tecrîd.** Türkçe metin ve harekeli Arapça metin aynı sayfadadır. Diyanet takımı Latin harflidir; archive.org metin katmanı (`_djvu.txt`) hazır metin yoluyla alınır (K-38, [K-49](../00-ozet/02-karar-defteri.md#k-49--elmalılı-mealleri-hazır-metin-yolu-ve-ocrın-proje-sonuna-ertelenmesi) madde 3); katman uygun değilse (eksiksiz kapsam, yapılandırılabilir biçim, sabitlenebilir sürüm) ilgili cildin OCR'ı proje sonuna bırakılır (S-15). Metin katmanında Arapça harf yoktur: Arapça bloklar görüntüden okunur ve Shamela metniyle karşılaştırılır; kendi Arapça OCR'ımız yazılmaz, Arapça birimler Shamela metninden gelir. Osmanlıca harfli bir cilt kullanılırsa Elmalılı aktarım kılavuzu uygulanır ([Elmalılı hazırlığı](./03-elmalili-hazirligi.md)). OCR değerlendirmesi (tabakalı örneklem, altın metin, CER) S-15'tedir; A19'da katman otomatik denetimlerle ve Shamela karşılaştırmasıyla ölçülür. Arapçada temel harf farkı ile hareke farkı ayrı raporlanır.
+- **Tecrîd.** Türkçe metin ve harekeli Arapça metin aynı sayfadadır. Diyanet takımı Latin harflidir; archive.org metin katmanı (`_djvu.txt`) hazır metin yoluyla alınır (K-38, [K-49](../00-ozet/02-karar-defteri.md#k-49--elmalılı-mealleri-hazır-metin-yolu-ve-ocrın-proje-sonuna-ertelenmesi) madde 3). Katman A19 Kapı 2'de cilt başına denetlenir ([K-53](../00-ozet/02-karar-defteri.md#k-53--hadis-hatları-metin-değişmezliği-kalıcı-hadis-kimliği-ve-arapça--türkçe-eşleme) madde 4): numara kapsamı en az %99 ve yinelenen numara 0; Türkçe sözcük geçerlilik oranı en az %97 ve bozuk karakter oranı en çok %0,1; tabakalı 30 hadislik örneklemde numara–metin sınırı hatası 0. Eşiği geçemeyen cildin Türkçesi S-15'e bırakılmaz, Diyanet 2019 baskısından alınır. Metin katmanında Arapça harf yoktur: kendi Arapça OCR'ımız yazılmaz, Arapça birimler Shamela metninden gelir. Osmanlıca harfli bir cilt kullanılırsa Elmalılı aktarım kılavuzu uygulanır ([Elmalılı hazırlığı](./03-elmalili-hazirligi.md)). OCR değerlendirmesi (altın metin, CER) A19'da yapılmaz, S-15'tedir.
 - **Motor ve maliyet.** OCR yapılırsa (S-15) motor o aşamada seçilir; A09 ertelendi ve motor seçilmedi. Ücretli motor ya da görsel model kullanılırsa tam koşudan önce tahmini maliyet kullanıcıya gösterilir ([İçerik hattı](./02-icerik-hatti.md) §11). Yapay zekâ OCR'da yalnız görsel okuma yapar; hadis çevirmez.
 - **Hadis birimlerine bölme.** Hadis numarası işaretleri bulunur; her numara için Arapça blok ile Türkçe blok eşlenir; `h:tecrid:{no}`, `ht:naim:tecrid:{no}` ve `ht:miras:tecrid:{no}` birimleri üretilir (`ceviri` cilt eşlemesinden gelir). Sayfa eşlemesi Elmalılı'daki gibi `page_map` tablosuna birimin kaynağıyla (`source_id`), cilt ve sayfayla yazılır; baskı künyesi kaynağın `baski_bilgisi` alanındadır ([Editoryal veritabanı](../03-veri/02-editoryal-veritabani.md#91-page_map-ayah_box-audio_timing) §9.1).
-- **Kütüb-i Sitte.** OCR yalnız kendi sayısallaştırma yolu seçilirse gerekir. Harekeli Arapça için ayrı CER eşiği konur.
-- **Editör turları.** Naim ve Miras aktarımı `review` kuyruğuna düşer (`hedef_tablo = 'unit'`, `alan = 'metin'`); düzeltme turları ve onay editör emeğidir (İ-11 hadis turları; Elmalılı meal turları ayrıdır ve bu hattı bekletmez, K-49). Onaylanana kadar birimler `metin_durumu = 'taslak'` kalır.
+- **Kütüb-i Sitte.** Arapça metin hazır veri setlerinden gelir; OCR yalnız kendi sayısallaştırma yolu seçilirse gerekir (S-15). Türkçe katmanların çoğu OCR kökenli `_djvu.txt` dosyalarıdır: Kapı 2 ölçütleri kitap başına uygulanır, içlerindeki bozuk Arapça bloklar ayıklanır ve saklanmaz. Eşiği geçemeyen kitapta yedek kaynağa geçilir; o da geçemezse durulur.
+- **Editör turları.** Türkçe hadis metni (Naim, Miras ve Kütüb-i Sitte Türkçesi) `review` kuyruğuna düşer (`hedef_tablo = 'unit'`, `alan = 'metin'`); düzeltme turları ve onay editör emeğidir (İ-11 hadis turları; Elmalılı meal turları ayrıdır ve bu hattı bekletmez, K-49). Onaylanana kadar birimler `metin_durumu = 'taslak'` kalır. `metin_degismez` Arapça birim için metin taşıyan inceleme satırı açılmaz; durum onayı serbesttir (K-53 madde 1).
+
+A19 komutları (adlar aşama dosyasındadır; uygulanınca [İçerik hattı](./02-icerik-hatti.md) tablosuna işlenir). OCR komutları S-15'te tanımlanır.
 
 ```bash
-# S-15 (ertelendi; komutlar henüz yok)
-uv run mutalaa ingest scans --edition tecrid-diyanet --dir data/gelen/tecrid-diyanet/<YYYY-AA-GG>/c01 --cilt 1   # 13 cilt için
-uv run mutalaa ocr run   --edition tecrid-diyanet --engine vision --pages c01:1-30
-uv run mutalaa ocr eval  --edition tecrid-diyanet --gold data/gold/tecrid-ocr/
-uv run mutalaa anchor    --source tecrid-naim
-uv run mutalaa anchor    --source tecrid-miras
-uv run mutalaa enrich hadith-map  --from tecrid --to buhari
-uv run mutalaa enrich hadith-refs --target elmalili-tefsir
-uv run mutalaa qa run    --source tecrid-naim
-uv run mutalaa qa run    --source tecrid-miras
+uv run --directory pipeline mutalaa ingest hadis --source tecrid-ar
+uv run --directory pipeline mutalaa ingest hadis --source tecrid-naim
+uv run --directory pipeline mutalaa ingest hadis --source tecrid-miras
+uv run --directory pipeline mutalaa qa run --source tecrid-naim
+uv run --directory pipeline mutalaa qa run --source tecrid-miras
+uv run --directory pipeline mutalaa qa run --source <kaynak> --gate hadis-karsilik   # Tecrîd ve altı kitabın her biri için ayrı
+uv run --directory pipeline mutalaa enrich hadith-map  --from tecrid --to buhari --dry-run
+uv run --directory pipeline mutalaa enrich hadith-refs --target elmalili-tefsir --dry-run   # koşu A37'de
 ```
 
 ## 8. Sıhhat derecesi etiketleri (sonra)
@@ -184,18 +224,18 @@ def adaylar(metin: str):
 ```
 
 - **Kitap adı.** Her koleksiyon için kitap adı eşleme tablosu tutulur (ör. "îmân", "iman", "kitâbü'l-îmân" → aynı kitap).
-- **Numaranın anlamı.** Numaranın bâb mı hadis mi olduğu koleksiyona ve atıf geleneğine göre değişir (Doğrulanacak). Ayrıştırıcı iki yorumu da aday üretir; çözümleme `hadis_konum` tablosuyla yapılır; belirsiz kalanı insan seçer.
+- **Numaranın anlamı.** Numaranın bâb mı hadis mi olduğu koleksiyona ve atıf geleneğine göre değişir (Doğrulanacak; A19 Kapı 3). Ön yorum: Buhârî ve dört Sünen'de kitap + bâb, Müslim'de kitap + kitap içi hadis no, Tefsîr bölümlerinde sûre no; yorum tablosu kaynağıyla veri dosyasında durur. Çözümleme `hadis_konum` tablosuyla yapılır; bâb verisi eşiği geçemeyen kitapta atıf kitap düzeyinde `unresolved = true` aday kalır; belirsiz kalanı insan seçer.
 - **Arapça alıntılar.** İktibas tespitindeki n-gram ve hizalama yöntemi, indeks olarak hadis metinleriyle çalıştırılır.
 - **Bağlantı türleri.** Açık atıf `atif`, metin alıntısı `iktibas`, metni verilmeyen anıştırma `ima` (yalnız küratörlü) olarak `xref` tablosuna girer. Bu türler insan onayı isteyen türlerdir: `aday` satırlar `dev` ve `internal` derlemelerinde görünür, `public`'e yalnız onaylı satırlar girer (P-07).
 - **Kapsam.** Ayrıştırıcıyı A19 kurar ve sentetik örneklerle sınar; Elmalılı tefsiri üzerindeki koşu A37'de, Risale metni ([Risale hazırlığı](./05-risale-hazirligi.md)) üzerindeki koşu A20 sonrasında yapılır. Dipnotlardaki kaynak göstermeleri rol alanında ayrı tutulur (A20.2); yayıncı notları müellif metni sayılmaz.
 
 ## 10. Açık sorular
 
-1. Numaralandırma sistemi (bölüm 5) ve her koleksiyon için kaynak baskı; AhmedBaset `idInBook` ile fawazahmed0 `hadithnumber` numaralarının hangi baskıya karşılık geldiği.
-2. Naim'in çevirdiği ciltler ve Naim'in son hadis numarası (İ-14).
-3. Tecrîd ↔ Buhârî ilişkisi için ayrı `xref.type` değeri.
+1. Koleksiyon başına taban numaralama (bölüm 5; A19 Kapı 1) ve kesirli kayıt kuralı. Kimlik ile baskı numarasının ayrımı karara bağlıdır (K-53 madde 2).
+2. Naim'in çevirdiği ciltler ve Naim'in son hadis numarası (ön bulgu 574; İ-14); Kütüb-i Sitte Türkçe künyeleri (İ-14).
+3. Tecrîd ↔ Buhârî ilişkisi için ayrı `xref.type` değeri (ön öneri: eklenmez; A19 Kapı 3).
 4. Sünen koleksiyonlarının derecesiz gösterimi.
-5. Shamela metnindeki Buhârî numaralarının biçimi ve zevâid hadislerinin ayıklanması (A19.2).
+5. Shamela metnindeki Buhârî numaralarının biçimi ve Dağıstânî'nin 105 zevâid hadisinin (ön bulgu; Doğrulanacak, A19.1) ayıklanması (A19.1 ölçümü, A19.4).
 
 ## İlgili dosyalar
 - [Kaynaklar](./01-kaynaklar.md) · [İçerik hattı](./02-icerik-hatti.md) · [Elmalılı hazırlığı](./03-elmalili-hazirligi.md) · [Risale hazırlığı](./05-risale-hazirligi.md)
