@@ -115,14 +115,16 @@ public class ReviewVerificationTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void Only_ayet_units_and_kuran_metni_sources_have_immutable_text(bool turkish) => CultureScope.For(turkish, () =>
+    public void Ayet_units_kuran_metni_sources_and_metin_degismez_sources_have_immutable_text(bool turkish) => CultureScope.For(turkish, () =>
     {
         foreach (UnitKind kind in Enum.GetValues<UnitKind>())
         {
             foreach (SourceKind source in Enum.GetValues<SourceKind>())
             {
-                bool expected = kind == UnitKind.Ayet || source == SourceKind.KuranMetni;
-                Assert.Equal(expected, TextMutability.IsImmutable(kind, source));
+                bool quran = kind == UnitKind.Ayet || source == SourceKind.KuranMetni;
+                Assert.Equal(quran, TextMutability.IsQuranText(kind, source));
+                Assert.Equal(quran, TextMutability.IsImmutable(kind, source, metinDegismez: false));
+                Assert.True(TextMutability.IsImmutable(kind, source, metinDegismez: true));
             }
         }
     });

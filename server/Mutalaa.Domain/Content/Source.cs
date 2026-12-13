@@ -37,6 +37,13 @@ public sealed class Source
 
     public string? Notlar { get; set; }
 
+    /// <summary>
+    /// Metin degismezligi (K-53 madde 1, BC-52): kaynagin birim metni ham dosyanin kod cozumunden sonraki kod noktasi dizisiyle
+    /// saklanir; NFC uygulanmaz, metin duzeltilmez. Metni degistiren karar ve duzeltme 422 <c>degistirilemez-metin</c> alir;
+    /// metni degistirmeyen durum onayi serbesttir. Veritabani varsayilani false.
+    /// </summary>
+    public bool MetinDegismez { get; set; }
+
     /// <summary>UTC; veritabani now() yazar.</summary>
     public DateTime CreatedAt { get; set; }
 

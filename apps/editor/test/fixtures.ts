@@ -61,6 +61,7 @@ export function unitDetail(over: Partial<S['UnitDetail']> = {}): S['UnitDetail']
     updated_at: '2026-11-01T10:00:00Z',
     duzeltilebilir: true,
     kaynak_tur: 'risale',
+    metin_degismez: false,
     ...over,
   };
 }

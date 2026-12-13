@@ -1131,6 +1131,7 @@ export interface components {
             updated_at: string;
             /** Format: int64 */
             birim_sayisi: number;
+            metin_degismez: boolean;
         };
         TrKwicItem: {
             capa: string;
@@ -1171,6 +1172,7 @@ export interface components {
             updated_at: string;
             duzeltilebilir: boolean;
             kaynak_tur: string;
+            metin_degismez: boolean;
         };
         UnitListItem: {
             anchor: string;

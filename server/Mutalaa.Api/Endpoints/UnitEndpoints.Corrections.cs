@@ -76,15 +76,16 @@ public static partial class UnitEndpoints
             from u in db.Units.AsNoTracking()
             join s in db.Sources.AsNoTracking() on u.SourceId equals s.Slug
             where u.Anchor == anchorRef
-            select new { u.Kind, u.Metin, u.ContentHash, u.Marks, u.Sentences, u.Attrs, SourceKind = s.Tur })
+            select new { u.Kind, u.Metin, u.ContentHash, u.Marks, u.Sentences, u.Attrs, SourceKind = s.Tur, s.MetinDegismez })
             .FirstOrDefaultAsync(cancellationToken);
         if (target is null)
         {
             return ApiProblem.Create(StatusCodes.Status404NotFound, ProblemCodes.Bulunamadi, "Birim bulunamadı.");
         }
 
-        // Hazir kaynak metni (ayet birimi ya da kuran_metni kaynagi; Tanzil) bayt bayt korunur: duzeltme onerilemez.
-        if (TextMutability.IsImmutable(target.Kind, target.SourceKind))
+        // Hazir kaynak metni (ayet birimi ya da kuran_metni kaynagi; Tanzil) bayt bayt, kaynagi metin_degismez birim (hazir Arapca hadis;
+        // K-53 madde 1) kod noktasi kod noktasina korunur: duzeltme onerilemez. Bu denetim kanoniklestirmeden (NFC) once gelir.
+        if (TextMutability.IsImmutable(target.Kind, target.SourceKind, target.MetinDegismez))
         {
             return ApiProblem.Create(
                 StatusCodes.Status422UnprocessableEntity,

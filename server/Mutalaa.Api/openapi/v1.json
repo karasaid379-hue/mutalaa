@@ -5006,7 +5006,8 @@
           "notlar",
           "created_at",
           "updated_at",
-          "birim_sayisi"
+          "birim_sayisi",
+          "metin_degismez"
         ],
         "type": "object",
         "properties": {
@@ -5095,6 +5096,9 @@
           "birim_sayisi": {
             "type": "integer",
             "format": "int64"
+          },
+          "metin_degismez": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -5195,7 +5199,8 @@
           "created_at",
           "updated_at",
           "duzeltilebilir",
-          "kaynak_tur"
+          "kaynak_tur",
+          "metin_degismez"
         ],
         "type": "object",
         "properties": {
@@ -5295,6 +5300,9 @@
           },
           "kaynak_tur": {
             "type": "string"
+          },
+          "metin_degismez": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false

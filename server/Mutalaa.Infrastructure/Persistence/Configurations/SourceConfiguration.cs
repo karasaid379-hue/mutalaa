@@ -14,6 +14,9 @@ internal sealed class SourceConfiguration : IEntityTypeConfiguration<Source>
         b.Property(x => x.Slug).UseCollation(ConfigurationExtensions.CCollation);
         b.Property(x => x.DosyaSha256).HasColumnType("char(64)");
         b.Property(x => x.BaskiBilgisi).HasColumnType("jsonb");
+
+        // K-53 madde 1: hat yazar (pipeline/sources/{kimlik}.toml > metin_degismez); varsayilan false.
+        b.Property(x => x.MetinDegismez).HasAlwaysWrittenDefault(false);
         b.Property(x => x.CreatedAt).HasDefaultValueSql("now()");
         b.Property(x => x.UpdatedAt).HasDefaultValueSql("now()");
         b.UseXmin();

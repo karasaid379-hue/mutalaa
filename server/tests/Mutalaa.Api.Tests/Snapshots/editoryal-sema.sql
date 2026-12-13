@@ -239,7 +239,10 @@ CREATE TABLE icerik.hadith_number_map (
     collection text NOT NULL,
     system text NOT NULL,
     number text NOT NULL,
-    anchor text NOT NULL COLLATE pg_catalog."C"
+    anchor text NOT NULL COLLATE pg_catalog."C",
+    iliski text DEFAULT 'tam'::text NOT NULL,
+    ord integer DEFAULT 0 NOT NULL,
+    CONSTRAINT hadith_number_map_iliski_check CHECK ((iliski = ANY (ARRAY['tam'::text, 'parca'::text, 'birlesik'::text])))
 );
 
 
@@ -585,6 +588,7 @@ CREATE TABLE icerik.source (
     notlar text,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    metin_degismez boolean DEFAULT false NOT NULL,
     CONSTRAINT source_dosya_sha256_check CHECK ((dosya_sha256 ~ '^[0-9a-f]{64}$'::text))
 );
 
@@ -884,7 +888,7 @@ ALTER TABLE ONLY icerik.hadith_location
 --
 
 ALTER TABLE ONLY icerik.hadith_number_map
-    ADD CONSTRAINT hadith_number_map_pkey PRIMARY KEY (collection, system, number);
+    ADD CONSTRAINT hadith_number_map_pkey PRIMARY KEY (collection, system, number, anchor);
 
 
 --

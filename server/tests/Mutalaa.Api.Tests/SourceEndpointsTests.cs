@@ -14,6 +14,7 @@ public class SourceEndpointsTests(EditorialDatabase<SourceEndpointsTests> fixtur
     [
         "slug", "tur", "baslik", "yazar", "surum", "provider", "kaynak_url", "alinma_tarihi", "dosya_sha256", "baski_bilgisi",
         "atif_metni", "atif_url", "notice_text", "notlar", "created_at", "updated_at", "birim_sayisi",
+        "metin_degismez",
     ];
 
     private async Task SeedTwoSourcesAsync()
@@ -53,6 +54,7 @@ public class SourceEndpointsTests(EditorialDatabase<SourceEndpointsTests> fixtur
         Assert.Equal(0L, sources[1].GetProperty("birim_sayisi").GetInt64());
         Assert.Equal("risale", sources[0].GetProperty("tur").GetString());
         Assert.Equal("kuran_metni", sources[1].GetProperty("tur").GetString());
+        Assert.False(sources[0].GetProperty("metin_degismez").GetBoolean());
         Assert.Equal(JsonValueKind.Null, sources[1].GetProperty("baski_bilgisi").ValueKind);
         Assert.Equal(JsonValueKind.Null, sources[1].GetProperty("yazar").ValueKind);
     }

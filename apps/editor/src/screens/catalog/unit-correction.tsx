@@ -26,7 +26,7 @@ export interface UnitCorrectionProps {
 
 /**
  * The correction proposal of a unit text (`POST /units/{anchor}/corrections`, `{metin, gerekce}`).
- * - Immutable text (`duzeltilebilir` false, an `ayet` unit, a `kuran_metni` source): a note only, no button.
+ * - Immutable text (`duzeltilebilir` false, an `ayet` unit, a `kuran_metni` source, a `metin_degismez` source): a note only, no button.
  * - A unit with offset data (`marks`, `sentences`): the button is closed ("Açık soru: A20"), no request.
  * - Otherwise a form behind a "Düzeltme öner" button, for editors and admins only.
  * The proposal opens a review row; the text changes only after an approval, so nothing is applied here.

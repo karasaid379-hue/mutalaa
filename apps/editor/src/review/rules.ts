@@ -14,11 +14,34 @@ import type { ReviewDetail, ReviewItem, UnitDetail } from './types';
 /** The fields of a unit that decide whether its text may be edited (a subset of UnitDetail). */
 export type UnitEditInfo = Pick<
   UnitDetail,
-  'kind' | 'kaynak_tur' | 'duzeltilebilir' | 'marks' | 'sentences'
+  'kind' | 'kaynak_tur' | 'duzeltilebilir' | 'marks' | 'sentences' | 'metin_degismez'
 > & { attrs?: unknown };
 
 export const IMMUTABLE_UNIT_KIND = 'ayet';
 export const IMMUTABLE_SOURCE_KIND = 'kuran_metni';
+
+/** A Tanzil text (an `ayet` unit or a `kuran_metni` source): the API refuses every approval of its text review (K-48 madde 5). */
+export function isQuranText(unit: Pick<UnitDetail, 'kind' | 'kaynak_tur'>): boolean {
+  return unit.kind === IMMUTABLE_UNIT_KIND || unit.kaynak_tur === IMMUTABLE_SOURCE_KIND;
+}
+
+/**
+ * The unit's source keeps its text code point for code point (`metin_degismez`, K-53 madde 1; ready Arabic hadith text):
+ * no correction, no edited value, no NFC. A decision that would change the text gets 422 `degistirilemez-metin`.
+ */
+export function isTextLocked(unit: Pick<UnitDetail, 'metin_degismez'>): boolean {
+  return unit.metin_degismez;
+}
+
+/**
+ * Approval of a text-locked unit is a status approval only: "Onayla" stays open and never sends an edited value; the API
+ * leaves the text untouched. A Tanzil text is not one of these (every approval is refused there).
+ */
+export function isStatusApprovalOnly(
+  unit: Pick<UnitDetail, 'kind' | 'kaynak_tur' | 'metin_degismez'>,
+): boolean {
+  return isTextLocked(unit) && !isQuranText(unit);
+}
 
 /**
  * Offset-bearing derived data (non-empty `marks` or any `sentences` range) shifts with a text change and is
@@ -43,7 +66,7 @@ export function isFirstStageUnitText(review: ReviewItem): boolean {
 
 /**
  * Whether the decision form may show the "edited text" field: unit + metin, open review, approval,
- * first stage, an editable unit (`duzeltilebilir`, not Tanzil/ayet) and no offset data.
+ * first stage, an editable unit (`duzeltilebilir`, not Tanzil/ayet, not a `metin_degismez` source) and no offset data.
  * A joined meal follower (`attrs.birlesik_ile`) has no text of its own, so its edit field stays closed too (K-49
  * madde 8). Without unit information the answer is false.
  */
@@ -51,8 +74,8 @@ export function canEditValue(review: ReviewItem, unit: UnitEditInfo | null | und
   if (!unit || !isFirstStageUnitText(review)) return false;
   return (
     unit.duzeltilebilir &&
-    unit.kind !== IMMUTABLE_UNIT_KIND &&
-    unit.kaynak_tur !== IMMUTABLE_SOURCE_KIND &&
+    !isQuranText(unit) &&
+    !isTextLocked(unit) &&
     !hasOffsetData(unit) &&
     !readMealAttrs(unit.attrs).follower
   );

@@ -28,7 +28,10 @@ public sealed record UnitListItem(
 
 public sealed record UnitListResponse(IReadOnlyList<UnitListItem> Items, string? NextCursor);
 
-/// <summary>Birim ayrintisi: liste alanlari + jsonb alanlari (ham JSON), cumle ve ayet araliklari, kaynak turu, duzeltilebilirlik.</summary>
+/// <summary>
+/// Birim ayrintisi: liste alanlari + jsonb alanlari (ham JSON), cumle ve ayet araliklari, kaynak turu, duzeltilebilirlik ve kaynagin
+/// <c>metin_degismez</c> bayragi (K-53 madde 1: metin duzenlenemez, durum onayi acik).
+/// </summary>
 public sealed record UnitDetail(
     string Anchor,
     string Kind,
@@ -51,7 +54,8 @@ public sealed record UnitDetail(
     DateTime CreatedAt,
     DateTime UpdatedAt,
     bool Duzeltilebilir,
-    string KaynakTur);
+    string KaynakTur,
+    bool MetinDegismez);
 
 public sealed record CorrectionRequest(
     [property: Required(ErrorMessage = "{0} alanı zorunludur.")] string Metin,
@@ -254,6 +258,7 @@ public static partial class UnitEndpoints
                 CreatedAt = u.CreatedAt,
                 UpdatedAt = u.UpdatedAt,
                 SourceKind = s.Tur,
+                MetinDegismez = s.MetinDegismez,
                 Xmin = EF.Property<uint>(u, RowVersion.Name),
             }).FirstOrDefaultAsync(cancellationToken);
 
@@ -284,8 +289,9 @@ public static partial class UnitEndpoints
             EditorJson.Raw(row.Provenance)!.Value,
             row.CreatedAt,
             row.UpdatedAt,
-            !TextMutability.IsImmutable(row.Kind, row.SourceKind),
-            row.SourceKind.ToLabel()));
+            !TextMutability.IsImmutable(row.Kind, row.SourceKind, row.MetinDegismez),
+            row.SourceKind.ToLabel(),
+            row.MetinDegismez));
     }
 
     private static UnitListItem ToItem(UnitListRow r) => new(
@@ -405,6 +411,8 @@ public static partial class UnitEndpoints
         public DateTime UpdatedAt { get; init; }
 
         public required SourceKind SourceKind { get; init; }
+
+        public bool MetinDegismez { get; init; }
 
         public uint Xmin { get; init; }
     }

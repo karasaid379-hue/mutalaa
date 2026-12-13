@@ -348,6 +348,10 @@ describe('units screen: detail', () => {
     ['duzeltilebilir is false', { duzeltilebilir: false }],
     ['the unit is an ayah', { kind: 'ayet' }],
     ['the source is a Quran text', { kaynak_tur: 'kuran_metni' }],
+    [
+      'the source keeps its text (metin_degismez)',
+      { kind: 'hadis', kaynak_tur: 'hadis', metin_degismez: true },
+    ],
   ] as const)('has no correction button when %s', async (_name, over) => {
     signedIn(fake);
     fake.get('/api/v1/units', ok(unitPage([])));

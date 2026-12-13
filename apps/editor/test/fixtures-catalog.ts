@@ -27,6 +27,7 @@ export function source(over: Partial<S['SourceDto']> = {}): S['SourceDto'] {
     created_at: '2026-11-01T10:00:00Z',
     updated_at: '2026-11-02T10:00:00Z',
     birim_sayisi: 1234,
+    metin_degismez: false,
     ...over,
   };
 }
@@ -109,6 +110,7 @@ export function tanzilUnit(over: Partial<S['UnitDetail']> = {}): S['UnitDetail']
     updated_at: '2026-11-01T10:00:00Z',
     duzeltilebilir: false,
     kaynak_tur: 'kuran_metni',
+    metin_degismez: false,
     ...over,
   };
 }

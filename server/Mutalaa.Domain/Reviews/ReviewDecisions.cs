@@ -84,6 +84,8 @@ public readonly record struct ReviewDecisionRequest
 /// turev alani var (bos olmayan <c>marks</c> ya da en az bir <c>sentences</c> araligi; <see cref="ReviewDecisions.HasOffsetData"/>).
 /// <paramref name="IsMergedFollower"/>: birlesik mealin izleyen birimi (<c>attrs.birlesik_ile</c> dolu; K-49 madde 8,
 /// <see cref="ReviewDecisions.IsMergedFollower"/>): metni bas birimdedir, kendi metni degistirilemez.
+/// <paramref name="MetinDegismez"/>: kaynagin <c>metin_degismez</c> bayragi (K-53 madde 1); metni degistiren karar 422
+/// <c>degistirilemez-metin</c> alir, durum onayi metne dokunmaz.
 /// </summary>
 public readonly record struct UnitReviewState(
     UnitKind Kind,
@@ -93,7 +95,8 @@ public readonly record struct UnitReviewState(
     string ContentHash,
     int Rev,
     bool HasOffsetData = false,
-    bool IsMergedFollower = false);
+    bool IsMergedFollower = false,
+    bool MetinDegismez = false);
 
 /// <summary>
 /// <c>lemma_gloss</c> hedefinin karar anindaki satiri: guncel anlam, surum ve kokeni (Duzenle ve onayla, K-50 madde 6).
@@ -349,7 +352,9 @@ public static partial class ReviewDecisions
     /// (yoksa 409 <c>durum-gecisi-gecersiz</c>, hedef bayatlamis; onceki bossa taban cizgisi yok, kontrol atlanir);
     /// (2) uygulanacak metin duzenlenen, yoksa onerilen; ikisi de bossa (yalniz durum onayi) metin degismez, null doner;
     /// (3) metin degisiyorsa Canonicalize, ContentHash, rev + 1 ve arama anahtarlari (tr_stem NULL). Ozet degismiyorsa null doner.
-    /// Degistirilemez metin (ayet, kuran_metni) 422 <c>degistirilemez-metin</c>.
+    /// Degistirilemez metin (ayet, kuran_metni) 422 <c>degistirilemez-metin</c>. Kaynagi <c>metin_degismez</c> birimde (K-53 madde 1)
+    /// metin hic kanoniklestirilmez: uygulanacak deger yoksa ya da birimin kendi metniyle kod noktasi kod noktasina ayniysa null doner
+    /// (durum onayi); duzenlenen deger ya da farkli metin 422 <c>degistirilemez-metin</c>.
     /// Ofsetli turev alanlar (marks, sentences) metin degisimiyle kayar; K-52 madde 8 korumayi KALICI yapar (Risale metni duzeltilmez):
     /// metin GERCEKTEN degisiyorsa ve birimde ofsetli alan varsa 422 <c>inceleme-desteklenmiyor</c>.
     /// Birlesik mealin izleyen biriminde (<c>attrs.birlesik_ile</c> dolu; K-49 madde 8) metin degistiren her karar da ayni kodla 422 verir.
@@ -365,9 +370,17 @@ public static partial class ReviewDecisions
     /// <summary>Uygulanacak degerden yeni metni hesaplar (ApplyUnitText 2 ve 3); metin degismiyorsa null. Ofsetli alan denetimi burada.</summary>
     private static UnitTextUpdate? ResolveTextChange(UnitReviewState unit, string? onerilen, string? duzenlenen)
     {
-        string? text = ReviewPayload.ReadMetin(duzenlenen, "duzenlenen") ?? ReviewPayload.ReadMetin(onerilen, "onerilen");
+        string? edited = ReviewPayload.ReadMetin(duzenlenen, "duzenlenen");
+        string? text = edited ?? ReviewPayload.ReadMetin(onerilen, "onerilen");
         if (text is null)
         {
+            return null;
+        }
+
+        if (unit.MetinDegismez)
+        {
+            // K-53 madde 1: TextCanonicalizer (NFC) bu metne hic uygulanmaz; karsilastirma ham kod noktasi dizisiyledir.
+            RequireLockedTextUnchanged(unit, text, edited is not null);
             return null;
         }
 
@@ -655,7 +668,7 @@ public static partial class ReviewDecisions
         {
             // Ilk onay: metin uygulanmaz, kayit acik kalir. Taslak birim incelemede olur; onayli birim eski metnini ve durumunu korur.
             RequireFresh(unit, review.Onceki);
-            if (unit.HasOffsetData || unit.IsMergedFollower)
+            if (unit.HasOffsetData || unit.IsMergedFollower || unit.MetinDegismez)
             {
                 // Metin ikinci onayda uygulanir; uygulanamayacak degisikligi kullanici ilk onayda ogrensin.
                 _ = ResolveTextChange(unit, review.Onerilen, stored);
@@ -795,11 +808,29 @@ public static partial class ReviewDecisions
     private static UnitReviewState RequireUnit(ReviewTargetState target) =>
         target.Unit ?? throw new InvalidOperationException("Birim hedefi icin birim durumu verilmeli.");
 
+    /// <summary>
+    /// Kur'an metni (ayet birimi, kuran_metni kaynagi; K-48 madde 5): metin incelemesinin hicbir onayi verilemez (durum onayi dahil).
+    /// Kaynagi <c>metin_degismez</c> birim burada kesilmez; metni degistiren karar <see cref="RequireLockedTextUnchanged"/> ile 422 alir.
+    /// </summary>
     private static void RequireMutable(UnitReviewState unit)
     {
-        if (TextMutability.IsImmutable(unit.Kind, unit.SourceKind))
+        if (TextMutability.IsQuranText(unit.Kind, unit.SourceKind))
         {
             throw new DomainException(DomainErrorCodes.DegistirilemezMetin, "Ayet (Tanzil) metni degistirilemez.");
+        }
+    }
+
+    /// <summary>
+    /// Kaynagi <c>metin_degismez</c> birim (K-53 madde 1): editor degeri (duzenle-onayla) her zaman, birimin kendi metninden kod noktasi
+    /// kod noktasina farkli uygulanacak metin de 422 <c>degistirilemez-metin</c> alir. Karsilastirma kanoniklestirmesizdir (NFC yok).
+    /// </summary>
+    private static void RequireLockedTextUnchanged(UnitReviewState unit, string text, bool edited)
+    {
+        if (edited || !string.Equals(text, unit.Metin, StringComparison.Ordinal))
+        {
+            throw new DomainException(
+                DomainErrorCodes.DegistirilemezMetin,
+                "Kaynak metni degismez (metin_degismez, K-53 madde 1): metni degistiren karar verilemez; yalniz durum onayi ya da ret.");
         }
     }
 

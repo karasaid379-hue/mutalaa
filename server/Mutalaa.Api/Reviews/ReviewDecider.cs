@@ -301,19 +301,20 @@ internal static class ReviewDecider
                 {
                     Unit unit = await db.Units.SingleOrDefaultAsync(u => u.Anchor == target.Anchor, cancellationToken)
                         ?? throw Missing();
-                    SourceKind kind = await db.Sources.AsNoTracking()
+                    var source = await db.Sources.AsNoTracking()
                         .Where(s => s.Slug == unit.SourceId)
-                        .Select(s => s.Tur)
+                        .Select(s => new { s.Tur, s.MetinDegismez })
                         .SingleAsync(cancellationToken);
                     return (unit, ReviewTargetState.ForUnit(new UnitReviewState(
                         unit.Kind,
-                        kind,
+                        source.Tur,
                         unit.MetinDurumu,
                         unit.Metin,
                         unit.ContentHash,
                         unit.Rev,
                         ReviewDecisions.HasOffsetData(unit.Marks, unit.Sentences?.Length ?? 0),
-                        ReviewDecisions.IsMergedFollower(unit.Attrs))));
+                        ReviewDecisions.IsMergedFollower(unit.Attrs),
+                        source.MetinDegismez)));
                 }
 
             case ReviewTargets.SurahAlias:
