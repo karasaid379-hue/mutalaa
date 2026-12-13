@@ -7,6 +7,6 @@ atif_metni = "Tecrîd-i Sarîh, Arapça metin. Özgün baskıdan Mütâlaa taraf
 metin_degismez = true
 notlar = '''
 Yazar Zebîdî (TDV İA: https://islamansiklopedisi.org.tr/zebidi-ahmed-b-ahmed).
-Hazır dijital kopyalar: OpenITI (Zenodo sürümü) ve Shamela 2009 tarihli Risâle baskısına dayanır; editör Buhârî numaralarını ve zevâid hadislerini eklemiştir (Doğrulanacak).
-Kendi OCR'ımız için aday: archive.org AAlexandrina-103522 (Kahire, el-Matbaatü'l-Hayriyye, 1322/1904); tarama kaynağı Doğrulanacak.
-A19'da kopya kaynağı doğrulanmadan ingest yapılmaz.'''
+Birincil kaynak: Shamela 1145Htm.zip (archive.org 0001Htm48_201901); tanık: OpenITI 0900AH (sabit commit 271ff65 ve pre-clean). Her ikisi de 2009 tarihli Risâle neşrine dayanır. İki ayrı ek vardır (ön bulgu; Doğrulanacak, A19.1): (a) Risâle editörünün el yazmasından eklediği birkaç hadis numaralı dizinin içindedir; (b) Dağıstânî'nin zevâid hadisleri Shamela nüshasının numarasız ekidir ve ayıklanır.
+1322 baskısı (archive.org AAlexandrina-103522, el-Matbaatü'l-Hayriyye; baskı yeri üst veride yok) yalnız görüntü kaynağıdır (S-15); hadisleri numarasızdır.
+Atıf satırı A19 Kapı 1 madde 5'te yeniden yazılır (Doğrulanacak).'''
