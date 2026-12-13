@@ -1017,33 +1017,67 @@ def _kaynak_surumu(sha: str, **degisim: object) -> list[dict[str, object]]:
     return satirlar
 
 
-def _yayin_ekle(conn: psycopg.Connection, paket: str) -> None:
+def _yayin_ekle(conn: psycopg.Connection, paket: str, durum: str = "yayinlandi") -> None:
     conn.execute(
         "INSERT INTO icerik.release (surum, derleme, durum, manifest, data_version, olusturan)"
-        " VALUES ('deneme-yayin-1', 'dev', 'yayinlandi', %s::jsonb, 'deneme', 'deneme')",
-        (json.dumps({"packs": [{"pack_id": paket}]}),),
+        " VALUES ('deneme-yayin-1', 'dev', %s, %s::jsonb, 'deneme', 'deneme')",
+        (durum, json.dumps({"packs": [{"pack_id": paket}]})),
     )
 
 
+def _baglanti_ekle(conn: psycopg.Connection, kaynak: str, hedef: str, durum: str) -> None:
+    conn.execute(
+        "INSERT INTO icerik.xref (src_anchor, dst_anchor, type, score, confidence, origin,"
+        " status, data_version) VALUES (%s, %s, 'atif', 1, 1, 'editor', %s, 'd')",
+        (kaynak, hedef, durum),
+    )
+
+
+def _inceleme_ekle(conn: psycopg.Connection, capa: str) -> None:
+    conn.execute(
+        "INSERT INTO icerik.review (hedef_tablo, hedef_anahtar, alan, eylem, koken, oneren)"
+        " VALUES ('unit', %s, 'metin', 'duzelt', 'editor', 'deneme')",
+        (capa,),
+    )
+
+
+ENGELLER: dict[str, tuple[Callable[[psycopg.Connection, str], None], str]] = {
+    "kitap-paketi": (lambda c, _: _yayin_ekle(c, f"risale-{KITAP}"), "yayimlanmis pakette"),
+    "dizin-paketi": (lambda c, _: _yayin_ekle(c, "risale-dizin"), "yayimlanmis pakette"),
+    "geri-cekilen-yayin": (
+        lambda c, _: _yayin_ekle(c, f"risale-{KITAP}", "geri_cekildi"),
+        "yayimlanmis pakette",
+    ),
+    "onayli-kaynak-ucu": (
+        lambda c, capa: _baglanti_ekle(c, capa, "q:1:1", "onayli"),
+        "baglanti veya birim incelemesi",
+    ),
+    "red-kaynak-ucu": (
+        lambda c, capa: _baglanti_ekle(c, capa, "q:1:1", "red"),
+        "baglanti veya birim incelemesi",
+    ),
+    "onayli-hedef-ucu": (
+        lambda c, capa: _baglanti_ekle(c, "q:1:1", capa, "onayli"),
+        "baglanti veya birim incelemesi",
+    ),
+    "birim-incelemesi": (_inceleme_ekle, "baglanti veya birim incelemesi"),
+}
+
+
 @pytest.mark.veritabani
-@pytest.mark.parametrize("engel", ["yok", "yayin", "onayli-baglanti"])
+@pytest.mark.parametrize("engel", ["yok", *ENGELLER])
 def test_gercek_kaynak_yenileme_yayin_ve_onayli_baglantida_durur(
-    tmp_path: Path, conn: psycopg.Connection, engel: str
+    tmp_path: Path, conn: psycopg.Connection, capsys: pytest.CaptureFixture[str], engel: str
 ) -> None:
     s = senaryo_kur(tmp_path)
     capa = f"rn:{KITAP}:soz-1:p2"
     zincir_kur(s, _kaynak_surumu("a" * 64))
     assert calistir(s, lambda: conn) == 0
-    if engel == "yayin":
-        _yayin_ekle(conn, f"risale-{KITAP}")
-    if engel == "onayli-baglanti":
-        conn.execute(
-            "INSERT INTO icerik.xref (src_anchor, dst_anchor, type, score, confidence, origin,"
-            " status, data_version) VALUES (%s, 'q:1:1', 'atif', 1, 1, 'editor', 'onayli', 'd')",
-            (capa,),
-        )
+    if engel != "yok":
+        ENGELLER[engel][0](conn, capa)
     yeni = "Deneme paragrafi 2 yeni. Ikinci cumle 2."
     zincir_kur(s, _kaynak_surumu("b" * 64, metin=yeni))
+    capsys.readouterr()
 
     kod = calistir(s, lambda: conn)
 
@@ -1056,3 +1090,66 @@ def test_gercek_kaynak_yenileme_yayin_ve_onayli_baglantida_durur(
     else:
         assert kod == 1
         assert metin != yeni and rev == 1
+        assert ENGELLER[engel][1] in ansisiz(capsys.readouterr().err)
+
+
+@pytest.mark.veritabani
+@pytest.mark.parametrize(
+    ("durum", "yeni_ozet", "metin_farkli", "ek", "beklenen"),
+    [
+        ("onayli", False, True, "yeni-capa", 1),
+        ("onayli", True, True, "yeni-capa", 1),
+        ("taslak", False, True, "yeni-capa", 1),
+        ("onayli", True, True, "yenilenen-taslak", 1),
+        ("onayli", True, True, "yok", 0),
+        ("onayli", False, True, "yok", 0),
+        ("onayli", True, False, "yeni-capa", 0),
+    ],
+    ids=[
+        "onayli-yeni-capa",
+        "onayli-dosya-degisti-yeni-capa",
+        "taslak-ayni-dosya-yeni-capa",
+        "onayli-yaninda-taslak-yenileniyor",
+        "onayli-yerinde-duzeltme-uyari",
+        "onayli-yalniz-metin-farki",
+        "onayli-ayni-metin-ekleme",
+    ],
+)
+def test_gercek_yenilenmeyen_birimde_capa_kaymasi_durdurur(
+    tmp_path: Path,
+    conn: psycopg.Connection,
+    durum: str,
+    yeni_ozet: bool,
+    metin_farkli: bool,
+    ek: str,
+    beklenen: int,
+) -> None:
+    s = senaryo_kur(tmp_path)
+    capa = f"rn:{KITAP}:soz-1:p2"
+    zincir_kur(s, _kaynak_surumu("a" * 64))
+    assert calistir(s, lambda: conn) == 0
+    conn.execute("UPDATE icerik.unit SET metin_durumu = %s WHERE anchor = %s", (durum, capa))
+    degisim: dict[str, object] = (
+        {"metin": "Deneme paragrafi 2 kaymis. Ikinci cumle 2."} if metin_farkli else {}
+    )
+    satirlar = _kaynak_surumu(("b" if yeni_ozet else "a") * 64, **degisim)
+    if ek == "yeni-capa":
+        satirlar.insert(3, satir(4))
+    if ek == "yenilenen-taslak":
+        satirlar[2] = satir(
+            3,
+            metin="Deneme paragrafi 3 yeni. Ikinci cumle 3.",
+            provenance={"file": "deneme.txt", "sha256": "b" * 64, "konum": {"satir": [3]}},
+        )
+    zincir_kur(s, satirlar)
+
+    assert calistir(s, lambda: conn) == beklenen
+
+    eklendi = conn.execute(
+        "SELECT count(*) FROM icerik.unit WHERE anchor = %s", (f"rn:{KITAP}:soz-1:p4",)
+    ).fetchone()
+    assert eklendi == (int(ek == "yeni-capa" and beklenen == 0),)
+    p3 = conn.execute(
+        "SELECT metin FROM icerik.unit WHERE anchor = %s", (f"rn:{KITAP}:soz-1:p3",)
+    ).fetchone()
+    assert p3 == ("Deneme paragrafi 3. Ikinci cumle 3.",)

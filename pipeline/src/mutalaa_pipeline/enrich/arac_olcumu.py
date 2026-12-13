@@ -61,6 +61,29 @@ GOREV_YONTEMI: Final = "etiketlenmemis (K-51 madde 10; insan etiketi istege bagl
 GOREV_KOMUTU: Final = (
     "uv run --directory pipeline python -I -X utf8 -m mutalaa_pipeline.enrich.arac_olcumu gorev"
 )
+
+
+def gorev_komutu(units: Path, veri_kok: Path, n: int, tohum: int) -> str:
+    """Seti yeniden uretecek tam komut; yollar `data/` kokune goredir (mutlak yol yazilmaz)."""
+    tam, kok = units.resolve(), veri_kok.resolve()
+    if not tam.is_relative_to(kok):
+        raise GirdiHatasi("units.jsonl veri klasorunun altinda olmali")
+    goreli = tam.relative_to(kok).as_posix()
+    return f"{GOREV_KOMUTU} --units ../data/{goreli} --veri ../data --n {n} --tohum {tohum}"
+
+
+def kaynak_surumu_oku(units: Path) -> str:
+    """Birimlerin tek `data_version` degeri (`<kaynak>@<surum>`); surum elle verilmez."""
+    degerler = {v.get("data_version") for v in birimleri_oku(units)}
+    if len(degerler) != 1:
+        raise GirdiHatasi("units.jsonl tek bir data_version tasimali")
+    deger = next(iter(degerler))
+    kaynak, ayrac, surum = str(deger).partition("@")
+    if kaynak != GOREV_KAYNAGI or not ayrac or not surum:
+        raise GirdiHatasi(f"data_version {GOREV_KAYNAGI}@<surum> biciminde degil")
+    return surum
+
+
 HAM_KLASORU: Final = "staged/a20-atif-olcum"
 RAPOR_SURUMU: Final = 1
 KISA_KELIME_ESIGI: Final = 4  # Iktibas tespiti §7/§10: 4 kelimeden kisa = kisa
@@ -236,14 +259,14 @@ def ornek_uret(units: Path, cikti: Path, n: int = ORNEKLEM_BOYUTU, tohum: int = 
     return len(secilen)
 
 
-def gorev_satiri(aday: Aday, kaynak_surumu: str) -> dict[str, object]:
+def gorev_satiri(aday: Aday, kaynak_surumu: str, komut: str) -> dict[str, object]:
     """Etiketlenecek tek paragraf: capa, ozet ve tabaka; `etiket` bos, metin yok."""
     return {
         "id": aday.anchor,
         "sinif": "silver",
         "kaynak": {"source_id": GOREV_KAYNAGI, "surum": kaynak_surumu, "madde": aday.anchor},
         "dogrulama_yontemi": GOREV_YONTEMI,
-        "uretim_komutu": GOREV_KOMUTU,
+        "uretim_komutu": komut,
         "content_hash": aday.content_hash,
         "kitap": aday.kitap,
         "dil": aday.dil,
@@ -255,13 +278,14 @@ def gorev_satiri(aday: Aday, kaynak_surumu: str) -> dict[str, object]:
 def gorev_uret(
     units: Path,
     veri_kok: Path,
-    kaynak_surumu: str,
     n: int = ORNEKLEM_BOYUTU,
     tohum: int = TOHUM,
 ) -> tuple[int, Path]:
     """Gorev setini yazar; ayni icerik var olan surumu dondurur. `(ornek sayisi, klasor)`."""
+    kaynak_surumu = kaynak_surumu_oku(units)
+    komut = gorev_komutu(units, veri_kok, n, tohum)
     adaylar = [a for v in birimleri_oku(units) if (a := aday_olustur(v)) is not None]
-    ornekler = [gorev_satiri(a, kaynak_surumu) for a in orneklem_sec(adaylar, n, tohum)]
+    ornekler = [gorev_satiri(a, kaynak_surumu, komut) for a in orneklem_sec(adaylar, n, tohum)]
     if not ornekler:
         raise GirdiHatasi("gorev seti bos: units.jsonl icinde aday paragraf yok")
     taslak: dict[str, object] = {
@@ -271,7 +295,7 @@ def gorev_uret(
             {"source_id": GOREV_KAYNAGI, "surum": kaynak_surumu, "madde": "units", "rol": "arac"}
         ],
         "dogrulama_yontemi": GOREV_YONTEMI,
-        "uretim_komutu": GOREV_KOMUTU,
+        "uretim_komutu": komut,
         "tohum": tohum,
         "etiket_durumu": "etiketlenmemis",
     }
@@ -922,7 +946,6 @@ def _argumanlar(argv: Sequence[str] | None) -> argparse.Namespace:
     g = alt.add_parser("gorev", help="atif altin seti gorev dosyalarini yazar (etiketsiz)")
     g.add_argument("--units", type=Path, required=True)
     g.add_argument("--veri", type=Path, required=True, help="data/ klasoru")
-    g.add_argument("--kaynak-surumu", required=True)
     g.add_argument("--n", type=int, default=ORNEKLEM_BOYUTU)
     g.add_argument("--tohum", type=int, default=TOHUM)
     k = alt.add_parser("kos", help="tek araci kosar (uv run --with <paket>==<surum> ile)")
@@ -949,7 +972,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             sayi = ornek_uret(a.units, a.cikti, a.n, a.tohum)
             print(f"ornek: {sayi} paragraf -> {a.cikti.name}")
         elif a.komut == "gorev":
-            sayi, klasor = gorev_uret(a.units, a.veri, a.kaynak_surumu, a.n, a.tohum)
+            sayi, klasor = gorev_uret(a.units, a.veri, a.n, a.tohum)
             print(f"gorev: {sayi} paragraf -> {GOREV_SETI}/{klasor.name}")
         elif a.komut == "kos":
             ham = kos(

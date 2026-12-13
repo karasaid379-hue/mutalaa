@@ -612,7 +612,7 @@ def test_rnk_kilit_toplamlari_olcumle_ayni() -> None:
     assert karakter["U+200F"] == 20 and karakter["U+00AD"] == 25
     assert karakter["U+EEE3"] == karakter["U+EEE4"] == karakter["U+EEE5"] == 1
     assert isaret["~"] == isaret["@"] == 20449
-    # bidi gomme karakterleri yalniz Mealli Cevsen'de (K-52 madde 5 listesine eklenmesi bekler)
+    # bidi gomme karakterleri yalniz Mealli Cevsen'de (K-52 madde 5)
     bidi = {ad for ad, x in kilit.kitaplar.items() if "U+202A" in x.sayilar("karakterler")}
     assert bidi == {"evr/cevsenmeal"} and karakter["U+202A"] == karakter["U+202C"] == 5
     assert all(int(kod[2:], 16) in R.S12_KUMESI for kod in karakter)  # kilit disi karakter yok

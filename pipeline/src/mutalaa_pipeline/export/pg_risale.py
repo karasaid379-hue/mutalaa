@@ -430,13 +430,31 @@ KAYNAK_YENILE_CAPALAR: Final = (
 YENILEME_YAYINDA: Final = (
     "SELECT DISTINCT p ->> 'pack_id' FROM icerik.release r,"
     " jsonb_array_elements(r.manifest -> 'packs') p"
-    " WHERE r.durum = 'yayinlandi' AND p ->> 'pack_id' = ANY(%s) ORDER BY 1"
+    # `geri_cekildi` yayin da cihazlara ulasmistir (geri alma onceki guncel yayini boyle isaretler).
+    " WHERE r.durum IN ('yayinlandi', 'geri_cekildi') AND p ->> 'pack_id' = ANY(%s) ORDER BY 1"
 )
 YENILEME_BAGLI: Final = (
     "SELECT (SELECT count(*) FROM icerik.xref x WHERE x.status IN ('onayli', 'red')"
     " AND (x.src_anchor = ANY(%s) OR x.dst_anchor = ANY(%s)))"
     " + (SELECT count(*) FROM icerik.review v WHERE v.hedef_tablo = 'unit'"
     " AND v.hedef_anahtar = ANY(%s))"
+)
+# Yenilenmeyecek birimde metin farki varken AYNI KITABA metin yazilacaksa (yeni capa ya da
+# kaynaktan yenilenecek taslak) kitap eski ve yeni paragraflarin karisimi olur: capalar kayar,
+# paragraf yinelenir ya da kaybolur (K-26). Kitaba hicbir sey yazilmiyorsa fark yalniz uyaridir.
+CAPA_KAYMASI: Final = (
+    "WITH yazilan_kitap AS (SELECT DISTINCT split_part(y.anchor, ':', 2) AS kitap"
+    " FROM pg_temp.staging_risale y LEFT JOIN icerik.unit z ON z.anchor = y.anchor"
+    " WHERE z.anchor IS NULL OR (z.metin_durumu = 'taslak'"
+    " AND (z.provenance ->> 'sha256') IS DISTINCT FROM (y.provenance ->> 'sha256')"
+    " AND (z.metin IS DISTINCT FROM y.metin OR z.content_hash <> y.content_hash)))"
+    " SELECT u.anchor FROM icerik.unit u JOIN pg_temp.staging_risale s ON s.anchor = u.anchor"
+    " WHERE u.source_id = s.source_id"
+    " AND (u.metin IS DISTINCT FROM s.metin OR u.content_hash <> s.content_hash)"
+    " AND NOT (u.metin_durumu = 'taslak'"
+    " AND (u.provenance ->> 'sha256') IS DISTINCT FROM (s.provenance ->> 'sha256'))"
+    " AND split_part(u.anchor, ':', 2) IN (SELECT kitap FROM yazilan_kitap)"
+    " ORDER BY u.anchor"
 )
 # Var olan satirlarin durumu (INSERT'ten ONCE): taslak + metin farki, taslak olmayan, taslak
 # olmayan + metin farki. Ucu de ayri kumelerdir (ilk ikisi kesisimsiz); `metin` karsilastirmasi
@@ -559,6 +577,17 @@ def _yenileme_denetle(conn: psycopg.Connection, capalar: Sequence[str]) -> None:
         )
 
 
+def _kayma_denetle(conn: psycopg.Connection) -> None:
+    """Yenilenmeyen birimlerde capa kaymasi belirtisi varsa hicbir satir yazilmadan durur."""
+    kayan = _capa_listesi(conn, CAPA_KAYMASI)
+    if kayan:
+        raise QaKaldi(
+            f"yenilenmeyen birimde metin farki varken ayni kitaba yeni capa ya da yenilenen"
+            f" taslak yaziliyor ({len(kayan)}: {_capalar(kayan)}): capalar kayabilir, hicbir"
+            " satir yazilmaz (K-26); karar gerekir"
+        )
+
+
 def _tr_stem_doldur(conn: psycopg.Connection, source_id: str) -> int:
     """`tr_stem IS NULL` Turkce taslak birimde `tr_stem`i veritabanindaki metinden hesaplar."""
     bos = conn.execute(TR_STEM_NULL, (source_id,)).fetchall()
@@ -596,6 +625,8 @@ def yukle(conn: psycopg.Connection, ctx: RunContext, h: Hazirlik) -> dict[str, i
     _denetimler(conn, h.source_id)
     metin_degisti, atlanan, atlanan_degisti = _say3(conn, SAYAC)
     degisen = _capa_listesi(conn, METIN_DEGISTI_CAPALAR) if metin_degisti else []
+    if metin_degisti or atlanan_degisti:
+        _kayma_denetle(conn)
     yenilenen_capalar = _capa_listesi(conn, KAYNAK_YENILE_CAPALAR)
     if yenilenen_capalar:
         _yenileme_denetle(conn, yenilenen_capalar)

@@ -183,6 +183,28 @@ def test_evr_rafinda_araya_satir_girse_de_ayri_bloklar_sayfa_sinirinda_birlesmez
     assert R.yeniden_kur_ayristirma(evr) == veri
 
 
+@pytest.mark.parametrize(
+    "blok_satirlari",
+    [
+        [blok(f"{AR} bir") + "{Deneme satir ici dipnot}"],
+        [f"~{AR} bir{{Deneme cok satirli", "dipnot sonu}|@"],
+    ],
+    ids=["satir-ici-dipnot", "dipnot-kapanis-satirinda"],
+)
+def test_evr_rafinda_blok_dipnotla_kapansa_da_sayfadan_sonra_yeni_paragraf(
+    blok_satirlari: list[str],
+) -> None:
+    sonraki = f"duz {AR}"
+    veri = txt(["#1", *blok_satirlari, "#2", sonraki])
+
+    evr = R.ayristir(veri, EVR_RAFI)
+
+    iceren = [b for b in evr.birimler if sonraki in b.metin]
+    assert len(iceren) == 1
+    assert iceren[0].metin == sonraki
+    assert R.yeniden_kur_ayristirma(evr) == veri
+
+
 def test_evr_rafinda_acik_blok_sayfa_sinirinda_surer() -> None:
     # blok bir sayfada acilip sonrakinde kapaniyorsa tek paragraftir
     veri = txt(["#1", f"~{AR} bir", "#2", f"{AR} iki|@"])

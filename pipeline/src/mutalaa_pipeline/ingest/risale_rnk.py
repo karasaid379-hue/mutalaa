@@ -216,6 +216,19 @@ def cumle_sonu_mu(metin: str) -> bool:
     return kesik != "" and kesik[-1] in _CUMLE_SONLARI
 
 
+def _blokla_biter(b: Birim) -> bool:
+    """Birim metni bir `~...@` blogunun kapanisiyla mi bitiyor (sondaki bosluk sayilmaz).
+
+    Ham satirin sonuna degil birime bakilir: kapanistan sonra satir ici dipnot gelebilir ya da
+    blok cok satirli bir dipnotun kapanis satirinda kapanabilir.
+    """
+    son = max(
+        (int(str(i["e"])) for i in b.isaretler if i.get("t") == "ar" and i.get("tur") == "blok"),
+        default=None,
+    )
+    return son is not None and b.metin[son:].strip() == ""
+
+
 # ---------------------------------------------------------------------------
 # Ayristirici
 
@@ -233,11 +246,10 @@ class _Ayristirici:
     def __init__(self, raf: str) -> None:
         self.ar_raf = raf in AR_RAFLARI
         # Evrad rafi: sayfa sinirinda iki ayri `~...@` blogu birlesmez (Cevsen ukdesi ve
-        # Hizbu'l-Kur'an ayeti). Ana metnin son satiri blogu kapattiysa sonraki sayfanin satiri
-        # devam degildir; acik blok yokken gelen `~` satiri da yeni blok, yani yeni paragraftir.
-        # Dipnot satirlari bu durumu degistirmez.
+        # Hizbu'l-Kur'an ayeti). Paragrafin metni bir blogun kapanisiyla bitiyorsa sonraki
+        # sayfanin satiri devam degildir; acik blok yokken gelen `~` satiri da yeni blok, yani
+        # yeni paragraftir. Dipnot metne girmedigi icin bu durumu degistirmez.
         self.blok_sonu_paragraf = raf == EVR_RAFI
-        self.son_satir_blok_kapali = False
         self.birimler: list[Birim] = []
         self.sayfalar: list[SayfaKaydi] = []
         self.yapi: list[tuple[int, str]] = []
@@ -543,8 +555,6 @@ class _Ayristirici:
             self._hasiye_satiri(no, satir)
             return
         self._ust_satir(no, satir)
-        if not satir.lstrip(" ").startswith("{"):  # dipnot satiri ana metin degildir
-            self.son_satir_blok_kapali = satir.rstrip(" ").endswith(AR_KAPANIS)
 
     def _ust_satir(self, no: int, satir: str) -> None:
         girinti = len(satir) - len(satir.lstrip(" "))
@@ -612,14 +622,14 @@ class _Ayristirici:
     def _ar_devam(self, ilk: str) -> bool:
         """ar raflarinda girintisiz satir devam mi: sayfa sonrasi ve onceki cumle bitmemis.
 
-        Evrad rafinda ayrica: onceki ana metin satiri blogu kapatmissa ya da satir (ilk karakteri
-        `ilk`) yeni bir `~` blogu acarken acik blok yoksa devam degildir.
+        Evrad rafinda ayrica: paragraf metni bir blogun kapanisiyla bitiyorsa ya da satir (ilk
+        karakteri `ilk`) yeni bir `~` blogu acarken acik blok yoksa devam degildir.
         """
         if self.acik is None or not self.bekleyen:
             return False
         if self.blok_sonu_paragraf:
             acik_blok = any(a["c"] == AR_ACILIS for a in self.acik.yigin)
-            if self.son_satir_blok_kapali or (ilk == AR_ACILIS and not acik_blok):
+            if _blokla_biter(self.acik) or (ilk == AR_ACILIS and not acik_blok):
                 return False
         return not cumle_sonu_mu(self.acik.metin)
 
