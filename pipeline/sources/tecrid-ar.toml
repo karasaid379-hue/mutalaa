@@ -1,12 +1,15 @@
-# A06 (2026-10-26) · kaynak: docs/04-icerik/01-kaynaklar.md §2-§3
+# A19 (2026-12-14) · K-53 madde 1 ve 5
 slug = "tecrid-ar"
 tur = "hadis"
-baslik = "Tecrîd-i Sarîh Arapça metni"
-atif_metni = "Tecrîd-i Sarîh, Arapça metin. Özgün baskıdan Mütâlaa tarafından aktarılmıştır."
-# K-53 madde 1: hazır Arapça metin kod noktası dizisiyle saklanır; NFC ve düzeltme yok.
+baslik = "Tecrîd-i Sarîh, Arapça hadis metni"
+surum = "ia-20220404"
+provider = "archive.org"
+kaynak_url = "https://archive.org/download/buhari_tecrid-i_sarih/Tecridi_Sarih_epub.zip"
+atif_url = "https://archive.org/details/buhari_tecrid-i_sarih"
+atif_metni = "Tecrîd-i Sarîh, Arapça metin. Diyanet İşleri yayınının ePUB dizgisinden alınmıştır (archive.org, buhari_tecrid-i_sarih)."
+# K-53 madde 1: kod noktası dizisi aynen saklanır; NFC ve düzeltme yok.
 metin_degismez = true
 notlar = '''
-Yazar Zebîdî (TDV İA: https://islamansiklopedisi.org.tr/zebidi-ahmed-b-ahmed).
-Birincil kaynak: Shamela 1145Htm.zip (archive.org 0001Htm48_201901); tanık: OpenITI 0900AH (sabit commit 271ff65 ve pre-clean). Her ikisi de 2009 tarihli Risâle neşrine dayanır. İki ayrı ek vardır (ön bulgu; Doğrulanacak, A19.1): (a) Risâle editörünün el yazmasından eklediği birkaç hadis numaralı dizinin içindedir; (b) Dağıstânî'nin zevâid hadisleri Shamela nüshasının numarasız ekidir ve ayıklanır.
-1322 baskısı (archive.org AAlexandrina-103522, el-Matbaatü'l-Hayriyye; baskı yeri üst veride yok) yalnız görüntü kaynağıdır (S-15); hadisleri numarasızdır.
-Atıf satırı A19 Kapı 1 madde 5'te yeniden yazılır (Doğrulanacak).'''
+Künye dosyadan ve archive.org üst verisinden: başlık "Buhari_Tecrid-i_Sarih", yayıncı "Diyanet İşleri", öğe 4 Nisan 2022'de eklenmiş, ePUB üst verisindeki tarih Ocak 2022. Basılı baskı yılı ve yeri dosyada ve üst veride okunamadı; boş bırakıldı.
+Metin, ePUB'daki hadis bloğudur; çıkarıcı tecrid-diyanet-epub dipnot işaretlerini çıkarır ve yazı tipine özgü kısaltma harflerini tek kod noktalı saygı ifadelerine çevirir (tecrid_kodlar.json). Numara ePUB'daki hadis sırasıdır (1-2189).
+Dosya özeti ingest kilidinde (hadis.lock.json) ve gelen klasöründeki SHA256SUMS dosyasında.'''

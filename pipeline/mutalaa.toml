@@ -13,3 +13,9 @@ azami_cikti_token = 600
 [baski.elmalili-1935]            # taramalar baskı kimliğiyle tutulur
 tarama_klasoru = "../data/raw/elmalili-1935"
 ocr_motoru = "vision"            # örneklem değerlendirmesinden sonra seçilir
+
+[hadis.tecrid]                   # K-53 madde 5; numara = Diyanet 2019 ePUB sirasi
+hadis_sayisi = 2189              # 1..2189 eksiksiz olmali
+naim_son = 574                   # naim 1..574, miras 575..; on sinir (I-14 dogrular)
+miras_ek = [556]                 # naim araliginda, cevirisi Miras'in (dipnot, Tecrid3-100)
+ortak_mutercim = [574]           # Naim basladi, Miras tamamladi (dipnot, Tecrid3-121)

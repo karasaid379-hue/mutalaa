@@ -1,0 +1,9 @@
+{
+  "surum": 1,
+  "aciklama": "Kaynak isaretli paragraftan sonraki ilk paragrafin da tercume oldugu kayitlar. Yapidan okunamaz: paragraf, Arapca blogun sonundaki muellif (Zebidi) notunun cevirisidir. 89, 524, 574, 843, 1555, 1652, 2018 (ve 1307, 1668) incelendi: sonraki paragraflar serhtir, alinmaz.",
+  "tercume_devami": [
+    {"no": 323, "gerekce": "Arapca blok onceki rivayete gonderme ve lafiz farki notuyla biter; sonraki paragraf bu notun cevirisidir."},
+    {"no": 597, "gerekce": "Arapca blok hadisin gerisinin daha once gectigi notuyla biter; sonraki paragraf bu notun cevirisidir."},
+    {"no": 1551, "gerekce": "Arapca blok Isra hadisine gonderme notuyla biter; sonraki paragraf bu notun cevirisidir."}
+  ]
+}

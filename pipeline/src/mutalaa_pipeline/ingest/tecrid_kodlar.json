@@ -1,0 +1,100 @@
+{
+  "surum": 1,
+  "aciklama": "Tecrid 2019 ePUB'undaki yazi tipine ozgu harfler. glif: gomulu yazi tipi glifinin gorsel okumasi (glif adi yoktur). shamela: ayni hadisin ayni konumundaki ifade (hizalama, oran >= 80). arabic-ra d: kaynak izlenir (K-53 madde 1); hicbir ciltte 'anhuma' glifi yoktur, U+FD41 yazilir. Shamela ve tercume cogu yerde 'anhuma' der: editor denetimine not; duzeltme yapilmadi.",
+  "kodlar": [
+    {
+      "sinif": "arabic-kısaltma",
+      "harf": "s",
+      "kod": "U+FDFA",
+      "ad": "ARABIC LIGATURE SALLALLAHOU ALAYHE WASALLAM",
+      "kanit": {
+        "glif": "sallallahu aleyhi ve sellem",
+        "shamela": {
+          "salla": 3009,
+          "anh": 2,
+          "selam": 1,
+          "formul_yok": 58,
+          "hizalanamadi": 13
+        }
+      }
+    },
+    {
+      "sinif": "arabic-kısaltma",
+      "harf": "d",
+      "kod": "U+FD41",
+      "ad": "ARABIC LIGATURE RADI ALLAAHU ANH",
+      "kanit": {
+        "glif": "radiyallahu anh",
+        "shamela": {
+          "anh": 1324,
+          "anhuma": 280,
+          "salla": 4,
+          "anha": 2,
+          "formul_yok": 67,
+          "hizalanamadi": 16
+        }
+      }
+    },
+    {
+      "sinif": "arabic-kısaltma",
+      "harf": "g",
+      "kod": "U+FD42",
+      "ad": "ARABIC LIGATURE RADI ALLAAHU ANHAA",
+      "kanit": {
+        "glif": "radiyallahu anha",
+        "shamela": {
+          "anha": 238,
+          "salla": 9,
+          "anh": 3,
+          "formul_yok": 24,
+          "hizalanamadi": 3
+        }
+      }
+    },
+    {
+      "sinif": "arabic-kısaltma",
+      "harf": "f",
+      "kod": "U+FD43",
+      "ad": "ARABIC LIGATURE RADI ALLAAHU ANHUM",
+      "kanit": {
+        "glif": "radiyallahu anhum",
+        "shamela": {
+          "anhum": 3,
+          "anhuma": 3
+        }
+      }
+    },
+    {
+      "sinif": "arabic-kısaltma",
+      "harf": "a",
+      "kod": "U+FD47",
+      "ad": "ARABIC LIGATURE ALAYHI AS-SALAAM",
+      "kanit": {
+        "glif": "aleyhisselam",
+        "shamela": {
+          "formul_yok": 1
+        }
+      }
+    },
+    {
+      "sinif": "arabic-ra",
+      "harf": "d",
+      "kod": "U+FD41",
+      "ad": "ARABIC LIGATURE RADI ALLAAHU ANH",
+      "kanit": {
+        "glif": "radiyallahu anh (cilt 2, 6, 7 gomulu yazi tipi; asagidaki iki metin kanitindan farkli; editor denetimi)",
+        "shamela": {
+          "anhuma": 178,
+          "anh": 21,
+          "anha": 2,
+          "formul_yok": 11
+        },
+        "tercume": {
+          "kayit": 205,
+          "anhuma_gecen": 199,
+          "oncesinde_bin_ya_da_ibn": 190
+        }
+      }
+    }
+  ]
+}
