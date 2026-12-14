@@ -28,6 +28,7 @@ from mutalaa_pipeline.adimlar.normalize_tanzil import EK_KAYNAK, KAYNAK
 from mutalaa_pipeline.anchor.ayet_sayilari import AYET_SAYILARI
 from mutalaa_pipeline.export.ortak import GirdiHatasi
 from mutalaa_pipeline.ingest import fikstur, tanzil, tanzil_bicim
+from mutalaa_pipeline.ingest.hadis_kaynaklari import hadis_mi
 from mutalaa_pipeline.ingest.meal_kaynaklari import meal_mi
 from mutalaa_pipeline.ingest.risale_kaynaklari import (
     KAYNAK_BASKI,
@@ -325,6 +326,10 @@ def komut_qa_run(
         from mutalaa_pipeline.qa.run_quranwbw import komut_qa_run_quranwbw
 
         return komut_qa_run_quranwbw(run=run, gate=gate, config=config, kok=kok)
+    if hadis_mi(source):  # A19: G-KAY, G-BUT, G-CAP, G-NOR, hadis-karsilik
+        from mutalaa_pipeline.qa.run_hadis import komut_qa_run_hadis
+
+        return komut_qa_run_hadis(source=source, run=run, gate=gate, config=config, kok=kok)
     if source == KAYNAK_RNK:  # RNK Risale metni: G-KAY, G-BUT, G-CAP, G-NOR (A20.1b, A20.2b)
         from mutalaa_pipeline.qa.run_risale_rnk import komut_qa_run_risale_rnk
 

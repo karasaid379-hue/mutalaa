@@ -75,6 +75,7 @@ from mutalaa_pipeline.enums import SourceKind
 from mutalaa_pipeline.export import pg_kelime
 from mutalaa_pipeline.export.ortak import GirdiHatasi, kati_json
 from mutalaa_pipeline.ingest import fikstur as fikstur_uretec
+from mutalaa_pipeline.ingest.hadis_kaynaklari import hadis_mi
 from mutalaa_pipeline.ingest.kelime_frekans import KAYNAK as LUGAT_KAYNAGI
 from mutalaa_pipeline.ingest.lugat_kaynak import KAYNAKLAR as LUGAT_KAYNAKLARI
 from mutalaa_pipeline.ingest.meal_kaynaklari import MEAL_KAYNAKLARI, meal_mi
@@ -118,6 +119,10 @@ EK_KAYNAKLAR: Final[Mapping[str, tuple[str, ...]]] = {
     "test-kucuk": (),  # sentetik kitap fiksturu (A13.6; pg_fikstur.py)
     "test-tefsir-ornek": (),  # sentetik tefsir fiksturu (A13.6; pg_fikstur.py)
     "test-ses": (),  # sentetik ses fiksturu: yalniz source satiri (A13.6)
+    # A19 (K-53): Tecrid Arapcasi tanigin kaynak satiriyla, ceviriler tek basina (pg_hadis.py).
+    "tecrid-ar": ("tecrid-shamela",),
+    "tecrid-naim": (),
+    "tecrid-miras": (),
     # Iki meal (A16.4; pg_meal.py). Tanik `elmalili-meal-epub` yuklenmez: tabloda yoktur.
     **{slug: () for slug in MEAL_KAYNAKLARI},
     KAYNAK_RNK: (),  # A20.2b: RNK Risale metni (pg_risale.py); Diyanet karsilastirmadir, yuklenmez
@@ -205,6 +210,7 @@ SELECT_SOURCE: Final = sql.SQL("SELECT {} FROM icerik.source WHERE slug = %s FOR
 BAGLANTI = Callable[[], psycopg.Connection]
 
 if TYPE_CHECKING:
+    from mutalaa_pipeline.export.pg_hadis import HadisYuk
     from mutalaa_pipeline.export.pg_lugat import LugatKaynakSatiri, LugatSatiri
     from mutalaa_pipeline.export.pg_risale import RisaleGirdisi
     from mutalaa_pipeline.export.pg_risale_atif import XrefYuk
@@ -389,6 +395,7 @@ class Hazirlik:
     yalniz_kaynak: bool = False  # True: yalniz source satiri yuklenir (zincir ve birim yok)
     meal: bool = False  # True: taslak meal birimleri ve inceleme kuyrugu (pg_meal.py)
     meal_satirlari: list[MealSatiri] = field(default_factory=list)
+    hadis: "HadisYuk | None" = None  # dolu: hadis birimleri, konum ve numara (pg_hadis.py)
     risale: "RisaleGirdisi | None" = None  # dolu: RNK Risale birimleri akitilarak yuklenir
     risale_sayfa: list[RisaleSayfaSatiri] = field(default_factory=list)  # dolu: page_map upsert'i
     lugat: "Sequence[LugatSatiri | LugatKaynakSatiri]" = field(default_factory=list)  # pg_lugat
@@ -814,6 +821,10 @@ def hazirla(
         from mutalaa_pipeline.export import pg_meal
 
         return pg_meal.hazirla(ctx, source_id, run, ek_kaynaklar)
+    if hadis_mi(source_id):  # A19: Tecrid (ve ileride Kutub-i Sitte)
+        from mutalaa_pipeline.export import pg_hadis
+
+        return pg_hadis.hazirla(ctx, source_id, run, ek_kaynaklar)
     if source_id in FIKSTUR_KAYNAKLARI or source_id in YALNIZ_KAYNAK_KAYNAKLARI:
         from mutalaa_pipeline.export import pg_fikstur
 
@@ -1226,6 +1237,10 @@ def _yukle(conn: psycopg.Connection, ctx: RunContext, h: Hazirlik) -> dict[str, 
         from mutalaa_pipeline.export import pg_meal
 
         sayilar.update(pg_meal.yukle(conn, ctx, h))
+    elif h.hadis is not None:
+        from mutalaa_pipeline.export import pg_hadis
+
+        sayilar.update(pg_hadis.yukle(conn, ctx, h))
     elif h.risale is not None:
         from mutalaa_pipeline.export import pg_risale
 

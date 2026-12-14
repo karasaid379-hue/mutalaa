@@ -1,0 +1,19 @@
+{
+  "surum": 1,
+  "dosyalar": [
+    {
+      "klasor": "tecrid-diyanet-2019",
+      "ad": "Tecridi_Sarih_epub.zip",
+      "boyut": 53578184,
+      "sha256": "82d5c48e569f7c3eeef8fe94613e90946160a5fc855cca0cee11d84de4723992",
+      "url": "https://archive.org/download/buhari_tecrid-i_sarih/Tecridi_Sarih_epub.zip"
+    },
+    {
+      "klasor": "tecrid-ar",
+      "ad": "1145Htm.zip",
+      "boyut": 328078,
+      "sha256": "1240e88b0f8e7960f6b574ed6d824560e9a42b836b3289e88f3b8c315394a22e",
+      "url": "https://archive.org/download/0001Htm48_201901/1145Htm.zip"
+    }
+  ]
+}

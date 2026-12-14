@@ -1,0 +1,13 @@
+# A19 (2026-12-14) · K-53 madde 5: yalnız tanık
+slug = "tecrid-shamela"
+tur = "hadis"
+baslik = "et-Tecrîdü's-sarîh, Risâle 2009 neşri (Shamela dışa aktarımı)"
+yazar = "Zeynüddin ez-Zebîdî"
+surum = "shamela-1145"
+provider = "archive.org"
+kaynak_url = "https://archive.org/download/0001Htm48_201901/1145Htm.zip"
+atif_url = "https://archive.org/details/0001Htm48_201901"
+atif_metni = "Numara karşılaştırması: et-Tecrîdü's-sarîh, tahkik Hasan Abdülmünim Şelebî ve Kisrâ Sâlih el-Alî, Müessesetü'r-Risâle Nâşirûn, Dımaşk, 1. baskı 1430/2009 (el-Mektebetü'ş-Şâmile)."
+notlar = '''
+Yalnız tanık: birim yüklenmez. Numaraları (sistem risale-2009) metin karşılaştırmasıyla hadith_number_map'e yazılır; Diyanet'te karşılığı olmayan editör eklemeleri yüklenmez.
+Künye dosyanın ön bilgisinden okundu. Kodlama windows-1256.'''
