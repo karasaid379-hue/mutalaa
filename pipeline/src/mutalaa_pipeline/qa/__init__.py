@@ -8,7 +8,8 @@ Kapilar `qa/checks/` altindadir; `qa/run.py` zinciri okur, kapilari calistirir v
 
 from typing import Final
 
-from mutalaa_pipeline.ingest.hadis_kaynaklari import HADIS_KAPILARI, hadis_mi
+from mutalaa_pipeline.ingest.hadis_kaynaklari import KAYNAKLAR as HADIS_KAYNAKLARI
+from mutalaa_pipeline.ingest.hadis_kaynaklari import hadis_mi, kapilar
 from mutalaa_pipeline.ingest.meal_kaynaklari import MEAL_KAPILARI, meal_mi
 from mutalaa_pipeline.ingest.risale_kaynaklari import (
     BASKI_KAPILARI,
@@ -53,7 +54,8 @@ def kaynak_kapilari(source_id: object) -> tuple[str, ...]:
     """Bir kaynagin `export pg` icin gecmesi gereken kapilar (varsayilan dort kapi).
 
     Meal kaynaklarinda bes kapi: G-HIZ sert kapidir (K-49 madde 12); G-MET uygulanmaz. Hadis
-    kaynaklarinda bes kapi: G-KAY, G-BUT, G-CAP, G-NOR, hadis-karsilik (K-53 madde 3).
+    kaynaklarinda bes kapi: G-KAY, G-BUT, G-CAP, G-NOR, hadis-karsilik (K-53 madde 3); Turkce
+    karsiligi henuz olmayan Arapca kaynakta (Kutub-i Sitte tabani) hadis-karsilik yok.
     RNK Risale metninde (`risale-rnk-metin`) dort kapi: G-KAY, G-BUT, G-CAP, G-NOR. Diyanet
     karsilastirma verisi (`risale-asil-nusha`) `export pg` ile yuklenmez; varsayilan dort kapi ona
     uygulanmaz.
@@ -61,7 +63,7 @@ def kaynak_kapilari(source_id: object) -> tuple[str, ...]:
     if meal_mi(source_id):
         return MEAL_KAPILARI
     if hadis_mi(source_id):  # A19: dort kapi ve hadis-karsilik
-        return HADIS_KAPILARI
+        return kapilar(HADIS_KAYNAKLARI[str(source_id)])
     if source_id in (
         UST_VERI_KAYNAGI,
         QAC_KAYNAGI,

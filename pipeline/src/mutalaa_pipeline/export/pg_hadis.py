@@ -2,7 +2,9 @@
 
 `export/pg.py` ile ayni akis (dosya onkosullari -> tek veritabani islemi, advisory kilit).
 Dosya tarafi: kaynak kaydi (G-KAY), son `anchor` calismasi, zincir (Arapca kaynakta tanigin
-ingest'i de), QA raporu (bes kapi; hadis-karsilik raporunun `karsilik_sha256` degeri
+ingest'i de; Kutub-i Sitte'de girdi kaynaklarininki), QA raporu (kapilar:
+Turkce karsiligi olan kaynakta bes, olmayanda dort; hadis-karsilik raporunun `karsilik_sha256`
+degeri
 koleksiyonun GUNCEL anchor calismalariyla ayni olmali) ve satirlarin kati okunmasi.
 
 BIRIM KURALLARI (K-53 madde 1):
@@ -218,7 +220,7 @@ def hazirla(
     yuk = HadisYuk(kaynak, satirlar)
     yol = lineage.goreli_yol(ctx.veri_kok, klasor / UNITS_ADI)
     girdiler = [lineage.Girdi(yol, sha, anchor_run_id)]
-    if kaynak.tanik is not None:
+    if kaynak.numarali:
         konum_bayt, konum_sha = _dosya_oku(klasor, manifest, KONUM_ADI)
         numara_bayt, numara_sha = _dosya_oku(klasor, manifest, NUMARA_ADI)
         yuk.konum, yuk.numara = _konum(konum_bayt), _numara(numara_bayt)
@@ -429,8 +431,11 @@ def yukle(conn: psycopg.Connection, ctx: RunContext, h: Hazirlik) -> dict[str, i
             sayilar["konum_yazilan"] = max(imlec.rowcount, 0)
             imlec.executemany(NUMARA_UPSERT, yuk.numara)
             sayilar["numara_yazilan"] = max(imlec.rowcount, 0)
-        sistemler = sorted({s for _, s, *_ in yuk.numara})
-        eski = _say(conn, NUMARA_SAY, (yuk.kaynak.koleksiyon, sistemler)) - len(yuk.numara)
+        eski = 0
+        for koleksiyon in yuk.kaynak.koleksiyonlar:
+            sistemler = sorted({sistem for c, sistem, *_ in yuk.numara if c == koleksiyon})
+            yazilan = sum(1 for c, *_ in yuk.numara if c == koleksiyon)
+            eski += _say(conn, NUMARA_SAY, (koleksiyon, sistemler)) - yazilan
         sayilar["eski_numara_satiri"] = eski
         if eski:
             ctx.uyar(f"{eski} numara satiri staged'de yok (hat satir silmez)")

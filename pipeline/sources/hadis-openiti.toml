@@ -1,0 +1,13 @@
+# A19.7 (2026-12-14) · K-53 madde 4: bâb yapısı ve numara tanığı
+slug = "hadis-openiti"
+tur = "hadis"
+baslik = "OpenITI, Kütüb-i Sitte Shamela sürümleri (bâb yapısı ve tanık)"
+surum = "0275AH-44e1c36"
+provider = "github.com"
+kaynak_url = "https://github.com/OpenITI/0275AH/tree/44e1c36738a2bf5c14dafa232a6ae1891e6171cd"
+atif_url = "https://github.com/OpenITI"
+atif_metni = "Kitap ve bâb yapısı: OpenITI Kütüb-i Sitte Shamela sürümleri (harekesiz mARkdown)."
+notlar = '''
+Yalnız bâb yapısı ve numara tanığı: birim yüklenmez. Altı dosya, üç depo: 0275AH commit 44e1c36738a2bf5c14dafa232a6ae1891e6171cd (Buhârî, Müslim, Ebû Dâvûd, İbn Mâce), 0300AH commit 01a1544130e0236850ef2698923ad01575c5bd7c (Tirmizî), 0325AH commit 089e665b4958e0f145a46941987fb81cf3dda1b8 (Nesâî).
+Bâb, AhmedBaset kaydının metniyle OpenITI bloğunun metin örtüşmesinden bağlanır; bir kitapta kayıtların en az %98'i bir bâba bağlanmıyorsa o kitapta bâb atfı kitap düzeyinde kalır (K-53 madde 4). Müslim'de OpenITI numarası Darussalam değildir ve numara için kullanılmaz.
+Dosya özetleri ingest kilidinde (hadis.lock.json) ve gelen klasöründeki SHA256SUMS dosyasında.'''

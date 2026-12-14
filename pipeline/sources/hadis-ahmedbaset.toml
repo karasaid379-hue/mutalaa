@@ -1,0 +1,16 @@
+# A19.7 (2026-12-14) · K-53 madde 1 ve 5: Kütüb-i Sitte Arapça metin kaynağı
+slug = "hadis-ahmedbaset"
+tur = "hadis"
+baslik = "AhmedBaset/hadith-json, Kütüb-i Sitte Arapça hadis metni"
+surum = "v1.2.0"
+provider = "github.com"
+kaynak_url = "https://github.com/AhmedBaset/hadith-json/tree/ca32fd72aa16eeeb9a819c80bb65c9e78766532d/db/by_book/the_9_books"
+atif_url = "https://github.com/AhmedBaset/hadith-json"
+atif_metni = "Arapça hadis metni: AhmedBaset/hadith-json v1.2.0 (Kütüb-i Sitte; harekeli metin)."
+# K-53 madde 1: kod noktası dizisi aynen saklanır; NFC ve düzeltme yok.
+metin_degismez = true
+notlar = '''
+Altı kitap: Buhârî, Müslim, Ebû Dâvûd, Tirmizî, Nesâî, İbn Mâce (the_9_books/*.json). v1.2.0 etiketi commit ca32fd72aa16eeeb9a819c80bb65c9e78766532d; main HEAD bu etiketin ilerisindedir ve alınmaz.
+Birim metni her kaydın "arabic" değeridir; hiçbir dönüşüm uygulanmaz. "idInBook" baskı numarası değildir (yalnız sıralama ve soy izi). Müslim ve İbn Mâce mukaddimesi (chapterId 0) numara sırasında başa alınır.
+Numara (K-53 madde 5): Buhârî ve dört Sünen'de basılı neşir numarası (sistem kaynak-baski), Müslim'de Darussalam (sistem darussalam); numara hadis-fawaz-ar ile metin hizalamasından, bâb hadis-openiti'den gelir. Numarası olmayan ya da yalnız kesirli numarası olan kayıt koleksiyonun son numarasından sonra yeni numara alır; hiçbir numara kaymaz.
+Dosya özetleri ingest kilidinde (hadis.lock.json) ve gelen klasöründeki SHA256SUMS dosyasında.'''

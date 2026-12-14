@@ -1,0 +1,69 @@
+{
+  "surum": 1,
+  "aciklama": "AhmedBaset v1.2.0 metninde bulunan, gozden gecirilmis anormal karakterler (K-53 madde 1: metin degismez). Yeni bir anomali G-BUT'u kaldirir.",
+  "istisnalar": [
+    {
+      "anchor": "h:buhari:4757",
+      "konum": 5893,
+      "kod_noktasi": "U+0076",
+      "tur": "latin",
+      "neden": "kaynak metninde var (LATIN KUCUK HARF V); metin_degismez, duzeltilmedi"
+    },
+    {
+      "anchor": "h:buhari:7083",
+      "konum": 1143,
+      "kod_noktasi": "U+0009",
+      "tur": "bozuk",
+      "neden": "kaynak metninde var (SEKME (denetim karakteri)); metin_degismez, duzeltilmedi"
+    },
+    {
+      "anchor": "h:buhari:896",
+      "konum": 573,
+      "kod_noktasi": "U+0009",
+      "tur": "bozuk",
+      "neden": "kaynak metninde var (SEKME (denetim karakteri)); metin_degismez, duzeltilmedi"
+    },
+    {
+      "anchor": "h:muslim:647",
+      "konum": 153,
+      "kod_noktasi": "U+0009",
+      "tur": "bozuk",
+      "neden": "kaynak metninde var (SEKME (denetim karakteri)); metin_degismez, duzeltilmedi"
+    },
+    {
+      "anchor": "h:muslim:647",
+      "konum": 272,
+      "kod_noktasi": "U+0009",
+      "tur": "bozuk",
+      "neden": "kaynak metninde var (SEKME (denetim karakteri)); metin_degismez, duzeltilmedi"
+    },
+    {
+      "anchor": "h:muslim:647",
+      "konum": 435,
+      "kod_noktasi": "U+0009",
+      "tur": "bozuk",
+      "neden": "kaynak metninde var (SEKME (denetim karakteri)); metin_degismez, duzeltilmedi"
+    },
+    {
+      "anchor": "h:muslim:647",
+      "konum": 580,
+      "kod_noktasi": "U+0009",
+      "tur": "bozuk",
+      "neden": "kaynak metninde var (SEKME (denetim karakteri)); metin_degismez, duzeltilmedi"
+    },
+    {
+      "anchor": "h:tirmizi:2220",
+      "konum": 583,
+      "kod_noktasi": "U+0009",
+      "tur": "bozuk",
+      "neden": "kaynak metninde var (SEKME (denetim karakteri)); metin_degismez, duzeltilmedi"
+    },
+    {
+      "anchor": "h:tirmizi:2610",
+      "konum": 2636,
+      "kod_noktasi": "U+0009",
+      "tur": "bozuk",
+      "neden": "kaynak metninde var (SEKME (denetim karakteri)); metin_degismez, duzeltilmedi"
+    }
+  ]
+}

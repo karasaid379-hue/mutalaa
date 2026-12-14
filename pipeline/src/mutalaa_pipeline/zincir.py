@@ -225,6 +225,38 @@ def ust_calismalar(ctx: RunContext, calisma: Calisma) -> list[Calisma]:
     return sonuc
 
 
+def ham_dosyalari(ctx: RunContext, calisma: Calisma) -> dict[str, tuple[str, str, bytes]]:
+    """Ingest calismasinin butun ham girdileri: `{dosya adi: (yol, sha256, baytlar)}`.
+
+    Her dosya yerinde olmali ve ozeti manifestteki ozetle tutmalidir (`data/raw` degismez).
+    """
+    sonuc: dict[str, tuple[str, str, bytes]] = {}
+    for yol, ozet in girdiler(calisma.manifest):
+        if not yol.startswith(RAW_ONEK):
+            continue
+        parcalar = yol.split("/")
+        if (
+            len(parcalar) != 4
+            or SLUG_DESENI.fullmatch(parcalar[1]) is None
+            or YOL_PARCASI.fullmatch(parcalar[2]) is None
+            or YOL_PARCASI.fullmatch(parcalar[3]) is None
+            or ozet is None
+            or OZET_DESENI.fullmatch(ozet) is None
+            or parcalar[3] in sonuc
+        ):
+            raise GirdiHatasi(f"ham girdi yolu ya da ozeti gecersiz: {calisma.run_id}")
+        try:
+            veri = (ctx.veri_kok / yol).read_bytes()
+        except OSError:
+            raise GirdiHatasi(f"ham dosya okunamadi: {yol}") from None
+        if lineage.sha256_bayt(veri) != ozet:
+            raise GirdiHatasi(f"ham dosya ozeti manifestle tutmuyor: {yol}")
+        sonuc[parcalar[3]] = (yol, ozet, veri)
+    if not sonuc:
+        raise GirdiHatasi(f"ingest manifestinde ham girdi yok: {calisma.run_id}")
+    return sonuc
+
+
 def ham_dosya(ctx: RunContext, calisma: Calisma) -> tuple[str, str, bytes]:
     """Ingest calismasinin tek ham girdisi: `(veri kokune gore yol, sha256, baytlar)`.
 

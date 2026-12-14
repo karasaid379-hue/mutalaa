@@ -2,7 +2,9 @@
 
 Her kaynak bir koleksiyona baglidir. Arapca kaynak (`ceviri is None`) `h:` birimlerini, konumu ve
 numara eslemesini uretir; ceviri kaynagi `ht:{ceviri}:{koleksiyon}:{n}` birimlerini. Tanik kaynagi
-birim yuklemez: yalniz numara eslemesinde okunur. Kutub-i Sitte kaynaklari ayni tabloya eklenir.
+birim yuklemez: yalniz numara eslemesinde okunur. Kutub-i Sitte'nin Arapca tabani TEK kaynaktir
+(`hadis-ahmedbaset`) ve alti koleksiyonu birlikte alir (`kitaplar`); numara ve bab girdileri
+(`hadis-fawaz-ar`, `hadis-openiti`) ayri ingest calismalaridir (`yardimcilar`).
 Turkce cevirilerin numara araligi burada degil `mutalaa.toml` `[hadis.*]` bolumundedir.
 """
 
@@ -21,6 +23,28 @@ TECRID_AR: Final = "tecrid-ar"
 TECRID_NAIM: Final = "tecrid-naim"
 TECRID_MIRAS: Final = "tecrid-miras"
 TECRID_TANIK: Final = "tecrid-shamela"
+HADIS_AHMEDBASET: Final = "hadis-ahmedbaset"
+HADIS_FAWAZ: Final = "hadis-fawaz-ar"
+HADIS_OPENITI: Final = "hadis-openiti"
+HADIS_FAWAZ_EN: Final = "hadis-fawaz-en"  # yalniz numara tanigi (Muslim)
+KUTUB: Final = "kutub-i-sitte"  # koleksiyon ailesinin etiketi; capa uretmez
+
+# K-53 madde 5: taban numaralama sistemleri (`hadith_number_map.system`).
+BASKI_SISTEMI: Final = "kaynak-baski"  # Buhari ve dort Sunen: basili nesir numarasi
+DARUSSALAM_SISTEMI: Final = "darussalam"  # Muslim
+
+
+@dataclass(frozen=True)
+class KutubKitabi:
+    """Kutub-i Sitte'nin bir kitabi: koleksiyon, uc kaynaktaki dosya adlari, taban sistemi."""
+
+    koleksiyon: str
+    kisa: str  # AhmedBaset/fawaz/OpenITI dosya kisaltmasi
+    sistem: str  # taban numaralama sistemi
+    ab_dosya: str
+    fawaz_dosya: str
+    openiti_dosya: str
+    ingilizce_dosya: str | None = None  # `hadis-fawaz-en` numara tanigi
 
 
 @dataclass(frozen=True)
@@ -32,6 +56,33 @@ class HadisKaynagi:
     dosya: str
     tanik: str | None = None  # numara tanigi (yalniz Arapca kaynakta)
     numara_sistemi: str | None = None  # taban numaralama (yalniz Arapca kaynakta)
+    kitaplar: tuple[KutubKitabi, ...] = ()  # bos degilse: birden cok koleksiyonlu taban
+    yardimcilar: tuple[str, ...] = ()  # ayri ingest calismasi olan girdi kaynaklari
+
+    @property
+    def koleksiyonlar(self) -> tuple[str, ...]:
+        return tuple(k.koleksiyon for k in self.kitaplar) or (self.koleksiyon,)
+
+    def taban_sistemi(self, koleksiyon: str) -> str:
+        """Koleksiyonun taban numaralama sistemi (`hadith_number_map.system`)."""
+        for k in self.kitaplar:
+            if k.koleksiyon == koleksiyon:
+                return k.sistem
+        return self.numara_sistemi or ""
+
+    @property
+    def girdi_kaynaklari(self) -> tuple[str, ...]:
+        """Anchor/QA/export zincirinde ayrica okunan kaynaklar (tanik ve yardimcilar)."""
+        return ((self.tanik,) if self.tanik is not None else ()) + self.yardimcilar
+
+    @property
+    def ham_dosyalari(self) -> tuple[str, ...]:
+        return tuple(k.ab_dosya for k in self.kitaplar) or (self.dosya,)
+
+    @property
+    def numarali(self) -> bool:
+        """Arapca kaynak `konum.jsonl` ve `numara.jsonl` uretir."""
+        return self.ceviri is None
 
 
 @dataclass(frozen=True)
@@ -62,6 +113,50 @@ KAYNAKLAR: Final = {
         HadisKaynagi(TECRID_MIRAS, "tecrid", "miras", _EPUB_GELEN, _EPUB),
     )
 }
+_AB_KITAPLARI: Final = (
+    ("buhari", "bukhari", BASKI_SISTEMI),
+    ("muslim", "muslim", DARUSSALAM_SISTEMI),
+    ("ebu-davud", "abudawud", BASKI_SISTEMI),
+    ("tirmizi", "tirmidhi", BASKI_SISTEMI),
+    ("nesai", "nasai", BASKI_SISTEMI),
+    ("ibn-mace", "ibnmajah", BASKI_SISTEMI),
+)
+# OpenITI dosya adlari commit onekini tasir (kitap basina farkli depo ve commit).
+_OPENITI_ONEKLERI: Final = {
+    "bukhari": "44e1c36",
+    "muslim": "44e1c36",
+    "abudawud": "44e1c36",
+    "ibnmajah": "44e1c36",
+    "tirmidhi": "01a1544",
+    "nasai": "089e665",
+}
+KUTUB_KITAPLARI: Final = tuple(
+    KutubKitabi(
+        koleksiyon,
+        kisa,
+        sistem,
+        ab_dosya=f"{kisa}.json",
+        fawaz_dosya=f"ara-{kisa}.json",
+        openiti_dosya=f"{kisa}.{_OPENITI_ONEKLERI[kisa]}.mARkdown",
+        ingilizce_dosya="eng-muslim.json" if koleksiyon == "muslim" else None,
+    )
+    for koleksiyon, kisa, sistem in _AB_KITAPLARI
+)
+KAYNAKLAR[HADIS_AHMEDBASET] = HadisKaynagi(
+    HADIS_AHMEDBASET,
+    KUTUB,
+    None,
+    HADIS_AHMEDBASET,
+    "",
+    kitaplar=KUTUB_KITAPLARI,
+    yardimcilar=(HADIS_FAWAZ, HADIS_OPENITI, HADIS_FAWAZ_EN),
+)
+# Girdi kaynaklari: kendi ingest'i vardir (ham kopya + `tanik.jsonl`), birim yuklemez.
+YARDIMCI_KAYNAKLAR: Final = {
+    HADIS_FAWAZ: tuple(k.fawaz_dosya for k in KUTUB_KITAPLARI),
+    HADIS_OPENITI: tuple(k.openiti_dosya for k in KUTUB_KITAPLARI),
+    HADIS_FAWAZ_EN: tuple(k.ingilizce_dosya for k in KUTUB_KITAPLARI if k.ingilizce_dosya),
+}
 # Tanik zip'i Shamela indirme klasorundedir (eski `tecrid-ar` gelen klasoru).
 TANIKLAR: Final = {
     TECRID_TANIK: TanikKaynagi(
@@ -81,15 +176,27 @@ def tanik_mi(source_id: object) -> bool:
     return source_id in TANIKLAR
 
 
+def yardimci_mi(source_id: object) -> bool:
+    """Kutub-i Sitte girdi kaynagi (fawaz numaralari, OpenITI bab yapisi)."""
+    return source_id in YARDIMCI_KAYNAKLAR
+
+
 def kayitli_mi(source_id: object) -> bool:
-    return hadis_mi(source_id) or tanik_mi(source_id)
+    return hadis_mi(source_id) or tanik_mi(source_id) or yardimci_mi(source_id)
+
+
+def kapilar(kaynak: "HadisKaynagi") -> tuple[str, ...]:
+    """Kaynagin QA kapilari: Turkce karsiligi olmayan Arapca kaynakta `hadis-karsilik` yok."""
+    if kaynak.ceviri is None and not any(ceviri_kaynaklari(c) for c in kaynak.koleksiyonlar):
+        return tuple(k for k in HADIS_KAPILARI if k != KARSILIK_KAPISI)
+    return HADIS_KAPILARI
 
 
 def arapca_kaynak(koleksiyon: str) -> HadisKaynagi:
-    return next(k for k in KAYNAKLAR.values() if k.koleksiyon == koleksiyon and k.ceviri is None)
+    return next(k for k in KAYNAKLAR.values() if koleksiyon in k.koleksiyonlar and k.ceviri is None)
 
 
 def ceviri_kaynaklari(koleksiyon: str) -> tuple[HadisKaynagi, ...]:
     return tuple(
-        k for k in KAYNAKLAR.values() if k.koleksiyon == koleksiyon and k.ceviri is not None
+        k for k in KAYNAKLAR.values() if koleksiyon in k.koleksiyonlar and k.ceviri is not None
     )

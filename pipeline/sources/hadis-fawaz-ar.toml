@@ -1,10 +1,13 @@
-# A06 (2026-10-26) · kaynak: docs/04-icerik/01-kaynaklar.md §2-§3
+# A06 (2026-10-26) · A19.7 (2026-12-14): Kütüb-i Sitte numara tanığı (metin kaynağı değildir)
 slug = "hadis-fawaz-ar"
 tur = "hadis"
-baslik = "fawazahmed0/hadith-api, Arapça"
+baslik = "fawazahmed0/hadith-api, Arapça (Kütüb-i Sitte numara sistemleri)"
+surum = "df57907be35291c91ad6a6691180e22ca9920784"
+provider = "github.com"
 kaynak_url = "https://raw.githubusercontent.com/fawazahmed0/hadith-api/1/editions.json"
-atif_metni = "Arapça hadis metni: fawazahmed0/hadith-api."
+atif_url = "https://github.com/fawazahmed0/hadith-api"
+atif_metni = "Hadis numaralandırması: fawazahmed0/hadith-api (Arapça sürümler)."
 notlar = '''
-Metin kaynağı belgelenmemiş.
-2026-10-26 okumasında editions.json: 20 Arapça (hareke/harekesiz çiftleriyle, 10 koleksiyon) ve 8 Türkçe sürüm.
-Türkçe sürümler kullanılmaz.'''
+Metin kaynağı belgelenmemiş; metin buradan alınmaz. Rolü: basılı numara (hadithnumber) ve metin hizalaması için tanık. Birimi hadis-ahmedbaset üretir.
+Dosyalar "1" dalının commit df57907be35291c91ad6a6691180e22ca9920784 sürümünden, harekeli ara-<kitap>.json. 2026-10-26 okumasında editions.json: 20 Arapça (hareke/harekesiz çiftleriyle, 10 koleksiyon) ve 8 Türkçe sürüm; Türkçe sürümler kullanılmaz.
+Dosya özetleri ingest kilidinde (hadis.lock.json).'''
