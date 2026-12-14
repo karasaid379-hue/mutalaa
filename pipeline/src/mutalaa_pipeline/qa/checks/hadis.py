@@ -3,14 +3,18 @@
 Kapi islevleri bellekteki `HadisGirdisi` uzerinde calisir; veriyi `qa/run_hadis.py` zincirden
 yukler. Bulgular yalniz capa, numara, sayi ve alan adi tasir; hadis metni asla.
 
-* G-KAY: kaynak kaydi tutarli (tur, `metin_degismez`, surum, adres), gelen dosya kilidi ham
-  dosyayla ayni, satirlarin `data_version` degeri kayittan.
+* G-KAY: kaynak kaydi tutarli (tur, `metin_degismez`, surum, adres; Kutub-i Sitte'de girdi
+  kaynaklarinin kayitlari da), gelen dosya kilidi ham dosyayla ayni, satirlarin `data_version`
+  degeri kayittan.
 * G-BUT: her birimin metni ham dosyadan ayni kodla yeniden uretilenle kod noktasi dizisi olarak
   ayni; bos birim yok; Arapca metinde Latin harf (eslenmemis yazi tipi kodu) yok; kontrol ve
   bozuk karakter yok; ceviride ilk kayit adimlari uygulanmis ve kaynak isareti kalmamis.
+  Kutub-i Sitte'de yeniden uretim numara ve bab kararini da kapsar (capa hangi metne gider) ve
+  girdi kaynaklarinin `tanik.jsonl` satirlari ham dosyadan yeniden uretilenle karsilastirilir.
 * G-CAP: capa kanonik, tekil ve numara araligi eksiksiz; `ord` numaradir; `content_hash` tutar;
   capa kilidi ve onceki onayli calisma ile ayni; Arapca kaynakta konum ve numara satirlari
-  birimlerle tutarli.
+  birimlerle tutarli; Kutub-i Sitte'de numara ve konum satirlari yeniden uretilenle ayni,
+  tabana eklenen kayitlar tabanin son numarasindan sonra ve ardisik.
 * G-NOR: normalizasyon vektorleri gecer; arama sutunlari metinden yeniden uretilenle ayni.
 * hadis-karsilik: her `h:{koleksiyon}:N` icin tam bir `ht:` birimi ve her `ht:` icin bir `h:`.
 """
@@ -19,7 +23,7 @@ import re
 import unicodedata
 from collections import Counter
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Final
 
@@ -31,10 +35,9 @@ from mutalaa_pipeline.adimlar.hadis import (
     kilit_karsilastir,
 )
 from mutalaa_pipeline.anchor import content_hash, kanonik_metin
-from mutalaa_pipeline.anchor.hadith import h_capa
+from mutalaa_pipeline.anchor.hadith import h_capa, h_coz, ht_coz
 from mutalaa_pipeline.enums import SourceKind
 from mutalaa_pipeline.ingest import hadis_kaynaklari as kayitlar
-from mutalaa_pipeline.ingest import tecrid_epub
 from mutalaa_pipeline.normalize import NORMALIZER_VERSION
 from mutalaa_pipeline.qa.checks.tanzil import KapiSonucu, Onceki
 from mutalaa_pipeline.qa.vektorler import vektorleri_calistir
@@ -54,9 +57,10 @@ class HadisGirdisi:
     kayit: Kaynak
     anchor_satirlari: Sequence[Satir]
     yeniden: Mapping[str, str]  # ham dosyadan yeniden uretim: capa -> metin
-    ham_sha256: str
-    kilit_sha256: str  # gelen dosya kilidindeki ozet
-    numaralar: frozenset[int]  # kaynagin kapsamasi gereken numaralar
+    ham_ozetleri: Mapping[str, str]  # ham dosya adi -> ham dosyanin SHA-256 ozeti
+    kilit_ozetleri: Mapping[str, str]  # ham dosya adi -> gelen dosya kilidindeki ozet
+    cikarici: tuple[str, str]  # (ad, surum): birimlerin `provenance` degeriyle ayni olmali
+    numaralar: Mapping[str, frozenset[int]]  # koleksiyon -> kaynagin kapsamasi gereken numaralar
     depo_kok: Path
     capa_kilidi: Mapping[str, Sequence[str]]
     kilit_girdisi: Mapping[str, Sequence[str]]
@@ -66,6 +70,13 @@ class HadisGirdisi:
     konum: Sequence[Satir] = ()
     numara: Sequence[Satir] = ()
     onceki: Onceki | None = None
+    # Kutub-i Sitte: girdi kaynaklarinin kayitlari, yeniden uretilen satirlar, tanik farki.
+    yardimcilar: Mapping[str, Kaynak] = field(default_factory=dict)
+    yeniden_konum: frozenset[tuple[object, ...]] | None = None
+    yeniden_numara: frozenset[tuple[object, ...]] | None = None
+    tanik_farki: Sequence[str] = ()
+    # Gozden gecirilmis kaynak anomalileri (metin_degismez): (capa, konum, kod noktasi).
+    kararlar: frozenset[tuple[str, int, int]] = frozenset()
 
 
 def _liste(capalar: Sequence[object]) -> str:
@@ -92,6 +103,17 @@ def bozuk_karakter_var(metin: str, *, serbest_bicim: bool) -> bool:
     return any(c == "�" or (c != "\n" and unicodedata.category(c) in yasak) for c in metin)
 
 
+def anomali_konumlari(metin: str, *, serbest_bicim: bool) -> list[tuple[int, int, str]]:
+    """Latin harf ve bozuk karakterlerin `(konum, kod noktasi, tur)` listesi (`latin`, `bozuk`)."""
+    sonuc: list[tuple[int, int, str]] = []
+    for konum, c in enumerate(metin):
+        if c.isalpha() and unicodedata.name(c, "").startswith("LATIN"):
+            sonuc.append((konum, ord(c), "latin"))
+        elif bozuk_karakter_var(c, serbest_bicim=serbest_bicim):
+            sonuc.append((konum, ord(c), "bozuk"))
+    return sonuc
+
+
 def dipnot_kalintisi_var(metin: str, provenance: Mapping[str, object]) -> bool:
     """Metinde, bolgenin isaretsiz kalmis bir dipnot numarasiyla ayni yalin sayi var mi."""
     cikarim = provenance.get("cikarim")
@@ -116,8 +138,17 @@ def g_kay(g: HadisGirdisi) -> KapiSonucu:
         bulgular.append("kaynak kaydi: surum yok")
     if k.kaynak_url is None:
         bulgular.append("kaynak kaydi: kaynak_url yok")
-    if g.ham_sha256 != g.kilit_sha256:
-        bulgular.append("ham dosya ozeti hadis.lock.json kilidiyle ayni degil")
+    _bulgu(
+        bulgular,
+        "ham dosya",
+        sorted(ad for ad, ozet in g.ham_ozetleri.items() if g.kilit_ozetleri.get(ad) != ozet),
+        "ozeti hadis.lock.json kilidiyle ayni degil",
+    )
+    for slug, yardimci in g.yardimcilar.items():
+        if yardimci.slug != slug or yardimci.tur is not SourceKind.HADIS:
+            bulgular.append(f"girdi kaynagi {slug}: kayit slug ya da tur hadis degil")
+        if not yardimci.surum or yardimci.kaynak_url is None:
+            bulgular.append(f"girdi kaynagi {slug}: surum ya da kaynak_url yok")
     _bulgu(
         bulgular,
         "data_version",
@@ -143,6 +174,7 @@ def g_but(g: HadisGirdisi) -> KapiSonucu:
     soy: list[str] = []
     dipnot: list[str] = []
     var: set[str] = set()
+    kararli: set[tuple[str, int, int]] = set()
     for s in g.anchor_satirlari:
         capa, metin = s.metin("anchor"), s.metin("text")
         var.add(capa)
@@ -150,10 +182,13 @@ def g_but(g: HadisGirdisi) -> KapiSonucu:
             bos.append(capa)
         if g.yeniden.get(capa) != metin:
             farkli.append(capa)
-        if bozuk_karakter_var(metin, serbest_bicim=arapca):
+        anomaliler = anomali_konumlari(metin, serbest_bicim=arapca)
+        yeni = [a for a in anomaliler if (capa, a[0], a[1]) not in g.kararlar]
+        kararli.update((capa, a[0], a[1]) for a in anomaliler if (capa, a[0], a[1]) in g.kararlar)
+        if any(a[2] == "bozuk" for a in yeni):
             bozuk.append(capa)
         if arapca:
-            if latin_harf_var(metin):
+            if any(a[2] == "latin" for a in yeni):
                 latin.append(capa)
         else:
             if kanonik_metin(metin) != metin:
@@ -163,11 +198,9 @@ def g_but(g: HadisGirdisi) -> KapiSonucu:
             if dipnot_kalintisi_var(metin, s.nesne("provenance")):
                 dipnot.append(capa)
         p = s.nesne("provenance")
-        if (
-            p.get("cikarici") != tecrid_epub.CIKARICI_ADI
-            or p.get("cikarici_surumu") != tecrid_epub.CIKARICI_SURUMU
-            or p.get("ham_sha256") != g.ham_sha256
-        ):
+        if (p.get("cikarici"), p.get("cikarici_surumu")) != g.cikarici or p.get(
+            "ham_sha256"
+        ) != g.ham_ozetleri.get(str(p.get("ham_dosya"))):
             soy.append(capa)
     eksik = sorted(set(g.yeniden) - var)
     for ad, liste, neden in (
@@ -180,9 +213,20 @@ def g_but(g: HadisGirdisi) -> KapiSonucu:
         ("kaynak isareti", isaret, "kaynak isareti metinde kalmis"),
         ("dipnot kalintisi", dipnot, "isaretsiz dipnot numarasi metinde yalin sayi olarak kalmis"),
         ("provenance", soy, "cikarici, surum ya da ham ozet tutmuyor"),
+        ("tanik", list(g.tanik_farki), "tanik.jsonl ham dosyadan yeniden uretilenle ayni degil"),
+        (
+            "eskimis karar",
+            sorted(f"{c}@{k}" for c, k, _ in g.kararlar - kararli),
+            "hadis_kutub_kararlar.json kaydi metinde yok",
+        ),
     ):
         _bulgu(bulgular, ad, liste, neden)
-    sayilar = {"birim": len(g.anchor_satirlari), "farkli": len(farkli), "latin": len(latin)}
+    sayilar = {
+        "birim": len(g.anchor_satirlari),
+        "farkli": len(farkli),
+        "latin": len(latin),
+        "kararli_anomali": len(kararli),
+    }
     return KapiSonucu("G-BUT", tuple(bulgular), sayilar)
 
 
@@ -191,7 +235,7 @@ def g_cap(g: HadisGirdisi) -> KapiSonucu:
     bicim: list[str] = []
     ozet: list[str] = []
     alan: list[str] = []
-    numaralar: Counter[int] = Counter()
+    numaralar: Counter[tuple[str, int]] = Counter()
     ozetler: dict[str, str] = {}
     kind = kayitlar.KIND_AR if g.kaynak.ceviri is None else kayitlar.KIND_TR
     for s in g.anchor_satirlari:
@@ -204,7 +248,7 @@ def g_cap(g: HadisGirdisi) -> KapiSonucu:
         if n is None or s.sayi("ord") != n:
             bicim.append(capa)
             continue
-        numaralar[n] += 1
+        numaralar[(_koleksiyon(capa), n)] += 1
         if content_hash(s.metin("text")) != s.metin("content_hash"):
             ozet.append(capa)
         if (
@@ -217,12 +261,25 @@ def g_cap(g: HadisGirdisi) -> KapiSonucu:
     _bulgu(bulgular, "capa", bicim, "gramere, kaynaga ya da ord numarasina uymuyor")
     _bulgu(bulgular, "alan", alan, "alan kumesi, tur, rol ya da durum gecersiz")
     _bulgu(bulgular, "content_hash", ozet, "metnin ozeti degil")
-    _bulgu(bulgular, "yinelenen", sorted(n for n, x in numaralar.items() if x > 1), "numara")
-    _bulgu(bulgular, "eksik numara", sorted(g.numaralar - set(numaralar)), "kaynakta yok")
+    cok = len(g.numaralar) > 1
+
+    def etiket(c: str, n: int) -> str | int:
+        return f"{c}:{n}" if cok else n
+
+    beklenen = {(c, n) for c, kume in g.numaralar.items() for n in kume}
+    _bulgu(
+        bulgular, "yinelenen", sorted(etiket(*k) for k, x in numaralar.items() if x > 1), "numara"
+    )
+    _bulgu(
+        bulgular,
+        "eksik numara",
+        sorted(etiket(*k) for k in beklenen - set(numaralar)),
+        "kaynakta yok",
+    )
     _bulgu(
         bulgular,
         "aralik disi",
-        sorted(set(numaralar) - g.numaralar),
+        sorted(etiket(*k) for k in set(numaralar) - beklenen),
         "bu kaynagin numara kumesinde degil",
     )
     fark = kilit_karsilastir(g.capa_kilidi, g.kilit_girdisi)
@@ -245,6 +302,11 @@ def g_cap(g: HadisGirdisi) -> KapiSonucu:
     return KapiSonucu("G-CAP", tuple(bulgular), sayilar)
 
 
+def _koleksiyon(capa: str) -> str:
+    h, ht = h_coz(capa), ht_coz(capa)
+    return h[0] if h is not None else (ht[1] if ht is not None else "")
+
+
 def _yapi_denetle(g: HadisGirdisi, bulgular: list[str], capalar: set[str]) -> None:
     konumlar = Counter(s.metin("anchor") for s in g.konum)
     _bulgu(
@@ -253,21 +315,78 @@ def _yapi_denetle(g: HadisGirdisi, bulgular: list[str], capalar: set[str]) -> No
         sorted(capalar ^ set(konumlar)),
         "her hadisin tam bir konum satiri olmali",
     )
+    ek: set[str] = set()  # tabana sonradan eklenen kayitlar (kendi basili numaralari yok)
+    for s in g.anchor_satirlari:
+        numara = s.nesne("provenance").get("numara")
+        if isinstance(numara, dict) and numara.get("tur") == "ek":
+            ek.add(s.metin("anchor"))
     bozuk: list[str] = []
-    taban: set[str] = set()
+    kimlik: dict[str, set[str]] = {}  # capa -> taban sistemde numarasi kendi n'sine esit satirlar
     for s in g.numara:
         capa = str(s.veri.get("anchor"))
+        koleksiyon = _koleksiyon(capa)
         if (
             set(s.veri) != NUMARA_ALANLARI
             or capa not in capalar
             or s.veri.get("iliski") not in ILISKILER
-            or s.veri.get("collection") != g.kaynak.koleksiyon
+            or s.veri.get("collection") != koleksiyon
+            or koleksiyon not in g.kaynak.koleksiyonlar
         ):
             bozuk.append(capa)
-        elif s.veri.get("system") == g.kaynak.numara_sistemi:
-            taban.add(capa)
+        elif s.veri.get("system") == g.kaynak.taban_sistemi(koleksiyon):
+            kimlik.setdefault(capa, set()).add(str(s.veri.get("number")))
     _bulgu(bulgular, "numara satiri", bozuk, "alan, capa ya da iliski gecersiz")
-    _bulgu(bulgular, "taban numarasi", sorted(capalar - taban), "taban sistemde satiri yok")
+    eksik = [c for c in capalar if c not in ek and str(_no(c)) not in kimlik.get(c, set())]
+    fazla = [c for c in capalar if c in ek and str(_no(c)) in kimlik.get(c, set())]
+    _bulgu(bulgular, "taban numarasi", sorted(eksik), "taban sistemde kendi numarasiyla satiri yok")
+    _bulgu(bulgular, "ek numara", sorted(fazla), "tabana eklenen kaydin taban sistemde satiri var")
+    _ek_denetle(bulgular, capalar, ek)
+    for ad, beklenen, gelen in (
+        ("konum", g.yeniden_konum, {_konum_anahtari(s) for s in g.konum}),
+        ("numara", g.yeniden_numara, {_numara_anahtari(s) for s in g.numara}),
+    ):
+        if beklenen is not None:
+            fark = sorted(str(x[0 if ad == "konum" else 3]) for x in beklenen ^ gelen)
+            _bulgu(
+                bulgular, f"{ad} yeniden uretim", fark, "ham dosyadan yeniden uretilenle ayni degil"
+            )
+
+
+def _ek_denetle(bulgular: list[str], capalar: set[str], ek: set[str]) -> None:
+    """Eklenen numaralar koleksiyonun taban numaralarindan sonra ve kendi aralarinda ardisik."""
+    for koleksiyon in sorted({_koleksiyon(c) for c in capalar}):
+        taban = sorted(_no(c) for c in capalar if _koleksiyon(c) == koleksiyon and c not in ek)
+        eklenen = sorted(_no(c) for c in ek if _koleksiyon(c) == koleksiyon)
+        if not eklenen:
+            continue
+        if taban and eklenen[0] <= taban[-1]:
+            bulgular.append(f"ek numara: {koleksiyon}: taban numarasindan sonra baslamiyor")
+        if eklenen != list(range(eklenen[0], eklenen[0] + len(eklenen))):
+            bulgular.append(f"ek numara: {koleksiyon}: ardisik degil")
+
+
+def _konum_anahtari(s: Satir) -> tuple[object, ...]:
+    v = s.veri
+    return (
+        v.get("anchor"),
+        v.get("book_no"),
+        v.get("book_name"),
+        v.get("bab_no"),
+        v.get("bab_name"),
+        v.get("ord"),
+    )
+
+
+def _numara_anahtari(s: Satir) -> tuple[object, ...]:
+    v = s.veri
+    return (
+        v.get("collection"),
+        v.get("system"),
+        v.get("number"),
+        v.get("anchor"),
+        v.get("iliski"),
+        v.get("ord"),
+    )
 
 
 def g_nor(g: HadisGirdisi) -> KapiSonucu:

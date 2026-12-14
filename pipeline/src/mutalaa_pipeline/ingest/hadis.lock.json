@@ -14,6 +14,139 @@
       "boyut": 328078,
       "sha256": "1240e88b0f8e7960f6b574ed6d824560e9a42b836b3289e88f3b8c315394a22e",
       "url": "https://archive.org/download/0001Htm48_201901/1145Htm.zip"
+    },
+    {
+      "klasor": "hadis-ahmedbaset",
+      "ad": "bukhari.json",
+      "boyut": 12750789,
+      "sha256": "8b0038db684b9a37efe2f047627c8076496b2a6d05bff576272de17b6da699f7",
+      "url": "https://raw.githubusercontent.com/AhmedBaset/hadith-json/ca32fd72aa16eeeb9a819c80bb65c9e78766532d/db/by_book/the_9_books/bukhari.json"
+    },
+    {
+      "klasor": "hadis-ahmedbaset",
+      "ad": "muslim.json",
+      "boyut": 11453533,
+      "sha256": "530ed720dea65c7eb4d6ebfef86e9be22ed284f3cb2d33e33d1d66c8318fd24f",
+      "url": "https://raw.githubusercontent.com/AhmedBaset/hadith-json/ca32fd72aa16eeeb9a819c80bb65c9e78766532d/db/by_book/the_9_books/muslim.json"
+    },
+    {
+      "klasor": "hadis-ahmedbaset",
+      "ad": "abudawud.json",
+      "boyut": 7876724,
+      "sha256": "7bfced5699eed170bd996601f810863b8fb171c48f093925de4c54e4d194a0bd",
+      "url": "https://raw.githubusercontent.com/AhmedBaset/hadith-json/ca32fd72aa16eeeb9a819c80bb65c9e78766532d/db/by_book/the_9_books/abudawud.json"
+    },
+    {
+      "klasor": "hadis-ahmedbaset",
+      "ad": "tirmidhi.json",
+      "boyut": 7657978,
+      "sha256": "e6fa74f574f6f5e6b4d90bef77e00e672af5ee92901a1eb8da99eefb8858daa1",
+      "url": "https://raw.githubusercontent.com/AhmedBaset/hadith-json/ca32fd72aa16eeeb9a819c80bb65c9e78766532d/db/by_book/the_9_books/tirmidhi.json"
+    },
+    {
+      "klasor": "hadis-ahmedbaset",
+      "ad": "nasai.json",
+      "boyut": 7886749,
+      "sha256": "07c94b52058c781943cfc0f2ddf15af5877c0e134e71b286d40f14aaeb67e7ce",
+      "url": "https://raw.githubusercontent.com/AhmedBaset/hadith-json/ca32fd72aa16eeeb9a819c80bb65c9e78766532d/db/by_book/the_9_books/nasai.json"
+    },
+    {
+      "klasor": "hadis-ahmedbaset",
+      "ad": "ibnmajah.json",
+      "boyut": 5723671,
+      "sha256": "081fb0e9b715c0b9e67de8d6a88276b80f88ec48517e3564b7bd9e8ff9a2312f",
+      "url": "https://raw.githubusercontent.com/AhmedBaset/hadith-json/ca32fd72aa16eeeb9a819c80bb65c9e78766532d/db/by_book/the_9_books/ibnmajah.json"
+    },
+    {
+      "klasor": "hadis-fawaz-ar",
+      "ad": "ara-bukhari.json",
+      "boyut": 9770083,
+      "sha256": "e34a3402889ca378871da3c5984b7875c680920e93f1c8738ac7afe502179562",
+      "url": "https://raw.githubusercontent.com/fawazahmed0/hadith-api/df57907be35291c91ad6a6691180e22ca9920784/editions/ara-bukhari.json"
+    },
+    {
+      "klasor": "hadis-fawaz-ar",
+      "ad": "ara-muslim.json",
+      "boyut": 8685140,
+      "sha256": "194073b24090c5368e4d14a3f55c9e0ef144c7437bd7e5aa83aa4d2bc54a8ea0",
+      "url": "https://raw.githubusercontent.com/fawazahmed0/hadith-api/df57907be35291c91ad6a6691180e22ca9920784/editions/ara-muslim.json"
+    },
+    {
+      "klasor": "hadis-fawaz-ar",
+      "ad": "ara-abudawud.json",
+      "boyut": 7345422,
+      "sha256": "216139c5f40a8147e700d62ffa3b5b2fe45d0e034f86941a193c598c10056189",
+      "url": "https://raw.githubusercontent.com/fawazahmed0/hadith-api/df57907be35291c91ad6a6691180e22ca9920784/editions/ara-abudawud.json"
+    },
+    {
+      "klasor": "hadis-fawaz-ar",
+      "ad": "ara-tirmidhi.json",
+      "boyut": 7120806,
+      "sha256": "408028cd56329ed78edbe3ad443beb96b58e16c3e5bd49f9bc7b0eac77c8820f",
+      "url": "https://raw.githubusercontent.com/fawazahmed0/hadith-api/df57907be35291c91ad6a6691180e22ca9920784/editions/ara-tirmidhi.json"
+    },
+    {
+      "klasor": "hadis-fawaz-ar",
+      "ad": "ara-nasai.json",
+      "boyut": 7152291,
+      "sha256": "c705983c19bb089c87cd6531aff609bd94d862183ed0859115b0ff991826a956",
+      "url": "https://raw.githubusercontent.com/fawazahmed0/hadith-api/df57907be35291c91ad6a6691180e22ca9920784/editions/ara-nasai.json"
+    },
+    {
+      "klasor": "hadis-fawaz-ar",
+      "ad": "ara-ibnmajah.json",
+      "boyut": 5583102,
+      "sha256": "b406e6be81588ab0ec1ddbed32f5fd95bbcdda242c460d88331e82eb5c2bc0aa",
+      "url": "https://raw.githubusercontent.com/fawazahmed0/hadith-api/df57907be35291c91ad6a6691180e22ca9920784/editions/ara-ibnmajah.json"
+    },
+    {
+      "klasor": "hadis-openiti",
+      "ad": "bukhari.44e1c36.mARkdown",
+      "boyut": 6039255,
+      "sha256": "16f95173b9ea1927b577ff85dc7e2a8351b8287e4ea9863782c4c5fc87ac8132",
+      "url": "https://raw.githubusercontent.com/OpenITI/0275AH/44e1c36738a2bf5c14dafa232a6ae1891e6171cd/data/0256Bukhari/0256Bukhari.Sahih/0256Bukhari.Sahih.Shamela0001681-ara1.mARkdown"
+    },
+    {
+      "klasor": "hadis-openiti",
+      "ad": "muslim.44e1c36.mARkdown",
+      "boyut": 4933663,
+      "sha256": "8126f063f53504b68d6e9e133cec049c10acf498c501f5f4897013efc1e56d9e",
+      "url": "https://raw.githubusercontent.com/OpenITI/0275AH/44e1c36738a2bf5c14dafa232a6ae1891e6171cd/data/0261Muslim/0261Muslim.Sahih/0261Muslim.Sahih.Shamela0001727-ara1.mARkdown"
+    },
+    {
+      "klasor": "hadis-openiti",
+      "ad": "abudawud.44e1c36.mARkdown",
+      "boyut": 3398133,
+      "sha256": "f153a439d58e7fbeded321cd6ba9cba3b5402c5d3b3286ca3dde9b620d6feef6",
+      "url": "https://raw.githubusercontent.com/OpenITI/0275AH/44e1c36738a2bf5c14dafa232a6ae1891e6171cd/data/0275AbuDawudSijistani/0275AbuDawudSijistani.Sunan/0275AbuDawudSijistani.Sunan.Shamela0001726-ara1.mARkdown"
+    },
+    {
+      "klasor": "hadis-openiti",
+      "ad": "tirmidhi.01a1544.mARkdown",
+      "boyut": 3702921,
+      "sha256": "965e8032d319ca639eebeac0f213a154acb379e3faaf49fd9a46b1f9289ec6e2",
+      "url": "https://raw.githubusercontent.com/OpenITI/0300AH/01a1544130e0236850ef2698923ad01575c5bd7c/data/0279Tirmidhi/0279Tirmidhi.Sunan/0279Tirmidhi.Sunan.Shamela0001435-ara1.mARkdown"
+    },
+    {
+      "klasor": "hadis-openiti",
+      "ad": "nasai.089e665.mARkdown",
+      "boyut": 3460338,
+      "sha256": "be25ffbca47a4274c181e8955c1f91e5abaeabcebb826c0ef1997650ea27c50c",
+      "url": "https://raw.githubusercontent.com/OpenITI/0325AH/089e665b4958e0f145a46941987fb81cf3dda1b8/data/0303Nasai/0303Nasai.SunanSughra/0303Nasai.SunanSughra.Shamela0000829-ara1.mARkdown"
+    },
+    {
+      "klasor": "hadis-openiti",
+      "ad": "ibnmajah.44e1c36.mARkdown",
+      "boyut": 2535073,
+      "sha256": "a8ca427804457198efc8cb516bb5ad91da500a9d8fe1a697a7e11e5239a07782",
+      "url": "https://raw.githubusercontent.com/OpenITI/0275AH/44e1c36738a2bf5c14dafa232a6ae1891e6171cd/data/0273IbnMaja/0273IbnMaja.Sunan/0273IbnMaja.Sunan.Shamela0001198-ara1.mARkdown"
+    },
+    {
+      "klasor": "hadis-fawaz-en",
+      "ad": "eng-muslim.json",
+      "boyut": 4296152,
+      "sha256": "2ef51a2a1980fb91e395fbf1580cc9c9413297f54bb8cad271e1499417299488",
+      "url": "https://raw.githubusercontent.com/fawazahmed0/hadith-api/df57907be35291c91ad6a6691180e22ca9920784/editions/eng-muslim.json"
     }
   ]
 }

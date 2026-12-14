@@ -11,7 +11,10 @@ metni degisir ya da baska capaya kayarsa G-CAP (cikis 2). Kilide girmemis capa a
 `--kilit-olustur` ile eklenir; var olan kilit kaydi hicbir zaman kendiliginden degismez.
 
 Arapca kaynakta ayrica `konum.jsonl` (`hadith_location`) ve `numara.jsonl`
-(`hadith_number_map`: taban sistemi, `buhari` dipnot numaralari ve tanik sistemi) yazilir.
+(`hadith_number_map`) yazilir. Tecrid: taban sistemi, `buhari` dipnot numaralari ve tanik sistemi.
+Kutub-i Sitte: ingest'in verdigi basili numaralar (`attrs.numaralar`); numarasi olmayan ya da
+yalniz kesirli numarali kayit (`attrs.ek_neden`) tabanin sonundaki yeni numarayi alir, taban
+sistemde satiri olmaz (yalniz kesirli numarasi varsa o satir yazilir).
 
 `attrs`: `baslik_yolu` (kitap adi, varsa bab adi; yayinlayici etiketi), `cilt`, `buhari`; ceviri
 biriminde zayif eslesmede `eslesme = "zayif"` ve `eslesme_nedenleri`. Iletiler yalniz sayi, numara
@@ -98,7 +101,7 @@ def birim_numarasi(kaynak: kayitlar.HadisKaynagi, capa: str) -> int | None:
     """Kaynagin kendi capa ailesindeki hadis numarasi; degilse None."""
     if kaynak.ceviri is None:
         h = h_coz(capa)
-        return h[1] if h is not None and h[0] == kaynak.koleksiyon else None
+        return h[1] if h is not None and h[0] in kaynak.koleksiyonlar else None
     ht = ht_coz(capa)
     if ht is None or (ht[0], ht[1]) != (kaynak.ceviri, kaynak.koleksiyon):
         return None
@@ -238,13 +241,19 @@ def kilit_oku(yol: Path | None = None) -> dict[str, dict[str, list[str]]]:
         raise GirdiHatasi("hadis_capa.lock.json okunamadi ya da bicimi gecersiz") from None
 
 
+def _kilit_sirasi(capa: str) -> tuple[str, int]:
+    """Ayni onekli (koleksiyon) capalar numaraya gore; tek koleksiyonlu kaynakta numara sirasi."""
+    onek, _, no = capa.rpartition(":")
+    return onek, int(no)
+
+
 def kilit_baytlari(kilit: Mapping[str, Mapping[str, Sequence[str]]]) -> bytes:
     """Kararli bicim: kaynak basina capa sirasinda, satir basina bir kayit."""
     bloklar: list[str] = []
     for slug in sorted(kilit):
         satirlar = ",\n".join(
             f"      {json.dumps(capa)}: {json.dumps(list(kilit[slug][capa]))}"
-            for capa in sorted(kilit[slug], key=lambda c: (int(c.rsplit(":", 1)[1]), c))
+            for capa in sorted(kilit[slug], key=_kilit_sirasi)
         )
         bloklar.append(f"    {json.dumps(slug)}: {{\n{satirlar}\n    }}")
     govde = ",\n".join(bloklar)
@@ -254,8 +263,23 @@ def kilit_baytlari(kilit: Mapping[str, Mapping[str, Sequence[str]]]) -> bytes:
 def kilit_girdisi(
     kaynak: kayitlar.HadisKaynagi, satirlar: Sequence[Mapping[str, object]]
 ) -> dict[str, list[str]]:
-    sistem = kayitlar.arapca_kaynak(kaynak.koleksiyon).numara_sistemi or ""
-    return {str(s["anchor"]): [sistem, str(s["ord"]), str(s["content_hash"])] for s in satirlar}
+    return {
+        str(s["anchor"]): [
+            _taban_sistemi(str(s["anchor"])),
+            str(s["ord"]),
+            str(s["content_hash"]),
+        ]
+        for s in satirlar
+    }
+
+
+def _taban_sistemi(capa: str) -> str:
+    """Capanin koleksiyonundaki Arapca taban numaralama sistemi."""
+    h, ht = h_coz(capa), ht_coz(capa)
+    koleksiyon = h[0] if h is not None else (ht[1] if ht is not None else "")
+    if not koleksiyon:
+        raise GirdiHatasi("kilit: capa hadis capasi degil")
+    return kayitlar.arapca_kaynak(koleksiyon).taban_sistemi(koleksiyon)
 
 
 def kilit_karsilastir(
@@ -299,20 +323,24 @@ def _kilit_denetle(
 
 
 def konum_satirlari(satirlar: Sequence[Satir]) -> list[dict[str, object]]:
-    sonuc: list[dict[str, object]] = []
-    for s in satirlar:
-        ham = s.nesne("attrs")
-        sonuc.append(
-            {
-                "anchor": s.metin("anchor"),
-                "book_no": ham.get("kitap_no"),
-                "book_name": ham.get("kitap_adi"),
-                "bab_no": None,  # basilida bab numarasi yok
-                "bab_name": ham.get("bab_adi"),
-                "ord": ham.get("no"),
-            }
-        )
-    return sonuc
+    return konum_satirlari_ham([(s.metin("anchor"), s.nesne("attrs")) for s in satirlar])
+
+
+def konum_satirlari_ham(
+    birimler: Sequence[tuple[str, Mapping[str, object]]],
+) -> list[dict[str, object]]:
+    """`hadith_location` satirlari: `(anchor, ingest attrs)` ciftlerinden."""
+    return [
+        {
+            "anchor": capa,
+            "book_no": ham.get("kitap_no"),
+            "book_name": ham.get("kitap_adi"),
+            "bab_no": ham.get("bab_no"),  # Tecrid basilida bab numarasi yok
+            "bab_name": ham.get("bab_adi"),
+            "ord": ham.get("no"),
+        }
+        for capa, ham in birimler
+    ]
 
 
 def numara_satirlari(
@@ -378,6 +406,38 @@ def numara_satirlari(
 
 
 _ILISKILER: Final = ("tam", "parca", "birlesik")
+
+
+def kutub_numara_satirlari(
+    kaynak: kayitlar.HadisKaynagi, birimler: Sequence[tuple[str, Mapping[str, object]]]
+) -> list[dict[str, object]]:
+    """Kutub-i Sitte `hadith_number_map` satirlari: ingest'in `(anchor, attrs)` ciftlerinden."""
+    sonuc: list[dict[str, object]] = []
+    for capa, attrs in birimler:
+        h = h_coz(capa)
+        liste = attrs.get("numaralar")
+        if h is None or h[0] not in kaynak.koleksiyonlar or not isinstance(liste, list):
+            raise GirdiHatasi(f"{capa}: numara satirlari okunamadi")
+        for kayit in liste:
+            if not (
+                isinstance(kayit, list)
+                and len(kayit) == 3
+                and isinstance(kayit[0], str)
+                and kayit[1] in _ILISKILER
+                and type(kayit[2]) is int
+            ):
+                raise GirdiHatasi(f"{capa}: numara satiri gecersiz")
+            sonuc.append(
+                {
+                    "collection": h[0],
+                    "system": kaynak.taban_sistemi(h[0]),
+                    "number": kayit[0],
+                    "anchor": capa,
+                    "iliski": kayit[1],
+                    "ord": kayit[2],
+                }
+            )
+    return sonuc
 
 
 # --- anchor ---------------------------------------------------------------------------------
@@ -471,14 +531,19 @@ def run_anchor(ctx: RunContext, slug: str, *, kilit_olustur: bool = False) -> An
         "birim": birim,
         "zayif": sum(1 for s in satirlar if "eslesme" in _nesne(s["attrs"])),
     }
-    if tanik_calismasi is not None:
-        tanik = dosya_oku(tanik_calismasi, TANIK_ADI, f"tanik {tanik_calismasi.source_id}")
-        numaralar, ozet = numara_satirlari(kaynak, normal, tanik)
+    if kaynak.numarali:
+        if tanik_calismasi is not None:
+            tanik = dosya_oku(tanik_calismasi, TANIK_ADI, f"tanik {tanik_calismasi.source_id}")
+            numaralar, ozet = numara_satirlari(kaynak, normal, tanik)
+            ayrinti["numara"] = ozet
+        else:
+            numaralar = kutub_numara_satirlari(
+                kaynak, [(s.metin("anchor"), s.nesne("attrs")) for s in normal]
+            )
         ciktilar.append(satirlari_yaz(ctx, slug, KONUM_ADI, konum_satirlari(normal)))
         ciktilar.append(
             dosya_yaz(ctx, slug, NUMARA_ADI, numaralar, anahtar=("system", "number", "anchor"))
         )
-        ayrinti["numara"] = ozet
         ctx.sayi("numara_satiri", len(numaralar))
     ctx.sayi("birim", birim)
     ctx.sayi("zayif", int(str(ayrinti["zayif"])))

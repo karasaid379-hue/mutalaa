@@ -1,0 +1,12 @@
+# A19.7 (2026-12-14): Muslim numara tanigi (metin kaynagi degildir; birim yuklemez)
+slug = "hadis-fawaz-en"
+tur = "hadis"
+baslik = "fawazahmed0/hadith-api, İngilizce Müslim (numara tanığı)"
+surum = "df57907be35291c91ad6a6691180e22ca9920784"
+provider = "github.com"
+kaynak_url = "https://raw.githubusercontent.com/fawazahmed0/hadith-api/df57907be35291c91ad6a6691180e22ca9920784/editions/eng-muslim.json"
+atif_url = "https://github.com/fawazahmed0/hadith-api"
+atif_metni = "Hadis numaralandırması: fawazahmed0/hadith-api (İngilizce sürüm)."
+notlar = '''
+Rolü yalnız numara tanığıdır: AhmedBaset `english` alanı aynı numaralı kayıtla karşılaştırılır. Metin yüklenmez.
+Dosya özeti ingest kilidinde (hadis.lock.json).'''

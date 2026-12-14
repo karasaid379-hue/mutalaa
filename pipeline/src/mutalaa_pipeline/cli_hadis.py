@@ -23,7 +23,10 @@ def kaydet(ingest_app: typer.Typer) -> None:
             str,
             typer.Option(
                 "--source",
-                help="Hadis kaynagi: tecrid-ar, tecrid-naim, tecrid-miras ya da tecrid-shamela.",
+                help=(
+                    "Hadis kaynagi: tecrid-ar, tecrid-naim, tecrid-miras, tecrid-shamela,"
+                    " hadis-fawaz-ar, hadis-openiti ya da hadis-ahmedbaset (once ikisi)."
+                ),
             ),
         ],
         gelen_tarih: Annotated[

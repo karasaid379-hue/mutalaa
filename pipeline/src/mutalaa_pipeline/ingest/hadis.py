@@ -7,10 +7,15 @@ dosyadan yapilir ve `staged` yazilir. Tecrid'de Arapca ve iki ceviri AYNI ePUB't
 dizisidir (`metin_degismez`; hicbir donusum yok); Turkce birim metnine ilk kayit adimlari
 (`kanonik_metin`, K-35 madde 7) uygulanir. Tanik (`tecrid-shamela`) birim degil `tanik.jsonl`
 uretir. Iletiler yalniz sayi, numara, capa ve ozet tasir; hadis metni yazilmaz.
+
+Kutub-i Sitte (A19.7): `hadis-fawaz-ar`, `hadis-openiti` ve `hadis-fawaz-en` kendi ham
+kopyalariyla `tanik.jsonl` uretir; `hadis-ahmedbaset` alti kitap dosyasini ve bu `tanik.jsonl`
+dosyalarini girdi alir
+(`KutubBagdastirici`): numara ve bab kararlari ingest'te verilir, capalar o zaman belli olur.
 """
 
 import sys
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Final
@@ -21,8 +26,15 @@ from mutalaa_pipeline.anchor.hadith import h_capa, ht_capa
 from mutalaa_pipeline.config import TecridSinirlari, tecrid_sinirlari
 from mutalaa_pipeline.export.ortak import GirdiHatasi, kati_json
 from mutalaa_pipeline.ingest import hadis_kaynaklari as kayitlar
-from mutalaa_pipeline.ingest import tecrid_epub, tecrid_shamela
+from mutalaa_pipeline.ingest import (
+    hadis_kutub,
+    hadis_kutub_hizala,
+    hadis_kutub_oku,
+    tecrid_epub,
+    tecrid_shamela,
+)
 from mutalaa_pipeline.ingest.base import RawFile, StagedUnit, run_ingest
+from mutalaa_pipeline.ingest.hadis_kutub_oku import FawazKayit, OpenitiYapi
 from mutalaa_pipeline.ingest.meal_kilit import DosyaKilidi
 from mutalaa_pipeline.ingest.meal_ortak import (
     gelen_dizini,
@@ -32,8 +44,11 @@ from mutalaa_pipeline.ingest.meal_ortak import (
 )
 from mutalaa_pipeline.ingest.tanzil import GELEN_KLASORU, INGEST_ADIMI
 from mutalaa_pipeline.komut_ortak import komutu_yurut
+from mutalaa_pipeline.lineage import TANIK_ADI
 from mutalaa_pipeline.runctx import RunContext
-from mutalaa_pipeline.staged import dosya_yaz
+from mutalaa_pipeline.staged import Satir, dosya_yaz, satirlari_oku
+from mutalaa_pipeline.zincir import INGEST_ADIMI as ZINCIR_INGEST
+from mutalaa_pipeline.zincir import saglam_olmali, son_calisma
 
 KILIT_DOSYASI: Final = Path(__file__).with_name("hadis.lock.json")
 EN_BUYUK_GELEN_BAYT: Final = 128 << 20
@@ -87,6 +102,41 @@ def _ham_al(ctx: RunContext, slug: str, klasor: str, ad: str, istenen_tarih: str
     yollar, _ = ham_kopyala(ctx, slug, tarih, {ad: veri}, kayit)
     ham = yollar[ad] if yollar[ad].is_file() else yol  # dry-run: ham kopya acilmaz
     return RawFile(ham, lineage.sha256_bayt(veri), kilit.url)
+
+
+def _ham_coklu(
+    ctx: RunContext, slug: str, adlar: Sequence[str], istenen_tarih: str | None
+) -> list[RawFile]:
+    """Ayni gelen klasorundeki kilitli dosyalarin hepsi tek ham klasore kopyalanir."""
+    gelen = gelen_dizini(ctx.veri_kok, slug)
+    tarih = gelen_tarihi_coz(gelen, istenen_tarih, slug)
+    kilitler = {ad: kilit_yukle(slug, ad) for ad in adlar}
+    icerik: dict[str, bytes] = {}
+    for ad in adlar:
+        yol = gelen / tarih / ad
+        goreli = f"{GELEN_KLASORU}/{slug}/{tarih}/{ad}"
+        try:
+            if not yol.is_file():
+                raise GirdiHatasi(f"{goreli} yok (--gelen-tarih ile baska bir klasor verilebilir)")
+            if yol.stat().st_size > EN_BUYUK_GELEN_BAYT:
+                raise GirdiHatasi(f"{goreli} cok buyuk")
+            veri = yol.read_bytes()
+        except OSError:
+            raise GirdiHatasi(f"{goreli} okunamadi") from None
+        kilit_denetle(slug, kilitler[ad].dosya, veri)
+        icerik[ad] = veri
+    kayit = {
+        "kaynak": slug,
+        "alinma_tarihi": tarih,
+        "dosyalar": [{**kilitler[ad].dosya.sozluk(), "url": kilitler[ad].url} for ad in adlar],
+        "gelen_yol": f"{GELEN_KLASORU}/{slug}/{tarih}",
+    }
+    yollar, _ = ham_kopyala(ctx, slug, tarih, icerik, kayit)
+    sonuc: list[RawFile] = []
+    for ad in adlar:
+        ham = yollar[ad] if yollar[ad].is_file() else gelen / tarih / ad  # dry-run: ham kopya yok
+        sonuc.append(RawFile(ham, lineage.sha256_bayt(icerik[ad]), kilitler[ad].url))
+    return sonuc
 
 
 # --- birim uretimi --------------------------------------------------------------------------
@@ -224,13 +274,16 @@ def tanik_satirlari(ham: bytes) -> list[dict[str, object]]:
     ]
 
 
-def tanik_ingest(ctx: RunContext, slug: str, gelen_tarih: str | None) -> tuple[bool, int]:
-    """Tanik alimi: kayit, ham kopya, parmak izi, `tanik.jsonl`, manifest. (atlandi, satir)."""
-    tanik = kayitlar.TANIKLAR[slug]
-    ctx.require_sources(slug)
-    ctx.gunluk.yaz("INFO", "ingest_basla", source_id=slug)
-    dosya = _ham_al(ctx, slug, tanik.gelen, tanik.dosya, gelen_tarih)
-    girdiler = [lineage.Girdi(lineage.goreli_yol(ctx.veri_kok, dosya.path), dosya.sha256)]
+def _tanik_uret(
+    ctx: RunContext,
+    slug: str,
+    dosyalar: list[RawFile],
+    satirlar_uret: Callable[[list[RawFile]], list[dict[str, object]]],
+    anahtar: tuple[str, ...],
+    cikarici: tuple[str, str, str],
+) -> tuple[bool, int]:
+    """Tanik ya da girdi kaynagi: parmak izi, `tanik.jsonl`, manifest. `(atlandi, satir)`."""
+    girdiler = [lineage.Girdi(lineage.goreli_yol(ctx.veri_kok, d.path), d.sha256) for d in dosyalar]
     parmak = ctx.parmak_izi(girdiler)
     onceki = lineage.son_basarili(ctx.staged_kaynak_dizini(slug), ctx.adim)
     if lineage.atlanabilir(
@@ -242,8 +295,7 @@ def tanik_ingest(ctx: RunContext, slug: str, gelen_tarih: str | None) -> tuple[b
     ):
         ctx.sayi("atlandi", 1)
         return True, 0
-    satirlar = tanik_satirlari(dosya.path.read_bytes())
-    cikti = dosya_yaz(ctx, slug, lineage.TANIK_ADI, satirlar, anahtar=("no",))
+    cikti = dosya_yaz(ctx, slug, lineage.TANIK_ADI, satirlar_uret(dosyalar), anahtar=anahtar)
     ctx.sayi("tanik", cikti.satir or 0)
     if not ctx.dry_run:
         ctx.manifest_yaz(
@@ -252,14 +304,137 @@ def tanik_ingest(ctx: RunContext, slug: str, gelen_tarih: str | None) -> tuple[b
             ciktilar=[cikti],
             parmak=parmak,
             ayrintilar={
-                "cikarici": tecrid_shamela.CIKARICI_ADI,
-                "cikarici_surumu": tecrid_shamela.CIKARICI_SURUMU,
-                "kodlama": tecrid_shamela.KODLAMA,
+                "cikarici": cikarici[0],
+                "cikarici_surumu": cikarici[1],
+                "kodlama": cikarici[2],
                 "kayit": cikti.satir,
             },
         )
     ctx.gunluk.yaz("INFO", "ingest_bitti", source_id=slug, sayilar={"tanik": cikti.satir})
     return False, cikti.satir or 0
+
+
+def tanik_ingest(ctx: RunContext, slug: str, gelen_tarih: str | None) -> tuple[bool, int]:
+    """Tanik alimi: kayit, ham kopya, parmak izi, `tanik.jsonl`, manifest. (atlandi, satir)."""
+    tanik = kayitlar.TANIKLAR[slug]
+    ctx.require_sources(slug)
+    ctx.gunluk.yaz("INFO", "ingest_basla", source_id=slug)
+    dosya = _ham_al(ctx, slug, tanik.gelen, tanik.dosya, gelen_tarih)
+    return _tanik_uret(
+        ctx,
+        slug,
+        [dosya],
+        lambda d: tanik_satirlari(d[0].path.read_bytes()),
+        ("no",),
+        (tecrid_shamela.CIKARICI_ADI, tecrid_shamela.CIKARICI_SURUMU, tecrid_shamela.KODLAMA),
+    )
+
+
+def yardimci_ingest(ctx: RunContext, slug: str, gelen_tarih: str | None) -> tuple[bool, int]:
+    """Kutub-i Sitte girdi kaynagi (fawaz, OpenITI): ham kopya ve `tanik.jsonl`."""
+    ctx.require_sources(slug)
+    ctx.gunluk.yaz("INFO", "ingest_basla", source_id=slug)
+    dosyalar = _ham_coklu(ctx, slug, kayitlar.YARDIMCI_KAYNAKLAR[slug], gelen_tarih)
+
+    def uret(d: list[RawFile]) -> list[dict[str, object]]:
+        return hadis_kutub.yardimci_satirlari(slug, {x.path.name: x.path.read_bytes() for x in d})
+
+    if slug == kayitlar.HADIS_OPENITI:
+        cikarici = (
+            hadis_kutub_oku.OPENITI_CIKARICI_ADI,
+            hadis_kutub_oku.OPENITI_CIKARICI_SURUMU,
+        )
+    else:
+        cikarici = (
+            hadis_kutub_oku.FAWAZ_CIKARICI_ADI,
+            hadis_kutub_oku.FAWAZ_CIKARICI_SURUMU,
+        )
+    return _tanik_uret(
+        ctx, slug, dosyalar, uret, hadis_kutub.TANIK_ANAHTARI, (*cikarici, hadis_kutub.KODLAMA)
+    )
+
+
+# --- Kutub-i Sitte taban kaynagi ------------------------------------------------------------
+
+
+def _satirlar(yol: Path, etiket: str) -> list[Satir]:
+    try:
+        return satirlari_oku(yol.read_bytes(), etiket)
+    except OSError:
+        raise GirdiHatasi(f"{etiket}: okunamadi") from None
+
+
+def yardimci_yapilari(
+    satirlar: Mapping[str, Sequence[Satir]],
+) -> tuple[
+    Mapping[str, tuple[FawazKayit, ...]],
+    Mapping[str, OpenitiYapi],
+    Mapping[str, tuple[FawazKayit, ...]],
+]:
+    """Girdi kaynaklarinin `tanik.jsonl` satirlarindan `(fawaz, OpenITI, Ingilizce tanik)`."""
+    return (
+        hadis_kutub.fawaz_yapilari(satirlar[kayitlar.HADIS_FAWAZ]),
+        hadis_kutub.openiti_yapilari(satirlar[kayitlar.HADIS_OPENITI]),
+        hadis_kutub.fawaz_yapilari(satirlar[kayitlar.HADIS_FAWAZ_EN]),
+    )
+
+
+class KutubBagdastirici:
+    """`hadis-ahmedbaset`: alti AhmedBaset dosyasi + girdi kaynaklarinin `tanik.jsonl` dosyalari."""
+
+    def __init__(self, slug: str, gelen_tarih: str | None = None) -> None:
+        self.source_id = slug
+        self.kaynak = kayitlar.KAYNAKLAR[slug]
+        self._gelen_tarih = gelen_tarih
+        self._ayrinti: dict[str, object] = {}
+
+    def fetch(self, ctx: RunContext) -> list[RawFile]:
+        ctx.require_sources([self.source_id, *self.kaynak.yardimcilar])
+        dosyalar = _ham_coklu(ctx, self.source_id, self.kaynak.ham_dosyalari, self._gelen_tarih)
+        for yardimci in self.kaynak.yardimcilar:
+            calisma = son_calisma(
+                ctx,
+                yardimci,
+                ZINCIR_INGEST,
+                ipucu=f"once: ingest hadis --source {yardimci}",
+            )
+            saglam_olmali(ctx, calisma)
+            yol = calisma.klasor / TANIK_ADI
+            if calisma.cikti_ozeti(TANIK_ADI) is None:
+                raise GirdiHatasi(f"{yardimci}: ingest manifestinde {TANIK_ADI} ozeti yok")
+            dosyalar.append(RawFile(yol, lineage.sha256_dosya(yol)))
+        return dosyalar
+
+    def parse(self, ctx: RunContext, files: list[RawFile]) -> Iterator[StagedUnit]:
+        n = len(self.kaynak.ham_dosyalari)
+        ab = {f.path.name: f.path.read_bytes() for f in files[:n]}
+        girdiler = dict(zip(self.kaynak.yardimcilar, files[n:], strict=True))
+        fawaz, openiti, ingilizce = yardimci_yapilari(
+            {slug: _satirlar(f.path, f"tanik {slug}") for slug, f in girdiler.items()}
+        )
+        uretimler = hadis_kutub.uret(ab, fawaz, openiti, ingilizce)
+        self._ayrinti = {
+            "cikarici": hadis_kutub_oku.AB_CIKARICI_ADI,
+            "cikarici_surumu": hadis_kutub_oku.AB_CIKARICI_SURUMU,
+            "numara_yontemi": hadis_kutub_hizala.YONTEM_ADI,
+            "numara_yontemi_surumu": hadis_kutub_hizala.YONTEM_SURUMU,
+            "kitaplar": hadis_kutub.ozet(uretimler),
+        }
+        tanik_ozetleri = {slug: f.sha256 for slug, f in girdiler.items()}
+        yield from hadis_kutub.birimler(uretimler, tanik_ozetleri)
+
+    def manifest_ayrintilari(self) -> dict[str, object]:
+        return self._ayrinti
+
+
+def kutub_yeniden_uret(
+    ab_hamlar: Mapping[str, bytes],
+    fawaz: Mapping[str, tuple[FawazKayit, ...]],
+    openiti: Mapping[str, OpenitiYapi],
+    ingilizce: Mapping[str, tuple[FawazKayit, ...]],
+) -> list[StagedUnit]:
+    """G-BUT: ham baytlardan (ve tanik yapilarindan) ayni birimler."""
+    return hadis_kutub.birimler(hadis_kutub.uret(ab_hamlar, fawaz, openiti, ingilizce), {})
 
 
 # --- komut ----------------------------------------------------------------------------------
@@ -280,11 +455,17 @@ def komut_ingest_hadis(
         if not kayitlar.kayitli_mi(source):
             bilinen = ", ".join((*kayitlar.KAYNAKLAR, *kayitlar.TANIKLAR))
             raise GirdiHatasi(f"ingest hadis: bilinmeyen kaynak ({bilinen})")
-        if kayitlar.tanik_mi(source):
-            atlandi, sayi = tanik_ingest(ctx, source, gelen_tarih)
+        if kayitlar.tanik_mi(source) or kayitlar.yardimci_mi(source):
+            ingest = tanik_ingest if kayitlar.tanik_mi(source) else yardimci_ingest
+            atlandi, sayi = ingest(ctx, source, gelen_tarih)
             ozet = "atlandi (parmak izi ayni)" if atlandi else f"{sayi} tanik satiri"
         else:
-            sonuc = run_ingest(HadisBagdastirici(source, gelen_tarih), ctx)
+            adapter = (
+                KutubBagdastirici(source, gelen_tarih)
+                if kayitlar.KAYNAKLAR[source].kitaplar
+                else HadisBagdastirici(source, gelen_tarih)
+            )
+            sonuc = run_ingest(adapter, ctx)
             if sonuc.atlandi:
                 ozet = f"atlandi (parmak izi onceki calistirmayla ayni, run {sonuc.onceki_run_id})"
             else:
