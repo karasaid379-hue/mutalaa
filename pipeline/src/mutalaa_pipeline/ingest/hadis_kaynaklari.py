@@ -41,11 +41,16 @@ IBN_MACE_HATIPOGLU: Final = "ibn-mace-hatipoglu"
 IBN_MACE_OCR2: Final = "ibn-mace-hatipoglu-ocr2"
 EBU_DAVUD_SAMIL: Final = "ebu-davud-samil"
 EBU_DAVUD_YEDEK: Final = "ebu-davud-samil-yedek"
+NESAI_DIZGI: Final = "nesai-dizgi"
+MUSLIM_DAVUDOGLU: Final = "muslim-davudoglu"
+MUSLIM_DOCX: Final = "muslim-davudoglu-docx"  # Davudoglu taramasinin DOCX donusumu (OCR)
 KUTUB_TURKCE: Final = (
     TIRMIZI_PARLIYAN,
     BUHARI_SOFUOGLU,
     IBN_MACE_HATIPOGLU,
     EBU_DAVUD_SAMIL,
+    MUSLIM_DAVUDOGLU,
+    NESAI_DIZGI,
 )
 BIRLESIK_AD: Final = "cilt-birlesik"  # cok dosyali taramanin birlesik ham ozeti
 KUTUB: Final = "kutub-i-sitte"  # koleksiyon ailesinin etiketi; capa uretmez
@@ -233,6 +238,26 @@ KAYNAKLAR[EBU_DAVUD_SAMIL] = HadisKaynagi(
     birim_girdileri=(HADIS_AHMEDBASET,),
     dolgu_kaynaklari=(EBU_DAVUD_YEDEK,),
 )
+KAYNAKLAR[MUSLIM_DAVUDOGLU] = HadisKaynagi(
+    MUSLIM_DAVUDOGLU,
+    "muslim",
+    "davudoglu",
+    "hadis-fawaz-tr",
+    "tur-muslim.json",
+    numara_sistemi="darussalam",
+    yardimcilar=(MUSLIM_DOCX,),
+    birim_girdileri=(HADIS_AHMEDBASET,),
+    dolgu_kaynaklari=(MUSLIM_DOCX,),
+)
+KAYNAKLAR[NESAI_DIZGI] = HadisKaynagi(
+    NESAI_DIZGI,
+    "nesai",
+    "dizgi",
+    "hadis-tr-nesai-epub-ia",
+    "Sunen-i_Nesai_-_Imam_Nesai2.epub",
+    numara_sistemi="dizgi",
+    birim_girdileri=(HADIS_AHMEDBASET,),
+)
 # Girdi kaynaklari: kendi ingest'i vardir (ham kopya + `tanik.jsonl`), birim yuklemez.
 YARDIMCI_KAYNAKLAR: Final = {
     HADIS_FAWAZ: tuple(k.fawaz_dosya for k in KUTUB_KITAPLARI),
@@ -243,6 +268,7 @@ YARDIMCI_KAYNAKLAR: Final = {
     HADIS_FAWAZ_TR_SUNEN: ("tur-abudawud.json", "tur-ibnmajah.json"),
     IBN_MACE_OCR2: tuple(f"sunen-ibni-mace-{i:02d}-djvu.txt" for i in range(1, 11)),
     EBU_DAVUD_YEDEK: ("yedek-ebu-davud_djvu.txt",),
+    MUSLIM_DOCX: tuple(f"davudoglu-cilt{i}.docx" for i in range(1, 10)),
 }
 # Gelen klasoru kaynak kimliginden farkli olan girdi kaynaklari.
 YARDIMCI_GELEN: Final = {
@@ -250,6 +276,7 @@ YARDIMCI_GELEN: Final = {
     HADIS_FAWAZ_TR_SUNEN: HADIS_FAWAZ_TR,
     IBN_MACE_OCR2: "hadis-tr-ibn-mace-ia-sunen01",
     EBU_DAVUD_YEDEK: "hadis-tr-ebu-davud",
+    MUSLIM_DOCX: "hadis-tr-muslim-davudoglu-docx-ia",
 }
 # Tanik zip'i Shamela indirme klasorundedir (eski `tecrid-ar` gelen klasoru).
 TANIKLAR: Final = {

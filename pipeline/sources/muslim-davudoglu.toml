@@ -1,0 +1,14 @@
+# A19.7 (2026-12-15) · K-53 madde 3, 4 ve 6: Kütüb-i Sitte Türkçesi (Müslim)
+slug = "muslim-davudoglu"
+tur = "hadis_ceviri"
+baslik = "Sahîh-i Müslim Türkçesi (fawazahmed0 tur-muslim; büyük ölçüde Ahmed Davudoğlu)"
+yazar = "belirsiz"
+surum = "df57907be35291c91ad6a6691180e22ca9920784"
+provider = "github.com"
+kaynak_url = "https://raw.githubusercontent.com/fawazahmed0/hadith-api/df57907be35291c91ad6a6691180e22ca9920784/editions/tur-muslim.json"
+atif_url = "https://github.com/fawazahmed0/hadith-api"
+atif_metni = "Türkçe hadis metni: fawazahmed0/hadith-api (tur-muslim); büyük ölçüde Ahmed Davudoğlu'nun Sahîh-i Müslim Tercüme ve Şerhi, mütercimi dosyada belirtilmemiştir. Eksik ve farklı biçemli hadisler Ahmed Davudoğlu taramasından (muslim-davudoglu-docx) tamamlanmıştır."
+notlar = '''
+Ana metin fawazahmed0/hadith-api'nin tur-muslim.json dosyasıdır; mütercimi dosyada yazılı değildir, "belirsiz" yazılır (metnin büyük ölçüde Ahmed Davudoğlu tercümesi olduğu, dosyadaki "AHMED DAVUDOĞLU ŞERHLİ TÜRK NÜSHASI" notlarından ve Davudoğlu taramasıyla örtüşmesinden anlaşılır). Dosyadaki Darussalam yuva numaraları (hadithnumber) Arapça taban numaralarıdır (sistem darussalam); arabicnumber Fuâd Abdülbâkî numarasıdır.
+Fawaz metni boş, yer tutucu ("BU SAYFA AHMED DAVUDOĞLU ŞERHLİ TÜRK NÜSHASINDA ... TERCÜMESİ ŞİMDİLİK YOK") ya da başka biçemde (Tuhfetü'l-Eşrâf "tahdis" üslubu) olduğunda ve eşleşme güvenilirse Davudoğlu taramasındaki metin alınır; attrs.kaynak gerçek kaynağı gösterir. Metne yapışık şerh ve editör notları (Nevevî, "DİKKAT İZAH" vb.) ilk eşleşmede kesilir; metin düzeltilmez.
+Elle kararlar ingest/hadith_tr_kararlar.json dosyasındadır. Dosya özeti ingest kilidinde (hadis.lock.json).'''

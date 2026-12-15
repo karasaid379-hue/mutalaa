@@ -39,6 +39,8 @@ from mutalaa_pipeline.ingest import (
     hadith_tr_buhari,
     hadith_tr_ebu_davud,
     hadith_tr_ibn_mace,
+    hadith_tr_muslim,
+    hadith_tr_nesai,
     hadith_tr_tirmizi,
     tecrid_epub,
     tecrid_shamela,
@@ -68,6 +70,7 @@ _TURKCE_YARDIMCI: Final = {
     kayitlar.HADIS_FAWAZ_TR_SUNEN: ("hadis-fawaz-tr-oku", "1"),
     kayitlar.IBN_MACE_OCR2: ("ocr-satirlari", "1"),
     kayitlar.EBU_DAVUD_YEDEK: ("ocr-satirlari", "1"),
+    kayitlar.MUSLIM_DOCX: ("docx-paragraflari", "1"),
 }
 EN_BUYUK_GELEN_BAYT: Final = 128 << 20
 KODLAMA_EPUB: Final = "utf-8"
@@ -533,6 +536,14 @@ def turkce_uret(
             _fawaz_taniklari(yardimci[kayitlar.HADIS_FAWAZ_TR_SUNEN], kaynak.koleksiyon),
             kararlar,
         )
+    elif kaynak.slug == kayitlar.MUSLIM_DAVUDOGLU:
+        docx = [
+            (s.sayi("cilt"), s.metin("metin"))
+            for s in sorted(yardimci[kayitlar.MUSLIM_DOCX], key=lambda s: s.sayi("sira"))
+        ]
+        baglantilar, cevirisiz, ayrinti = hadith_tr_muslim.esle(ham, docx, arapca, kararlar)
+    elif kaynak.slug == kayitlar.NESAI_DIZGI:
+        baglantilar, cevirisiz, ayrinti = hadith_tr_nesai.esle(ham, arapca, kararlar)
     else:
         raise GirdiHatasi(f"{kaynak.slug}: Turkce cikarici yok")
     assert kaynak.ceviri is not None and kaynak.numara_sistemi is not None

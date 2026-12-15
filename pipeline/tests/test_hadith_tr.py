@@ -252,8 +252,8 @@ def test_kayit_tablosu_birim_kaynaklari_ve_kapilar() -> None:
     assert TIRMIZI.numarali and not TIRMIZI.konumlu and TIRMIZI.kutub_turkce
     assert kayitlar.KAYNAKLAR["tecrid-ar"].konumlu
     assert kayitlar.KARSILIK_KAPISI in kayitlar.kapilar(TIRMIZI)
-    # Alti kitabin Turkcesi tamamlanana kadar taban kendi karsilik kapisini kosmaz.
-    assert kayitlar.KARSILIK_KAPISI not in kayitlar.kapilar(
+    # Alti kitabin Turkcesi kayitli: taban da kendi karsilik kapisini kosar.
+    assert kayitlar.KARSILIK_KAPISI in kayitlar.kapilar(
         kayitlar.KAYNAKLAR[kayitlar.HADIS_AHMEDBASET]
     )
     assert pg_hadis.capa_kaliplari(TIRMIZI) == ["ht:parliyan:tirmizi:%"]
