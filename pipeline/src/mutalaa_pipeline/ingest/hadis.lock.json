@@ -175,6 +175,111 @@
       "boyut": 4132392,
       "sha256": "4339f0f641d8cad4ee80cf950df409ef67c74b0f162e5d1dfded59066612df8e",
       "url": "https://raw.githubusercontent.com/fawazahmed0/hadith-api/df57907be35291c91ad6a6691180e22ca9920784/editions/tur-tirmidhi.json"
+    },
+    {
+      "klasor": "hadis-tr-ibn-mace",
+      "ad": "sunen-ibn-mace_djvu.txt",
+      "boyut": 12692245,
+      "sha256": "b84766a96cd1fb7fdfefcbc15e2a5c710c70878ce0c5b7233158a375a2a0a2c2",
+      "url": "https://archive.org/download/SunenIIbnMace/S%C3%BCnen-i%20%C4%B0bn%20Mace_djvu.txt"
+    },
+    {
+      "klasor": "hadis-tr-ibn-mace-ia-sunen01",
+      "ad": "sunen-ibni-mace-01-djvu.txt",
+      "boyut": 1394931,
+      "sha256": "0f6dff84c7620cf1ba88bc890c4a34bdc371316b63f9a018f598af021e13da13",
+      "url": "https://archive.org/download/sunen-i-ibni-mace-01/S%C3%BCnen-i%20%C4%B0bni%20M%C3%A2ce%2001_djvu.txt"
+    },
+    {
+      "klasor": "hadis-tr-ibn-mace-ia-sunen01",
+      "ad": "sunen-ibni-mace-02-djvu.txt",
+      "boyut": 1413164,
+      "sha256": "0c8a535cb85bf139bad893954d05b21637cc65991f945da14024c2ab8129e2e2",
+      "url": "https://archive.org/download/sunen-i-ibni-mace-01/S%C3%BCnen-i%20%C4%B0bni%20M%C3%A2ce%2002_djvu.txt"
+    },
+    {
+      "klasor": "hadis-tr-ibn-mace-ia-sunen01",
+      "ad": "sunen-ibni-mace-03-djvu.txt",
+      "boyut": 1379657,
+      "sha256": "1693ac509a408120322096d7bc9c2d415c6d9374f1a7932acdb8cba91a186403",
+      "url": "https://archive.org/download/sunen-i-ibni-mace-01/S%C3%BCnen-i%20%C4%B0bni%20M%C3%A2ce%2003_djvu.txt"
+    },
+    {
+      "klasor": "hadis-tr-ibn-mace-ia-sunen01",
+      "ad": "sunen-ibni-mace-04-djvu.txt",
+      "boyut": 1372594,
+      "sha256": "753a7cb541ee885207a068f42a80eacd3e8f8c0418a52e749f52c7d86a2a0909",
+      "url": "https://archive.org/download/sunen-i-ibni-mace-01/S%C3%BCnen-i%20%C4%B0bni%20M%C3%A2ce%2004_djvu.txt"
+    },
+    {
+      "klasor": "hadis-tr-ibn-mace-ia-sunen01",
+      "ad": "sunen-ibni-mace-05-djvu.txt",
+      "boyut": 1438396,
+      "sha256": "0b9a6c211af62df4fa1807d2252fef75b5340645489ffc19de5a739f1a7cc857",
+      "url": "https://archive.org/download/sunen-i-ibni-mace-01/S%C3%BCnen-i%20%C4%B0bni%20M%C3%A2ce%2005_djvu.txt"
+    },
+    {
+      "klasor": "hadis-tr-ibn-mace-ia-sunen01",
+      "ad": "sunen-ibni-mace-06-djvu.txt",
+      "boyut": 1367631,
+      "sha256": "ac82a30bf649296ac9ba8407e4efec4488a0b22cd3b28b0cd16d44e85a3a38f0",
+      "url": "https://archive.org/download/sunen-i-ibni-mace-01/S%C3%BCnen-i%20%C4%B0bni%20M%C3%A2ce%2006_djvu.txt"
+    },
+    {
+      "klasor": "hadis-tr-ibn-mace-ia-sunen01",
+      "ad": "sunen-ibni-mace-07-djvu.txt",
+      "boyut": 1311773,
+      "sha256": "e0a9aedc24a5e47539cc3e5c9ea992499ce2388525a5b106884599776b7d6b9d",
+      "url": "https://archive.org/download/sunen-i-ibni-mace-01/S%C3%BCnen-i%20%C4%B0bni%20M%C3%A2ce%2007_djvu.txt"
+    },
+    {
+      "klasor": "hadis-tr-ibn-mace-ia-sunen01",
+      "ad": "sunen-ibni-mace-08-djvu.txt",
+      "boyut": 1206640,
+      "sha256": "84722bf3ac71d093325c873b49e6c09e7683a87f6d7d0c68492816b7008cf100",
+      "url": "https://archive.org/download/sunen-i-ibni-mace-01/S%C3%BCnen-i%20%C4%B0bni%20M%C3%A2ce%2008_djvu.txt"
+    },
+    {
+      "klasor": "hadis-tr-ibn-mace-ia-sunen01",
+      "ad": "sunen-ibni-mace-09-djvu.txt",
+      "boyut": 1167501,
+      "sha256": "4b9f034d82cb4cc4b68bf27f2fd4f3a7ba0613e6c5db22dbfe8970da6cde98d5",
+      "url": "https://archive.org/download/sunen-i-ibni-mace-01/S%C3%BCnen-i%20%C4%B0bni%20M%C3%A2ce%2009_djvu.txt"
+    },
+    {
+      "klasor": "hadis-tr-ibn-mace-ia-sunen01",
+      "ad": "sunen-ibni-mace-10-djvu.txt",
+      "boyut": 1428767,
+      "sha256": "5497796de540b1adb2d645a2dfb81344c636e00b3c0d4a8343297ad221fbcbaa",
+      "url": "https://archive.org/download/sunen-i-ibni-mace-01/S%C3%BCnen-i%20%C4%B0bni%20M%C3%A2ce%2010_djvu.txt"
+    },
+    {
+      "klasor": "hadis-tr-ebu-davud",
+      "ad": "sunen-ebu-davud_djvu.txt",
+      "boyut": 15247156,
+      "sha256": "20ffaf201346bf41376c51b4b66c8e9cb554f474bd9d238f5bb73884332b537b",
+      "url": "https://archive.org/download/hadis-kitaplar-turkce/SuneniEbuDavud1.cilt-13.cilt_djvu.txt"
+    },
+    {
+      "klasor": "hadis-tr-ebu-davud",
+      "ad": "yedek-ebu-davud_djvu.txt",
+      "boyut": 17679042,
+      "sha256": "9d3698cd6ac389bdadacb068d8acb0103ae51b266e680dee63e23d0b4b241dba",
+      "url": "https://archive.org/download/EbuDavud_201812/ebu%20davud_djvu.txt"
+    },
+    {
+      "klasor": "hadis-fawaz-tr",
+      "ad": "tur-abudawud.json",
+      "boyut": 4945471,
+      "sha256": "7ce0518f387a585e64d85fda644135341a4b2b7df5a8138601fb848ad268d5d5",
+      "url": "https://raw.githubusercontent.com/fawazahmed0/hadith-api/df57907be35291c91ad6a6691180e22ca9920784/editions/tur-abudawud.json"
+    },
+    {
+      "klasor": "hadis-fawaz-tr",
+      "ad": "tur-ibnmajah.json",
+      "boyut": 5164419,
+      "sha256": "50b5afbcac685133674fe9472fe74a14524233c319391a5bae9e2e6fce7cb2db",
+      "url": "https://raw.githubusercontent.com/fawazahmed0/hadith-api/df57907be35291c91ad6a6691180e22ca9920784/editions/tur-ibnmajah.json"
     }
   ]
 }

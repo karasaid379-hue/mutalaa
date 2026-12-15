@@ -36,6 +36,7 @@ from mutalaa_pipeline.export.ortak import GirdiHatasi
 from mutalaa_pipeline.ingest import hadis_kaynaklari as kayitlar
 from mutalaa_pipeline.ingest import hadis_kutub, hadis_kutub_oku, hadith_tr, tecrid_epub
 from mutalaa_pipeline.ingest.hadis import (
+    birlesik_ozet,
     kilit_yukle,
     kutub_yeniden_uret,
     turkce_uret,
@@ -277,6 +278,13 @@ def _turkce_yeniden(ctx: RunContext, kaynak: kayitlar.HadisKaynagi, ingest: Cali
         for ad, (_, sha, _) in ham_y.items():
             ham_ozetleri[f"{slug}/{ad}"] = sha
             kilit_ozetleri[f"{slug}/{ad}"] = kilit_yukle(klasor, ad).dosya.sha256
+        if len(ham_y) > 1:  # cok dosyali tarama: birlesik ham ozet
+            adlar = kayitlar.YARDIMCI_KAYNAKLAR[slug]
+            anahtar = f"{slug}/{kayitlar.BIRLESIK_AD}"
+            ham_ozetleri[anahtar] = birlesik_ozet([ham_y[ad][1] for ad in adlar])
+            kilit_ozetleri[anahtar] = birlesik_ozet(
+                [kilit_yukle(klasor, ad).dosya.sha256 for ad in adlar]
+            )
         baytlar = {ad: veri for ad, (_, _, veri) in ham_y.items()}
         satirlar = hadis_kutub.yardimci_satirlari(slug, baytlar)
         veri, _ = yapi_baytlari(satirlar, hadis_kutub.TANIK_ANAHTARI)
