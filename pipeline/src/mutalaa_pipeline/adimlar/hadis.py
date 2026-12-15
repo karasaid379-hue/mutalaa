@@ -11,7 +11,8 @@ metni degisir ya da baska capaya kayarsa G-CAP (cikis 2). Kilide girmemis capa a
 `--kilit-olustur` ile eklenir; var olan kilit kaydi hicbir zaman kendiliginden degismez.
 
 Arapca kaynakta ayrica `konum.jsonl` (`hadith_location`) ve `numara.jsonl`
-(`hadith_number_map`) yazilir. Tecrid: taban sistemi, `buhari` dipnot numaralari ve tanik sistemi.
+(`hadith_number_map`) yazilir; Kutub-i Sitte Turkcesi yalniz `numara.jsonl` yazar (cevirinin kendi
+numaralari, `attrs.numaralar`). Tecrid: taban sistemi, `buhari` dipnot numaralari ve tanik sistemi.
 Kutub-i Sitte: ingest'in verdigi basili numaralar (`attrs.numaralar`); numarasi olmayan ya da
 yalniz kesirli numarali kayit (`attrs.ek_neden`) tabanin sonundaki yeni numarayi alir, taban
 sistemde satiri olmaz (yalniz kesirli numarasi varsa o satir yazilir).
@@ -124,7 +125,7 @@ def normalize_satirlari(
         yer = f"ingest {kaynak.slug} units.jsonl: satir {satir.no}"
         if set(satir.veri) != INGEST_ALANLARI:
             raise GirdiHatasi(f"{yer}: alan kumesi ingest cikisi degil")
-        if satir.metin("source_id") != kaynak.slug:
+        if satir.metin("source_id") not in kaynak.birim_kaynaklari:
             raise GirdiHatasi(f"{yer}: source_id {kaynak.slug} degil")
         if birim_numarasi(kaynak, satir.metin("anchor")) is None:
             raise GirdiHatasi(f"{yer}: capa bu kaynagin capa ailesine ait degil")
@@ -210,6 +211,8 @@ def zayif_nedenleri(metin: str, ham: Mapping[str, object]) -> list[str]:
 def son_attrs(
     kaynak: kayitlar.HadisKaynagi, metin: str, ham: Mapping[str, object]
 ) -> dict[str, object]:
+    if kaynak.kutub_turkce:
+        return _turkce_attrs(ham)
     yol = [x for x in (ham.get("kitap_adi"), ham.get("bab_adi")) if isinstance(x, str) and x]
     attrs: dict[str, object] = {"baslik_yolu": yol, "cilt": ham.get("cilt")}
     if buhari := _sayi_listesi(ham.get("buhari")):
@@ -219,6 +222,24 @@ def son_attrs(
     if kaynak.ceviri is not None and (nedenler := zayif_nedenleri(metin, ham)):
         attrs["eslesme"] = "zayif"
         attrs["eslesme_nedenleri"] = nedenler
+    return attrs
+
+
+def _turkce_attrs(ham: Mapping[str, object]) -> dict[str, object]:
+    """Kutub-i Sitte Turkce biriminin yuklenen `attrs` degeri."""
+    attrs: dict[str, object] = {
+        "baslik_yolu": _metin_listesi(ham.get("baslik_yolu")),
+        "mutercim": ham.get("mutercim"),
+        "kaynak": ham.get("kaynak"),
+        "sinyaller": _metin_listesi(ham.get("sinyaller")),
+    }
+    if kapsar := _metin_listesi(ham.get("kapsar")):
+        attrs["kapsar"] = kapsar
+    if nedenler := _metin_listesi(ham.get("eslesme_nedenleri")):
+        attrs["eslesme"] = "zayif"
+        attrs["eslesme_nedenleri"] = nedenler
+    if uyarilar := _metin_listesi(ham.get("kalite_uyarilari")):
+        attrs["kalite_uyarilari"] = uyarilar
     return attrs
 
 
@@ -440,6 +461,41 @@ def kutub_numara_satirlari(
     return sonuc
 
 
+def turkce_numara_satirlari(
+    kaynak: kayitlar.HadisKaynagi, birimler: Sequence[tuple[str, Mapping[str, object]]]
+) -> list[dict[str, object]]:
+    """Cevirinin kendi numaralari -> Arapca capa: `attrs.numaralar` satirlari."""
+    sonuc: list[dict[str, object]] = []
+    for capa, attrs in birimler:
+        liste = attrs.get("numaralar")
+        if birim_numarasi(kaynak, capa) is None or not isinstance(liste, list):
+            raise GirdiHatasi(f"{capa}: numara satirlari okunamadi")
+        for kayit in liste:
+            if not (
+                isinstance(kayit, list)
+                and len(kayit) == 5
+                and isinstance(kayit[0], str)
+                and isinstance(kayit[1], str)
+                and kayit[2] in _ILISKILER
+                and type(kayit[3]) is int
+                and isinstance(kayit[4], str)
+                and (h := h_coz(kayit[4])) is not None
+                and h[0] == kaynak.koleksiyon
+            ):
+                raise GirdiHatasi(f"{capa}: numara satiri gecersiz")
+            sonuc.append(
+                {
+                    "collection": kaynak.koleksiyon,
+                    "system": kayit[0],
+                    "number": kayit[1],
+                    "anchor": kayit[4],
+                    "iliski": kayit[2],
+                    "ord": kayit[3],
+                }
+            )
+    return sonuc
+
+
 # --- anchor ---------------------------------------------------------------------------------
 
 
@@ -451,7 +507,7 @@ def anchor_satirlari(
         yer = f"normalize {kaynak.slug} units.jsonl: satir {s.no}"
         if set(s.veri) != NORMALIZE_ALANLARI:
             raise GirdiHatasi(f"{yer}: alan kumesi normalize cikisi degil")
-        if s.metin("source_id") != kaynak.slug:
+        if s.metin("source_id") not in kaynak.birim_kaynaklari:
             raise GirdiHatasi(f"{yer}: source_id {kaynak.slug} degil")
         n = birim_numarasi(kaynak, s.metin("anchor"))
         if n is None:
@@ -459,12 +515,13 @@ def anchor_satirlari(
         metin = s.metin("text")
         ham = s.nesne("attrs")
         provenance = dict(s.nesne("provenance"))
-        provenance["cikarim"] = {
-            "bitis": ham.get("bitis"),
-            "uyarilar": ham.get("uyarilar"),
-            "isaretler": ham.get("isaretler"),
-            "yetim_dipnot": ham.get("yetim_dipnot"),
-        }
+        if not kaynak.kutub_turkce:
+            provenance["cikarim"] = {
+                "bitis": ham.get("bitis"),
+                "uyarilar": ham.get("uyarilar"),
+                "isaretler": ham.get("isaretler"),
+                "yetim_dipnot": ham.get("yetim_dipnot"),
+            }
         cikti = dict(s.veri)
         cikti.update(
             attrs=son_attrs(kaynak, metin, ham),
@@ -532,15 +589,17 @@ def run_anchor(ctx: RunContext, slug: str, *, kilit_olustur: bool = False) -> An
         "zayif": sum(1 for s in satirlar if "eslesme" in _nesne(s["attrs"])),
     }
     if kaynak.numarali:
+        ciftler = [(s.metin("anchor"), s.nesne("attrs")) for s in normal]
         if tanik_calismasi is not None:
             tanik = dosya_oku(tanik_calismasi, TANIK_ADI, f"tanik {tanik_calismasi.source_id}")
             numaralar, ozet = numara_satirlari(kaynak, normal, tanik)
             ayrinti["numara"] = ozet
+        elif kaynak.kutub_turkce:
+            numaralar = turkce_numara_satirlari(kaynak, ciftler)
         else:
-            numaralar = kutub_numara_satirlari(
-                kaynak, [(s.metin("anchor"), s.nesne("attrs")) for s in normal]
-            )
-        ciktilar.append(satirlari_yaz(ctx, slug, KONUM_ADI, konum_satirlari(normal)))
+            numaralar = kutub_numara_satirlari(kaynak, ciftler)
+        if kaynak.konumlu:
+            ciktilar.append(satirlari_yaz(ctx, slug, KONUM_ADI, konum_satirlari(normal)))
         ciktilar.append(
             dosya_yaz(ctx, slug, NUMARA_ADI, numaralar, anahtar=("system", "number", "anchor"))
         )

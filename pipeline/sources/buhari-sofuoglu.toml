@@ -1,0 +1,15 @@
+# A19.7 (2026-12-15) · K-53 madde 3 ve 4: Kütüb-i Sitte Türkçesi (Buhârî)
+slug = "buhari-sofuoglu"
+tur = "hadis_ceviri"
+baslik = "Sahîh-i Buhârî Türkçesi (Mehmed Sofuoğlu)"
+yazar = "Mehmed Sofuoğlu"
+surum = "ia-20160712"
+provider = "archive.org"
+kaynak_url = "https://archive.org/download/SahihiBuhariAcklamala/Sahihi%20Buhari%20a%C3%A7%C4%B1klamal%C4%B1.docx"
+atif_url = "https://archive.org/details/SahihiBuhariAcklamala"
+atif_metni = "Sahîh-i Buhârî Tercümesi, mütercim Mehmed Sofuoğlu. Dijital dosya: archive.org, SahihiBuhariAcklamala."
+notlar = '''
+Ana kaynak açıklamalı DOCX dosyasıdır; yalnız tercüme alınır, şerh ve dipnot alınmaz. Dosyadaki numaralar basılı Ötüken numarası değil, Arapça satırların Shamela numarasıdır (sistem shamela).
+DOCX'te bulunmayan hadisler sırasıyla aynı tercümenin yedek OCR'ından (buhari-sofuoglu-ocr), aynı mütercimin tekrar hadis tercümesinden ve Buhârî 204 ile 205 için tecrid-naim biriminden alınır; attrs.kaynak ve attrs.mutercim gerçek kaynağı gösterir, tekrar ve Tecrîd dolguları zayıf işaretlidir.
+Birleştirme, sınır ve dolgu kararları ingest/hadith_tr_kararlar.json dosyasındadır. Dosyada harfi eksik yerler düzeltilmez.
+Dosya özetleri ingest kilidinde (hadis.lock.json) ve gelen klasöründeki SHA256SUMS dosyasında.'''

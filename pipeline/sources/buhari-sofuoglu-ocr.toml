@@ -1,0 +1,13 @@
+# A19.7 (2026-12-15) · K-53 madde 3: Buhârî Türkçesinin yedek OCR metni (dolgu)
+slug = "buhari-sofuoglu-ocr"
+tur = "hadis_ceviri"
+baslik = "Sahîh-i Buhârî Türkçesi (Mehmed Sofuoğlu), yedek OCR metni"
+yazar = "Mehmed Sofuoğlu"
+surum = "ia-20170510"
+provider = "archive.org"
+kaynak_url = "https://archive.org/download/MamBuhariSahihIBuhariHadisler/%C4%B0mam%20Buhari%20-%20Sahih-i%20Buhari%20-%20Hadisler_djvu.txt"
+atif_url = "https://archive.org/details/MamBuhariSahihIBuhariHadisler"
+atif_metni = "Sahîh-i Buhârî Tercümesi, mütercim Mehmed Sofuoğlu (Ötüken Yayınevi). Taramadan okunmuş metin: archive.org, MamBuhariSahihIBuhariHadisler."
+notlar = '''
+Yalnız ana DOCX dosyasında tercümesi bulunmayan hadisler için kullanılır. Metin OCR kökenlidir ve düzeltilmez; bu birimler attrs.kalite_uyarilari içinde ocr_metni taşır.
+Dosya özetleri ingest kilidinde (hadis.lock.json) ve gelen klasöründeki SHA256SUMS dosyasında.'''

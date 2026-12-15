@@ -1,0 +1,12 @@
+# A19.7 (2026-12-15) · K-53 madde 3: Türkçe tanık ve iki Tirmizî dolgusu
+slug = "hadis-fawaz-tr"
+tur = "hadis_ceviri"
+baslik = "fawazahmed0/hadith-api, Türkçe (tur-tirmidhi)"
+surum = "df57907be35291c91ad6a6691180e22ca9920784"
+provider = "github.com"
+kaynak_url = "https://raw.githubusercontent.com/fawazahmed0/hadith-api/df57907be35291c91ad6a6691180e22ca9920784/editions/tur-tirmidhi.json"
+atif_url = "https://github.com/fawazahmed0/hadith-api"
+atif_metni = "Türkçe hadis metni: fawazahmed0/hadith-api (tur-tirmidhi); mütercimi kaynakta belirtilmemiştir."
+notlar = '''
+Mütercimi belgelenmemiştir. İki amaçla okunur: Tirmizî eşlemesinde tanık ve Abdullah Parlıyan dosyasında metni bulunmayan iki hadiste dolgu (zayıf, inceleme satırı açılır). Dolgu metni ana mütercime mal edilmez.
+Dosya özetleri ingest kilidinde (hadis.lock.json).'''
