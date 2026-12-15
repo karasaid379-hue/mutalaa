@@ -1,0 +1,14 @@
+# A19.7 (2026-12-15) · K-53 madde 3, 4 ve 6: Kütüb-i Sitte Türkçesi (Nesâî)
+slug = "nesai-dizgi"
+tur = "hadis_ceviri"
+baslik = "Sünen-i Nesâî Türkçesi (ePUB dizgisi)"
+yazar = "belirsiz"
+surum = "ia-hadis_kitaplari_202212"
+provider = "archive.org"
+kaynak_url = "https://archive.org/download/hadis_kitaplari_202212/Sunen-i%20Nesai%20-%20Imam%20Nesai2.epub"
+atif_url = "https://archive.org/details/hadis_kitaplari_202212"
+atif_metni = "Sünen-i Nesâî Türkçesi, mütercimi belirsiz (ePUB dizgisi): archive.org, hadis_kitaplari_202212."
+notlar = '''
+Metin dizgi (OCR değil) bir ePUB'dur; aynı metnin altı sürümü archive.org'da bulunur (sunen-nesai ve hadis_kitaplari_202212), birincisi alınmıştır. Mütercim ePUB'da yazılı değildir; archive.org üstverisinde (öğe sunen-nesai, hadis_kitaplari_202212) geçen "Abdullah Parlıyan" adı kesin olmadığından mütercim "belirsiz" yazılır.
+Numaralar ePUB'daki basılı numaralardır (sistem dizgi); altı bozuk numara onarılır (1442, 4448, 4458, 4459, 4462, 5544). Birimlerin sonundaki tahric parantezleri metinden ayrılır. Arapça ile eşleme elle denetlenmiş bir hizalama tablosudur (ingest/hadith_tr_kararlar.json, nesai-dizgi bölümü; anahtar AhmedBaset idInBook); tablo olmayan kayıtlar çevirisiz listesine alınmaz, eşleşmedi sayılır ve karara bırakılır.
+Dosya özeti ingest kilidinde (hadis.lock.json) ve gelen klasöründeki SHA256SUMS dosyasında.'''

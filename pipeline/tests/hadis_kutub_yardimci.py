@@ -248,4 +248,6 @@ def kutub_koku_kur(
     monkeypatch.setattr(hadis_ingest, "KILIT_DOSYASI", kilit)
     monkeypatch.setattr(hadis_adimlari, "CAPA_KILIDI", capa_kilidi)
     monkeypatch.setattr(hadis_kutub, "KARARLAR_DOSYASI", kararlar)
+    # Bu zincir yalniz Arapca tabani sinar: Turkce kaynak yokmus gibi taban karsilik kapisi kosmaz.
+    monkeypatch.setattr(kayitlar, "ceviri_kaynaklari", lambda koleksiyon: ())
     return KutubKoku(veri, config, capa_kilidi, kararlar, kilit)

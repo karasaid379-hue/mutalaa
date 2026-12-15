@@ -316,7 +316,7 @@ def test_kayit_tablosu_alti_koleksiyon_ve_kapilar() -> None:
     k = kayitlar.KAYNAKLAR[SLUG]
     assert k.koleksiyonlar == ("buhari", "muslim", "ebu-davud", "tirmizi", "nesai", "ibn-mace")
     assert k.taban_sistemi("muslim") == "darussalam" and k.taban_sistemi("nesai") == "kaynak-baski"
-    assert kayitlar.kapilar(k) == ("G-KAY", "G-BUT", "G-CAP", "G-NOR")  # Turkcesi henuz yok
+    assert kayitlar.kapilar(k) == kayitlar.HADIS_KAPILARI  # altisinin de Turkcesi kayitli
     assert kayitlar.kapilar(kayitlar.KAYNAKLAR["tecrid-ar"]) == kayitlar.HADIS_KAPILARI
     assert kayitlar.yardimci_mi(kayitlar.HADIS_FAWAZ) and not kayitlar.hadis_mi(
         kayitlar.HADIS_OPENITI

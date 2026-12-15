@@ -1,0 +1,14 @@
+# A19.7 (2026-12-15) · K-53 madde 3, 4 ve 6: Müslim Türkçesi, Davudoğlu taraması (DOCX, OCR kökenli)
+slug = "muslim-davudoglu-docx"
+tur = "hadis_ceviri"
+baslik = "Sahîh-i Müslim Tercüme ve Şerhi (Ahmed Davudoğlu), taranmış baskının DOCX dönüşümü"
+yazar = "Ahmed Davudoğlu"
+surum = "ia-sahihi_muslim_20240818"
+provider = "archive.org"
+kaynak_url = "https://archive.org/download/sahihi_muslim_20240818/muslim_Ahmed_Davudoglu/SAHiH-i_MUSLiM_Ahmed%20Davudo%C4%9Flu%201.docx"
+atif_url = "https://archive.org/details/sahihi_muslim_20240818"
+atif_metni = "Sahîh-i Müslim Tercüme ve Şerhi, Ahmed Davudoğlu. Taranmış baskının DOCX dönüşümü: archive.org, sahihi_muslim_20240818."
+notlar = '''
+Dokuz DOCX cildi (davudoglu-cilt1..9.docx) taranmış baskının OCR dönüşümüdür (zeyrek sözcük geçerliliği yaklaşık %92); OCR hataları vardır ve düzeltilmez. Mütercim adı öğe ve dosya adlarından ve ilk paragraftan ("Sahih-i Muslim Tercume ve Serhi") okunmuştur; yayınevi ve basım yılı dosyalardan doğrulanmamıştır.
+Yalnız fawaz metninin boş, yer tutucu ya da farklı biçemli olduğu hadisleri tamamlar ve fawaz metninin tanığıdır. Birimler "N- (F) metin" başlıklarıyla bulunur (F Fuâd numarası); tercüme kısmı şerh paragrafından önce biter. Kusurlu birimler attrs.kalite_uyarilari ile inceleme satırına yazılır (taslak).
+Dosya özetleri ingest kilidinde (hadis.lock.json) ve gelen klasöründeki SHA256SUMS dosyasında.'''

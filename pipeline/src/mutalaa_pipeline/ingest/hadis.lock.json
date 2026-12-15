@@ -280,6 +280,83 @@
       "boyut": 5164419,
       "sha256": "50b5afbcac685133674fe9472fe74a14524233c319391a5bae9e2e6fce7cb2db",
       "url": "https://raw.githubusercontent.com/fawazahmed0/hadith-api/df57907be35291c91ad6a6691180e22ca9920784/editions/tur-ibnmajah.json"
+    },
+    {
+      "klasor": "hadis-tr-nesai-epub-ia",
+      "ad": "Sunen-i_Nesai_-_Imam_Nesai2.epub",
+      "boyut": 780783,
+      "sha256": "67bb63db7f4659fb9656ae1f341f376cec665917005fe9f0fb03af37dd54e01c",
+      "url": "https://archive.org/download/hadis_kitaplari_202212/Sunen-i%20Nesai%20-%20Imam%20Nesai2.epub"
+    },
+    {
+      "klasor": "hadis-tr-muslim-davudoglu-docx-ia",
+      "ad": "davudoglu-cilt1.docx",
+      "boyut": 941851,
+      "sha256": "e7c193ffebb788584f55adab5943737a8c55d65d8bb025770a69c22d8544a433",
+      "url": "https://archive.org/download/sahihi_muslim_20240818/muslim_Ahmed_Davudoglu/SAH%C4%B0H-%C4%B0%20MUSLiM_Ahmed%20Davudo%C4%9Flu%201.docx"
+    },
+    {
+      "klasor": "hadis-tr-muslim-davudoglu-docx-ia",
+      "ad": "davudoglu-cilt2.docx",
+      "boyut": 408974,
+      "sha256": "9bbfd02aabed2440e6b661927a4a9a428987cb7749192de060a8c41c55cac9c5",
+      "url": "https://archive.org/download/sahihi_muslim_20240818/muslim_Ahmed_Davudoglu/SAH%C4%B0H-%C4%B0%20MUSLiM_Ahmed%20Davudo%C4%9Flu%202.docx"
+    },
+    {
+      "klasor": "hadis-tr-muslim-davudoglu-docx-ia",
+      "ad": "davudoglu-cilt3.docx",
+      "boyut": 743025,
+      "sha256": "bd548efdda11abc6a2379e7defaef94063aaa195b1ee2b802554d22846f3219e",
+      "url": "https://archive.org/download/sahihi_muslim_20240818/muslim_Ahmed_Davudoglu/SAHiH-i_MUSLiM_Ahmed%20Davudo%C4%9Flu%203.docx"
+    },
+    {
+      "klasor": "hadis-tr-muslim-davudoglu-docx-ia",
+      "ad": "davudoglu-cilt4.docx",
+      "boyut": 375789,
+      "sha256": "fc445a2fde227dc96af04bb8061e476110291ff22bb20da18cd2a717cfe66e7c",
+      "url": "https://archive.org/download/sahihi_muslim_20240818/muslim_Ahmed_Davudoglu/SAHiH-i_MUSLiM_Ahmed%20Davudo%C4%9Flu%204.docx"
+    },
+    {
+      "klasor": "hadis-tr-muslim-davudoglu-docx-ia",
+      "ad": "davudoglu-cilt5.docx",
+      "boyut": 890246,
+      "sha256": "08dc9aed1b9ef96f99c6bdf320e30fa00baed06ef7999e0664fa28efdd610ea9",
+      "url": "https://archive.org/download/sahihi_muslim_20240818/muslim_Ahmed_Davudoglu/SAHiH-i_MUSLiM_Ahmed%20Davudo%C4%9Flu%205.docx"
+    },
+    {
+      "klasor": "hadis-tr-muslim-davudoglu-docx-ia",
+      "ad": "davudoglu-cilt6.docx",
+      "boyut": 871023,
+      "sha256": "97da9e7d0473538fe4027b3d2baa6eaa95aa122c5ebf1123e8422de1ecafc876",
+      "url": "https://archive.org/download/sahihi_muslim_20240818/muslim_Ahmed_Davudoglu/SAHiH-i_MUSLiM_Ahmed%20Davudo%C4%9Flu%206.docx"
+    },
+    {
+      "klasor": "hadis-tr-muslim-davudoglu-docx-ia",
+      "ad": "davudoglu-cilt7.docx",
+      "boyut": 935201,
+      "sha256": "85967fe73ea8448b9e04f7b34c71c459f66950c4e8bdeb58d9cdcd9293202903",
+      "url": "https://archive.org/download/sahihi_muslim_20240818/muslim_Ahmed_Davudoglu/SAHiH-i_MUSLiM_Ahmed%20Davudo%C4%9Flu%207.docx"
+    },
+    {
+      "klasor": "hadis-tr-muslim-davudoglu-docx-ia",
+      "ad": "davudoglu-cilt8.docx",
+      "boyut": 879566,
+      "sha256": "6c1e0842276154a76bba4c56c2285faa35896096cb6eaeda3dec6ca82fc6a6cc",
+      "url": "https://archive.org/download/sahihi_muslim_20240818/muslim_Ahmed_Davudoglu/SAHiH-i_MUSLiM_Ahmed%20Davudo%C4%9Flu%208.docx"
+    },
+    {
+      "klasor": "hadis-tr-muslim-davudoglu-docx-ia",
+      "ad": "davudoglu-cilt9.docx",
+      "boyut": 360283,
+      "sha256": "f842bf6bd308f4b7f5e8ffa8ca76ac04eda70be07425b3fface4829aeb2f9ad6",
+      "url": "https://archive.org/download/sahihi_muslim_20240818/muslim_Ahmed_Davudoglu/SAHiH-i_MUSLiM_Ahmed%20Davudo%C4%9Flu%209.docx"
+    },
+    {
+      "klasor": "hadis-fawaz-tr",
+      "ad": "tur-muslim.json",
+      "boyut": 7114569,
+      "sha256": "7744f5f7b969e05d7ecaeabdac20aaf093d3b82adafd0614c3f952a4f2acfec7",
+      "url": "https://raw.githubusercontent.com/fawazahmed0/hadith-api/df57907be35291c91ad6a6691180e22ca9920784/editions/tur-muslim.json"
     }
   ]
 }

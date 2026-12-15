@@ -24,6 +24,7 @@ from mutalaa_pipeline.anchor import kanonik_metin
 from mutalaa_pipeline.anchor.hadith import h_capa
 from mutalaa_pipeline.export.ortak import GirdiHatasi, kati_json
 from mutalaa_pipeline.ingest import hadis_kaynaklari as kayitlar
+from mutalaa_pipeline.ingest.arsiv_guvenli import GuvenliZip, docx_paragraflari
 from mutalaa_pipeline.ingest.base import StagedUnit
 from mutalaa_pipeline.ingest.hadis_kutub_hizala import (
     YONTEM_ADI,
@@ -163,6 +164,25 @@ def ocr_satirlari(
     ]
 
 
+def docx_satirlari(hamlar: Mapping[str, bytes]) -> list[dict[str, object]]:
+    """Davudoglu DOCX ciltlerinin bos olmayan paragraflari (`cilt` 1 tabanli, `sira` genel sira)."""
+    sonuc: list[dict[str, object]] = []
+    for ad in sorted(hamlar, key=lambda a: int("".join(c for c in a if "0" <= c <= "9") or "0")):
+        cilt = int("".join(c for c in ad if "0" <= c <= "9") or "0")
+        for p in docx_paragraflari(GuvenliZip(hamlar[ad])):
+            if p.strip():
+                sonuc.append(
+                    {
+                        "koleksiyon": "muslim",
+                        "tur": "paragraf",
+                        "cilt": cilt,
+                        "sira": len(sonuc) + 1,
+                        "metin": p,
+                    }
+                )
+    return sonuc
+
+
 def yardimci_satirlari(slug: str, hamlar: Mapping[str, bytes]) -> list[dict[str, object]]:
     """Girdi kaynaginin `tanik.jsonl` satirlari."""
     uretici = {
@@ -171,6 +191,7 @@ def yardimci_satirlari(slug: str, hamlar: Mapping[str, bytes]) -> list[dict[str,
         kayitlar.HADIS_FAWAZ_TR_SUNEN: fawaz_turkce_satirlari,
         kayitlar.IBN_MACE_OCR2: lambda h: ocr_satirlari(h, "ibn-mace"),
         kayitlar.EBU_DAVUD_YEDEK: lambda h: ocr_satirlari(h, "ebu-davud"),
+        kayitlar.MUSLIM_DOCX: docx_satirlari,
         kayitlar.HADIS_FAWAZ: fawaz_satirlari,
         kayitlar.HADIS_OPENITI: openiti_satirlari,
         kayitlar.HADIS_FAWAZ_EN: ingilizce_satirlari,
