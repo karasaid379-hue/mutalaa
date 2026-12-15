@@ -2,7 +2,9 @@
 
 Zincir `anchor -> normalize -> ingest` (Arapca kaynakta anchor ayrica tanigin ingest'ine baglidir),
 ham dosya (`data/raw`, manifestteki ozetle) ve YENIDEN URETIM (G-BUT). hadis-karsilik kapisi
-koleksiyonun oteki kaynaklarinin en son anchor calismalarini da okur; ozetleri rapora
+koleksiyonun oteki kaynaklarinin en son anchor calismalarini da okur (birlesik ceviri
+biriminin `attrs.kapsar` capalari dahil; "cevirisi yok" listesi cevirinin ingest
+manifestinden); ozetleri rapora
 `karsilik_sha256` olarak yazilir ve `export pg` ayni degeri arar (partner yeniden capalanirsa
 QA yeniden kosulur).
 
@@ -26,20 +28,22 @@ from mutalaa_pipeline.adimlar.hadis import (
     kilit_oku,
     konum_satirlari_ham,
     kutub_numara_satirlari,
+    turkce_numara_satirlari,
 )
-from mutalaa_pipeline.anchor.hadith import h_coz
+from mutalaa_pipeline.anchor.hadith import h_coz, ht_coz
 from mutalaa_pipeline.config import tecrid_sinirlari
 from mutalaa_pipeline.export.ortak import GirdiHatasi
 from mutalaa_pipeline.ingest import hadis_kaynaklari as kayitlar
-from mutalaa_pipeline.ingest import hadis_kutub, hadis_kutub_oku, tecrid_epub
+from mutalaa_pipeline.ingest import hadis_kutub, hadis_kutub_oku, hadith_tr, tecrid_epub
 from mutalaa_pipeline.ingest.hadis import (
     kilit_yukle,
     kutub_yeniden_uret,
+    turkce_uret,
     yardimci_yapilari,
     yeniden_uret,
 )
 from mutalaa_pipeline.komut_ortak import komutu_yurut
-from mutalaa_pipeline.lineage import TANIK_ADI
+from mutalaa_pipeline.lineage import TANIK_ADI, UNITS_ADI
 from mutalaa_pipeline.qa import GECTI, KALDI, QA_KOMUTU
 from mutalaa_pipeline.qa.checks.hadis import KAPI_ISLEVLERI, HadisGirdisi
 from mutalaa_pipeline.qa.checks.tanzil import KapiSonucu, Onceki
@@ -116,17 +120,48 @@ def koleksiyon_capalari(
         if veri is None:
             return None
         ozetler[slug] = veri[1]
-        return [s.metin("anchor") for s in veri[0]]
+        capalar = [s.metin("anchor") for s in veri[0]]
+        if kayitlar.KAYNAKLAR[slug].kutub_turkce:  # birlesik birimin oteki hadisleri
+            for s in veri[0]:
+                kapsar = s.nesne("attrs").get("kapsar")
+                if isinstance(kapsar, list):
+                    capalar += [c for c in kapsar if isinstance(c, str)]
+        return capalar
 
     arapca = al(
         kaynak.slug if kaynak.ceviri is None else kayitlar.arapca_kaynak(kaynak.koleksiyon).slug
     )
-    ceviriler = {
-        k.ceviri or k.slug: al(k.slug)
-        for c in kaynak.koleksiyonlar
-        for k in kayitlar.ceviri_kaynaklari(c)
-    }
+    # hadis-karsilik kosmayan Arapca kaynak (Turkcesi henuz tam degil) cevirilere baglanmaz.
+    bagli = kayitlar.KARSILIK_KAPISI in kayitlar.kapilar(kaynak)
+    koleksiyonlar = kaynak.koleksiyonlar if bagli else ()
+    ceviriler = {k.slug: al(k.slug) for c in koleksiyonlar for k in kayitlar.ceviri_kaynaklari(c)}
     return arapca, ceviriler, karsilik_ozeti(ozetler)
+
+
+def _cevirisiz_listesi(deger: object) -> frozenset[str]:
+    return (
+        frozenset(c for c in deger if isinstance(c, str))
+        if isinstance(deger, list)
+        else frozenset()
+    )
+
+
+def cevirisiz_capalari(ctx: RunContext, kaynak: kayitlar.HadisKaynagi) -> frozenset[str]:
+    """Turkce kaynaklarin en son anchor zincirindeki \"cevirisi yok\" listeleri."""
+    sonuc: set[str] = set()
+    for c in kaynak.koleksiyonlar:
+        for k in kayitlar.ceviri_kaynaklari(c):
+            liste = calismalar(ctx, k.slug, ANCHOR_ADIMI) if k.kutub_turkce else []
+            if not liste:
+                continue
+            saglam_olmali(ctx, liste[-1])
+            normalize = _ust(ctx, liste[-1], NORMALIZE_ADIMI, k.slug, None)
+            ustler = ust_calismalar(ctx, normalize)
+            for u in ustler:
+                if (u.adim, u.source_id) == (INGEST_ADIMI, k.slug):
+                    saglam_olmali(ctx, u)
+                    sonuc |= _cevirisiz_listesi(u.ayrinti("cevirisiz_capalar"))
+    return frozenset(sonuc)
 
 
 def _onceki(ctx: RunContext, slug: str, once: str) -> Onceki | None:
@@ -158,6 +193,8 @@ class Yeniden:
 
 
 def _yeniden(ctx: RunContext, kaynak: kayitlar.HadisKaynagi, ingest: Calisma) -> Yeniden:
+    if kaynak.kutub_turkce:
+        return _turkce_yeniden(ctx, kaynak, ingest)
     if not kaynak.kitaplar:
         _, ham_sha, ham = ham_dosya(ctx, ingest)
         sinirlar = tecrid_sinirlari(ctx.ayarlar.config_yolu)
@@ -222,6 +259,62 @@ def _kutub_yeniden(ctx: RunContext, kaynak: kayitlar.HadisKaynagi, ingest: Calis
     )
 
 
+def _turkce_yeniden(ctx: RunContext, kaynak: kayitlar.HadisKaynagi, ingest: Calisma) -> Yeniden:
+    """Kutub-i Sitte Turkcesi: ceviri dosyasi, yardimci ham dosyalar ve girdi birimlerinden."""
+    _, ham_sha, ham = ham_dosya(ctx, ingest)
+    ham_ozetleri = {kaynak.dosya: ham_sha}
+    kilit_ozetleri = {kaynak.dosya: kilit_yukle(kaynak.gelen, kaynak.dosya).dosya.sha256}
+    ust = {u.source_id: u for u in ust_calismalar(ctx, ingest)}
+    for girdi_adi in (*kaynak.yardimcilar, *kaynak.birim_girdileri):
+        if girdi_adi not in ust:
+            raise GirdiHatasi(f"zincir bozuk: ingest {kaynak.slug} {girdi_adi} ingest'ini bekliyor")
+        saglam_olmali(ctx, ust[girdi_adi])
+    farki: list[str] = []
+    yardimci: dict[str, list[Satir]] = {}
+    for slug in kaynak.yardimcilar:
+        ham_y = ham_dosyalari(ctx, ust[slug])
+        klasor = kayitlar.YARDIMCI_GELEN.get(slug, slug)
+        for ad, (_, sha, _) in ham_y.items():
+            ham_ozetleri[f"{slug}/{ad}"] = sha
+            kilit_ozetleri[f"{slug}/{ad}"] = kilit_yukle(klasor, ad).dosya.sha256
+        baytlar = {ad: veri for ad, (_, _, veri) in ham_y.items()}
+        satirlar = hadis_kutub.yardimci_satirlari(slug, baytlar)
+        veri, _ = yapi_baytlari(satirlar, hadis_kutub.TANIK_ANAHTARI)
+        if lineage.sha256_bayt(veri) != ust[slug].cikti_ozeti(TANIK_ADI):
+            farki.append(slug)
+        yardimci[slug] = satirlari_oku(veri, f"tanik {slug}")
+    birim_girdisi: dict[str, list[Satir]] = {}
+    for slug in kaynak.birim_girdileri:
+        ozet = ust[slug].cikti_ozeti()
+        if ozet is None:
+            raise GirdiHatasi(f"{slug}: ingest manifestinde {UNITS_ADI} ozeti yok")
+        birim_girdisi[slug] = units_oku(ust[slug], f"ingest {slug} units.jsonl")
+        ham_ozetleri[f"{slug}/{UNITS_ADI}"] = kilit_ozetleri[f"{slug}/{UNITS_ADI}"] = ozet
+    sonuc, ayrinti = turkce_uret(kaynak, ham, yardimci, birim_girdisi, dict(ham_ozetleri))
+    cevirisiz = _cevirisiz_listesi(ayrinti.get("cevirisiz_capalar"))
+    if cevirisiz != _cevirisiz_listesi(ingest.ayrinti("cevirisiz_capalar")):
+        farki.append("cevirisiz listesi")
+    numaralar: set[int] = set()
+    for b in sonuc.birimler:
+        ht = ht_coz(b.anchor)
+        assert ht is not None
+        numaralar.add(ht[2])
+    numara = frozenset(
+        (r["collection"], r["system"], r["number"], r["anchor"], r["iliski"], r["ord"])
+        for r in turkce_numara_satirlari(kaynak, [(b.anchor, b.attrs) for b in sonuc.birimler])
+    )
+    return Yeniden(
+        {b.anchor: b.text for b in sonuc.birimler},
+        ham_ozetleri,
+        kilit_ozetleri,
+        (hadith_tr.CIKARICI_ADI, hadith_tr.CIKARICI_SURUMU),
+        {kaynak.koleksiyon: frozenset(numaralar)},
+        None,
+        numara,
+        farki,
+    )
+
+
 def bab_orani(konum: Sequence[Satir]) -> dict[str, object]:
     """Koleksiyon basina bab baglanma orani; K-53 madde 4 esigi %98 (gevsetilmez)."""
     sayim: dict[str, list[int]] = {}
@@ -247,7 +340,7 @@ def run_qa(ctx: RunContext, slug: str, *, run: str | None, kapilar: Sequence[str
     kaynak = kayitlar.KAYNAKLAR[slug]
     ctx.rapor_ek["kaynak"] = slug
     gerekli = [slug] if kaynak.tanik is None else [slug, kaynak.tanik]
-    gerekli += list(kaynak.yardimcilar)
+    gerekli += [*kaynak.yardimcilar, *kaynak.birim_girdileri]
     kayitlar_ = ctx.require_sources(gerekli)
     kayit = kayitlar_[slug]
     anchor = (
@@ -267,8 +360,9 @@ def run_qa(ctx: RunContext, slug: str, *, run: str | None, kapilar: Sequence[str
     arapca, ceviriler, karsilik = koleksiyon_capalari(ctx, kaynak, (satirlar, units_sha))
     konum: list[Satir] = []
     numara: list[Satir] = []
-    if kaynak.numarali:
+    if kaynak.konumlu:
         konum = dosya_oku(anchor, KONUM_ADI, f"anchor {slug} {KONUM_ADI}")
+    if kaynak.numarali:
         numara = dosya_oku(anchor, NUMARA_ADI, f"anchor {slug} {NUMARA_ADI}")
     if kaynak.tanik is not None:
         tanik = [u for u in ust_calismalar(ctx, anchor) if u.source_id == kaynak.tanik]
@@ -292,11 +386,12 @@ def run_qa(ctx: RunContext, slug: str, *, run: str | None, kapilar: Sequence[str
         konum=konum,
         numara=numara,
         onceki=_onceki(ctx, slug, anchor.run_id),
-        yardimcilar={s: kayitlar_[s] for s in kaynak.yardimcilar},
+        yardimcilar={s: kayitlar_[s] for s in (*kaynak.yardimcilar, *kaynak.birim_girdileri)},
         yeniden_konum=ek.konum,
         yeniden_numara=ek.numara,
         tanik_farki=ek.tanik_farki,
         kararlar=hadis_kutub.kararlar_oku() if kaynak.kitaplar else frozenset(),
+        cevirisiz=cevirisiz_capalari(ctx, kaynak),
     )
     if kaynak.kitaplar:
         ctx.rapor_ek["bab_orani"] = bab_orani(konum)

@@ -12,6 +12,10 @@ Kutub-i Sitte (A19.7): `hadis-fawaz-ar`, `hadis-openiti` ve `hadis-fawaz-en` ken
 kopyalariyla `tanik.jsonl` uretir; `hadis-ahmedbaset` alti kitap dosyasini ve bu `tanik.jsonl`
 dosyalarini girdi alir
 (`KutubBagdastirici`): numara ve bab kararlari ingest'te verilir, capalar o zaman belli olur.
+
+Kutub-i Sitte Turkcesi (`KutubTurkceBagdastirici`): kitabin ceviri dosyasi, yardimci kaynaklarin
+`tanik.jsonl` satirlari ve Arapca tabanin (ve dolgu cevirisinin) ingest birimleri girdidir;
+eslemesi ve `ht:` birimleri `hadith_tr*` modullerindedir.
 """
 
 import sys
@@ -30,6 +34,9 @@ from mutalaa_pipeline.ingest import (
     hadis_kutub,
     hadis_kutub_hizala,
     hadis_kutub_oku,
+    hadith_tr,
+    hadith_tr_buhari,
+    hadith_tr_tirmizi,
     tecrid_epub,
     tecrid_shamela,
 )
@@ -44,13 +51,18 @@ from mutalaa_pipeline.ingest.meal_ortak import (
 )
 from mutalaa_pipeline.ingest.tanzil import GELEN_KLASORU, INGEST_ADIMI
 from mutalaa_pipeline.komut_ortak import komutu_yurut
-from mutalaa_pipeline.lineage import TANIK_ADI
+from mutalaa_pipeline.lineage import TANIK_ADI, UNITS_ADI
 from mutalaa_pipeline.runctx import RunContext
 from mutalaa_pipeline.staged import Satir, dosya_yaz, satirlari_oku
 from mutalaa_pipeline.zincir import INGEST_ADIMI as ZINCIR_INGEST
 from mutalaa_pipeline.zincir import saglam_olmali, son_calisma
 
 KILIT_DOSYASI: Final = Path(__file__).with_name("hadis.lock.json")
+# Turkce yardimci kaynaklarin `tanik.jsonl` cikaricisi: (ad, surum).
+_TURKCE_YARDIMCI: Final = {
+    kayitlar.HADIS_FAWAZ_TR: ("hadis-fawaz-tr-oku", "1"),
+    kayitlar.BUHARI_OCR: ("ocr-satirlari", "1"),
+}
 EN_BUYUK_GELEN_BAYT: Final = 128 << 20
 KODLAMA_EPUB: Final = "utf-8"
 
@@ -105,16 +117,21 @@ def _ham_al(ctx: RunContext, slug: str, klasor: str, ad: str, istenen_tarih: str
 
 
 def _ham_coklu(
-    ctx: RunContext, slug: str, adlar: Sequence[str], istenen_tarih: str | None
+    ctx: RunContext,
+    slug: str,
+    adlar: Sequence[str],
+    istenen_tarih: str | None,
+    klasor: str | None = None,
 ) -> list[RawFile]:
     """Ayni gelen klasorundeki kilitli dosyalarin hepsi tek ham klasore kopyalanir."""
-    gelen = gelen_dizini(ctx.veri_kok, slug)
-    tarih = gelen_tarihi_coz(gelen, istenen_tarih, slug)
-    kilitler = {ad: kilit_yukle(slug, ad) for ad in adlar}
+    klasor = klasor or slug
+    gelen = gelen_dizini(ctx.veri_kok, klasor)
+    tarih = gelen_tarihi_coz(gelen, istenen_tarih, klasor)
+    kilitler = {ad: kilit_yukle(klasor, ad) for ad in adlar}
     icerik: dict[str, bytes] = {}
     for ad in adlar:
         yol = gelen / tarih / ad
-        goreli = f"{GELEN_KLASORU}/{slug}/{tarih}/{ad}"
+        goreli = f"{GELEN_KLASORU}/{klasor}/{tarih}/{ad}"
         try:
             if not yol.is_file():
                 raise GirdiHatasi(f"{goreli} yok (--gelen-tarih ile baska bir klasor verilebilir)")
@@ -129,7 +146,7 @@ def _ham_coklu(
         "kaynak": slug,
         "alinma_tarihi": tarih,
         "dosyalar": [{**kilitler[ad].dosya.sozluk(), "url": kilitler[ad].url} for ad in adlar],
-        "gelen_yol": f"{GELEN_KLASORU}/{slug}/{tarih}",
+        "gelen_yol": f"{GELEN_KLASORU}/{klasor}/{tarih}",
     }
     yollar, _ = ham_kopyala(ctx, slug, tarih, icerik, kayit)
     sonuc: list[RawFile] = []
@@ -334,12 +351,20 @@ def yardimci_ingest(ctx: RunContext, slug: str, gelen_tarih: str | None) -> tupl
     """Kutub-i Sitte girdi kaynagi (fawaz, OpenITI): ham kopya ve `tanik.jsonl`."""
     ctx.require_sources(slug)
     ctx.gunluk.yaz("INFO", "ingest_basla", source_id=slug)
-    dosyalar = _ham_coklu(ctx, slug, kayitlar.YARDIMCI_KAYNAKLAR[slug], gelen_tarih)
+    dosyalar = _ham_coklu(
+        ctx,
+        slug,
+        kayitlar.YARDIMCI_KAYNAKLAR[slug],
+        gelen_tarih,
+        kayitlar.YARDIMCI_GELEN.get(slug),
+    )
 
     def uret(d: list[RawFile]) -> list[dict[str, object]]:
         return hadis_kutub.yardimci_satirlari(slug, {x.path.name: x.path.read_bytes() for x in d})
 
-    if slug == kayitlar.HADIS_OPENITI:
+    if slug in _TURKCE_YARDIMCI:
+        cikarici = _TURKCE_YARDIMCI[slug]
+    elif slug == kayitlar.HADIS_OPENITI:
         cikarici = (
             hadis_kutub_oku.OPENITI_CIKARICI_ADI,
             hadis_kutub_oku.OPENITI_CIKARICI_SURUMU,
@@ -437,6 +462,124 @@ def kutub_yeniden_uret(
     return hadis_kutub.birimler(hadis_kutub.uret(ab_hamlar, fawaz, openiti, ingilizce), {})
 
 
+# --- Kutub-i Sitte Turkcesi -----------------------------------------------------------------
+
+
+def turkce_uret(
+    kaynak: kayitlar.HadisKaynagi,
+    ham: bytes,
+    yardimci: Mapping[str, Sequence[Satir]],
+    girdi: Mapping[str, Sequence[Satir]],
+    ham_ozetleri: dict[str, str],
+) -> tuple[hadith_tr.Sonuc, dict[str, object]]:
+    """Ceviri dosyasindan ve girdilerden `ht:` birimleri (ingest ve G-BUT ayni yolu kullanir)."""
+    paragraflar = hadith_tr.docx_paragraflari(ham)
+    arapca = hadith_tr.arapca_kayitlari(girdi[kayitlar.HADIS_AHMEDBASET], kaynak.koleksiyon)
+    kararlar = hadith_tr.kararlar_oku(kaynak.slug)
+    ayrinti: dict[str, object] = {}
+    if kaynak.slug == kayitlar.TIRMIZI_PARLIYAN:
+        tanik: dict[str, str] = {}
+        for s in yardimci[kayitlar.HADIS_FAWAZ_TR]:
+            tanik.setdefault(s.metin("numara"), s.metin("metin"))
+        cikarim = hadith_tr_tirmizi.cikar(paragraflar)
+        baglantilar, cevirisiz = hadith_tr_tirmizi.esle(cikarim, arapca, tanik, kararlar)
+        ayrinti["ceviri_birimi"] = len(cikarim.birimler)
+    elif kaynak.slug == kayitlar.BUHARI_SOFUOGLU:
+        satirlar = {s.sayi("sira"): s.metin("metin") for s in yardimci[kayitlar.BUHARI_OCR]}
+        tecrid = {
+            int(s.metin("anchor").rsplit(":", 1)[1]): s.metin("text")
+            for s in girdi[kayitlar.TECRID_NAIM]
+        }
+        baglantilar, cevirisiz, ayrinti = hadith_tr_buhari.esle(
+            paragraflar, arapca, satirlar, tecrid, kararlar
+        )
+    else:
+        raise GirdiHatasi(f"{kaynak.slug}: Turkce cikarici yok")
+    assert kaynak.ceviri is not None and kaynak.numara_sistemi is not None
+    sonuc = hadith_tr.sonuclandir(
+        slug=kaynak.slug,
+        ceviri=kaynak.ceviri,
+        koleksiyon=kaynak.koleksiyon,
+        numara_sistemi=kaynak.numara_sistemi,
+        baglantilar=baglantilar,
+        cevirisiz=cevirisiz,
+        ham_ozetleri=ham_ozetleri,
+    )
+    capalar = {k.id_in_book: k.capa for k in arapca}
+    ayrinti = {**ayrinti, **sonuc.ozet, "cevirisiz_capalar": [capalar[k] for k in cevirisiz]}
+    return sonuc, ayrinti
+
+
+def yardimci_ham_ozetleri(slug: str) -> dict[str, str]:
+    """`{kaynak/dosya: ozet}`: yardimci kaynagin kilitli ham dosyalari."""
+    klasor = kayitlar.YARDIMCI_GELEN.get(slug, slug)
+    return {
+        f"{slug}/{ad}": kilit_yukle(klasor, ad).dosya.sha256
+        for ad in kayitlar.YARDIMCI_KAYNAKLAR[slug]
+    }
+
+
+class KutubTurkceBagdastirici:
+    """Kitabin Turkce cevirisi: ham dosya + yardimci satirlar + girdi birimleri."""
+
+    def __init__(self, slug: str, gelen_tarih: str | None = None) -> None:
+        self.source_id = slug
+        self.kaynak = kayitlar.KAYNAKLAR[slug]
+        self._gelen_tarih = gelen_tarih
+        self._ayrinti: dict[str, object] = {}
+
+    def fetch(self, ctx: RunContext) -> list[RawFile]:
+        k = self.kaynak
+        ctx.require_sources([self.source_id, *k.yardimcilar, *k.birim_girdileri])
+        dosyalar = [_ham_al(ctx, self.source_id, k.gelen, k.dosya, self._gelen_tarih)]
+        girdiler = [(y, TANIK_ADI) for y in k.yardimcilar]
+        girdiler += [(b, UNITS_ADI) for b in k.birim_girdileri]
+        for slug, ad in girdiler:
+            calisma = son_calisma(
+                ctx, slug, ZINCIR_INGEST, ipucu=f"once: ingest hadis --source {slug}"
+            )
+            saglam_olmali(ctx, calisma)
+            if calisma.cikti_ozeti(ad) is None:
+                raise GirdiHatasi(f"{slug}: ingest manifestinde {ad} ozeti yok")
+            yol = calisma.klasor / ad
+            dosyalar.append(RawFile(yol, lineage.sha256_dosya(yol)))
+        return dosyalar
+
+    def parse(self, ctx: RunContext, files: list[RawFile]) -> Iterator[StagedUnit]:
+        k = self.kaynak
+        adlar = (*k.yardimcilar, *k.birim_girdileri)
+        girdiler = dict(zip(adlar, files[1:], strict=True))
+        ham_ozetleri = {k.dosya: files[0].sha256}
+        for y in k.yardimcilar:
+            ham_ozetleri.update(yardimci_ham_ozetleri(y))
+        for b in k.birim_girdileri:
+            ham_ozetleri[f"{b}/{UNITS_ADI}"] = girdiler[b].sha256
+        sonuc, self._ayrinti = turkce_uret(
+            k,
+            files[0].path.read_bytes(),
+            {y: _satirlar(girdiler[y].path, f"tanik {y}") for y in k.yardimcilar},
+            {b: _satirlar(girdiler[b].path, f"ingest {b}") for b in k.birim_girdileri},
+            ham_ozetleri,
+        )
+        if sonuc.eslesmeyen:
+            ctx.uyar(f"{len(sonuc.eslesmeyen)} hadisin Turkce karsiligi bulunamadi")
+        yield from sonuc.birimler
+
+    def manifest_ayrintilari(self) -> dict[str, object]:
+        return self._ayrinti
+
+
+def _bagdastirici(
+    source: str, gelen_tarih: str | None
+) -> "HadisBagdastirici | KutubBagdastirici | KutubTurkceBagdastirici":
+    kaynak = kayitlar.KAYNAKLAR[source]
+    if kaynak.kitaplar:
+        return KutubBagdastirici(source, gelen_tarih)
+    if kaynak.kutub_turkce:
+        return KutubTurkceBagdastirici(source, gelen_tarih)
+    return HadisBagdastirici(source, gelen_tarih)
+
+
 # --- komut ----------------------------------------------------------------------------------
 
 
@@ -460,12 +603,7 @@ def komut_ingest_hadis(
             atlandi, sayi = ingest(ctx, source, gelen_tarih)
             ozet = "atlandi (parmak izi ayni)" if atlandi else f"{sayi} tanik satiri"
         else:
-            adapter = (
-                KutubBagdastirici(source, gelen_tarih)
-                if kayitlar.KAYNAKLAR[source].kitaplar
-                else HadisBagdastirici(source, gelen_tarih)
-            )
-            sonuc = run_ingest(adapter, ctx)
+            sonuc = run_ingest(_bagdastirici(source, gelen_tarih), ctx)
             if sonuc.atlandi:
                 ozet = f"atlandi (parmak izi onceki calistirmayla ayni, run {sonuc.onceki_run_id})"
             else:

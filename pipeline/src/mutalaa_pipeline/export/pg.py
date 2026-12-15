@@ -123,6 +123,8 @@ EK_KAYNAKLAR: Final[Mapping[str, tuple[str, ...]]] = {
     "tecrid-ar": ("tecrid-shamela",),
     "tecrid-naim": (),
     "tecrid-miras": (),
+    "tirmizi-parliyan": ("hadis-fawaz-tr",),
+    "buhari-sofuoglu": ("buhari-sofuoglu-ocr", "tecrid-naim"),
     "hadis-ahmedbaset": ("hadis-fawaz-ar", "hadis-openiti", "hadis-fawaz-en"),
     # Iki meal (A16.4; pg_meal.py). Tanik `elmalili-meal-epub` yuklenmez: tabloda yoktur.
     **{slug: () for slug in MEAL_KAYNAKLARI},

@@ -5,6 +5,11 @@ numara eslemesini uretir; ceviri kaynagi `ht:{ceviri}:{koleksiyon}:{n}` birimler
 birim yuklemez: yalniz numara eslemesinde okunur. Kutub-i Sitte'nin Arapca tabani TEK kaynaktir
 (`hadis-ahmedbaset`) ve alti koleksiyonu birlikte alir (`kitaplar`); numara ve bab girdileri
 (`hadis-fawaz-ar`, `hadis-openiti`) ayri ingest calismalaridir (`yardimcilar`).
+
+Kutub-i Sitte Turkcesi (A19.7): kitap basina bir ceviri kaynagi (`KUTUB_TURKCE`). Girdileri kendi
+ham dosyasi, yardimci kaynaklarin `tanik.jsonl` dosyalari ve baska kaynaklarin ingest birimleri
+(`birim_girdileri`: Arapca taban, dolgu cevirisi). Dolgu birimi gercek kaynagin `source_id`
+degerini tasir (`dolgu_kaynaklari`).
 Turkce cevirilerin numara araligi burada degil `mutalaa.toml` `[hadis.*]` bolumundedir.
 """
 
@@ -27,6 +32,11 @@ HADIS_AHMEDBASET: Final = "hadis-ahmedbaset"
 HADIS_FAWAZ: Final = "hadis-fawaz-ar"
 HADIS_OPENITI: Final = "hadis-openiti"
 HADIS_FAWAZ_EN: Final = "hadis-fawaz-en"  # yalniz numara tanigi (Muslim)
+TIRMIZI_PARLIYAN: Final = "tirmizi-parliyan"
+BUHARI_SOFUOGLU: Final = "buhari-sofuoglu"
+BUHARI_OCR: Final = "buhari-sofuoglu-ocr"
+HADIS_FAWAZ_TR: Final = "hadis-fawaz-tr"
+KUTUB_TURKCE: Final = (TIRMIZI_PARLIYAN, BUHARI_SOFUOGLU)
 KUTUB: Final = "kutub-i-sitte"  # koleksiyon ailesinin etiketi; capa uretmez
 
 # K-53 madde 5: taban numaralama sistemleri (`hadith_number_map.system`).
@@ -58,6 +68,8 @@ class HadisKaynagi:
     numara_sistemi: str | None = None  # taban numaralama (yalniz Arapca kaynakta)
     kitaplar: tuple[KutubKitabi, ...] = ()  # bos degilse: birden cok koleksiyonlu taban
     yardimcilar: tuple[str, ...] = ()  # ayri ingest calismasi olan girdi kaynaklari
+    birim_girdileri: tuple[str, ...] = ()  # ingest birimleri girdi olan kaynaklar
+    dolgu_kaynaklari: tuple[str, ...] = ()  # birimlerin tasiyabilecegi oteki `source_id`ler
 
     @property
     def koleksiyonlar(self) -> tuple[str, ...]:
@@ -73,7 +85,8 @@ class HadisKaynagi:
     @property
     def girdi_kaynaklari(self) -> tuple[str, ...]:
         """Anchor/QA/export zincirinde ayrica okunan kaynaklar (tanik ve yardimcilar)."""
-        return ((self.tanik,) if self.tanik is not None else ()) + self.yardimcilar
+        tanik = (self.tanik,) if self.tanik is not None else ()
+        return tanik + self.yardimcilar + self.birim_girdileri
 
     @property
     def ham_dosyalari(self) -> tuple[str, ...]:
@@ -81,8 +94,22 @@ class HadisKaynagi:
 
     @property
     def numarali(self) -> bool:
-        """Arapca kaynak `konum.jsonl` ve `numara.jsonl` uretir."""
+        """`numara.jsonl` uretir (Arapca kaynak ve Kutub-i Sitte Turkcesi)."""
+        return self.ceviri is None or self.kutub_turkce
+
+    @property
+    def konumlu(self) -> bool:
+        """`konum.jsonl` yalniz Arapca kaynakta."""
         return self.ceviri is None
+
+    @property
+    def kutub_turkce(self) -> bool:
+        return self.slug in KUTUB_TURKCE
+
+    @property
+    def birim_kaynaklari(self) -> frozenset[str]:
+        """Birim satirlarinda gecerli `source_id` degerleri."""
+        return frozenset((self.slug, *self.dolgu_kaynaklari))
 
 
 @dataclass(frozen=True)
@@ -151,12 +178,38 @@ KAYNAKLAR[HADIS_AHMEDBASET] = HadisKaynagi(
     kitaplar=KUTUB_KITAPLARI,
     yardimcilar=(HADIS_FAWAZ, HADIS_OPENITI, HADIS_FAWAZ_EN),
 )
+KAYNAKLAR[TIRMIZI_PARLIYAN] = HadisKaynagi(
+    TIRMIZI_PARLIYAN,
+    "tirmizi",
+    "parliyan",
+    "hadis-tr-tirmizi",
+    "suneni-tirmizi.docx",
+    numara_sistemi="parliyan",
+    yardimcilar=(HADIS_FAWAZ_TR,),
+    birim_girdileri=(HADIS_AHMEDBASET,),
+    dolgu_kaynaklari=(HADIS_FAWAZ_TR,),
+)
+KAYNAKLAR[BUHARI_SOFUOGLU] = HadisKaynagi(
+    BUHARI_SOFUOGLU,
+    "buhari",
+    "sofuoglu",
+    "hadis-tr-buhari",
+    "sahihi-buhari-aciklamali.docx",
+    numara_sistemi="shamela",
+    yardimcilar=(BUHARI_OCR,),
+    birim_girdileri=(HADIS_AHMEDBASET, TECRID_NAIM),
+    dolgu_kaynaklari=(BUHARI_OCR, TECRID_NAIM),
+)
 # Girdi kaynaklari: kendi ingest'i vardir (ham kopya + `tanik.jsonl`), birim yuklemez.
 YARDIMCI_KAYNAKLAR: Final = {
     HADIS_FAWAZ: tuple(k.fawaz_dosya for k in KUTUB_KITAPLARI),
     HADIS_OPENITI: tuple(k.openiti_dosya for k in KUTUB_KITAPLARI),
     HADIS_FAWAZ_EN: tuple(k.ingilizce_dosya for k in KUTUB_KITAPLARI if k.ingilizce_dosya),
+    HADIS_FAWAZ_TR: ("tur-tirmidhi.json",),
+    BUHARI_OCR: ("yedek-mam-buhari-hadisler_djvu.txt",),
 }
+# Gelen klasoru kaynak kimliginden farkli olan girdi kaynaklari.
+YARDIMCI_GELEN: Final = {BUHARI_OCR: "hadis-tr-buhari"}
 # Tanik zip'i Shamela indirme klasorundedir (eski `tecrid-ar` gelen klasoru).
 TANIKLAR: Final = {
     TECRID_TANIK: TanikKaynagi(
@@ -186,8 +239,12 @@ def kayitli_mi(source_id: object) -> bool:
 
 
 def kapilar(kaynak: "HadisKaynagi") -> tuple[str, ...]:
-    """Kaynagin QA kapilari: Turkce karsiligi olmayan Arapca kaynakta `hadis-karsilik` yok."""
-    if kaynak.ceviri is None and not any(ceviri_kaynaklari(c) for c in kaynak.koleksiyonlar):
+    """Kaynagin QA kapilari.
+
+    Arapca kaynakta `hadis-karsilik` ancak butun koleksiyonlarinin Turkcesi kayitliysa calisir;
+    o zamana kadar kapi her Turkce kaynagin kendi QA kosusunda (kendi koleksiyonu icin) calisir.
+    """
+    if kaynak.ceviri is None and not all(ceviri_kaynaklari(c) for c in kaynak.koleksiyonlar):
         return tuple(k for k in HADIS_KAPILARI if k != KARSILIK_KAPISI)
     return HADIS_KAPILARI
 

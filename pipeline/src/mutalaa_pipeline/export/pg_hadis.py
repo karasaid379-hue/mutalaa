@@ -17,10 +17,12 @@ BIRIM KURALLARI (K-53 madde 1):
 * Turetilmis sutunlar (`ord`, `attrs`, arama sutunlari, `data_version`, `provenance`) yalniz
   `taslak` satirda ve ayni `content_hash` birimde guncellenir.
 * Veritabaninda olup staged'de olmayan capa (capa durur kurali) ya da baska bir `source_id`
-  altindaki capa islemi geri aldirir.
+  altindaki capa islemi geri aldirir. Eksik capa denetimi kaynagin capa ailesiyledir
+  (`h:{koleksiyon}:` ya da `ht:{ceviri}:{koleksiyon}:`): dolgu birimi gercek kaynagin
+  `source_id` degerini tasir.
 
 Ceviri birimlerinin her biri icin bir `unit`/`metin` incelemesi acilir (`onerilen = {metin,
-content_hash, uyari?}`; zayif eslesmeler kuyrugun basindadir). `hadith_location` capaya,
+content_hash, uyari?}`; zayif eslesmeler kuyrugun basindadir). `hadith_location` capaya (Arapca),
 `hadith_number_map` `(collection, system, number, anchor)` anahtarina gore upsert edilir; hat
 satir silmez, staged'de olmayan eski satirlar uyari olarak sayilir.
 
@@ -125,8 +127,9 @@ def satirlari_oku_hadis(veri: bytes, kaynak: kayitlar.HadisKaynagi) -> list[Hadi
         if n is None or capa in gorulen or s.sayi("ord") != n:
             raise GirdiHatasi(f"{yer}: capa, yinelenme ya da ord gecersiz")
         gorulen.add(capa)
+        source_id = s.metin("source_id")
         if (
-            s.metin("source_id") != kaynak.slug
+            source_id not in kaynak.birim_kaynaklari
             or s.metin("kind") != kind
             or s.metin("role") != kayitlar.ROL
             or s.metin("metin_durumu") != kayitlar.METIN_DURUMU
@@ -152,7 +155,7 @@ def satirlari_oku_hadis(veri: bytes, kaynak: kayitlar.HadisKaynagi) -> list[Hadi
                 tr_stem=_istege_bagli_metin(s, "tr_stem"),
                 data_version=s.metin("data_version"),
                 provenance=dict(s.nesne("provenance")),
-                source_id=kaynak.slug,
+                source_id=source_id,
             )
         )
     return sonuc
@@ -202,7 +205,8 @@ def hazirla(
     kaynak_idleri = (source_id, *ek_kaynaklar)
     kaynaklar = ctx.require_sources(kaynak_idleri)
     if kaynak.ceviri is not None:  # her ceviri birimi icin metinli inceleme acilir
-        metinli_inceleme_denetle(kaynaklar[source_id])
+        for slug in sorted(kaynak.birim_kaynaklari):
+            metinli_inceleme_denetle(kaynaklar[slug])
     elif not kaynaklar[source_id].metin_degismez:
         raise GirdiHatasi(f"kaynak {source_id}: Arapca hadis metin_degismez olmali (K-53 m. 1)")
     anchor_run_id, klasor, manifest = _anchor_calismasi(ctx, source_id, run)
@@ -220,14 +224,19 @@ def hazirla(
     yuk = HadisYuk(kaynak, satirlar)
     yol = lineage.goreli_yol(ctx.veri_kok, klasor / UNITS_ADI)
     girdiler = [lineage.Girdi(yol, sha, anchor_run_id)]
-    if kaynak.numarali:
+    yapilar: list[tuple[str, str]] = []  # (dosya adi, ozet)
+    if kaynak.konumlu:
         konum_bayt, konum_sha = _dosya_oku(klasor, manifest, KONUM_ADI)
+        yuk.konum = _konum(konum_bayt)
+        yapilar.append((KONUM_ADI, konum_sha))
+    if kaynak.numarali:
         numara_bayt, numara_sha = _dosya_oku(klasor, manifest, NUMARA_ADI)
-        yuk.konum, yuk.numara = _konum(konum_bayt), _numara(numara_bayt)
-        for ad, ozet in ((KONUM_ADI, konum_sha), (NUMARA_ADI, numara_sha)):
-            girdiler.append(
-                lineage.Girdi(lineage.goreli_yol(ctx.veri_kok, klasor / ad), ozet, anchor_run_id)
-            )
+        yuk.numara = _numara(numara_bayt)
+        yapilar.append((NUMARA_ADI, numara_sha))
+    for ad, ozet in yapilar:
+        girdiler.append(
+            lineage.Girdi(lineage.goreli_yol(ctx.veri_kok, klasor / ad), ozet, anchor_run_id)
+        )
     bildirimler = {slug: _bildirim(ingest[slug], kaynaklar[slug]) for slug in kaynak_idleri}
     for slug in kaynak_idleri:
         girdiler += [lineage.Girdi(d["yol"], d["sha256"]) for d in ham[slug]]
@@ -348,6 +357,12 @@ def _staging_yukle(conn: psycopg.Connection, yuk: HadisYuk) -> None:
             )
 
 
+def capa_kaliplari(kaynak: kayitlar.HadisKaynagi) -> list[str]:
+    """Kaynagin capa ailesi (`LIKE` kaliplari)."""
+    onek = "h" if kaynak.ceviri is None else f"ht:{kaynak.ceviri}"
+    return [f"{onek}:{koleksiyon}:%" for koleksiyon in kaynak.koleksiyonlar]
+
+
 def _denetimler(conn: psycopg.Connection, kaynak: kayitlar.HadisKaynagi) -> None:
     baska = _capa_listesi(
         conn,
@@ -358,9 +373,9 @@ def _denetimler(conn: psycopg.Connection, kaynak: kayitlar.HadisKaynagi) -> None
         raise GirdiHatasi(f"capa baska bir source_id altinda ({len(baska)}): {_capalar(baska)}")
     eksik = _capa_listesi(
         conn,
-        "SELECT u.anchor FROM icerik.unit u WHERE u.source_id = %s AND NOT EXISTS"
+        "SELECT u.anchor FROM icerik.unit u WHERE u.anchor LIKE ANY (%s) AND NOT EXISTS"
         " (SELECT 1 FROM pg_temp.staging_hadis s WHERE s.anchor = u.anchor) ORDER BY u.anchor",
-        (kaynak.slug,),
+        (capa_kaliplari(kaynak),),
     )
     if eksik:
         raise QaKaldi(
@@ -415,8 +430,9 @@ def yukle(conn: psycopg.Connection, ctx: RunContext, h: Hazirlik) -> dict[str, i
     yuk = h.hadis
     assert yuk is not None
     ceviri = yuk.kaynak.ceviri is not None
-    if ceviri:
-        metinli_inceleme_denetle(h.kaynaklar[h.source_id])  # K-53 madde 1: SQL'den once
+    if ceviri:  # K-53 madde 1: SQL'den once
+        for slug in sorted(yuk.kaynak.birim_kaynaklari):
+            metinli_inceleme_denetle(h.kaynaklar[slug])
     _staging_yukle(conn, yuk)
     _denetimler(conn, yuk.kaynak)
     sayilar = {"staging": len(yuk.satirlar), "korunan": _say(conn, KORUNAN)}
@@ -425,10 +441,12 @@ def yukle(conn: psycopg.Connection, ctx: RunContext, h: Hazirlik) -> dict[str, i
     sayilar["eklenen"] = conn.execute(INSERT_UNIT, (ctx.run_id,)).rowcount
     sayilar["guncellenen"] = conn.execute(UPDATE_UNIT, (ctx.run_id,)).rowcount
     sayilar["degismeyen"] = len(yuk.satirlar) - sayilar["eklenen"] - sayilar["guncellenen"]
-    if not ceviri:
+    if yuk.kaynak.konumlu:
         with conn.cursor() as imlec:
             imlec.executemany(KONUM_UPSERT, yuk.konum)
             sayilar["konum_yazilan"] = max(imlec.rowcount, 0)
+    if yuk.kaynak.numarali:
+        with conn.cursor() as imlec:
             imlec.executemany(NUMARA_UPSERT, yuk.numara)
             sayilar["numara_yazilan"] = max(imlec.rowcount, 0)
         eski = 0

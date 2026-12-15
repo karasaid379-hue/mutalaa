@@ -17,6 +17,8 @@ yukler. Bulgular yalniz capa, numara, sayi ve alan adi tasir; hadis metni asla.
   tabana eklenen kayitlar tabanin son numarasindan sonra ve ardisik.
 * G-NOR: normalizasyon vektorleri gecer; arama sutunlari metinden yeniden uretilenle ayni.
 * hadis-karsilik: her `h:{koleksiyon}:N` icin tam bir `ht:` birimi ve her `ht:` icin bir `h:`.
+  Birlesik ceviri biriminin `attrs.kapsar` capalari da karsilanmis sayilir; gerekcesi karar
+  dosyasinda olan "cevirisi yok" kayitlari eksik sayilmaz (K-53 madde 4).
 """
 
 import re
@@ -75,6 +77,8 @@ class HadisGirdisi:
     yeniden_konum: frozenset[tuple[object, ...]] | None = None
     yeniden_numara: frozenset[tuple[object, ...]] | None = None
     tanik_farki: Sequence[str] = ()
+    # Gerekceli "cevirisi yok" listesindeki Arapca capalar (yalniz hadis-karsilik).
+    cevirisiz: frozenset[str] = frozenset()
     # Gozden gecirilmis kaynak anomalileri (metin_degismez): (capa, konum, kod noktasi).
     kararlar: frozenset[tuple[str, int, int]] = frozenset()
 
@@ -145,8 +149,10 @@ def g_kay(g: HadisGirdisi) -> KapiSonucu:
         "ozeti hadis.lock.json kilidiyle ayni degil",
     )
     for slug, yardimci in g.yardimcilar.items():
-        if yardimci.slug != slug or yardimci.tur is not SourceKind.HADIS:
-            bulgular.append(f"girdi kaynagi {slug}: kayit slug ya da tur hadis degil")
+        girdi = kayitlar.KAYNAKLAR.get(slug, g.kaynak)
+        tur = SourceKind.HADIS if girdi.ceviri is None else SourceKind.HADIS_CEVIRI
+        if yardimci.slug != slug or yardimci.tur is not tur:
+            bulgular.append(f"girdi kaynagi {slug}: kayit slug ya da tur ({tur.value}) degil")
         if not yardimci.surum or yardimci.kaynak_url is None:
             bulgular.append(f"girdi kaynagi {slug}: surum ya da kaynak_url yok")
     _bulgu(
@@ -255,7 +261,7 @@ def g_cap(g: HadisGirdisi) -> KapiSonucu:
             s.metin("kind") != kind
             or s.metin("role") != kayitlar.ROL
             or s.metin("metin_durumu") != kayitlar.METIN_DURUMU
-            or s.metin("source_id") != g.slug
+            or s.metin("source_id") not in g.kaynak.birim_kaynaklari
         ):
             alan.append(capa)
     _bulgu(bulgular, "capa", bicim, "gramere, kaynaga ya da ord numarasina uymuyor")
@@ -294,6 +300,8 @@ def g_cap(g: HadisGirdisi) -> KapiSonucu:
         )
     if g.kaynak.ceviri is None:
         _yapi_denetle(g, bulgular, set(ozetler))
+    elif g.kaynak.kutub_turkce:
+        _ceviri_numara_denetle(g, bulgular)
     sayilar = {
         "birim": len(g.anchor_satirlari),
         "konum": len(g.konum),
@@ -350,6 +358,28 @@ def _yapi_denetle(g: HadisGirdisi, bulgular: list[str], capalar: set[str]) -> No
             _bulgu(
                 bulgular, f"{ad} yeniden uretim", fark, "ham dosyadan yeniden uretilenle ayni degil"
             )
+
+
+def _ceviri_numara_denetle(g: HadisGirdisi, bulgular: list[str]) -> None:
+    """Cevirinin kendi numara satirlari: alanlar gecerli ve yeniden uretilenle ayni."""
+    bozuk: list[str] = []
+    for s in g.numara:
+        capa = str(s.veri.get("anchor"))
+        if (
+            set(s.veri) != NUMARA_ALANLARI
+            or h_coz(capa) is None
+            or _koleksiyon(capa) != g.kaynak.koleksiyon
+            or s.veri.get("collection") != g.kaynak.koleksiyon
+            or s.veri.get("system") != g.kaynak.numara_sistemi
+            or s.veri.get("iliski") not in ILISKILER
+        ):
+            bozuk.append(capa)
+    _bulgu(bulgular, "numara satiri", bozuk, "alan, capa, sistem ya da iliski gecersiz")
+    if g.yeniden_numara is None:
+        bulgular.append("numara yeniden uretim: yok")
+        return
+    fark = sorted(str(x[3]) for x in g.yeniden_numara ^ {_numara_anahtari(s) for s in g.numara})
+    _bulgu(bulgular, "numara yeniden uretim", fark, "ham dosyadan yeniden uretilenle ayni degil")
 
 
 def _ek_denetle(bulgular: list[str], capalar: set[str], ek: set[str]) -> None:
@@ -415,33 +445,42 @@ def g_nor(g: HadisGirdisi) -> KapiSonucu:
 
 
 def g_karsilik(g: HadisGirdisi) -> KapiSonucu:
-    """Koleksiyonun butununde iki yonlu eslesme (kaynak Arapca ya da ceviri olsun)."""
+    """Kaynagin koleksiyonlarinda iki yonlu eslesme (kaynak Arapca ya da ceviri olsun)."""
     bulgular: list[str] = []
-    koleksiyon = g.kaynak.koleksiyon
+    koleksiyonlar = set(g.kaynak.koleksiyonlar)
     if g.arapca_capalari is None:
         bulgular.append("Arapca kaynagin anchor calismasi yok")
     eksik_kaynak = sorted(c for c, liste in g.ceviri_capalari.items() if liste is None)
     _bulgu(bulgular, "anchor calismasi yok", eksik_kaynak, "ceviri kaynagi")
-    arapca = set(g.arapca_capalari or ())
+    arapca = {c for c in g.arapca_capalari or () if _koleksiyon(c) in koleksiyonlar}
     karsiliklar: dict[str, list[str]] = {}
     for liste in g.ceviri_capalari.values():
         for capa in liste or ():
-            n = int(capa.rsplit(":", 1)[1])
-            karsiliklar.setdefault(h_capa(koleksiyon, n), []).append(capa)
-    turkcesiz = sorted(arapca - set(karsiliklar), key=_no)
-    arapcasiz = sorted((c for h, x in karsiliklar.items() if h not in arapca for c in x), key=_no)
-    cift = sorted((h for h, x in karsiliklar.items() if len(x) > 1), key=_no)
+            koleksiyon = _koleksiyon(capa)
+            if koleksiyon in koleksiyonlar:
+                karsiliklar.setdefault(h_capa(koleksiyon, _no(capa)), []).append(capa)
+    cevirisiz = {c for c in g.cevirisiz if _koleksiyon(c) in koleksiyonlar}
+    turkcesiz = sorted(arapca - set(karsiliklar) - cevirisiz, key=_sira)
+    arapcasiz = sorted((c for h, x in karsiliklar.items() if h not in arapca for c in x), key=_sira)
+    cift = sorted((h for h, x in karsiliklar.items() if len(x) > 1), key=_sira)
+    eskimis = sorted(cevirisiz & set(karsiliklar) | (cevirisiz - arapca), key=_sira)
     _bulgu(bulgular, "Turkcesiz hadis", turkcesiz, "ht karsiligi yok")
     _bulgu(bulgular, "Arapcasiz ceviri", arapcasiz, "h karsiligi yok")
     _bulgu(bulgular, "cift ceviri", cift, "birden cok ht karsiligi")
+    _bulgu(bulgular, "eskimis cevirisiz kaydi", eskimis, "cevirisi var ya da hadis yok")
     sayilar = {
         "arapca": len(arapca),
         "ceviri": sum(len(x) for x in karsiliklar.values()),
         "turkcesiz": len(turkcesiz),
         "arapcasiz": len(arapcasiz),
         "cift": len(cift),
+        "cevirisiz": len(cevirisiz),
     }
     return KapiSonucu(kayitlar.KARSILIK_KAPISI, tuple(bulgular), sayilar)
+
+
+def _sira(capa: str) -> tuple[str, int]:
+    return _koleksiyon(capa), _no(capa)
 
 
 def _no(capa: str) -> int:

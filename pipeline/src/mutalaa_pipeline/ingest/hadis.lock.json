@@ -147,6 +147,34 @@
       "boyut": 4296152,
       "sha256": "2ef51a2a1980fb91e395fbf1580cc9c9413297f54bb8cad271e1499417299488",
       "url": "https://raw.githubusercontent.com/fawazahmed0/hadith-api/df57907be35291c91ad6a6691180e22ca9920784/editions/eng-muslim.json"
+    },
+    {
+      "klasor": "hadis-tr-tirmizi",
+      "ad": "suneni-tirmizi.docx",
+      "boyut": 1558232,
+      "sha256": "8475b7908606583666940e644efa33236ea9dc3e217c0d06c86f58679b3b7fca",
+      "url": "https://archive.org/download/Sunen_i_Tirmizi/S%C3%BCneni_Tirmizi.docx"
+    },
+    {
+      "klasor": "hadis-tr-buhari",
+      "ad": "sahihi-buhari-aciklamali.docx",
+      "boyut": 8145853,
+      "sha256": "2629b626e15325c4b8b24b3d555bbe06348ccf47cf22fbbdd7fd0d23d890d003",
+      "url": "https://archive.org/download/SahihiBuhariAcklamala/Sahihi%20Buhari%20a%C3%A7%C4%B1klamal%C4%B1.docx"
+    },
+    {
+      "klasor": "hadis-tr-buhari",
+      "ad": "yedek-mam-buhari-hadisler_djvu.txt",
+      "boyut": 11745416,
+      "sha256": "e3d8787ca03de3443dc109e5a3a051bfb077ef46566a556610a38828b40604b6",
+      "url": "https://archive.org/download/MamBuhariSahihIBuhariHadisler/%C4%B0mam%20Buhari%20-%20Sahih-i%20Buhari%20-%20Hadisler_djvu.txt"
+    },
+    {
+      "klasor": "hadis-fawaz-tr",
+      "ad": "tur-tirmidhi.json",
+      "boyut": 4132392,
+      "sha256": "4339f0f641d8cad4ee80cf950df409ef67c74b0f162e5d1dfded59066612df8e",
+      "url": "https://raw.githubusercontent.com/fawazahmed0/hadith-api/df57907be35291c91ad6a6691180e22ca9920784/editions/tur-tirmidhi.json"
     }
   ]
 }
