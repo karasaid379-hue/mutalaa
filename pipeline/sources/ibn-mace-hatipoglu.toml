@@ -1,0 +1,15 @@
+# A19.7 (2026-12-15) · K-53 madde 3, 4 ve 6: Kütüb-i Sitte Türkçesi (İbn Mâce)
+slug = "ibn-mace-hatipoglu"
+tur = "hadis_ceviri"
+baslik = "Sünen-i İbn Mâce Türkçesi (Haydar Hatipoğlu)"
+yazar = "Haydar Hatipoğlu"
+surum = "ia-20140517"
+provider = "archive.org"
+kaynak_url = "https://archive.org/download/SunenIIbnMace/S%C3%BCnen-i%20%C4%B0bn%20Mace_djvu.txt"
+atif_url = "https://archive.org/details/SunenIIbnMace"
+atif_metni = "Sünen-i İbn Mâce Tercüme ve Şerhi, mütercim Haydar Hatipoğlu (Kahraman Yayınları). Taramadan okunmuş metin: archive.org, SunenIIbnMace."
+notlar = '''
+Ana kaynak taranmış (OCR kökenli) metindir; mütercim adı dosyadaki künyeden ("Mütercim Haydar Hatipoğlu") okunmuştur. Metin düzeltilmez; sözcük geçerliliği ve sınır hatası ölçülür, kusurlu birimler attrs.kalite_uyarilari ile inceleme satırına yazılır (taslak).
+Numaralar mütercimin kendi numaralarıdır (sistem hatipoglu; Fuâd Abdülbâkî numarasını izler), Arapça tabanla eşleme numara, tanık, bab hizası ve özel ad sinyalleriyle yapılır.
+Taramada bulunmayan ya da bozuk birimler aynı çevirinin ikinci taramasından (ibn-mace-hatipoglu-ocr2) alınır; attrs.kaynak gerçek taramayı gösterir. Elle satır aralığı kararları ingest/hadith_tr_kararlar.json dosyasındadır.
+Dosya özetleri ingest kilidinde (hadis.lock.json) ve gelen klasöründeki SHA256SUMS dosyasında.'''

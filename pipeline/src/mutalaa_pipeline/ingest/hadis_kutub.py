@@ -104,43 +104,60 @@ def ingilizce_satirlari(hamlar: Mapping[str, bytes]) -> list[dict[str, object]]:
     return sonuc
 
 
+_FAWAZ_TR_KOLEKSIYONU: Final = {
+    "tur-tirmidhi.json": "tirmizi",
+    "tur-ibnmajah.json": "ibn-mace",
+    "tur-abudawud.json": "ebu-davud",
+}
+
+
 def fawaz_turkce_satirlari(hamlar: Mapping[str, bytes]) -> list[dict[str, object]]:
-    """Tirmizi Turkce taniginin `tanik.jsonl` satirlari (`numara` -> metin)."""
-    ((ad, ham),) = hamlar.items()
-    try:
-        # Numara kesirli olabilir (3604.02): yazildigi gibi metin olarak okunur.
-        veri = json.loads(ham.decode(KODLAMA), parse_float=str, parse_int=str)
-        assert isinstance(veri, dict)
-        sonuc: list[dict[str, object]] = []
-        for sira, h in enumerate(veri["hadiths"], start=1):
-            numara, metin = h["hadithnumber"], h["text"]
-            assert isinstance(metin, str) and isinstance(numara, str)
-            tam, _, kesir = numara.partition(".")
-            yazi = numara if kesir.strip("0") else tam
-            sonuc.append(
-                {
-                    "koleksiyon": "tirmizi",
-                    "tur": "kayit",
-                    "sira": sira,
-                    "numara": yazi,
-                    "metin": metin,
-                }
-            )
-    except (UnicodeDecodeError, AssertionError, KeyError, TypeError, ValueError):
-        raise GirdiHatasi(f"{ad}: beklenen bicimde degil") from None
+    """fawazahmed0 Turkce taniginin `tanik.jsonl` satirlari (`numara` -> metin)."""
+    sonuc: list[dict[str, object]] = []
+    for ad, ham in hamlar.items():
+        koleksiyon = _FAWAZ_TR_KOLEKSIYONU.get(ad)
+        if koleksiyon is None:
+            raise GirdiHatasi(f"{ad}: bilinmeyen fawaz Turkce dosyasi")
+        try:
+            # Numara kesirli olabilir (3604.02): yazildigi gibi metin olarak okunur.
+            veri = json.loads(ham.decode(KODLAMA), parse_float=str, parse_int=str)
+            assert isinstance(veri, dict)
+            for sira, h in enumerate(veri["hadiths"], start=1):
+                numara, metin = h["hadithnumber"], h["text"]
+                assert isinstance(metin, str) and isinstance(numara, str)
+                tam, _, kesir = numara.partition(".")
+                yazi = numara if kesir.strip("0") else tam
+                sonuc.append(
+                    {
+                        "koleksiyon": koleksiyon,
+                        "tur": "kayit",
+                        "sira": sira,
+                        "numara": yazi,
+                        "metin": metin,
+                    }
+                )
+        except (UnicodeDecodeError, AssertionError, KeyError, TypeError, ValueError):
+            raise GirdiHatasi(f"{ad}: beklenen bicimde degil") from None
     return sonuc
 
 
-def ocr_satirlari(hamlar: Mapping[str, bytes]) -> list[dict[str, object]]:
-    """OCR metninin bos olmayan satirlari; `sira` 1 tabanli satir numarasidir."""
-    ((ad, ham),) = hamlar.items()
-    try:
-        metin = ham.decode(KODLAMA)
-    except UnicodeDecodeError:
-        raise GirdiHatasi(f"{ad}: UTF-8 degil") from None
-    satirlar = metin.replace("\r\n", "\n").replace("\r", "\n").split("\n")
+def ocr_satirlari(
+    hamlar: Mapping[str, bytes], koleksiyon: str = "buhari"
+) -> list[dict[str, object]]:
+    """OCR metninin bos olmayan satirlari; `sira` 1 tabanli satir numarasidir.
+
+    Birden cok dosya adlarina gore siralanip `cat` gibi (araya ayirac koymadan) birlestirilir;
+    `sira` birlesik metindeki satir numarasidir.
+    """
+    parcalar: list[str] = []
+    for ad in sorted(hamlar):
+        try:
+            parcalar.append(hamlar[ad].decode(KODLAMA))
+        except UnicodeDecodeError:
+            raise GirdiHatasi(f"{ad}: UTF-8 degil") from None
+    satirlar = "".join(parcalar).replace("\r\n", "\n").replace("\r", "\n").split("\n")
     return [
-        {"koleksiyon": "buhari", "tur": "satir", "sira": no, "metin": s}
+        {"koleksiyon": koleksiyon, "tur": "satir", "sira": no, "metin": s}
         for no, s in enumerate(satirlar, start=1)
         if s.strip()
     ]
@@ -151,6 +168,9 @@ def yardimci_satirlari(slug: str, hamlar: Mapping[str, bytes]) -> list[dict[str,
     uretici = {
         kayitlar.HADIS_FAWAZ_TR: fawaz_turkce_satirlari,
         kayitlar.BUHARI_OCR: ocr_satirlari,
+        kayitlar.HADIS_FAWAZ_TR_SUNEN: fawaz_turkce_satirlari,
+        kayitlar.IBN_MACE_OCR2: lambda h: ocr_satirlari(h, "ibn-mace"),
+        kayitlar.EBU_DAVUD_YEDEK: lambda h: ocr_satirlari(h, "ebu-davud"),
         kayitlar.HADIS_FAWAZ: fawaz_satirlari,
         kayitlar.HADIS_OPENITI: openiti_satirlari,
         kayitlar.HADIS_FAWAZ_EN: ingilizce_satirlari,

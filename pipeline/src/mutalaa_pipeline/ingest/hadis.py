@@ -18,6 +18,7 @@ Kutub-i Sitte Turkcesi (`KutubTurkceBagdastirici`): kitabin ceviri dosyasi, yard
 eslemesi ve `ht:` birimleri `hadith_tr*` modullerindedir.
 """
 
+import hashlib
 import sys
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
@@ -36,6 +37,8 @@ from mutalaa_pipeline.ingest import (
     hadis_kutub_oku,
     hadith_tr,
     hadith_tr_buhari,
+    hadith_tr_ebu_davud,
+    hadith_tr_ibn_mace,
     hadith_tr_tirmizi,
     tecrid_epub,
     tecrid_shamela,
@@ -62,6 +65,9 @@ KILIT_DOSYASI: Final = Path(__file__).with_name("hadis.lock.json")
 _TURKCE_YARDIMCI: Final = {
     kayitlar.HADIS_FAWAZ_TR: ("hadis-fawaz-tr-oku", "1"),
     kayitlar.BUHARI_OCR: ("ocr-satirlari", "1"),
+    kayitlar.HADIS_FAWAZ_TR_SUNEN: ("hadis-fawaz-tr-oku", "1"),
+    kayitlar.IBN_MACE_OCR2: ("ocr-satirlari", "1"),
+    kayitlar.EBU_DAVUD_YEDEK: ("ocr-satirlari", "1"),
 }
 EN_BUYUK_GELEN_BAYT: Final = 128 << 20
 KODLAMA_EPUB: Final = "utf-8"
@@ -465,6 +471,15 @@ def kutub_yeniden_uret(
 # --- Kutub-i Sitte Turkcesi -----------------------------------------------------------------
 
 
+def _fawaz_taniklari(satirlar: Sequence[Satir], koleksiyon: str) -> dict[str, str]:
+    """fawazahmed0 Turkce taniklari: `numara` -> metin (koleksiyonun satirlari)."""
+    sonuc: dict[str, str] = {}
+    for s in satirlar:
+        if s.metin("koleksiyon") == koleksiyon:
+            sonuc.setdefault(s.metin("numara"), s.metin("metin"))
+    return sonuc
+
+
 def turkce_uret(
     kaynak: kayitlar.HadisKaynagi,
     ham: bytes,
@@ -473,11 +488,11 @@ def turkce_uret(
     ham_ozetleri: dict[str, str],
 ) -> tuple[hadith_tr.Sonuc, dict[str, object]]:
     """Ceviri dosyasindan ve girdilerden `ht:` birimleri (ingest ve G-BUT ayni yolu kullanir)."""
-    paragraflar = hadith_tr.docx_paragraflari(ham)
     arapca = hadith_tr.arapca_kayitlari(girdi[kayitlar.HADIS_AHMEDBASET], kaynak.koleksiyon)
     kararlar = hadith_tr.kararlar_oku(kaynak.slug)
     ayrinti: dict[str, object] = {}
     if kaynak.slug == kayitlar.TIRMIZI_PARLIYAN:
+        paragraflar = hadith_tr.docx_paragraflari(ham)
         tanik: dict[str, str] = {}
         for s in yardimci[kayitlar.HADIS_FAWAZ_TR]:
             tanik.setdefault(s.metin("numara"), s.metin("metin"))
@@ -485,6 +500,7 @@ def turkce_uret(
         baglantilar, cevirisiz = hadith_tr_tirmizi.esle(cikarim, arapca, tanik, kararlar)
         ayrinti["ceviri_birimi"] = len(cikarim.birimler)
     elif kaynak.slug == kayitlar.BUHARI_SOFUOGLU:
+        paragraflar = hadith_tr.docx_paragraflari(ham)
         satirlar = {s.sayi("sira"): s.metin("metin") for s in yardimci[kayitlar.BUHARI_OCR]}
         tecrid = {
             int(s.metin("anchor").rsplit(":", 1)[1]): s.metin("text")
@@ -492,6 +508,30 @@ def turkce_uret(
         }
         baglantilar, cevirisiz, ayrinti = hadith_tr_buhari.esle(
             paragraflar, arapca, satirlar, tecrid, kararlar
+        )
+    elif kaynak.slug == kayitlar.IBN_MACE_HATIPOGLU:
+        try:
+            ocr_ana = ham.decode("utf-8")
+        except UnicodeDecodeError:
+            raise GirdiHatasi(f"{kaynak.dosya}: UTF-8 degil") from None
+        baglantilar, cevirisiz, ayrinti = hadith_tr_ibn_mace.esle(
+            ocr_ana,
+            {s.sayi("sira"): s.metin("metin") for s in yardimci[kayitlar.IBN_MACE_OCR2]},
+            arapca,
+            _fawaz_taniklari(yardimci[kayitlar.HADIS_FAWAZ_TR_SUNEN], kaynak.koleksiyon),
+            kararlar,
+        )
+    elif kaynak.slug == kayitlar.EBU_DAVUD_SAMIL:
+        try:
+            ocr_ana = ham.decode("utf-8")
+        except UnicodeDecodeError:
+            raise GirdiHatasi(f"{kaynak.dosya}: UTF-8 degil") from None
+        baglantilar, cevirisiz, ayrinti = hadith_tr_ebu_davud.esle(
+            ocr_ana,
+            {s.sayi("sira"): s.metin("metin") for s in yardimci[kayitlar.EBU_DAVUD_YEDEK]},
+            arapca,
+            _fawaz_taniklari(yardimci[kayitlar.HADIS_FAWAZ_TR_SUNEN], kaynak.koleksiyon),
+            kararlar,
         )
     else:
         raise GirdiHatasi(f"{kaynak.slug}: Turkce cikarici yok")
@@ -510,13 +550,21 @@ def turkce_uret(
     return sonuc, ayrinti
 
 
+def birlesik_ozet(ozetler: Sequence[str]) -> str:
+    """Cok dosyali taramanin birlesik ham ozeti: dosya ozetlerinin art arda birlestirilmesi."""
+    return hashlib.sha256("".join(ozetler).encode("ascii")).hexdigest()
+
+
 def yardimci_ham_ozetleri(slug: str) -> dict[str, str]:
     """`{kaynak/dosya: ozet}`: yardimci kaynagin kilitli ham dosyalari."""
     klasor = kayitlar.YARDIMCI_GELEN.get(slug, slug)
-    return {
+    sonuc = {
         f"{slug}/{ad}": kilit_yukle(klasor, ad).dosya.sha256
         for ad in kayitlar.YARDIMCI_KAYNAKLAR[slug]
     }
+    if len(sonuc) > 1:  # cok dosyali tarama: birlesik metnin ozeti (dosya ozetlerinin ozeti)
+        sonuc[f"{slug}/{kayitlar.BIRLESIK_AD}"] = birlesik_ozet(list(sonuc.values()))
+    return sonuc
 
 
 class KutubTurkceBagdastirici:

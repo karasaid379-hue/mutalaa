@@ -1,0 +1,14 @@
+# A19.7 (2026-12-15) · K-53 madde 3, 4 ve 6: İbn Mâce Türkçesinin ikinci taraması (dolgu)
+slug = "ibn-mace-hatipoglu-ocr2"
+tur = "hadis_ceviri"
+baslik = "Sünen-i İbn Mâce Türkçesi (Haydar Hatipoğlu), ikinci tarama"
+yazar = "Haydar Hatipoğlu"
+surum = "ia-20250416"
+provider = "archive.org"
+kaynak_url = "https://archive.org/download/sunen-i-ibni-mace-01/S%C3%BCnen-i%20%C4%B0bni%20M%C3%A2ce%2001_djvu.txt"
+atif_url = "https://archive.org/details/sunen-i-ibni-mace-01"
+atif_metni = "Sünen-i İbn Mâce Tercüme ve Şerhi, mütercim Haydar Hatipoğlu (Kahraman Yayınları, İstanbul 2012, 10 cilt). Taramadan okunmuş metin: archive.org, sunen-i-ibni-mace-01."
+notlar = '''
+Ana taramada bulunmayan ya da bozuk birimler için kullanılır. On cilt, dosya adına göre sıralanıp araya ayırıcı konmadan birleştirilir; satır numaraları birleşik metne aittir. Mütercim ve baskı bilgisi 1. cildin künye sayfasından okunmuştur ("Mütercim Haydar Hatipoğlu", Kahraman Yayınları, İstanbul 2012).
+Metin düzeltilmez; bu birimler attrs.kalite_uyarilari içinde ocr_metni ve yedek_tarama taşır. Birleşik ham özeti, on dosya özetinin art arda birleştirilmesinin özetidir.
+Dosya özetleri ingest kilidinde (hadis.lock.json) ve gelen klasöründeki SHA256SUMS dosyasında.'''

@@ -1,0 +1,16 @@
+# A19.7 (2026-12-15) · K-53 madde 3, 4 ve 6: Kütüb-i Sitte Türkçesi (Ebû Dâvûd)
+slug = "ebu-davud-samil"
+tur = "hadis_ceviri"
+baslik = "Sünen-i Ebû Dâvûd Tercüme ve Şerhi (Şamil Yayınevi)"
+yazar = "belirsiz"
+surum = "ia-20210331"
+provider = "archive.org"
+kaynak_url = "https://archive.org/download/hadis-kitaplar-turkce/SuneniEbuDavud1.cilt-13.cilt_djvu.txt"
+atif_url = "https://archive.org/details/hadis-kitaplar-turkce"
+atif_metni = "Sünen-i Ebû Dâvûd Tercüme ve Şerhi, Şamil Yayınevi; mütercim belirsiz (dosyada adla belirtilmemiş: \"Hazırlayanlar\", redaksiyon İsmail Lütfi Çakan). Taramadan okunmuş metin: archive.org, hadis-kitaplar-turkce."
+notlar = '''
+Mütercim adı kaynak dosyadan okunamadı: önsözü "Hazırlayanlar" imzalıdır; metin tashihi Mehmet Savaş'a, redaksiyonu İsmail Lütfi Çakan'a atfedilir, mütercim adı verilmez. Kayıtta mütercim belirsiz yazılır, uydurulmaz; İ-14 doğrulaması bekler. Çeviri slug'ı yayıncıdan türetilmiştir (samil).
+Ana kaynak taranmış (OCR kökenli) metindir. Metin düzeltilmez; sözcük geçerliliği ve sınır hatası ölçülür, kusurlu birimler attrs.kalite_uyarilari ile inceleme satırına yazılır (taslak). Dosyada her hadisin tercümesinin ardından tahric satırı, açıklama ve hükümler gelir; yalnız tercüme alınır.
+Numaralar baskının kendi numaralarıdır (sistem samil); Arapça tabanla eşleme numara, tanık ve özel ad sinyalleriyle yapılır. Numara ve tanığın birlikte yanıldığı sıralar (427-428, 749-751, 3307-3321, 4850-4856, 5228-5230) elle yönlendirilir ve kararlar ingest/hadith_tr_kararlar.json dosyasındadır.
+İki tarama aynı baskıdır; hangisi hadis metnini tanıkla daha çok örtüştürüyorsa o alınır (ebu-davud-samil-yedek); attrs.kaynak gerçek taramayı gösterir.
+Dosya özetleri ingest kilidinde (hadis.lock.json) ve gelen klasöründeki SHA256SUMS dosyasında.'''
