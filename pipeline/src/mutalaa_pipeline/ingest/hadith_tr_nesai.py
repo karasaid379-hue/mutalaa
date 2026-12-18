@@ -190,6 +190,7 @@ def esle(
     varyant = _tamsayi_sozlugu(kararlar, "varyant")
     zayif = {k: metin_listesi(v) for k, v in karar_sozlugu(kararlar, "zayif").items()}
     uyari = {k: metin_listesi(v) for k, v in karar_sozlugu(kararlar, "uyari").items()}
+    onay = karar_sozlugu(kararlar, "onay")  # iki bagimsiz taramanin hizalamasi ayni numarada
     bilinen = {k.id_in_book for k in arapca}
     for ad, sozluk in (
         ("cevirisiz", cevirisiz),
@@ -197,6 +198,7 @@ def esle(
         ("varyant", varyant),
         ("zayif", zayif),
         ("uyari", uyari),
+        ("onay", onay),
     ):
         if not set(sozluk) <= bilinen:
             raise GirdiHatasi(f"hadith_tr_kararlar.json: {ad} bilinmeyen idInBook iceriyor")
@@ -213,10 +215,13 @@ def esle(
             baglantilar.append(Baglanti(k))
             continue
         b = birim[n]
-        nedenler = list(zayif.get(k.id_in_book, ()))
-        if k.id_in_book in varyant and "varyant_paylasimli" not in nedenler:
-            nedenler.append("varyant_paylasimli")
+        onayli = k.id_in_book in onay
+        # Iki bagimsiz taramanin (OCR) hizalamasi ayni numarayi gosteriyorsa zayiflik nedenleri
+        # kalkar; ortak tercume yine isaretli kalir (uyari).
+        nedenler = [] if onayli else list(zayif.get(k.id_in_book, ()))
         uyarilar = list(uyari.get(k.id_in_book, ()))
+        if k.id_in_book in varyant:
+            (uyarilar if onayli else nedenler).append("varyant_paylasimli")
         if b.onarildi:
             uyarilar.append("numara_onarildi")
         if k.id_in_book in uyari:
@@ -235,7 +240,7 @@ def esle(
             Baglanti(
                 k,
                 (parca,),
-                ("hizalama",),
+                ("hizalama", "ocr_onay") if onayli else ("hizalama",),
                 nedenler=tuple(dict.fromkeys(nedenler)),
                 uyarilar=tuple(dict.fromkeys(uyarilar)),
             )

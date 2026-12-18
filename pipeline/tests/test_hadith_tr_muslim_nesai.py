@@ -230,3 +230,32 @@ def test_kayit_tablosu_muslim_ve_nesai() -> None:
     assert pg.EK_KAYNAKLAR["nesai-dizgi"] == ()
     assert nesai.SLUG == kayitlar.NESAI_DIZGI and muslim.SLUG == kayitlar.MUSLIM_DAVUDOGLU
     assert muslim.DOCX_SLUG == kayitlar.MUSLIM_DOCX
+
+
+def test_nesai_esle_ikinci_tarama_onayi_nedenleri_kaldirir(monkeypatch: pytest.MonkeyPatch) -> None:
+    ham = _nesai_ham(monkeypatch, ["1- Deneme paragrafı bir.", "2- Deneme paragrafı iki."])
+    arapca = [_arapca(i, 100 + i, "nesai") for i in (1, 2, 3)]
+    kararlar: dict[str, object] = {
+        "hizalama": {"101": 1, "102": 2, "103": 2},
+        "varyant": {"103": 102},
+        "zayif": {"101": ["tercume_cok_kisa"], "103": ["komsu_belirgin_ustun"]},
+        "onay": {"101": "iki-tarama", "103": "iki-tarama"},
+    }
+    bag, _, _ = nesai.esle(ham, arapca, kararlar)
+    assert bag[0].nedenler == () and bag[0].sinyaller == ("hizalama", "ocr_onay")
+    # Onayli varyant: neden kalkar, ortak tercume uyari olarak kalir.
+    assert bag[2].nedenler == () and bag[2].uyarilar == ("varyant_paylasimli",)
+    # Onaysiz kayit eskisi gibi.
+    assert bag[1].sinyaller == ("hizalama",) and bag[1].nedenler == ()
+    with pytest.raises(GirdiHatasi, match="bilinmeyen idInBook"):
+        nesai.esle(ham, arapca, {"hizalama": {"101": 1}, "onay": {"999": "iki-tarama"}})
+
+
+def test_muslim_dv_atla_bilinmeyen_kaydi_reddeder() -> None:
+    ham = _fawaz((1, 1, "Bize Deneme paragrafı birdir."))
+    with pytest.raises(GirdiHatasi, match="dv_atla"):
+        muslim.esle(ham, [], [_arapca(1, 101, "muslim")], {"dv_atla": {"999": "gerekce"}})
+
+
+def test_muslim_kes_bastaki_cilt_imi() -> None:
+    assert muslim.kes("m-70 Bize Deneme paragrafı birdir.") == "Bize Deneme paragrafı birdir."
