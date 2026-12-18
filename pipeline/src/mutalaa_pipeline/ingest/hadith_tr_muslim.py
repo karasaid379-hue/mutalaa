@@ -58,9 +58,10 @@ _FARKLI_BICEM: Final = re.compile(r"tahdis|Tuhfetu'l-Eşraf|Diğer tahric")
 _KELIME: Final = re.compile(r"[^\W0-9_]+")
 _BUYUK_KELIME: Final = re.compile(r"[A-ZÇĞİÖŞÜÂÎÛ][a-zçğıöşüâîû]{2,}")
 
-_AD_ESIGI: Final = 0.25
+_AD_ESIGI: Final = 0.15
 _PENCERE: Final = 40
-_TANIK_ESIGI: Final = 0.25
+_TANIK_ESIGI: Final = 0.1
+_GLOBAL_AD_ESIGI: Final = 0.25  # Fuad numarasiz (genel) Davudoglu aramasi
 _BANT: Final = (1.087, 2.393)  # Turkce sozcuk / Arapca sozcuk orani (kurtarma ve doldurma)
 _KAYMA: Final = 8
 _AR_HARF: Final = {
@@ -342,8 +343,14 @@ def esle(
         for k, v in karar_sozlugu(kararlar, "yonlendirme").items()
     }
     uyari = {k: metin_listesi(v) for k, v in karar_sozlugu(kararlar, "uyari").items()}
+    dv_atla = karar_sozlugu(kararlar, "dv_atla")  # Davudoglu dolgusu denenmeyecek kayitlar
     bilinen = {k.id_in_book for k in arapca}
-    for ad, sozluk in (("cevirisiz", cevirisiz), ("yonlendirme", yonlendirme), ("uyari", uyari)):
+    for ad, sozluk in (
+        ("cevirisiz", cevirisiz),
+        ("yonlendirme", yonlendirme),
+        ("uyari", uyari),
+        ("dv_atla", dv_atla),
+    ):
         if not set(sozluk) <= bilinen:
             raise GirdiHatasi(f"hadith_tr_kararlar.json: {ad} bilinmeyen idInBook iceriyor")
     yuvalar = fawaz_yuvalari(ham)
@@ -468,7 +475,7 @@ def esle(
     def mpuan(i: int, h: int) -> float:
         r = olcu.ravi(i, yuvalar[h].metin) or 0
         sc = olcu.puan(tn[h], i)
-        return (min(r, 3) + 3 * sc) if (r >= 2 and sc >= 0.1) else 0.0
+        return (min(r, 3) + 3 * sc) if ((r >= 1 and sc >= 0.05) or r >= 2 or sc >= 0.15) else 0.0
 
     P = {(a, b): mpuan(mi[a], hs[b]) for a in range(len(mi)) for b in range(len(hs))}
     W = [[0.0] * (len(hs) + 1) for _ in range(len(mi) + 1)]
@@ -532,7 +539,7 @@ def esle(
                 continue
             sc = olcu.puan(dn[j], i)
             if (
-                sc >= _AD_ESIGI
+                sc >= (_AD_ESIGI if mukaddime[i] else _GLOBAL_AD_ESIGI)
                 and (olcu.ravi(i, dv_metin[j]) or 0) >= 3
                 and (mukaddime[i] or _bantta(dv_metin[j], aw[i]))
                 and (en is None or sc > en[1])
@@ -548,7 +555,7 @@ def esle(
         yuva_bos = bool(atama[i]) and all(yuvalar[h].ham_bos for h in atama[i])
         if c.durum != "eslesmedi" and not farkli and not yuva_bos and "kayma" in c.sinyaller:
             continue
-        bul = dv_aday(i)
+        bul = None if ka[i].id_in_book in dv_atla else dv_aday(i)
         if bul is None:
             if farkli:
                 karar[i].uyarilar = (*karar[i].uyarilar, "farkli_bicem")
