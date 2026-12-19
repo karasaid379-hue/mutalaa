@@ -79,6 +79,13 @@ Her paket satırı: `pack_id, version, sha256, size_bytes, min_app_version, depe
 
 Sürüm CalVer `YYYY.M.N`. İçeriği değişmeyen paket önceki sürümünü korur. Var olan anahtara farklı sha256 ile yazılmaz; tek istisna, depoda (canlı manifest ya da `manifests/{surum}.json`) görünmeyen yayımlanmamış sürümün kendi paket nesneleridir (K-46 madde 3).
 
+## Hadis paketleri (A19)
+
+- `h:` ve `ht:` çapaları `tecrid` koleksiyonunda `hadis-tecrid` paketine, öteki altı koleksiyonda `hadis-kutub-i-sitte` paketine gider (`PackCatalog`); ikisi gömülü değildir ve `core`'a bağlıdır.
+- Kaynaklar: `hadis-tecrid` için `tecrid-ar` (zorunlu), `tecrid-naim`, `tecrid-miras` (isteğe bağlı), `tecrid-shamela` (atıf rolü). `hadis-kutub-i-sitte` için `hadis-ahmedbaset` (içerik, zorunlu), Türkçe çeviri kaynakları (`HadithTurkishSlugs`, hepsi isteğe bağlı) ve `hadis-fawaz-ar` (numara kaynağı, atıf rolü, zorunlu).
+- `dev` 2026.12.0 ölçümü: `hadis-kutub-i-sitte` ≈ 270,4 MB, `hadis-tecrid` ≈ 17,2 MB.
+- `public` kuru çalıştırmasında onaysız hadis birimleri P-10 ile, onay isteyen hadis atıf adayları (`atif`) P-07 ile "girmedi" olur; hadis birimleri onaylanana kadar `public` paketi bu içeriği taşımaz.
+
 ## Yerel `dev` döngüsü
 
 ```bash

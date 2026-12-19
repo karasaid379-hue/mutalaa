@@ -31,6 +31,7 @@ shared/test-vectors/
   arama/olcum.jsonl            arama ölçüm kümesi (id, kategori, sorgu, beklenen); A28, A33; koşucular atlar
   extract/meal.jsonl           çıkarılmış metin (Elmalılı meal) dönüşümü: sentetik wikitext/JSON → âyet parçaları; yalnız Python koşar (K-49 madde 13)
   extract/risale-cumle.jsonl   Risale cümle ayırıcı (rc-): sentetik paragraf (+ isteğe bağlı Arapça `ar` aralıkları) → kod noktası, yarı açık cümle aralıkları; yalnız Python koşar (K-52 madde 8)
+  enrich/tr-bolme.jsonl        Türkçe ön bölme (izafet vb.): sentetik girdi → parçalar ve atlananlar; yalnız Python koşar (A18.2)
 ```
 
 ## Biçim
@@ -73,6 +74,10 @@ Vektörler hattın `uv run mutalaa export test-vectors` komutuyla üretilebilir;
 | Biçim | `pnpm --filter ./shared/test-vectors build` |
 
 TypeScript testleri `LANG=tr_TR.UTF-8` altında da, C# testleri `tr-TR` kültüründe de geçmelidir. Windows'ta `LANG` Node'un yerel ayarını değiştirmez; Türkçe Windows'ta iki koşu da `tr-TR`'dir ve karşıtlık Linux CI'da görülür (`windows-sorun`). Jest Hermes'i sınamaz; mobil `dev` derlemesindeki Öz test ekranı aynı vektörleri cihazda koşturur.
+
+## Hadis çapaları ve açık madde
+
+`anchors/*.jsonl` hadis çapalarını da kapsar (`h:buhari:52`, `h:tecrid:15`, `ht:naim:tecrid:15`, `@` aralığı, alt numara `h:muslim:2564a` → `BICIM`, `h:buhari:0` → `BICIM`). Bu vektörler yalnız çapa gramerini sınar: koleksiyon adının kapalı listede olması (`anchor/hadith.py`) gramer değil hat kuralıdır, bu yüzden vektörde `h:deneme:…` geçerlidir. Hadis metni vektöre konmaz. Arapça normalizasyonda saygı ifadesi işaretlerinin (U+FD40–FD4F, U+FDFA) arama davranışı [BÇ-92](../../../docs/10-claude-code/07-belge-celiskileri.md) olarak açıktır (A33); `normalize/ar.jsonl` bu işaretleri içermez, karar çıkınca vektör üç dilde birlikte eklenir.
 
 ## Tuzaklar
 

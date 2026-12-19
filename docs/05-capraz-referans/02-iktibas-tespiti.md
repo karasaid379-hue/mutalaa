@@ -1,6 +1,6 @@
 # İktibas ve Atıf Tespiti
 
-> **Sürüm:** 1.5 · **Tarih:** 13 Kasım 2026 · **Durum:** Taslak
+> **Sürüm:** 1.6 · **Tarih:** 19 Aralık 2026 · **Durum:** Taslak
 > **Bağlı kararlar:** [K-51](../00-ozet/02-karar-defteri.md#k-51--bağlantı-katmanı-ofsetli-tabloların-korunması-otomatik-türkçe--kök-onayı-değerlendirme-setleri-ve-yayın-kapısı) · [K-27](../00-ozet/02-karar-defteri.md#k-27--tek-bağlantı-tablosu) · [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-04](../00-ozet/02-karar-defteri.md#k-04--hadis-kaynakları) · [K-12](../00-ozet/02-karar-defteri.md#k-12--i̇çerik-hattı-python) · [K-13](../00-ozet/02-karar-defteri.md#k-13--editör-paneli) · [K-25](../00-ozet/02-karar-defteri.md#k-25--i̇lkeler) · [K-50](../00-ozet/02-karar-defteri.md#k-50--yapay-zekâ-işlerinin-proje-sonuna-ertelenmesi-hazır-anlam-adayları-qac-sözlüğü-ve-kelime-anlamı-görünürlüğü)
 
 Bu dosya Risale-i Nur ve tefsir metinlerindeki âyet iktibaslarının ve açık atıfların bulunmasını tanımlar. Çıktı `xref` tablosuna `type = 'atif'` ve `type = 'iktibas'` satırlarıdır ([bağlantı modeli](./01-baglanti-modeli.md)). İş Python 3.13 içerik hattında, `pipeline/enrich/` altında, çevrimdışı çalışır (K-12). Her satır editör panelinde onaylanmadan mağazaya çıkmaz (K-13). Metni verilmeden yapılan imalar sözlüksel tespitle bulunamaz; onları editör `ima` olarak girer.
@@ -240,7 +240,7 @@ ijaza etiketli test verisi taşımaz: bu araçlar yalnız karşılaştırma arac
 
 ## 13. Hadis atıfları
 
-Aynı gramer motoru `collection_alias` tablosuyla hadis atıflarını ayrıştırır. Eski plandaki desenler korunur: "Buhârî, Îmân 12", "Müslim, Salât: 65". Hedef `h:{koleksiyon}:{no}` çapasıdır (`h:buhari:52`, `h:tecrid:15`); koleksiyon kısa adları [hadis hazırlığı](../04-icerik/04-hadis-hazirligi.md) dosyasında kesinleşir.
+Aynı gramer motoru koleksiyon takma adı ve sayı yorumu tablosuyla hadis atıflarını ayrıştırır (tablo veritabanında değil veri dosyasındadır: `shared/data/hadis-koleksiyonlari.json`, A19 Kapı 3; Arapça ve Türkçe kitap adları `shared/data/hadis-kitap-adlari.json`). Eski plandaki desenler korunur: "Buhârî, Îmân 12", "Müslim, Salât: 65". Hedef `h:{koleksiyon}:{no}` çapasıdır (`h:buhari:52`, `h:tecrid:15`); koleksiyon kısa adları [hadis hazırlığı](../04-icerik/04-hadis-hazirligi.md) dosyasında kesinleşir.
 
 - "Kitap + kitap içi numara" biçimi bir uyum tablosu ister: kitap adı ve kitap içi numara → koleksiyon numarası. Numaralandırma sistemleri baskıdan baskıya değişebilir (Doğrulanacak). Çözülemeyen atıf `evidence.unresolved = true` ile metin olarak gösterilir, bağlantı taşımaz.
 - Arapça hadis alıntıları aynı n-gram ve hizalama motoruyla hadis metinlerine karşı aranır. Rivayet farkları çok olduğu için eşikler ayrı ayarlanır; iş hadis paketleri hazır olunca başlar (K-04).

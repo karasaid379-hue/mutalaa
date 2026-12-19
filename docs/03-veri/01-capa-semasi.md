@@ -1,6 +1,6 @@
 # Çapa Şeması
 
-> **Sürüm:** 1.13 · **Tarih:** 14 Aralık 2026 · **Durum:** Taslak
+> **Sürüm:** 1.14 · **Tarih:** 19 Aralık 2026 · **Durum:** Taslak
 > **Bağlı kararlar:** [K-53](../00-ozet/02-karar-defteri.md#k-53--hadis-hatları-metin-değişmezliği-kalıcı-hadis-kimliği-ve-arapça--türkçe-eşleme) · [K-52](../00-ozet/02-karar-defteri.md#k-52--risale-altyapısı-kapsam-metin-baskı-sayfası-ve-onay-yolu) · [K-51](../00-ozet/02-karar-defteri.md#k-51--bağlantı-katmanı-ofsetli-tabloların-korunması-otomatik-türkçe--kök-onayı-değerlendirme-setleri-ve-yayın-kapısı) · [K-47](../00-ozet/02-karar-defteri.md#k-47--yayın-kapsamı-tutarlılığı-sarkan-bağlantı-ve-çapa-sürekliliği) · [K-26](../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-35](../00-ozet/02-karar-defteri.md#k-35--çapa-api-ayrıntıları) · [K-07](../00-ozet/02-karar-defteri.md#k-07--mushaf-görünümü-üç-seçenek) · [K-27](../00-ozet/02-karar-defteri.md#k-27--tek-bağlantı-tablosu) · [K-16](../00-ozet/02-karar-defteri.md#k-16--senkron-çakışma-çözümü) · [K-38](../00-ozet/02-karar-defteri.md#k-38--kaynak-edinimi-dijital-öncelikli-kanıtla-yükseltme) · [K-43](../00-ozet/02-karar-defteri.md#k-43--kuran-yapı-verisi-kelime-numarası-işaret-tablosu-ve-aday-satırları) · [K-49](../00-ozet/02-karar-defteri.md#k-49--elmalılı-mealleri-hazır-metin-yolu-ve-ocrın-proje-sonuna-ertelenmesi)
 
 Her metin birimi tek bir gramere göre kalıcı bir adres (çapa) alır. Vurgular, notlar, yer imleri, `xref` bağlantıları, sayfa eşlemeleri, derin bağlantılar ve arama sonuçları bu adresle çalışır. Eski plan aynı içerik için en az beş uyumsuz biçim kullanıyordu (`2:255`, `quran:2:255`, `sozler:32:612`, `risale:sozler:13:para:42`). Bu dosya hepsinin yerini alır (`quran-app-docs/03-veri-modeli/03-polymorphic-content-ref.md`, `quran-app-docs/03-veri-modeli/02-tam-sql-ddl.md`).
@@ -220,6 +220,7 @@ content_hash = hashlib.sha256(kanonik_metin.encode("utf-8")).hexdigest()  # 64 k
 - Arama için normalize edilmiş metin ayrı sütunlarda durur ve kanonik metnin yerine geçmez ([Arama](./05-arama-fts5.md)).
 - Hat, kaynaktan alınan her birim için `kaynak_dosyası[başlangıç:bitiş] == unit.text` eşitliğini QA adımında doğrular. `metin_degismez` kaynakta eşitlik kod çözümünden sonraki metin üzerinde kurulur: aynı ham dosya ve çıkarıcı aynı kod noktası dizisini üretmezse G-BUT kırmızıdır (K-53 madde 1).
 - Özet yalnız içerik hattında hesaplanır. Cihaz özeti yeniden hesaplamaz; paketteki `unit.content_hash` değerini kopyalar.
+- `metin_degismez` kaynakta kenardaki boşluk da kod noktası dizisinin parçasıdır: `tecrid-ar` kaynağının 76 birimi sonda tek boşluk taşır, bu boşluk korunur ve `content_hash`'e girer. Okuyucu, paket üretimi ve arama katmanı bu metni kırpmaz; kırparsa özet ve ofset uyumu bozulur ([Hadis hazırlığı](../04-icerik/04-hadis-hazirligi.md) §4). Türkçe hadis çıkarıcıları NBSP'yi boşluğa çevirip kenar boşluğunu `strip()` ile kırpar (`CIKARICI_SURUMU = "1"`); metnin sonradan değişmesi yeni çıkarıcı sürümü ister.
 
 ## 8. Ofsetler
 
