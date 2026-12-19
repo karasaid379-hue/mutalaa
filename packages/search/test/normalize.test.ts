@@ -9,6 +9,7 @@ import {
   splitScripts,
 } from '../src/index.js';
 import { normalizeTrWith } from '../src/normalize.js';
+import { ARAPCA_SAYGI_ACILIMI } from '../src/generated/arapca-saygi-acilimi.js';
 import { IC_KESME } from '../src/generated/ic-kesme.js';
 import { readVectors, sharedDataRoot } from './vectors.js';
 
@@ -171,5 +172,36 @@ describe('edge cases', () => {
 describe('NORMALIZER_VERSION', () => {
   test('is 1.0', () => {
     expect(NORMALIZER_VERSION).toBe('1.0');
+  });
+});
+
+describe('Arabic honorific expansion (K-53 item 7)', () => {
+  // Synthetic letters only: U+0628 U+062A U+062B.
+  const before = '\u0628\u062a';
+  const after = '\u062b';
+
+  test('every table entry expands to its words between neighbouring letters', () => {
+    for (const [sign, expansion] of ARAPCA_SAYGI_ACILIMI) {
+      const expected = [before, ...normalizeAr(expansion).split(' '), after].join(' ');
+      expect(normalizeAr(before + String.fromCodePoint(sign) + after)).toBe(expected);
+    }
+  });
+
+  test('a sign that is not in the table stays a separator', () => {
+    const known = new Set(ARAPCA_SAYGI_ACILIMI.map(([sign]) => sign));
+    for (let cp = 0xfd40; cp <= 0xfd4f; cp += 1) {
+      if (known.has(cp)) continue;
+      expect(normalizeAr(before + String.fromCodePoint(cp) + after)).toBe(`${before} ${after}`);
+    }
+  });
+
+  test('searchKeys arNorm uses the same expansion as normalizeAr', () => {
+    const input = `${before}\ufdfa${after} kitap`;
+    expect(normalizeAr(input)).toContain('\u0635\u0644\u064a');
+    expect(searchKeys(input).arNorm).toBe(normalizeAr(input));
+  });
+
+  test('astral code points next to a sign do not disturb the expansion', () => {
+    expect(normalizeAr(`\ud83d\ude00\ufdfa\ud83d\ude00`)).toBe(normalizeAr('\ufdfa'));
   });
 });

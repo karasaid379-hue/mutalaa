@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { MAX_QUERY_CODE_POINTS, buildFtsQuery, stemTr } from '../src/index.js';
+import { MAX_QUERY_CODE_POINTS, buildFtsQuery, normalizeAr, stemTr } from '../src/index.js';
 import type { BuildFtsQueryOptions, FtsQuery } from '../src/index.js';
 import { readVectors } from './vectors.js';
 
@@ -238,6 +238,20 @@ describe('buildFtsQuery: Arabic script (synthetic letters, no Quran text)', () =
     expect(result.kok).toBe(word);
     expect(result.match).toBeNull();
     expect(buildFtsQuery(`kok:${word}`).kok).toBe(word);
+  });
+
+  test('an honorific sign in the query splits into the same words as the index key', () => {
+    const query = `${word}\ufdfa`;
+    const key = normalizeAr(query);
+    expect(key).toBe(
+      `${word} \u0635\u0644\u064a \u0627\u0644\u0644\u0647 \u0639\u0644\u064a\u0647 \u0648\u0633\u0644\u0645`,
+    );
+    expect(buildFtsQuery(query).match).toBe(
+      key
+        .split(' ')
+        .map((w) => `ar_norm : "${w}"`)
+        .join(' AND '),
+    );
   });
 
   test('mixed scripts in one token give a term per script, Turkish first', () => {

@@ -1,0 +1,65 @@
+{
+  "surum": 1,
+  "tarih": "2026-12-19",
+  "karar": "K-53 madde 7 (BÇ-92)",
+  "kaynak_notu": "Arapça saygı ifadesi işaretlerinin arama metnindeki (ar_norm) açık yazılışı; yalnız kod noktası listesi, U+0020 sözcük arasıdır. unicode: UnicodeData <isolated> ayrıştırması (Python unicodedata 15.1.0 ile alındı, veri buraya yazıldı). tecrid-shamela: Tecrid ePUB (tecrid-ar) ile Shamela tanığı (tecrid-shamela) arasında aynı hadis ve aynı konumda ölçülen en sık yazılış; tek yazılış payı en az %90 ise girer. Tabloda olmayan U+FD40-FD4F işaretleri ar_norm'da boşluğa çevrilmeye devam eder. Ölçüm: data/reports/a19-saygi-acilim-olcumu.json. Kanonik metin ve content_hash değişmez.",
+  "esik": 0.9,
+  "acilimlar": [
+    {
+      "kod": "U+FDFA",
+      "acilim": ["0635", "0644", "0649", "0020", "0627", "0644", "0644", "0647", "0020", "0639", "0644", "064A", "0647", "0020", "0648", "0633", "0644", "0645"],
+      "kaynak": "unicode"
+    },
+    {
+      "kod": "U+FDFB",
+      "acilim": ["062C", "0644", "0020", "062C", "0644", "0627", "0644", "0647"],
+      "kaynak": "unicode"
+    },
+    {
+      "kod": "U+FD42",
+      "acilim": ["0631", "0636", "064A", "0020", "0627", "0644", "0644", "0647", "0020", "0639", "0646", "0647", "0627"],
+      "kaynak": "tecrid-shamela",
+      "sayi": 200,
+      "olculen": 220,
+      "pay": 0.9091
+    }
+  ],
+  "tabloya_girmeyenler": [
+    {
+      "kod": "U+FD41",
+      "neden": "en sik yazilis payi %69.8 (esik %90)",
+      "olculen": 1505,
+      "adaylar": [
+        {
+          "acilim": ["0631", "0636", "064A", "0020", "0627", "0644", "0644", "0647", "0020", "0639", "0646", "0647"],
+          "sayi": 1050
+        },
+        {
+          "acilim": ["0631", "0636", "064A", "0020", "0627", "0644", "0644", "0647", "0020", "0639", "0646", "0647", "0645", "0627"],
+          "sayi": 352
+        }
+      ]
+    },
+    {
+      "kod": "U+FD43",
+      "neden": "en sik yazilis payi %75.0 (esik %90)",
+      "olculen": 4,
+      "adaylar": [
+        {
+          "acilim": ["0631", "0636", "064A", "0020", "0627", "0644", "0644", "0647", "0020", "0639", "0646", "0647", "0645", "0627"],
+          "sayi": 3
+        },
+        {
+          "acilim": ["0631", "0636", "064A", "0020", "0627", "0644", "0644", "0647", "0020", "0639", "0646", "0647", "0645"],
+          "sayi": 1
+        }
+      ]
+    },
+    {
+      "kod": "U+FD47",
+      "neden": "olculebilen konum yok (Tecrid'de tek isaret, Shamela'da formul yok)",
+      "olculen": 0,
+      "adaylar": []
+    }
+  ]
+}

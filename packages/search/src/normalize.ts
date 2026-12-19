@@ -7,6 +7,7 @@
 // - lower casing is done per code point with an explicit I/dotted I mapping, never on the whole
 //   string (final sigma context) and never with a locale-aware call;
 // - character classes come from Unicode property escapes, never from \w or similar.
+import { ARAPCA_SAYGI_ACILIMI } from './generated/arapca-saygi-acilimi.js';
 import { IC_KESME } from './generated/ic-kesme.js';
 
 /** Version stored next to every search column; bumped when this algorithm or its lists change. */
@@ -231,8 +232,27 @@ function isArabicDeleted(cp: number): boolean {
   );
 }
 
+/**
+ * Honorific signs (K-53 item 7): one code point -> its spelled-out form with one U+0020 on each
+ * side. The table is generated (shared/data/arapca-saygi-acilimi.json); signs that are not in it
+ * (U+FD40-U+FD4F) stay separators.
+ */
+const HONORIFIC_EXPANSION: ReadonlyMap<number, string> = new Map(
+  ARAPCA_SAYGI_ACILIMI.map(([sign, expansion]) => [sign, SPACE + expansion + SPACE]),
+);
+
+/** First step of the Arabic key: honorific signs are replaced by their spaced expansion. */
+function expandHonorifics(ar: string): string {
+  const out: string[] = [];
+  for (const ch of ar) {
+    out.push(HONORIFIC_EXPANSION.get(ch.codePointAt(0) as number) ?? ch);
+  }
+  return out.join('');
+}
+
 /** Arabic key of the Arabic part produced by {@link splitScripts}. */
-function arabicKey(ar: string): string {
+function arabicKey(arPart: string): string {
+  const ar = expandHonorifics(arPart);
   const words: string[] = [];
   let current: string[] = [];
   const flush = (): void => {

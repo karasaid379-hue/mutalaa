@@ -6,6 +6,7 @@
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/packages/*/package.json",
         "$TURBO_ROOT$/shared/data/ic-kesme.txt",
+        "$TURBO_ROOT$/shared/data/arapca-saygi-acilimi.json",
         "$TURBO_ROOT$/shared/test-vectors/**/*.jsonl"
       ]
     }
