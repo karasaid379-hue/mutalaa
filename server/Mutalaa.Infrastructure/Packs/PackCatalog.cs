@@ -144,11 +144,26 @@ public sealed class PackCatalog
     public const string TecridWitnessSlug = "tecrid-shamela";
 
     /// <summary>
-    /// Kitap basina Kutub-i Sitte Turkcesi (A19.7). Hepsi istege baglidir: yuklenmemis kitap paketi dusurmez; her Arapca hadisin Turkcesi sarti
-    /// (K-53 madde 3) hattin hadis-karsilik denetimindedir, kapida degildir.
+    /// Kutub-i Sitte Turkcesi kaynaklari (A19.7; pipeline/sources/*.toml kimlikleri, tur = hadis_ceviri): Buhari (Sofuoglu ve OCR), Muslim (Davudoglu ve
+    /// docx), Ebu Davud (Samil ve yedegi), Tirmizi (Parliyan), Nesai (Dizgi), Ibn Mace (Hatipoglu ve OCR2) ile Fawaz Turkce katmani. Hepsi istege baglidir:
+    /// satiri ya da birimi olmayan kaynak paketi dusurmez; her Arapca hadisin Turkcesi sarti (K-53 madde 3) hattin hadis-karsilik denetimindedir,
+    /// kapida degildir. Kaynak sirasi kunye sirasidir (Ordinal siralama paketlemede ayrica yapilir).
     /// </summary>
     public static IReadOnlyList<string> HadithTurkishSlugs { get; } =
-        ["hadis-tr-buhari", "hadis-tr-muslim", "hadis-tr-ebu-davud", "hadis-tr-tirmizi", "hadis-tr-nesai", "hadis-tr-ibn-mace"];
+    [
+        "buhari-sofuoglu",
+        "buhari-sofuoglu-ocr",
+        "muslim-davudoglu",
+        "muslim-davudoglu-docx",
+        "ebu-davud-samil",
+        "ebu-davud-samil-yedek",
+        "tirmizi-parliyan",
+        "nesai-dizgi",
+        "ibn-mace-hatipoglu",
+        "ibn-mace-hatipoglu-ocr2",
+        "hadis-fawaz-tr",
+        "hadis-fawaz-tr-sunen",
+    ];
 
     private readonly Dictionary<string, PackDefinition> _byId;
     private readonly Dictionary<string, PackDefinition> _byAnchorPrefix;

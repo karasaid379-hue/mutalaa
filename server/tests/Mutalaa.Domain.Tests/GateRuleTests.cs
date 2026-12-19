@@ -214,6 +214,45 @@ public class GateRuleTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
+    public void P07_atif_between_two_optional_hadith_packs_follows_the_status_and_the_unit_ends(bool turkish) => CultureScope.For(turkish, () =>
+    {
+        // hadis-tecrid (tecrid-ar) ve hadis-kutub-i-sitte (hadis-ahmedbaset) iki istege bagli pakettir; atif iki pakete yayilir ve ikisinde de uc birimi aranir.
+        const string Tecrid = "tecrid-ar";
+        const string Kutub = "hadis-ahmedbaset";
+        GateXref Atif(XrefStatus status, int id) =>
+            new(Id(id), "h:tecrid:1", "h:buhari:1", XrefType.Atif, status, 0.90, false, true, Tecrid, Kutub, false);
+
+        GateInput Input(GateXref xref, TextStatus kutubUnit = TextStatus.Onayli) => new()
+        {
+            Sources = [Src(Tecrid), Src(Kutub)],
+            Units = [Unit("h:tecrid:1", Tecrid), Unit("h:buhari:1", Kutub, kutubUnit)],
+            Packs = [Pack("hadis-tecrid", [Tecrid]), Pack("hadis-kutub-i-sitte", [Kutub])],
+            Xrefs = [xref],
+        };
+
+        GateXref candidate = Atif(XrefStatus.Aday, 1);
+        GateXref approved = Atif(XrefStatus.Onayli, 2);
+
+        // Aday atif insan onayi ister: dev ve internal'a girer, public'e girmez (P-07).
+        Assert.True(GateEvaluator.Evaluate(BuildFlavor.Dev, Input(candidate)).IsXrefIncluded(candidate.Id));
+        Assert.True(GateEvaluator.Evaluate(BuildFlavor.Internal, Input(candidate)).IsXrefIncluded(candidate.Id));
+        XrefVerdict publicCandidate = GateEvaluator.Evaluate(BuildFlavor.Public, Input(candidate)).XrefVerdicts[candidate.Id];
+        Assert.False(publicCandidate.Included);
+        Assert.Equal(GateRule.P07, publicCandidate.Rule);
+
+        // Onayli atif iki ucu da onayliysa public'e girer.
+        Assert.True(GateEvaluator.Evaluate(BuildFlavor.Public, Input(approved)).IsXrefIncluded(approved.Id));
+
+        // Hedef uc onaysizsa (P-10) baglanti girmez; neden hedef ucu gosterir.
+        XrefVerdict endDropped = GateEvaluator.Evaluate(BuildFlavor.Public, Input(approved, TextStatus.Taslak)).XrefVerdicts[approved.Id];
+        Assert.False(endDropped.Included);
+        Assert.Equal(GateReasons.UcBirimGirmedi, endDropped.Reason);
+        Assert.StartsWith("hedef=P-10", endDropped.Detail, StringComparison.Ordinal);
+    });
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
     public void P07_public_open_review_blocks_but_internal_ignores_it(bool turkish) => CultureScope.For(turkish, () =>
     {
         GateXref xref = Xref(XrefType.Atif, XrefStatus.Onayli, openReview: true);
