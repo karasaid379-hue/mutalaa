@@ -16,7 +16,7 @@ import { MAX_REASON_LENGTH } from '@/review/limits';
 import { fieldA11y, focusField, type FieldProblem } from '@/review/field-errors';
 import { ProblemList } from '@/review/problem-list';
 import { ME_PATH, SESSION_QUERY_OPTIONS, invalidateReviewCounts } from '@/review/queries';
-import { hasOffsetData, textLangAttrs, unitTextLang } from '@/review/rules';
+import { hasOffsetData, textFieldClass, textLangAttrs, unitTextLang } from '@/review/rules';
 import type { UnitDetail } from '@/review/types';
 import { isImmutableUnit } from './unit-rules';
 
@@ -204,6 +204,7 @@ function CorrectionForm({ unit }: UnitCorrectionProps) {
               onKeyDown={onKeyDown}
               rows={6}
               {...textLangAttrs(unitTextLang(unit))}
+              className={textFieldClass(unitTextLang(unit))}
               aria-required="true"
               {...fieldA11y(problems, ids.text, ids.summary)}
             />

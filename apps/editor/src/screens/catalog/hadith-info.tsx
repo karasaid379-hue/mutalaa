@@ -2,6 +2,7 @@ import { tryParse } from '@mutalaa/anchors';
 import { useId } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import type { components } from '@/api/schema';
+import { ArabicText } from '@/components/arabic-text';
 import {
   Table,
   TableBody,
@@ -14,6 +15,8 @@ import {
 import { labelOf } from '@/i18n/labels';
 import { trc } from '@/i18n/tr-catalog';
 import { formatNumber } from '@/lib/format';
+import type { UnitTextLang } from '@/review/rules';
+import { FOCUS_UNIT_STATE } from './focus-state';
 import { withParams } from './search-params';
 
 type HadithDetail = components['schemas']['HadithDetail'];
@@ -24,11 +27,51 @@ function counterpartKind(anchor: string): 'translations' | 'arabic' {
 }
 
 /**
+ * A place value: the number ("No 3") and the name, each in its own run. The name is written in the language of the unit
+ * text: Arabic is drawn apart with `ArabicText` (right to left, Quran font), Turkish gets `lang="tr"`, otherwise the
+ * browser decides (`dir="auto"`). Nothing recorded gives "Belirtilmemiş".
+ */
+function PlaceValue({
+  no,
+  name,
+  lang,
+}: {
+  no: number | null;
+  name: string | null;
+  lang: UnitTextLang;
+}) {
+  if (no === null && name === null) return trc.common.notSet;
+  return (
+    <>
+      {no === null ? null : <span>{trc.hadith.placeNo(no)}</span>}
+      {no !== null && name !== null ? ' · ' : null}
+      {name === null ? null : lang === 'ar' ? (
+        <ArabicText as="span" text={name} className="text-lg leading-normal" />
+      ) : (
+        <span lang={lang === 'tr' ? 'tr' : undefined} dir={lang === 'tr' ? 'ltr' : 'auto'}>
+          {name}
+        </span>
+      )}
+    </>
+  );
+}
+
+/**
  * The hadith part of a unit detail (`unit.hadis`, only on `h:` and `ht:` units; K-53): the place (book and bâb), the
  * numbers in the print systems (`hadith_number_map`) and the links between the Arabic hadith and its Turkish
- * translation. A counterpart link opens that unit in the same screen and keeps the list filters.
+ * translation. A counterpart link opens that unit in the same screen and keeps the list filters; it hands a
+ * `focusUnit` state to the detail, which moves focus to its title and announces the change.
  */
-export function HadithSection({ anchor, hadis }: { anchor: string; hadis: HadithDetail }) {
+export function HadithSection({
+  anchor,
+  hadis,
+  lang,
+}: {
+  anchor: string;
+  hadis: HadithDetail;
+  /** Language of the unit text (`unitTextLang`); the place names are written in it. */
+  lang: UnitTextLang;
+}) {
   const headingId = useId();
   const [params] = useSearchParams();
   const kind = counterpartKind(anchor);
@@ -56,14 +99,14 @@ export function HadithSection({ anchor, hadis }: { anchor: string; hadis: Hadith
           <dl className="flex flex-col gap-1 text-sm" data-testid="hadith-place">
             <div className="flex flex-col gap-0.5 sm:grid sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-3">
               <dt className="text-muted-foreground">{trc.hadith.book}</dt>
-              <dd dir="auto">
-                {trc.hadith.placeValue(konum.kitap_no, konum.kitap_adi) || trc.common.notSet}
+              <dd>
+                <PlaceValue no={konum.kitap_no} name={konum.kitap_adi} lang={lang} />
               </dd>
             </div>
             <div className="flex flex-col gap-0.5 sm:grid sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-3">
               <dt className="text-muted-foreground">{trc.hadith.bab}</dt>
-              <dd dir="auto">
-                {trc.hadith.placeValue(konum.bab_no, konum.bab_adi) || trc.common.notSet}
+              <dd>
+                <PlaceValue no={konum.bab_no} name={konum.bab_adi} lang={lang} />
               </dd>
             </div>
           </dl>
@@ -118,7 +161,8 @@ export function HadithSection({ anchor, hadis }: { anchor: string; hadis: Hadith
               <li key={target}>
                 <Link
                   to={{ search: `?${withParams(params, { birim: target }).toString()}` }}
-                  className="min-h-6 font-mono text-sm break-all underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  state={FOCUS_UNIT_STATE}
+                  className="inline-flex min-h-6 items-center font-mono text-sm break-all underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 >
                   {target}
                 </Link>
