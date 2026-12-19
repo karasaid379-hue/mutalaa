@@ -28,6 +28,7 @@ public static class EditorEndpoints
         editor.MapReleaseEndpoints();
         editor.MapRisaleBookEndpoints();
         editor.MapLugatSourceEndpoints();
+        editor.MapHadisSourceEndpoints();
 
         return editor;
     }
