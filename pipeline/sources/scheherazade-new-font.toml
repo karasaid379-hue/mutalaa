@@ -6,7 +6,7 @@ surum = "6c1dbe27dcf7d817d4b62cec033ba77fa8e2a5ec"
 kaynak_url = "https://raw.githubusercontent.com/google/fonts/6c1dbe27dcf7d817d4b62cec033ba77fa8e2a5ec/ofl/scheherazadenew/ScheherazadeNew-Regular.ttf"
 atif_metni = "Yazı tipi: Scheherazade New."
 notlar = '''
-Dosya: ScheherazadeNew-Regular.ttf (331.504 bayt; yazı tipinin kendi sürümü 4.500, name tablosu "Version 4.500"; SIL Global, OFL 1.1, ayrılmış ad "Scheherazade" ve "SIL"). İndirme: data/gelen/yazi-tipi-scheherazade-new/20261219/ (SHA-256 SHA256SUMS dosyasında; OFL.txt yazı tipiyle birlikte).
+Dosya: ScheherazadeNew-Regular.ttf (331.504 bayt; yazı tipinin kendi sürümü 4.500, name tablosu "Version 4.500"; SIL Global). İndirme: data/gelen/yazi-tipi-scheherazade-new/20261219/ (SHA-256 SHA256SUMS dosyasında).
 cmap ölçümü (19 Aralık 2026, saf Python sfnt okuyucusu .tmp/a19-yazi/cmap.py): U+FD40-FD4F 16/16, U+FD3E-FD3F 2/2, U+FDFA var; hepsinin glyf anahatları boş değil.
-Kullanım: editör panelinde --font-quran yığınında Amiri Quran'dan sonra yedek yazı tipi (U+FD40-FD4F için, BÇ-91). Panel kopyası apps/editor/public/fonts/ScheherazadeNew-Regular.ttf aynı baytlarla; lisans OFL-ScheherazadeNew.txt (satır sonu LF'ye çevrilmiş kopya).
+Kullanım: editör panelinde --font-quran yığınında Amiri Quran'dan sonra yedek yazı tipi (U+FD40-FD4F için, BÇ-91). Panel kopyası apps/editor/public/fonts/ScheherazadeNew-Regular.ttf aynı baytlarla; yazı tipinin yanındaki metin dosyası LF satır sonlu kopyadır.
 Elenenler (aynı ölçüm, aynı commit): Amiri Regular (Quran olmayan; U+FD40-FD4F 0/16; yalnız FD3E, FD3F, FDFA var) ve AmiriQuran; Noto Naskh Arabic (değişken, 16/16) kapsar ama değişken yazı tipi (307.592 bayt) panel için gereksizdir, mobil için A31'de yeniden değerlendirilir.'''
