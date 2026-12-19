@@ -16,7 +16,7 @@ from mutalaa_pipeline import (
     cli_risale_rapor,
     sources,
 )
-from mutalaa_pipeline.export import ayet_sayilari, ic_kesme, test_vectors
+from mutalaa_pipeline.export import arapca_saygi, ayet_sayilari, ic_kesme, test_vectors
 from mutalaa_pipeline.export.ortak import GirdiHatasi, kok_coz
 from mutalaa_pipeline.ingest import hadis_kaynaklari, meal_kaynaklari
 
@@ -212,6 +212,33 @@ def export_ic_kesme(
         typer.echo(f"yazildi: {yol}")
     if not yazilanlar:
         typer.echo("ic-kesme: degisiklik yok")
+
+
+@export_app.command("arapca-saygi")
+def export_arapca_saygi(
+    check: Annotated[
+        bool, typer.Option("--check", help="Yazmadan diskle karsilastirir; fark varsa 1.")
+    ] = False,
+    kok: KokSecenegi = None,
+) -> None:
+    """`shared/data/arapca-saygi-acilimi.json` tablosundan TypeScript ve C# kopyalarini uretir."""
+    try:
+        depo = kok_coz(kok)
+        if check:
+            farklar = arapca_saygi.denetle(depo)
+            if farklar:
+                for yol in farklar:
+                    typer.echo(f"fark: {yol}")
+                raise typer.Exit(code=1)
+            typer.echo("arapca-saygi: fark yok")
+            return
+        yazilanlar = arapca_saygi.uret(depo)
+    except GirdiHatasi as hata:
+        raise _hata(hata) from hata
+    for yol in yazilanlar:
+        typer.echo(f"yazildi: {yol}")
+    if not yazilanlar:
+        typer.echo("arapca-saygi: degisiklik yok")
 
 
 @export_app.command("pg")

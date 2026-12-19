@@ -60,6 +60,19 @@
 {"id":"ar-0060","input":"\u0628 \u064b \u0628","expected":"\u0628 \u0628","note":"hareke silinince boşalan sözcük atılır"}
 {"id":"ar-0061","input":"\u0628\ufffe\u0628","expected":"\u0628 \u0628","note":"U+FFFE (Cn) Arapça bloğunda değil: Türkçe parçada, Arapçada ayırıcı"}
 {"id":"ar-0062","input":"\u0628\ufdd0\u0628","expected":"\u0628 \u0628","note":"U+FDD0 (Cn) Arapça bloğunda: L, M, N dışı olduğu için ayırıcı"}
+{"id":"ar-0063","input":"\u0628\ufdfa\u0628","expected":"\u0628 \u0635\u0644\u064a \u0627\u0644\u0644\u0647 \u0639\u0644\u064a\u0647 \u0648\u0633\u0644\u0645 \u0628","note":"harf + U+FDFA + harf: Unicode açılımı sözcüklere ayrılır, U+0649 → U+064A katlanır"}
+{"id":"ar-0064","input":"\u0628\ufdfb\u0628","expected":"\u0628 \u062c\u0644 \u062c\u0644\u0627\u0644\u0647 \u0628","note":"harf + U+FDFB + harf: Unicode açılımı"}
+{"id":"ar-0065","input":"\u0628\ufd42\u0628","expected":"\u0628 \u0631\u0636\u064a \u0627\u0644\u0644\u0647 \u0639\u0646\u0647\u0627 \u0628","note":"harf + U+FD42 + harf: tecrid-shamela ölçümüyle tabloya giren açılım"}
+{"id":"ar-0066","input":"\u0628\ufd41\u0628","expected":"\u0628 \u0628","note":"U+FD41 tabloda yok (en sık yazılış payı %90 altında): boşluk"}
+{"id":"ar-0067","input":"\u0628\ufd43\u0628","expected":"\u0628 \u0628","note":"U+FD43 tabloda yok: boşluk"}
+{"id":"ar-0068","input":"\u0628\ufd47\u0628","expected":"\u0628 \u0628","note":"U+FD47 tabloda yok: boşluk"}
+{"id":"ar-0069","input":"\u0628\ufd40\u0628","expected":"\u0628 \u0628","note":"U+FD40 (tabloda olmayan aralık başı): boşluk"}
+{"id":"ar-0070","input":"\u0628\ufd4f\u0628","expected":"\u0628 \u0628","note":"U+FD4F (tabloda olmayan aralık sonu): boşluk"}
+{"id":"ar-0071","input":"\u0628\u062a\ufdfa","expected":"\u0628\u062a \u0635\u0644\u064a \u0627\u0644\u0644\u0647 \u0639\u0644\u064a\u0647 \u0648\u0633\u0644\u0645","note":"sözcüğe bitişik U+FDFA ayrı sözcüklere açılır"}
+{"id":"ar-0072","input":"\ufdfa","expected":"\u0635\u0644\u064a \u0627\u0644\u0644\u0647 \u0639\u0644\u064a\u0647 \u0648\u0633\u0644\u0645","note":"yalnız U+FDFA: açılım sözcükleri"}
+{"id":"ar-0073","input":"\ufdfa\ufd42","expected":"\u0635\u0644\u064a \u0627\u0644\u0644\u0647 \u0639\u0644\u064a\u0647 \u0648\u0633\u0644\u0645 \u0631\u0636\u064a \u0627\u0644\u0644\u0647 \u0639\u0646\u0647\u0627","note":"art arda iki işaret: açılımlar sırayla"}
+{"id":"ar-0074","input":"\u0628\u064e\ufd42\u064e\u0628","expected":"\u0628 \u0631\u0636\u064a \u0627\u0644\u0644\u0647 \u0639\u0646\u0647\u0627 \u0628","note":"işaretin iki yanındaki hareke silinir, açılım korunur"}
+{"id":"ar-0075","input":"\u0628\u062a \u062b\u062c\ufdfa \u062d\u062e\ufd42 \u062f\u0630\ufd41 \u0631\u0632","expected":"\u0628\u062a \u062b\u062c \u0635\u0644\u064a \u0627\u0644\u0644\u0647 \u0639\u0644\u064a\u0647 \u0648\u0633\u0644\u0645 \u062d\u062e \u0631\u0636\u064a \u0627\u0644\u0644\u0647 \u0639\u0646\u0647\u0627 \u062f\u0630 \u0631\u0632","note":"sentetik hadis metni: işaretli sözcükler arası, tabloda olmayan işaret boşluk"}
 {"id":"ar-tz-0001","input":"\u0628\u0650\u0633\u0652\u0645\u0650 \u0671\u0644\u0644\u0651\u064e\u0647\u0650 \u0671\u0644\u0631\u0651\u064e\u062d\u0652\u0645\u064e\u0640\u0670\u0646\u0650 \u0671\u0644\u0631\u0651\u064e\u062d\u0650\u064a\u0645\u0650","expected":"\u0628\u0633\u0645 \u0627\u0644\u0644\u0647 \u0627\u0644\u0631\u062d\u0645\u0646 \u0627\u0644\u0631\u062d\u064a\u0645","note":"tanzil-uthmani q:1:1"}
 {"id":"ar-tz-0002","input":"\u0671\u0644\u0652\u0623\u064e\u0631\u0652\u0636\u0650","expected":"\u0627\u0644\u0627\u0631\u0636","note":"tanzil-uthmani q:2:11"}
 {"id":"ar-tz-0003","input":"\u0645\u064f\u0648\u0633\u064e\u0649\u0670\u0653","expected":"\u0645\u0648\u0633\u064a","note":"tanzil-uthmani q:2:51"}

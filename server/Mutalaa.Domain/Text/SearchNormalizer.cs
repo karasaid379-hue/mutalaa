@@ -147,10 +147,15 @@ public static class SearchNormalizer
         return (string.Join(' ', narrow), string.Join(' ', wide));
     }
 
+    /// <summary>
+    /// Arapca anahtar (K-36 madde 4; K-53 madde 7): saygi isareti acilimi, silme, birlestirme, sozcuklere bolme.
+    /// Acilim iki yaninda U+0020 tasir; acilimin harfleri sonraki adimlardan normal sozcuk gibi gecer.
+    /// Tabloda olmayan isaret (U+FD40-U+FD4F) sozcuk karakteri degildir ve ayirici kalir.
+    /// </summary>
     private static string ArabicKey(string arText)
     {
         StringBuilder sb = new(arText.Length);
-        foreach (Rune r in arText.EnumerateRunes())
+        foreach (Rune r in ExpandHonorifics(arText).EnumerateRunes())
         {
             int v = r.Value;
             if (IsArabicRemoved(v))
@@ -178,6 +183,24 @@ public static class SearchNormalizer
         }
 
         return string.Join(' ', words);
+    }
+
+    private static string ExpandHonorifics(string arText)
+    {
+        StringBuilder sb = new(arText.Length);
+        foreach (Rune r in arText.EnumerateRunes())
+        {
+            if (ArapcaSaygiAcilimi.Table.TryGetValue(r.Value, out string? expansion))
+            {
+                sb.Append(' ').Append(expansion).Append(' ');
+            }
+            else
+            {
+                sb.Append(r);
+            }
+        }
+
+        return sb.ToString();
     }
 
     // .NET string.Normalize throws ArgumentException on U+FFFE (a noncharacter), but TypeScript and Python do not.
