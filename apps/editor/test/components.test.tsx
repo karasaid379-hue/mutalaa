@@ -108,6 +108,17 @@ describe('ArabicText', () => {
     expect(screen.getByTestId('a').textContent).toBe('e\u0301');
   });
 
+  it('keeps the honorific signs U+FD40-FD4F and U+FDFA as stored (BC-91, synthetic code points)', () => {
+    const text = '﵁﵂﵃﵇ﷺ';
+    render(<ArabicText text={text} data-testid="hon" />);
+    const element = screen.getByTestId('hon');
+    expect(element.textContent).toBe(text);
+    expect([...element.textContent!].map((c) => c.codePointAt(0))).toEqual([
+      0xfd41, 0xfd42, 0xfd43, 0xfd47, 0xfdfa,
+    ]);
+    expect(element).toHaveClass('font-quran');
+  });
+
   it('renders as another element when asked', () => {
     render(<ArabicText as="p" text="x" data-testid="p" />);
     expect(screen.getByTestId('p').tagName).toBe('P');
