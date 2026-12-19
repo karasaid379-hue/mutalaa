@@ -81,6 +81,8 @@ internal static class ExpectedEndpoints
         new("GET", "/api/v1/risale/books", Access.Editor, "/api/v1/risale/books"),
         new("GET", "/api/v1/risale/books/{kitap}", Access.Editor, "/api/v1/risale/books/yok"),
         new("GET", "/api/v1/lugat/sources/{source_id}", Access.Editor, "/api/v1/lugat/sources/test-yok"),
+        new("GET", "/api/v1/hadis/sources/{source_id}", Access.Editor, "/api/v1/hadis/sources/test-yok"),
+        new("POST", "/api/v1/hadis/sources/{source_id}", Access.Editor, "/api/v1/hadis/sources/test-yok", EmptyJson),
 
         // Admin.
         new("GET", "/api/v1/users", Access.Admin, "/api/v1/users"),

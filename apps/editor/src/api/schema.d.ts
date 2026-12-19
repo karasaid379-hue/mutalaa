@@ -550,6 +550,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/hadis/sources/{source_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Hadis kaynağının toplu durum onayı önizlemesini (koleksiyon, sayılar, girmeyenler ve onaylanacak birimlerin özeti: ETag) döndürür. */
+        get: operations["getHadisSource"];
+        put?: never;
+        /** Kaynağın taslak hadis birimlerini (OCR metni, zayıf eşleşme ve uyarılı açık inceleme hariç) tek işlemde onaylar (editor ve admin; If-Match onaylanacak birimlerin özeti). */
+        post: operations["approveHadisSource"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -625,6 +643,48 @@ export interface components {
             etymological_only: boolean;
             onay_yolu: string;
             status: string;
+        };
+        HadisSourceApprovalResult: {
+            source_id: string;
+            /** Format: int64 */
+            review_id: number;
+            /** Format: int32 */
+            onaylanan_birim_sayisi: number;
+            /** Format: int32 */
+            kapatilan_review_sayisi: number;
+            ozet: string;
+        };
+        HadisSourceApproveBody: {
+            koleksiyon: null | string;
+            /** Format: int64 */
+            sayi: null | number;
+            gerekce: null | string;
+        };
+        HadisSourceDto: {
+            source_id: string;
+            koleksiyon: null | string;
+            koleksiyonlar: string[];
+            metin_degismez: boolean;
+            /** Format: int32 */
+            hadis_birim_sayisi: number;
+            /** Format: int32 */
+            taslak_birim_sayisi: number;
+            /** Format: int32 */
+            onayli_birim_sayisi: number;
+            /** Format: int32 */
+            sayi: number;
+            girmeyen: components["schemas"]["HadisSourceExclusionsDto"];
+            ozet: string;
+        };
+        HadisSourceExclusionsDto: {
+            /** Format: int32 */
+            ocr: number;
+            /** Format: int32 */
+            zayif: number;
+            /** Format: int32 */
+            acik_uyari: number;
+            /** Format: int32 */
+            toplam: number;
         };
         HadithDetail: {
             konum: null | components["schemas"]["HadithPlaceInfo"];
@@ -3246,6 +3306,138 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LugatSourceApprovalResult"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Precondition Failed */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Precondition Required */
+            428: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    getHadisSource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HadisSourceDto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    approveHadisSource: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Onaylanacak birimlerin özeti (GET /hadis/sources/{source_id} ETag değeri): "{64 küçük harf onaltılık}" (yalnız güçlü ve tek etiket). */
+                "If-Match": string;
+            };
+            path: {
+                source_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HadisSourceApproveBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HadisSourceApprovalResult"];
                 };
             };
             /** @description Bad Request */
