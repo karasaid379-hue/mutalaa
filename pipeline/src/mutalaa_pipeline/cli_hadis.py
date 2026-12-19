@@ -60,7 +60,8 @@ def kaydet(ingest_app: typer.Typer) -> None:
 
 
 def kaydet_qa(qa_app: typer.Typer) -> None:
-    """`qa hadis-bab` komutunu `qa` grubuna ekler (A19 Kapi 3)."""
+    """`qa hadis-bab` komutunu `qa` grubuna ekler (A19 Kapi 3); Tecrid komutlari da eklenir."""
+    kaydet_qa_tecrid(qa_app)
 
     @qa_app.command("hadis-bab")
     def hadis_bab(
@@ -76,6 +77,47 @@ def kaydet_qa(qa_app: typer.Typer) -> None:
         from mutalaa_pipeline.ingest.hadis_bab import komut_hadis_bab
 
         kod = komut_hadis_bab(dry_run=dry_run, config=config, kok=kok)
+        if kod != cikis.BASARILI:
+            raise typer.Exit(code=kod)
+
+
+def kaydet_qa_tecrid(qa_app: typer.Typer) -> None:
+    """`qa hadis-ornek` ve `qa hadis-shamela` komutlarini ekler (A19.5; yalniz Tecrid)."""
+
+    @qa_app.command("hadis-ornek")
+    def hadis_ornek(
+        tohum: Annotated[
+            int, typer.Option("--seed", help="Kitap ornegi icin sabit tohum.")
+        ] = 20261219,
+        dry_run: Annotated[
+            bool, typer.Option("--dry-run", help="Raporlari yazmaz; yalniz ozet satirlarini basar.")
+        ] = False,
+        config: Annotated[
+            Path | None, typer.Option("--config", help="Baska bir mutalaa.toml.")
+        ] = None,
+        kok: KokSecenegi = None,
+    ) -> None:
+        """Tecrid cilt basina 30 hadislik ornek ve 30 ciftlik kitap ornegi (cikis 0 ya da 2)."""
+        from mutalaa_pipeline.qa.hadis_tecrid import komut_hadis_ornek
+
+        kod = komut_hadis_ornek(tohum=tohum, dry_run=dry_run, config=config, kok=kok)
+        if kod != cikis.BASARILI:
+            raise typer.Exit(code=kod)
+
+    @qa_app.command("hadis-shamela")
+    def hadis_shamela(
+        dry_run: Annotated[
+            bool, typer.Option("--dry-run", help="Raporu yazmaz; yalniz ozet satirini basar.")
+        ] = False,
+        config: Annotated[
+            Path | None, typer.Option("--config", help="Baska bir mutalaa.toml.")
+        ] = None,
+        kok: KokSecenegi = None,
+    ) -> None:
+        """ePUB Arapcasi ile Shamela taniginin temel harf ve hareke karsilastirmasi (0 ya da 2)."""
+        from mutalaa_pipeline.qa.hadis_tecrid import komut_hadis_shamela
+
+        kod = komut_hadis_shamela(dry_run=dry_run, config=config, kok=kok)
         if kod != cikis.BASARILI:
             raise typer.Exit(code=kod)
 
