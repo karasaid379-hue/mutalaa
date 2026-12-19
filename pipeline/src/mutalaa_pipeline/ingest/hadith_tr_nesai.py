@@ -61,7 +61,12 @@ def paragraflar(ham: bytes) -> list[str]:
     z = GuvenliZip(ham, ZipSiniri())
     sonuc: list[str] = []
     for ad in epub_okuma_sirasi(z):
-        s = z.oku(ad).decode("utf-8", "replace")
+        try:
+            s = z.oku(ad).decode("utf-8")
+        except UnicodeDecodeError:
+            raise GirdiHatasi(
+                f"epub: uye UTF-8 degil ({ad.encode('ascii', 'replace').decode()})"
+            ) from None
         s = re.sub(r"(?is)^.*?<body[^>]*>|</body>.*$", "", s)
         s = re.sub(r"(?i)</(p|div|h[1-6])>|<br[^>]*>", "\n", s)
         for satir in html.unescape(re.sub(r"<[^>]+>", "", s)).split("\n"):

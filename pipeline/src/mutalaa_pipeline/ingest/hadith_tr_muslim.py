@@ -191,12 +191,16 @@ def davudoglu_birimleri(paragraflar: Sequence[tuple[int, str]]) -> list[DvBirim]
         govde = (m.group("r") or "").strip() if m else ""
         if m and (
             (govde[:4] != "" and _DV_ILK_SOZ.match(govde))
-            or (m.group("n") and m.group("f").strip(" .…·,:-_").isdigit())
+            or (
+                m.group("n")
+                and (sade := m.group("f").strip(" .…·,:-_")).isascii()
+                and sade.isdigit()
+            )
         ):
             if cur:
                 birimler.append(_dv(cur))
             f = m.group("f").strip().translate(str.maketrans("OlI", "011"))
-            fuad = int(f) if f.isdigit() and 1 <= int(f) <= EN_COK_FUAD else None
+            fuad = int(f) if f.isascii() and f.isdigit() and 1 <= int(f) <= EN_COK_FUAD else None
             cur = (cilt, sira, fuad, [m.group("r") or ""])
             continue
         if cur is not None and p.strip():
@@ -250,6 +254,9 @@ def tr_iskeleti(metin: str) -> set[str]:
 
 
 def _ucluk(metin: str) -> set[tuple[str, ...]]:
+    # NOT: `str.lower()` kasitli degil ama davranis kilitli: yuklu birimlerin `attrs.sinyaller`
+    # degeri bu olcume bagli. `tr_kucuk` ile degisim `ht:davudoglu:muslim:422` icin `tanik`
+    # sinyalini ekler (metin ve content_hash ayni); karar bekliyor (bkz. rapor).
     w = [x.lower() for x in _KELIME.findall(metin)]
     return {tuple(w[i : i + 3]) for i in range(len(w) - 2)}
 
@@ -366,7 +373,11 @@ def esle(
         if k.id_in_book in yonlendirme:
             liste = yonlendirme[k.id_in_book]
         else:
-            liste = tuple(int(x.split(".")[0]) for x in k.basili if x.split(".")[0].isdigit())
+            liste = tuple(
+                int(x.split(".")[0])
+                for x in k.basili
+                if x.split(".")[0].isascii() and x.split(".")[0].isdigit()
+            )
         for h in liste:
             if h not in yuvalar:
                 raise GirdiHatasi(f"{k.capa}: fawaz yuvasi {h} dosyada yok")

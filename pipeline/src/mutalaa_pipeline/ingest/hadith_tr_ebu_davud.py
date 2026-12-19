@@ -72,10 +72,10 @@ _BAB_NO: Final = re.compile(r"^\W{0,3}[0-9]{1,3}\s?\.\s+[A-ZÇĞİÖŞÜ][^\n]{3
 _SAYFA: Final = re.compile(r"^\W{0,3}[0-9]{1,4}\W{0,3}$")
 _ALT_BASLIK: Final = re.compile(r"^\W{0,3}[0-9]{0,3}\s?[.\-]?\s?[^a-zçğıöşü]{4,80}$")
 _BAB_SONU: Final = re.compile(r"(Bab[ıi]|BABI)\W*$")
-_TIRE_SONU: Final = re.compile(r"(?<=[^\W\d_])[-¬]\s*\n\s*(?=[a-zçğıöşü])")
+_TIRE_SONU: Final = re.compile(r"(?<=[^\W0-9_])[-¬]\s*\n\s*(?=[a-zçğıöşü])")
 _BAS_NUMARA: Final = re.compile(r"^\W{0,4}[0-9]{1,4}(\s?[-–]\s?[0-9]{1,4})?[\s.,:…·•]*")
 _BAS_BOZUK_NUMARA: Final = re.compile(r"^\W{0,4}[0-9lIL|]{1,4}\s?(?:[.·•,]\s?){2,}")
-_DIPNOT_NO: Final = re.compile(r"(?:£|\|\s?|(?<![^\W\d_])[frT])[0-9]{2,4}[\]\)|]?(?![0-9])")
+_DIPNOT_NO: Final = re.compile(r"(?:£|\|\s?|(?<![^\W0-9_])[frT])[0-9]{2,4}[\]\)|]?(?![0-9])")
 _KOSELI_NO: Final = re.compile(r"\[\s?[0-9]{1,4}\s?\]|\|\s?[0-9]{1,4}\s?[|)\]]")
 _NOT_BASI: Final = re.compile(r"\bSind[iî]\s*:|\bZev[âa]id'de\s*(?:[:,]|şöyle\s+denil)")
 _EN_AZ_KOSU: Final = 4

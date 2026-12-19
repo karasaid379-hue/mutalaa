@@ -97,6 +97,42 @@ def test_fawaz_numara_yazildigi_gibi_ve_kesirli_ayrilir() -> None:
     assert kayit[2].norm == ""  # bos metinli yuva
 
 
+@pytest.mark.parametrize(
+    "numara",
+    [
+        "1e5",  # ustel gosterim
+        "1E5",
+        "1e99999",  # Decimal'de InvalidOperation degil, buyuk us
+        "1_000",  # alt cizgi
+        " 5",  # bosluk
+        "5 ",
+        "5\n",
+        "+5",
+        "-5",
+        ".5",
+        "5.",
+        "5.1.2",
+        "\u0665",  # Arapca-Hint rakami (Decimal kabul eder)
+        "\uff15",  # tam genislikte 5
+        "NaN",
+        "Infinity",
+        "",
+    ],
+)
+def test_fawaz_gevsek_hadithnumber_reddedilir(numara: str) -> None:
+    ham = json.dumps({"hadiths": [{"hadithnumber": numara, "text": cumle(1)}]}).encode("utf-8")
+    with pytest.raises(GirdiHatasi, match="hadithnumber"):
+        fawaz_oku(ham, "f.json")
+
+
+def test_fawaz_json_sayi_gosterimleri_kati_desene_uyar() -> None:
+    ham = b'{"hadiths": [{"hadithnumber": 1e5, "text": "x"}]}'
+    with pytest.raises(GirdiHatasi, match="hadithnumber"):
+        fawaz_oku(ham, "f.json")  # JSON sayisi 1e5: parse_float dizgesi "1e5"
+    ham = b'{"hadiths": [{"hadithnumber": 12.0, "text": "x"}, {"hadithnumber": 7, "text": "y"}]}'
+    assert [k.numara for k in fawaz_oku(ham, "f.json")] == ["12", "7"]
+
+
 def test_openiti_kitap_bab_ve_numarali_bloklar() -> None:
     md = openiti_md(
         "bukhari",
