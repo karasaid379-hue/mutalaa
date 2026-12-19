@@ -78,3 +78,76 @@ def kaydet_qa(qa_app: typer.Typer) -> None:
         kod = komut_hadis_bab(dry_run=dry_run, config=config, kok=kok)
         if kod != cikis.BASARILI:
             raise typer.Exit(code=kod)
+
+
+def kaydet_enrich(enrich_app: typer.Typer) -> None:
+    """`enrich hadith-map` komutunu `enrich` grubuna ekler (A19.8; `cli_qac.kaydet` cagirir)."""
+
+    @enrich_app.command("hadith-map")
+    def enrich_hadith_map(
+        kaynak: Annotated[
+            str, typer.Option("--from", help="Muhtasar kaynak koleksiyonu (yalniz tecrid).")
+        ],
+        hedef: Annotated[
+            str, typer.Option("--to", help="Asil kaynak koleksiyonu (yalniz buhari).")
+        ],
+        dry_run: Annotated[
+            bool, typer.Option("--dry-run", help="Hicbir sey yazmaz; adaylari hesaplar.")
+        ] = False,
+        force: Annotated[
+            bool, typer.Option("--force", help="Parmak izi ayni olsa da calistirir.")
+        ] = False,
+        config: Annotated[
+            Path | None, typer.Option("--config", help="Baska bir mutalaa.toml.")
+        ] = None,
+        kok: KokSecenegi = None,
+    ) -> None:
+        """Tecrid-i Sarih hadislerini Buhari hadislerine eslestirir (xref aday; cikis 0 ya da 2)."""
+        from mutalaa_pipeline.adimlar import enrich_hadith_map as adim
+
+        kod = adim.komut_enrich_hadith_map(
+            kaynak=kaynak, hedef=hedef, dry_run=dry_run, force=force, config=config, kok=kok
+        )
+        if kod != cikis.BASARILI:
+            raise typer.Exit(code=kod)
+
+    @enrich_app.command("hadith-refs")
+    def enrich_hadith_refs(
+        target: Annotated[
+            str | None,
+            typer.Option(
+                "--target",
+                help="Taranacak metin kaynagi (staged anchor calismasi; ornegin elmalili-meal).",
+            ),
+        ] = None,
+        ad_tablosu_uret: Annotated[
+            bool,
+            typer.Option(
+                "--ad-tablosu-uret",
+                help="Atif taramak yerine shared/data/hadis-kitap-adlari.json tablosunu uretir.",
+            ),
+        ] = False,
+        dry_run: Annotated[
+            bool, typer.Option("--dry-run", help="Hicbir sey yazmaz; adaylari hesaplar.")
+        ] = False,
+        force: Annotated[
+            bool, typer.Option("--force", help="Parmak izi ayni olsa da calistirir.")
+        ] = False,
+        config: Annotated[
+            Path | None, typer.Option("--config", help="Baska bir mutalaa.toml.")
+        ] = None,
+        kok: KokSecenegi = None,
+    ) -> None:
+        """Metinlerdeki hadis atiflarini hadis capalarina baglar (xref aday; cikis 0 ya da 2)."""
+        from mutalaa_pipeline.adimlar import enrich_hadith_refs as adim
+
+        kod = adim.komut_enrich_hadith_refs(
+            hedef=target,
+            tablo_uret=ad_tablosu_uret,
+            dry_run=dry_run,
+            force=force,
+            config=config,
+            kok=kok,
+        )
+        if kod != cikis.BASARILI:
+            raise typer.Exit(code=kod)
