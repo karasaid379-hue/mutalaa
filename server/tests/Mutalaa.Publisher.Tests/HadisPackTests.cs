@@ -47,7 +47,7 @@ public class HadisPackTests
         {
             const string Attrs = "{\"baslik_yolu\":[\"Deneme kitabı 1\",\"Deneme bâbı 2\"]}";
             UnitRow arabic = HadithUnit("h:buhari:1234", "hadis-ahmedbaset") with { Attrs = Attrs };
-            UnitRow translation = HadithUnit("ht:sofuoglu:buhari:1234", "hadis-tr-buhari") with { Attrs = Attrs };
+            UnitRow translation = HadithUnit("ht:sofuoglu:buhari:1234", "buhari-sofuoglu") with { Attrs = Attrs };
 
             // Binlik ayraci yok; numara capadan gelir.
             Assert.Equal("Buhârî › Deneme kitabı 1 › Deneme bâbı 2 › Hadis 1234", HadithLabels.Build(arabic));
@@ -93,7 +93,7 @@ public class HadisPackTests
         Assert.Equal("Müslim › Hadis 1", pack.Units.Single(u => u.Anchor == "ht:deneme-iki:muslim:1").Label);
 
         // Yuklenmeyen Turkce kaynaklar kunyede yok; numara kaynagi (hadis-fawaz-ar) birim vermez ama her zaman listelenir.
-        string[] expected = ["hadis-ahmedbaset", "hadis-fawaz-ar", "hadis-tr-buhari", "hadis-tr-muslim"];
+        string[] expected = ["buhari-sofuoglu", "hadis-ahmedbaset", "hadis-fawaz-ar", "muslim-davudoglu"];
         Assert.Equal(expected, pack.PackSources.Select(s => s.SourceId).Order(StringComparer.Ordinal));
         Assert.Equal(expected, pack.Attributions.Select(s => s.SourceId).Order(StringComparer.Ordinal));
         Assert.Equal(pack.Units.Count, pack.UnitSearch.Count);
@@ -191,7 +191,7 @@ public class HadisPackTests
 
         Assert.False(gate.Rejected, gate.Report.ToJson());
         Assert.All(pack.Units, u => Assert.StartsWith("h:", u.Anchor, StringComparison.Ordinal));
-        Assert.Contains(gate.Report.Rows, r => r.Kind == GateSubjectKind.Birim && r.Id == "hadis-tr-buhari" && r.Rule == GateRule.P10);
+        Assert.Contains(gate.Report.Rows, r => r.Kind == GateSubjectKind.Birim && r.Id == "buhari-sofuoglu" && r.Rule == GateRule.P10);
         Assert.Contains(gate.Report.Rows, r => r.Kind == GateSubjectKind.Baglanti && r.Rule == GateRule.P07 && r.Decision == GateDecision.Girmedi);
     }
 
@@ -256,8 +256,8 @@ public class HadisPackTests
         [
             Src("hadis-ahmedbaset", "hadis"),
             Src("hadis-fawaz-ar", "hadis"),
-            Src("hadis-tr-buhari", "hadis_ceviri"),
-            Src("hadis-tr-muslim", "hadis_ceviri"),
+            Src("buhari-sofuoglu", "hadis_ceviri"),
+            Src("muslim-davudoglu", "hadis_ceviri"),
             Src("tecrid-ar", "hadis"),
             Src("tecrid-naim", "hadis_ceviri"),
             Src("tecrid-miras", "hadis_ceviri"),
@@ -268,9 +268,9 @@ public class HadisPackTests
             HadithUnit("h:buhari:1", "hadis-ahmedbaset", 1) with { Attrs = "{\"baslik_yolu\":[\"Deneme kitabı 1\"]}" },
             HadithUnit("h:buhari:2", "hadis-ahmedbaset", 2),
             HadithUnit("h:muslim:1", "hadis-ahmedbaset", 3),
-            HadithUnit("ht:deneme-bir:buhari:1", "hadis-tr-buhari", 1),
-            HadithUnit("ht:deneme-bir:buhari:2", "hadis-tr-buhari", 2),
-            HadithUnit("ht:deneme-iki:muslim:1", "hadis-tr-muslim", 3),
+            HadithUnit("ht:deneme-bir:buhari:1", "buhari-sofuoglu", 1),
+            HadithUnit("ht:deneme-bir:buhari:2", "buhari-sofuoglu", 2),
+            HadithUnit("ht:deneme-iki:muslim:1", "muslim-davudoglu", 3),
             HadithUnit("h:tecrid:1", "tecrid-ar", 1),
             HadithUnit("h:tecrid:600", "tecrid-ar", 600),
             HadithUnit("ht:naim:tecrid:1", "tecrid-naim", 1),

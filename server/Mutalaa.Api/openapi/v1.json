@@ -424,6 +424,43 @@
             }
           },
           {
+            "name": "koleksiyon",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "numara_sistemi",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "numara",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "kitap_no",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "bab_no",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
             "name": "cursor",
             "in": "query",
             "schema": {
@@ -2990,6 +3027,102 @@
         },
         "additionalProperties": false
       },
+      "HadithDetail": {
+        "required": [
+          "konum",
+          "numaralar",
+          "karsiliklar"
+        ],
+        "type": "object",
+        "properties": {
+          "konum": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/HadithPlaceInfo"
+              }
+            ]
+          },
+          "numaralar": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HadithNumberInfo"
+            }
+          },
+          "karsiliklar": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "HadithNumberInfo": {
+        "required": [
+          "sistem",
+          "numara",
+          "iliski",
+          "ord"
+        ],
+        "type": "object",
+        "properties": {
+          "sistem": {
+            "type": "string"
+          },
+          "numara": {
+            "type": "string"
+          },
+          "iliski": {
+            "type": "string"
+          },
+          "ord": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "HadithPlaceInfo": {
+        "required": [
+          "kitap_no",
+          "kitap_adi",
+          "bab_no",
+          "bab_adi"
+        ],
+        "type": "object",
+        "properties": {
+          "kitap_no": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "kitap_adi": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "bab_no": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "bab_adi": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
       "ImaMarkResult": {
         "required": [
           "id",
@@ -5200,7 +5333,8 @@
           "updated_at",
           "duzeltilebilir",
           "kaynak_tur",
-          "metin_degismez"
+          "metin_degismez",
+          "hadis"
         ],
         "type": "object",
         "properties": {
@@ -5303,6 +5437,16 @@
           },
           "metin_degismez": {
             "type": "boolean"
+          },
+          "hadis": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/HadithDetail"
+              }
+            ]
           }
         },
         "additionalProperties": false

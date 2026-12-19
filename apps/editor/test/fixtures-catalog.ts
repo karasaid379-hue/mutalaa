@@ -111,6 +111,7 @@ export function tanzilUnit(over: Partial<S['UnitDetail']> = {}): S['UnitDetail']
     duzeltilebilir: false,
     kaynak_tur: 'kuran_metni',
     metin_degismez: false,
+    hadis: null,
     ...over,
   };
 }

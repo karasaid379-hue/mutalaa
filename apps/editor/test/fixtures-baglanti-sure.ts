@@ -99,6 +99,7 @@ export function unitText(anchor: string, metin: string): S['UnitDetail'] {
     duzeltilebilir: false,
     kaynak_tur: 'risale',
     metin_degismez: false,
+    hadis: null,
   };
 }
 

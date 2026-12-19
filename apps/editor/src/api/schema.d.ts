@@ -626,6 +626,26 @@ export interface components {
             onay_yolu: string;
             status: string;
         };
+        HadithDetail: {
+            konum: null | components["schemas"]["HadithPlaceInfo"];
+            numaralar: components["schemas"]["HadithNumberInfo"][];
+            karsiliklar: string[];
+        };
+        HadithNumberInfo: {
+            sistem: string;
+            numara: string;
+            iliski: string;
+            /** Format: int32 */
+            ord: number;
+        };
+        HadithPlaceInfo: {
+            /** Format: int32 */
+            kitap_no: null | number;
+            kitap_adi: null | string;
+            /** Format: int32 */
+            bab_no: null | number;
+            bab_adi: null | string;
+        };
         ImaMarkResult: {
             /** Format: uuid */
             id: string;
@@ -1173,6 +1193,7 @@ export interface components {
             duzeltilebilir: boolean;
             kaynak_tur: string;
             metin_degismez: boolean;
+            hadis: null | components["schemas"]["HadithDetail"];
         };
         UnitListItem: {
             anchor: string;
@@ -1579,6 +1600,11 @@ export interface operations {
                 source?: string;
                 prefix?: string;
                 q?: string;
+                koleksiyon?: string;
+                numara_sistemi?: string;
+                numara?: string;
+                kitap_no?: number;
+                bab_no?: number;
                 cursor?: string;
                 limit?: number;
             };

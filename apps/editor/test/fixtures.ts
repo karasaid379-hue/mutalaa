@@ -62,6 +62,7 @@ export function unitDetail(over: Partial<S['UnitDetail']> = {}): S['UnitDetail']
     duzeltilebilir: true,
     kaynak_tur: 'risale',
     metin_degismez: false,
+    hadis: null,
     ...over,
   };
 }
