@@ -127,6 +127,11 @@ def ab_oku(ham: bytes, dosya: str) -> AbKitabi:
 # --- fawaz ------------------------------------------------------------------------------------
 
 
+# ASCII rakam ve en cok bir ondalik kesir; ustel gosterim, alt cizgi, bosluk, isaret ve ASCII
+# disi rakam (Decimal bunlari kabul eder) reddedilir.
+_FAWAZ_NUMARA: Final = re.compile(r"[0-9]+(\.[0-9]+)?")
+
+
 @dataclass(frozen=True)
 class FawazKayit:
     numara: str  # yazildigi gibi ("402", "402.2"); tam sayilar kanonik
@@ -150,6 +155,8 @@ def fawaz_oku(
         metin = h.get("text") if isinstance(h, dict) else None
         if not isinstance(numara, str) or not isinstance(metin, str):
             raise GirdiHatasi(f"{dosya}: fawaz kayit {sira}: alan turu")
+        if _FAWAZ_NUMARA.fullmatch(numara) is None:
+            raise GirdiHatasi(f"{dosya}: fawaz kayit {sira}: hadithnumber sayi degil")
         try:
             d = Decimal(numara)
         except InvalidOperation:

@@ -127,7 +127,7 @@ def _adaylar(satir_listesi: Sequence[str], n_max: int) -> list[tuple[int, int, i
         if not any(c.isdigit() for c in ham):
             continue
         t = ham.translate(_HARF)
-        if t.isdigit() and 1 <= int(t) <= n_max:
+        if t.isascii() and t.isdigit() and 1 <= int(t) <= n_max:
             sonuc.append((i, int(t), m.start(2), ham != t))
     return sonuc
 

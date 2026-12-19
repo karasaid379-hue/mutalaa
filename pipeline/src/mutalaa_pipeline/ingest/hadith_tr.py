@@ -33,6 +33,11 @@ from mutalaa_pipeline.ingest.base import StagedUnit
 from mutalaa_pipeline.staged import Satir
 
 CIKARICI_ADI: Final = "hadis-kutub-turkce"
+# Cikarici davranisi (surum "1") paragraf metnini yazarken U+00A0'yi U+0020 yapar ve basini sonunu
+# `str.strip()` ile kirpar (Unicode bosluklarinin hepsini keser). Bu adim kasitlidir ve kilitli
+# yuklu birimlerin `content_hash` degerlerini belirler: davranisi degistirmek yeni bir cikarici
+# surumu ve yeniden yukleme (K-53) gerektirir; yalniz yorum ve belgeleme degisikligi surum
+# artirmaz.
 CIKARICI_SURUMU: Final = "1"
 KARARLAR_DOSYASI: Final = Path(__file__).with_name("hadith_tr_kararlar.json")
 W: Final = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
@@ -152,6 +157,7 @@ def docx_paragraflari(ham: bytes) -> list[Paragraf]:
                 s = ozellik.find(W + "sz")
                 boyut = None if s is None else s.get(W + "val")
             parcalar.append((yazi, None if renk == "000000" else renk, kalin, boyut))
+        # Cikarici surum 1: NBSP -> bosluk ve `strip()` kasitli (bkz. CIKARICI_SURUMU notu).
         metin = "".join(x[0] for x in parcalar).replace("\xa0", " ").strip()
         if not metin:
             continue

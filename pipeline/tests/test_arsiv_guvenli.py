@@ -198,6 +198,15 @@ def test_ic_zipteki_sifreli_uye_reddedilir() -> None:
         b'<?xml version="1.0"?><!DOCTYPE a [<!ENTITY x "y">]><a>&x;</a>',
         b"<!DOCTYPE a [<!ELEMENT a ANY>]><a/>",
         b'<!DOCTYPE a SYSTEM "file:///etc/passwd"><!entity x SYSTEM "z"><a/>',
+        # UTF-16/32: ASCII desenleri ham baytlarda gorunmez; kodlama reddedilir
+        '<?xml version="1.0" encoding="UTF-16"?><!DOCTYPE a [<!ENTITY x "y">]><a>&x;</a>'.encode(
+            "utf-16"
+        ),
+        '<!DOCTYPE a [<!ENTITY x "y">]><a>&x;</a>'.encode("utf-16-le"),  # BOM'suz
+        '<!DOCTYPE a [<!ENTITY x "y">]><a>&x;</a>'.encode("utf-16-be"),  # BOM'suz
+        '<!DOCTYPE a [<!ENTITY x "y">]><a>&x;</a>'.encode("utf-32"),
+        b"\xfe\xff\x00<\x00a\x00/\x00>",
+        b"\xff\xfe<\x00a\x00/\x00>\x00",
     ],
 )
 def test_xml_varlik_bildirimi_reddedilir(veri: bytes) -> None:

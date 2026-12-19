@@ -167,10 +167,21 @@ class GuvenliZip:
 
 _VARLIK: Final = re.compile(rb"<!ENTITY", re.IGNORECASE)
 _DOCTYPE_IC_ALTKUME: Final = re.compile(rb"<!DOCTYPE[^>\[]*\[", re.IGNORECASE)
+# UTF-16/UTF-32 BOM'lari: kodlama ASCII desenlerini ham baytlarda gizler (UTF-32 LE BOM'u UTF-16 LE
+# BOM'uyla baslar; ayri sinanir ama sonuc ayni).
+_UTF_16_32_BOM: Final = (b"\xff\xfe\x00\x00", b"\x00\x00\xfe\xff", b"\xff\xfe", b"\xfe\xff")
 
 
 def xml_kok(veri: bytes, ad: str = "xml") -> ET.Element:
-    """Guvenilmeyen XML'i okur; varlik bildirimi ya da DOCTYPE ic altkumesi `GirdiHatasi`."""
+    """Guvenilmeyen XML'i okur; varlik bildirimi ya da DOCTYPE ic altkumesi `GirdiHatasi`.
+
+    Varlik denetimi ham baytlarda ASCII desenleriyle yapilir; UTF-16/UTF-32 kodlu belgede bu
+    desenler gorunmez. Bu yuzden UTF-16/32 BOM'u ya da ilk dort baytta NUL olan belge reddedilir.
+    """
+    if veri.startswith(_UTF_16_32_BOM) or b"\x00" in veri[:4]:
+        raise GirdiHatasi(
+            f"xml: varlik bildirimi denetlenemez, UTF-16/32 reddedildi ({_ad_ozeti(ad)})"
+        )
     if _VARLIK.search(veri) or _DOCTYPE_IC_ALTKUME.search(veri):
         raise GirdiHatasi(f"xml: varlik bildirimi reddedildi ({_ad_ozeti(ad)})")
     try:
