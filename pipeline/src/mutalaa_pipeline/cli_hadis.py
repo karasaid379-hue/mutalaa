@@ -57,3 +57,24 @@ def kaydet(ingest_app: typer.Typer) -> None:
         )
         if kod != cikis.BASARILI:
             raise typer.Exit(code=kod)
+
+
+def kaydet_qa(qa_app: typer.Typer) -> None:
+    """`qa hadis-bab` komutunu `qa` grubuna ekler (A19 Kapi 3)."""
+
+    @qa_app.command("hadis-bab")
+    def hadis_bab(
+        dry_run: Annotated[
+            bool, typer.Option("--dry-run", help="Raporu yazmaz; yalniz ozet satirlarini basar.")
+        ] = False,
+        config: Annotated[
+            Path | None, typer.Option("--config", help="Baska bir mutalaa.toml.")
+        ] = None,
+        kok: KokSecenegi = None,
+    ) -> None:
+        """Kitap basina bab baglanma orani ve esik karari: data/reports/a19-bab-<kitap>.json."""
+        from mutalaa_pipeline.ingest.hadis_bab import komut_hadis_bab
+
+        kod = komut_hadis_bab(dry_run=dry_run, config=config, kok=kok)
+        if kod != cikis.BASARILI:
+            raise typer.Exit(code=kod)

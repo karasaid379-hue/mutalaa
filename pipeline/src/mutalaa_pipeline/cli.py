@@ -826,6 +826,7 @@ def sources_check(kok: KokSecenegi = None) -> None:
 
 
 cli_hadis.kaydet(ingest_app)  # A19: ingest hadis
+cli_hadis.kaydet_qa(qa_app)  # A19 Kapi 3: qa hadis-bab
 cli_qac.kaydet(app, ingest_app)  # A17: ingest qac, enrich morphology
 cli_gloss_ornek.kaydet(qa_app)  # A17.6: qa gloss-sample, qa gloss-score
 cli_risale.kaydet(ingest_app)  # A20.1: ingest risale
