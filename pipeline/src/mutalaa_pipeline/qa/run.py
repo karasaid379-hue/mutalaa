@@ -52,6 +52,8 @@ from mutalaa_pipeline.qa import (
     TR_ROOTS_KAYNAGI,
     UST_VERI_KAYNAGI,
     XREF_ATIF_KAYNAGI,
+    XREF_HADIS_ATIF_KAYNAGI,
+    XREF_HADIS_ESLEME_KAYNAGI,
     XREF_KAYNAGI,
 )
 from mutalaa_pipeline.qa.checks.tanzil import (
@@ -298,6 +300,10 @@ def komut_qa_run(
             f" {XREF_ATIF_KAYNAGI} ile kullanilir\n"
         )
         return cikis.GIRDI_HATASI
+    if source in (XREF_HADIS_ESLEME_KAYNAGI, XREF_HADIS_ATIF_KAYNAGI):  # A19.8: hadis xref
+        from mutalaa_pipeline.qa.run_xref_hadis import komut_qa_run_xref_hadis
+
+        return komut_qa_run_xref_hadis(source=source, run=run, gate=gate, config=config, kok=kok)
     if source == XREF_ATIF_KAYNAGI:  # acik atif ve iktibas: G-KAY, G-BUT, G-CAP (A18.4)
         from mutalaa_pipeline.qa.run_xref_atif import komut_qa_run_xref_atif
 

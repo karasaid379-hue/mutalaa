@@ -116,6 +116,8 @@ EK_KAYNAKLAR: Final[Mapping[str, tuple[str, ...]]] = {
     "kaikki-tr": (),  # A18.2: Turkce lemma, review, tr_root_index, tr_form (pg_tr_roots.py)
     "xref-baglantilar": (),  # A18.3: kok, lemma, benzer_ayet xref satirlari (pg_xref.py)
     "xref-atif-iktibas": (),  # A18.4: atif ve iktibas xref satirlari + review (pg_xref_atif.py)
+    "xref-hadis-esleme": (),  # A19.8: Tecrid -> Buhari adaylari, yalniz xref (pg_xref_hadis.py)
+    "xref-hadis-atif": (),  # A19.8: hadis atif adaylari, yalniz xref (pg_xref_hadis.py)
     "test-kucuk": (),  # sentetik kitap fiksturu (A13.6; pg_fikstur.py)
     "test-tefsir-ornek": (),  # sentetik tefsir fiksturu (A13.6; pg_fikstur.py)
     "test-ses": (),  # sentetik ses fiksturu: yalniz source satiri (A13.6)
