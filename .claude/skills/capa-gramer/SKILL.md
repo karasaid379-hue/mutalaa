@@ -40,6 +40,7 @@ Tam şartname: [Çapa şeması](../../../docs/03-veri/01-capa-semasi.md). Bu öz
 6. `@` Kur'an, konu ve cümle çapasına eklenmez. Kur'an'da kesin aralık kelime aralığıyla yazılır.
 7. `p4`, `s12` gibi adlar bölüm adı olamaz. Slug en çok 64 karakter, bölüm derinliği en çok 8, çapa en çok 256 karakter.
 8. Çapa yalnız küçük harf ASCII'dir; baştaki sıfır ve büyük harf geçersizdir. "Bakara 255" gibi insan yazımı ayrı ayrıştırıcıyla çevrilir (`shared/data/sure-adlari.json`).
+9. Hadis (K-53 madde 2 ve 5): `{koleksiyon}` kapalı listedir: `tecrid, buhari, muslim, ebu-davud, tirmizi, nesai, ibn-mace` (`anchor/hadith.py`; ayrıştırıcı slug'ı genel denetler, listeyi üretici ve çözücü uygular). `{no}` projenin kalıcı hadis numarasıdır, baskı numarası değildir; baskı numaraları yalnız `hadith_number_map`'te, bab ve kitap konumu `hadith_location`'dadır. Türkçe birim eşlendiği Arapça hadisin numarasını taşır: `h:buhari:52` ile `ht:sofuoglu:buhari:52` aynı hadistir (`ht` çeviri adları `naim`, `miras`, `sofuoglu`, `davudoglu`, `samil`, `parliyan`, `dizgi`, `hatipoglu`). Alt numara (`h:muslim:2564a`) `BICIM`'dir; `@` aralığı hadis metninin kod noktasıdır. Üretim ve çözme: `h_capa`, `ht_capa`, `h_coz`, `ht_coz`.
 
 ## Hata kodları
 
