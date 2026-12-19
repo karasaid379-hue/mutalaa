@@ -21,9 +21,10 @@ public sealed record HadithPlaceInfo(int? KitapNo, string? KitapAdi, int? BabNo,
 public sealed record HadithDetail(HadithPlaceInfo? Konum, IReadOnlyList<HadithNumberInfo> Numaralar, IReadOnlyList<string> Karsiliklar);
 
 /// <summary>
-/// Birim liste suzgeci (hadis): <c>koleksiyon</c> capanin koleksiyonuyla (<c>h:</c> ve <c>ht:</c>), <c>numara_sistemi</c> ve <c>numara</c> hadith_number_map ile,
-/// <c>kitap_no</c> ve <c>bab_no</c> hadith_location ile (Arapca <c>h:</c> birimleri; kitap ve bab numarasi koleksiyona gore anlamli oldugundan
-/// <c>koleksiyon</c> gerekir). Suzgecler birbiriyle ve <c>source</c>, <c>prefix</c>, <c>q</c> ile VE'lenir.
+/// Birim liste suzgeci (hadis): <c>koleksiyon</c> capanin koleksiyonuyla (<c>h:</c> ve <c>ht:</c>; Turkce birimleri de getirir). <c>numara_sistemi</c> ve <c>numara</c>
+/// hadith_number_map ile, <c>kitap_no</c> ve <c>bab_no</c> hadith_location ile suzer; ikisi de YALNIZ Arapca <c>h:</c> birimlerini dondurur (iki tablo da yalniz <c>h:</c>
+/// capalarini tutar; ht: birimi bu suzgeclerde cikmaz). Turkce birimin numaralari ve konumu birim ayrintisindaki <c>hadis.numaralar</c> ve <c>hadis.konum</c> alanindadir.
+/// Kitap ve bab numarasi koleksiyona gore anlamli oldugundan <c>koleksiyon</c> gerekir. Suzgecler birbiriyle ve <c>source</c>, <c>prefix</c>, <c>q</c> ile VE'lenir.
 /// </summary>
 internal sealed record HadithFilter(string? Koleksiyon, string? Sistem, string? Numara, int? KitapNo, int? BabNo)
 {

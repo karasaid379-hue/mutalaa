@@ -426,6 +426,7 @@
           {
             "name": "koleksiyon",
             "in": "query",
+            "description": "Hadis koleksiyonu (ör. buhari, tecrid): h: ve ht: (Türkçe) birimlerini getirir.",
             "schema": {
               "type": "string"
             }
@@ -433,6 +434,7 @@
           {
             "name": "numara_sistemi",
             "in": "query",
+            "description": "hadith_number_map numaralama sistemi. Yalnız Arapça h: birimleri döner; Türkçe birimin numaraları ayrıntıdaki hadis.numaralar alanındadır.",
             "schema": {
               "type": "string"
             }
@@ -440,6 +442,7 @@
           {
             "name": "numara",
             "in": "query",
+            "description": "hadith_number_map baskı numarası. Yalnız Arapça h: birimleri döner; Türkçe birimin numaraları ayrıntıdaki hadis.numaralar alanındadır.",
             "schema": {
               "type": "string"
             }
@@ -447,6 +450,7 @@
           {
             "name": "kitap_no",
             "in": "query",
+            "description": "hadith_location kitap numarası; koleksiyon gerekir. Yalnız Arapça h: birimleri döner; Türkçe birimin konumu ayrıntıdaki hadis.konum alanındadır.",
             "schema": {
               "type": "integer",
               "format": "int32"
@@ -455,6 +459,7 @@
           {
             "name": "bab_no",
             "in": "query",
+            "description": "hadith_location bâb numarası; koleksiyon gerekir. Yalnız Arapça h: birimleri döner; Türkçe birimin konumu ayrıntıdaki hadis.konum alanındadır.",
             "schema": {
               "type": "integer",
               "format": "int32"

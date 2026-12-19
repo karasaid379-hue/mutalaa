@@ -2,7 +2,9 @@ using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.OpenApi;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.OpenApi;
 using Mutalaa.Api.Paging;
 using Mutalaa.Api.Problems;
 using Mutalaa.Api.Validation;
@@ -83,6 +85,7 @@ public static partial class UnitEndpoints
         units.MapGet(string.Empty, ListAsync)
             .WithName("listUnits")
             .WithSummary("Birimleri (source_id, ord, id) sırasıyla ve imleçle sayfalayarak listeler.")
+            .AddOpenApiOperationTransformer(DescribeHadithFilters)
             .Produces<UnitListResponse>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status404NotFound);
@@ -97,6 +100,29 @@ public static partial class UnitEndpoints
         MapCorrectionEndpoints(units);
 
         return editor;
+    }
+
+    // Hadis süzgeçlerinin kapsamı şemadan anlaşılmaz (numara ve konum tabloları yalnız h: çapalıdır); istemci üreticisi görsün diye belgelenir.
+    private static Task DescribeHadithFilters(OpenApiOperation operation, OpenApiOperationTransformerContext context, CancellationToken cancellationToken)
+    {
+        Dictionary<string, string> descriptions = new(StringComparer.Ordinal)
+        {
+            ["koleksiyon"] = "Hadis koleksiyonu (ör. buhari, tecrid): h: ve ht: (Türkçe) birimlerini getirir.",
+            ["numara_sistemi"] = "hadith_number_map numaralama sistemi. Yalnız Arapça h: birimleri döner; Türkçe birimin numaraları ayrıntıdaki hadis.numaralar alanındadır.",
+            ["numara"] = "hadith_number_map baskı numarası. Yalnız Arapça h: birimleri döner; Türkçe birimin numaraları ayrıntıdaki hadis.numaralar alanındadır.",
+            ["kitap_no"] = "hadith_location kitap numarası; koleksiyon gerekir. Yalnız Arapça h: birimleri döner; Türkçe birimin konumu ayrıntıdaki hadis.konum alanındadır.",
+            ["bab_no"] = "hadith_location bâb numarası; koleksiyon gerekir. Yalnız Arapça h: birimleri döner; Türkçe birimin konumu ayrıntıdaki hadis.konum alanındadır.",
+        };
+
+        foreach (IOpenApiParameter parameter in operation.Parameters ?? [])
+        {
+            if (parameter is OpenApiParameter writable && parameter.Name is { } name && descriptions.TryGetValue(name, out string? text))
+            {
+                writable.Description = text;
+            }
+        }
+
+        return Task.CompletedTask;
     }
 
     private static async Task<IResult> ListAsync(
