@@ -1600,10 +1600,15 @@ export interface operations {
                 source?: string;
                 prefix?: string;
                 q?: string;
+                /** @description Hadis koleksiyonu (ör. buhari, tecrid): h: ve ht: (Türkçe) birimlerini getirir. */
                 koleksiyon?: string;
+                /** @description hadith_number_map numaralama sistemi. Yalnız Arapça h: birimleri döner; Türkçe birimin numaraları ayrıntıdaki hadis.numaralar alanındadır. */
                 numara_sistemi?: string;
+                /** @description hadith_number_map baskı numarası. Yalnız Arapça h: birimleri döner; Türkçe birimin numaraları ayrıntıdaki hadis.numaralar alanındadır. */
                 numara?: string;
+                /** @description hadith_location kitap numarası; koleksiyon gerekir. Yalnız Arapça h: birimleri döner; Türkçe birimin konumu ayrıntıdaki hadis.konum alanındadır. */
                 kitap_no?: number;
+                /** @description hadith_location bâb numarası; koleksiyon gerekir. Yalnız Arapça h: birimleri döner; Türkçe birimin konumu ayrıntıdaki hadis.konum alanındadır. */
                 bab_no?: number;
                 cursor?: string;
                 limit?: number;
