@@ -45,6 +45,10 @@ TR_ROOTS_KAYNAGI: Final = "kaikki-tr"
 XREF_KAYNAGI: Final = "xref-baglantilar"
 # Acik atif ve iktibas (A18.4): atif, iktibas; ayni uc kapi, G-NOR yok.
 XREF_ATIF_KAYNAGI: Final = "xref-atif-iktibas"
+# Hadis eslemesi ve atiflari (A19.8): Tecrid -> Buhari muhtasar-asli eslemesi ve metin atiflari;
+# ayni uc kapi, G-NOR yok. Staged adlari birer icerik kaynagi degildir.
+XREF_HADIS_ESLEME_KAYNAGI: Final = "xref-hadis-esleme"
+XREF_HADIS_ATIF_KAYNAGI: Final = "xref-hadis-atif"
 GECTI: Final = "gecti"
 KALDI: Final = "kaldi"
 QA_KOMUTU: Final = "qa run"
@@ -71,6 +75,8 @@ def kaynak_kapilari(source_id: object) -> tuple[str, ...]:
         TR_ROOTS_KAYNAGI,
         XREF_KAYNAGI,
         XREF_ATIF_KAYNAGI,
+        XREF_HADIS_ESLEME_KAYNAGI,
+        XREF_HADIS_ATIF_KAYNAGI,
     ):
         return YAPI_KAPILARI
     if source_id == SURE_ADI_KAYNAGI:

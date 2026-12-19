@@ -23,12 +23,16 @@ QURANWBW_KAYNAGI: Final = "quranwbw-tr"
 TR_ROOTS_KAYNAGI: Final = "kaikki-tr"
 XREF_KAYNAGI: Final = "xref-baglantilar"
 XREF_ATIF_KAYNAGI: Final = "xref-atif-iktibas"
+XREF_HADIS_ESLEME_KAYNAGI: Final = "xref-hadis-esleme"
+XREF_HADIS_ATIF_KAYNAGI: Final = "xref-hadis-atif"
 MODULLER: Final = {
     QAC_KAYNAGI: "mutalaa_pipeline.export.pg_qac",
     QURANWBW_KAYNAGI: "mutalaa_pipeline.export.pg_glosses",
     TR_ROOTS_KAYNAGI: "mutalaa_pipeline.export.pg_tr_roots",  # A18.2: Turkce lemma, tr_root_index
     XREF_KAYNAGI: "mutalaa_pipeline.export.pg_xref",  # A18.3: kok, lemma, benzer_ayet (xref)
     XREF_ATIF_KAYNAGI: "mutalaa_pipeline.export.pg_xref_atif",  # A18.4: atif, iktibas (xref)
+    XREF_HADIS_ESLEME_KAYNAGI: "mutalaa_pipeline.export.pg_xref_hadis",  # A19.8: Tecrid -> Buhari
+    XREF_HADIS_ATIF_KAYNAGI: "mutalaa_pipeline.export.pg_xref_hadis",  # A19.8: hadis atiflari
 }
 KAYNAKLAR: Final = frozenset(MODULLER)
 
