@@ -253,6 +253,34 @@ export const trc = {
     correctionDone: (id: number) =>
       `Düzeltme önerisi açıldı (inceleme kaydı ${id}); inceleme kuyruğunda onay bekler.`,
   },
+  /** The hadith part of a unit detail (A19.9, K-53): place, numbers in the print systems and the Arabic and Turkish counterparts. */
+  hadith: {
+    heading: 'Hadis bilgisi',
+    place: 'Konum',
+    book: 'Kitap',
+    bab: 'Bâb',
+    placeNone: 'Bu hadis için kitap ve bâb konumu kayıtlı değil.',
+    /** "No 3 · ad"; a part that is not recorded is left out. */
+    placeValue: (no: number | null, name: string | null) =>
+      [no === null ? null : `No ${String(no)}`, name].filter((part) => part !== null).join(' · '),
+    numbers: 'Baskı numaraları',
+    numbersCaption: 'Hadisin baskı ve sistemlerdeki numaraları (hadith_number_map)',
+    numbersNone: 'Bu hadis için kayıtlı baskı numarası yok.',
+    colSystem: 'Sistem',
+    colNumber: 'Numara',
+    colRelation: 'İlişki',
+    colOrd: 'Sıra',
+    relation: {
+      tam: 'Tam',
+      parca: 'Parça',
+      birlesik: 'Birleşik',
+    },
+    counterparts: 'Karşılıklar',
+    translationsOfArabic: 'Türkçe karşılıkları',
+    arabicOfTranslation: 'Arapça karşılığı',
+    noTranslation: 'Bu Arapça hadisin Türkçe karşılığı kayıtlı değil.',
+    noArabic: 'Bu çevirinin Arapça karşılığı kayıtlı değil.',
+  },
   gate: {
     heading: 'Kalite kapısı raporu',
     none: 'Kapı raporu henüz yok.',

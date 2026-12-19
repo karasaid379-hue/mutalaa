@@ -25,6 +25,29 @@ export function isQuranText(unit: Pick<UnitDetail, 'kind' | 'kaynak_tur'>): bool
   return unit.kind === IMMUTABLE_UNIT_KIND || unit.kaynak_tur === IMMUTABLE_SOURCE_KIND;
 }
 
+/** The language of a unit text as the panel draws it: Arabic (right to left) or Turkish; null leaves the browser to decide. */
+export type UnitTextLang = 'ar' | 'tr' | null;
+
+/**
+ * The language a unit's text is written in: an `ayet` unit, a `kuran_metni` source and an Arabic `hadis` unit are Arabic; a
+ * `hadis_ceviri` unit is Turkish (a translation, never drawn with the Quran font). Every other kind is left open (null).
+ * `kaynak_tur` is optional because list items do not carry it.
+ */
+export function unitTextLang(unit: { kind: string; kaynak_tur?: string }): UnitTextLang {
+  if (unit.kind === 'hadis_ceviri') return 'tr';
+  if (unit.kind === IMMUTABLE_UNIT_KIND || unit.kind === 'hadis') return 'ar';
+  return unit.kaynak_tur === IMMUTABLE_SOURCE_KIND ? 'ar' : null;
+}
+
+/** `lang` and `dir` attributes of a field or a block that holds the text; nothing for an open language. */
+export function textLangAttrs(
+  lang: UnitTextLang,
+): { lang: 'ar'; dir: 'rtl' } | { lang: 'tr'; dir: 'ltr' } | Record<string, never> {
+  if (lang === 'ar') return { lang: 'ar', dir: 'rtl' };
+  if (lang === 'tr') return { lang: 'tr', dir: 'ltr' };
+  return {};
+}
+
 /**
  * The unit's source keeps its text code point for code point (`metin_degismez`, K-53 madde 1; ready Arabic hadith text):
  * no correction, no edited value, no NFC. A decision that would change the text gets 422 `degistirilemez-metin`.

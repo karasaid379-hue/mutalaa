@@ -11,8 +11,10 @@ import { tr } from '@/i18n/tr';
 import { trc } from '@/i18n/tr-catalog';
 import { formatDateTime, formatNumber } from '@/lib/format';
 import { codePointCount } from '@/lib/text';
+import { unitTextLang } from '@/review/rules';
 import type { UnitDetail as UnitDetailData } from '@/review/types';
 import { checkUnitAnchor } from './anchor-check';
+import { HadithSection } from './hadith-info';
 import { JsonBlock } from './json-block';
 import { MarkedText, MarksTable } from './marked-text';
 import { SentencesTable } from './sentences-table';
@@ -29,14 +31,14 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-// Right to left only for ayah units and Quran text sources. Arabic hadith text will need this widened in A19.
-function isArabicUnit(unit: Pick<UnitDetailData, 'kind' | 'kaynak_tur'>): boolean {
-  return unit.kind === 'ayet' || unit.kaynak_tur === 'kuran_metni';
-}
-
-/** The detail of a loaded unit: the canonical text with its marks, the hashes and states, the derived ranges and the correction. */
+/**
+ * The detail of a loaded unit: the canonical text with its marks (Arabic units right to left, a hadith translation as
+ * Turkish text), the hadith place, numbers and counterparts when the API sends them, the hashes and states, the derived
+ * ranges and the correction.
+ */
 export function UnitDetailView({ unit }: { unit: UnitDetailData }) {
   const length = codePointCount(unit.metin);
+  const lang = unitTextLang(unit);
   return (
     <article className="flex flex-col gap-4" aria-labelledby="unit-anchor">
       <header className="flex flex-col gap-1">
@@ -59,9 +61,16 @@ export function UnitDetailView({ unit }: { unit: UnitDetailData }) {
         </h3>
         <p className="text-xs text-muted-foreground">{trc.units.textNote}</p>
         <div className="rounded-lg border p-3" data-testid="unit-text">
-          <MarkedText text={unit.metin} marks={unit.marks} arabic={isArabicUnit(unit)} />
+          <MarkedText
+            text={unit.metin}
+            marks={unit.marks}
+            arabic={lang === 'ar'}
+            turkish={lang === 'tr'}
+          />
         </div>
       </section>
+
+      {unit.hadis ? <HadithSection anchor={unit.anchor} hadis={unit.hadis} /> : null}
 
       <UnitCorrection key={`${unit.anchor}:${unit.content_hash}`} unit={unit} />
 

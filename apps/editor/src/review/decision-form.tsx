@@ -50,6 +50,8 @@ import {
   proposedGloss,
   proposedMapping,
   proposedText,
+  textLangAttrs,
+  unitTextLang,
   type UnitEditInfo,
 } from './rules';
 import { StaleRecord } from './stale-record';
@@ -650,6 +652,7 @@ export function DecisionForm({
               value={editedValue}
               onChange={(event) => setEdited(event.target.value)}
               onKeyDown={onKeyDown}
+              {...(unitInfo ? textLangAttrs(unitTextLang(unitInfo)) : {})}
               {...fieldA11y(problems, ids.edited, ids.summary, ids.editedHint)}
               rows={6}
             />
