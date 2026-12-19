@@ -276,6 +276,8 @@ export const tr = {
     reasonCount: (count: number, max: number) => `${count} / ${max} karakter`,
     editedText: 'Düzenlenen metin',
     editedHint: 'Değiştirmezseniz önerilen metin olduğu gibi onaylanır.',
+    statusOnlyHint:
+      'Bu kaynağın metni değişmez; Onayla yalnız durumu onaylar, metin gönderilmez ve değişmez.',
     editedLoading: 'Birim bilgisi yükleniyor; metin düzenleme birim okununca açılır.',
     editedUnavailable: 'Birim ayrıntısı alınamadı; metin düzenleme kapalı.',
     submit: 'Kararı gönder',

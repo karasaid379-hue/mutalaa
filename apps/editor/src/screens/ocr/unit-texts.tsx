@@ -74,7 +74,7 @@ export function AyahSection({ anchor, kapsam }: { anchor: string; kapsam?: strin
 
 /**
  * The current text of the reviewed unit (its meal, hadith or translation), as stored. `lang` is the language of the
- * text: Arabic is drawn right to left with the Quran font, anything else as Turkish.
+ * text: Arabic is drawn right to left with the Quran font; `lang` is written for Turkish only (no guess otherwise).
  */
 export function UnitTextSection({
   heading,
@@ -100,7 +100,7 @@ export function UnitTextSection({
       ) : lang === 'ar' ? (
         <ArabicText as="p" text={text} />
       ) : (
-        <p lang="tr" className="text-sm whitespace-pre-wrap">
+        <p lang={lang === 'tr' ? 'tr' : undefined} className="text-sm whitespace-pre-wrap">
           {text}
         </p>
       )}

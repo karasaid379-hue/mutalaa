@@ -8,6 +8,8 @@ export interface TextDiffProps {
   after: string;
   /** Render as Arabic (`lang="ar"`, `dir="rtl"`, Amiri Quran). */
   arabic?: boolean;
+  /** `lang` of the plain (not Arabic) text; left off when the language is not known. */
+  lang?: string;
   className?: string;
 }
 
@@ -17,7 +19,7 @@ export interface TextDiffProps {
  * başı") names each group for screen readers. The meaning is never colour only. A combining mark never
  * separates from its letter (see lib/text-diff).
  */
-export function TextDiff({ before, after, arabic = false, className }: TextDiffProps) {
+export function TextDiff({ before, after, arabic = false, lang, className }: TextDiffProps) {
   const parts = diffText(before, after);
   const body = parts.map((part, index) => {
     if (part.kind === 'removed') {
@@ -49,7 +51,7 @@ export function TextDiff({ before, after, arabic = false, className }: TextDiffP
       {body}
     </ArabicText>
   ) : (
-    <p className={cn('whitespace-pre-wrap', className)} data-testid="text-diff">
+    <p lang={lang} className={cn('whitespace-pre-wrap', className)} data-testid="text-diff">
       {body}
     </p>
   );

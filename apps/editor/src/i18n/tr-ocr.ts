@@ -114,7 +114,7 @@ export const trOcr = {
     notAvailable: 'Bu kayıtta metin düzeltmesi yapılamaz (ikinci onay aşaması ya da kapalı kayıt).',
     immutable: 'Âyet metni düzenlenemez.',
     locked:
-      'Bu kaynağın metni değişmez (hazır kaynak metni); düzeltilemez ve düzenlenen metin gönderilmez. Karar formunda yalnız durum onayı verilebilir ya da kayıt reddedilebilir.',
+      'Bu kaynağın metni değişmez (hazır kaynak metni); düzeltilemez, düzenlenen metin gönderilmez.',
   },
   actions: {
     heading: 'Henüz çalışmayan işlemler',

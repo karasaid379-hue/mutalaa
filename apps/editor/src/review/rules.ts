@@ -30,13 +30,22 @@ export type UnitTextLang = 'ar' | 'tr' | null;
 
 /**
  * The language a unit's text is written in: an `ayet` unit, a `kuran_metni` source and an Arabic `hadis` unit are Arabic; a
- * `hadis_ceviri` unit is Turkish (a translation, never drawn with the Quran font). Every other kind is left open (null).
+ * `hadis_ceviri` or `meal` unit is Turkish (never drawn with the Quran font). Every other kind is left open (null).
  * `kaynak_tur` is optional because list items do not carry it.
  */
 export function unitTextLang(unit: { kind: string; kaynak_tur?: string }): UnitTextLang {
-  if (unit.kind === 'hadis_ceviri') return 'tr';
-  if (unit.kind === IMMUTABLE_UNIT_KIND || unit.kind === 'hadis') return 'ar';
-  return unit.kaynak_tur === IMMUTABLE_SOURCE_KIND ? 'ar' : null;
+  if (
+    isQuranText({ kind: unit.kind, kaynak_tur: unit.kaynak_tur ?? '' }) ||
+    unit.kind === 'hadis'
+  ) {
+    return 'ar';
+  }
+  return unit.kind === 'hadis_ceviri' || unit.kind === 'meal' ? 'tr' : null;
+}
+
+/** Class of an input that holds Arabic text: the Quran font at a readable size; nothing for any other language. */
+export function textFieldClass(lang: UnitTextLang): string | undefined {
+  return lang === 'ar' ? 'font-quran text-xl' : undefined;
 }
 
 /** `lang` and `dir` attributes of a field or a block that holds the text; nothing for an open language. */

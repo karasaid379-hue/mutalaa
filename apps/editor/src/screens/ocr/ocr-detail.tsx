@@ -9,11 +9,10 @@ import { ApprovalStages, ReviewBadges } from '@/review/badges';
 import { DecisionForm } from '@/review/decision-form';
 import type { QueueDetailProps } from '@/review/queue-layout';
 import {
-  IMMUTABLE_SOURCE_KIND,
-  IMMUTABLE_UNIT_KIND,
   canEditValue,
   hasOffsetData,
   isFirstStageUnitText,
+  isQuranText,
   isTextLocked,
   unitTextLang,
 } from '@/review/rules';
@@ -59,9 +58,8 @@ function CorrectSection({
   unit: UnitDetail;
   meal: MealAttrs;
 }) {
-  const immutable = unit.kind === IMMUTABLE_UNIT_KIND || unit.kaynak_tur === IMMUTABLE_SOURCE_KIND;
   let body;
-  if (immutable) {
+  if (isQuranText(unit)) {
     // Tanzil text: no correction control at all.
     body = <p className="text-sm text-muted-foreground">{trOcr.correct.immutable}</p>;
   } else if (isTextLocked(unit)) {

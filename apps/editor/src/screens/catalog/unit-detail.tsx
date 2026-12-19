@@ -1,5 +1,6 @@
-import type { ReactNode } from 'react';
-import { Link } from 'react-router';
+import { useEffect, useRef, type ReactNode } from 'react';
+import { Link, useLocation } from 'react-router';
+import { useAnnounce } from '@/app/announce-context';
 import { useApi } from '@/app/api-context';
 import { ProblemMessage } from '@/components/problem-message';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -14,6 +15,7 @@ import { codePointCount } from '@/lib/text';
 import { unitTextLang } from '@/review/rules';
 import type { UnitDetail as UnitDetailData } from '@/review/types';
 import { checkUnitAnchor } from './anchor-check';
+import { wantsUnitFocus } from './focus-state';
 import { HadithSection } from './hadith-info';
 import { JsonBlock } from './json-block';
 import { MarkedText, MarksTable } from './marked-text';
@@ -39,10 +41,26 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 export function UnitDetailView({ unit }: { unit: UnitDetailData }) {
   const length = codePointCount(unit.metin);
   const lang = unitTextLang(unit);
+  const location = useLocation();
+  const announce = useAnnounce();
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const focusRequested = wantsUnitFocus(location.state);
+  // Opened from a counterpart link: the link is gone with the old detail, so the new title takes focus (once, when
+  // the unit has loaded) and the change is spoken through the live region.
+  useEffect(() => {
+    if (!focusRequested) return;
+    titleRef.current?.focus();
+    announce(trc.units.opened(unit.anchor));
+  }, [focusRequested, unit.anchor, announce]);
   return (
     <article className="flex flex-col gap-4" aria-labelledby="unit-anchor">
       <header className="flex flex-col gap-1">
-        <h2 id="unit-anchor" className="font-mono text-lg font-semibold break-all">
+        <h2
+          id="unit-anchor"
+          ref={titleRef}
+          tabIndex={-1}
+          className="font-mono text-lg font-semibold break-all outline-none"
+        >
           {unit.anchor}
         </h2>
         <p className="flex flex-wrap items-center gap-2 text-sm">
@@ -70,7 +88,7 @@ export function UnitDetailView({ unit }: { unit: UnitDetailData }) {
         </div>
       </section>
 
-      {unit.hadis ? <HadithSection anchor={unit.anchor} hadis={unit.hadis} /> : null}
+      {unit.hadis ? <HadithSection anchor={unit.anchor} hadis={unit.hadis} lang={lang} /> : null}
 
       <UnitCorrection key={`${unit.anchor}:${unit.content_hash}`} unit={unit} />
 

@@ -44,12 +44,14 @@ import {
   isFirstStageUnitText,
   isGlossEditable,
   isLugatEditable,
+  isStatusApprovalOnly,
   isRootMappingEditable,
   lugatSourceDefinition,
   parseIdInput,
   proposedGloss,
   proposedMapping,
   proposedText,
+  textFieldClass,
   textLangAttrs,
   unitTextLang,
   type UnitEditInfo,
@@ -192,6 +194,7 @@ export function DecisionForm({
     decision: useId(),
     summary: useId(),
     approveClosed: useId(),
+    statusOnly: useId(),
     mapRoot: useId(),
     mapAr: useId(),
   };
@@ -456,6 +459,9 @@ export function DecisionForm({
   }
 
   const showEdit = canEdit && selected === 'onaylandi';
+  // A source that keeps its text (K-53 madde 1): the approval below is a status approval only.
+  const statusOnly =
+    !closed && unitInfo !== null && isFirstStageUnitText(current) && isStatusApprovalOnly(unitInfo);
   const secondStage = current.ikinci_onay_bekliyor && current.hedef_tablo === 'unit';
 
   return (
@@ -532,7 +538,9 @@ export function DecisionForm({
             <RadioGroupItem
               value="onaylandi"
               disabled={closed || approveClosed}
-              aria-describedby={approveClosed ? ids.approveClosed : undefined}
+              aria-describedby={
+                approveClosed ? ids.approveClosed : statusOnly ? ids.statusOnly : undefined
+              }
             />
             {choiceLabels?.approve ?? tr.review.approve}
           </Label>
@@ -541,6 +549,16 @@ export function DecisionForm({
             {choiceLabels?.reject ?? tr.review.reject}
           </Label>
         </RadioGroup>
+
+        {statusOnly ? (
+          <p
+            id={ids.statusOnly}
+            className="text-xs text-muted-foreground"
+            data-testid="status-only-hint"
+          >
+            {tr.review.statusOnlyHint}
+          </p>
+        ) : null}
 
         {typeof extraFields === 'function'
           ? extraFields({ problems, summaryId: ids.summary })
@@ -653,6 +671,7 @@ export function DecisionForm({
               onChange={(event) => setEdited(event.target.value)}
               onKeyDown={onKeyDown}
               {...(unitInfo ? textLangAttrs(unitTextLang(unitInfo)) : {})}
+              className={unitInfo ? textFieldClass(unitTextLang(unitInfo)) : undefined}
               {...fieldA11y(problems, ids.edited, ids.summary, ids.editedHint)}
               rows={6}
             />

@@ -182,6 +182,8 @@ export const trc = {
     loadFailed: 'Birimler yüklenemedi.',
     detailFailed: 'Birim yüklenemedi.',
     selectPrompt: 'Ayrıntı için soldan bir birim seçin ya da çapa yazın.',
+    /** Spoken through the live region when a unit is opened from a counterpart link. */
+    opened: (anchor: string) => `Birim açıldı: ${anchor}`,
     anchorInvalidTitle: 'Çapa geçersiz; istek gönderilmedi',
     anchorErrorCode: (code: string) => `Çapa hata kodu: ${code}`,
     anchorNotUnit:
@@ -260,11 +262,10 @@ export const trc = {
     book: 'Kitap',
     bab: 'Bâb',
     placeNone: 'Bu hadis için kitap ve bâb konumu kayıtlı değil.',
-    /** "No 3 · ad"; a part that is not recorded is left out. */
-    placeValue: (no: number | null, name: string | null) =>
-      [no === null ? null : `No ${String(no)}`, name].filter((part) => part !== null).join(' · '),
+    /** The number part of a place value ("No 3"); the name is drawn apart in its own language. */
+    placeNo: (no: number) => `No ${String(no)}`,
     numbers: 'Baskı numaraları',
-    numbersCaption: 'Hadisin baskı ve sistemlerdeki numaraları (hadith_number_map)',
+    numbersCaption: 'Hadisin baskı ve sistemlerdeki numaraları',
     numbersNone: 'Bu hadis için kayıtlı baskı numarası yok.',
     colSystem: 'Sistem',
     colNumber: 'Numara',

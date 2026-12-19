@@ -148,6 +148,60 @@ describe('units screen: hadith units', () => {
     });
   });
 
+  it('moves focus to the title of the opened unit, announces it and keeps the list focus alone', async () => {
+    signedIn(fake);
+    fake.get('/api/v1/units', ok(unitPage([unitItem({ anchor: AR_ANCHOR, kind: 'hadis' })])));
+    fake.get('/api/v1/units/{anchor}', (call) =>
+      ok(call.params.anchor === TR_ANCHOR ? translation() : arabicHadith()),
+    );
+    const { user } = renderApp(fake, '/birimler?birim=h%3Adeneme%3A1');
+    const section = await screen.findByTestId('hadith-section');
+    // Opening a unit from the list does not take focus away from the list.
+    expect(document.activeElement).not.toHaveAttribute('id', 'unit-anchor');
+    await user.click(within(section).getByRole('link', { name: TR_ANCHOR }));
+    await waitFor(() => expect(document.activeElement).toHaveAttribute('id', 'unit-anchor'));
+    expect(document.activeElement).toHaveTextContent(TR_ANCHOR);
+    expect(document.activeElement).toHaveAttribute('tabindex', '-1');
+    expect(screen.getByRole('status')).toHaveTextContent(trc.units.opened(TR_ANCHOR));
+  });
+
+  it('writes the place names of an Arabic hadith as Arabic text apart from the numbers', async () => {
+    signedIn(fake);
+    fake.get('/api/v1/units', ok(unitPage([])));
+    fake.get(
+      '/api/v1/units/{anchor}',
+      ok(
+        arabicHadith({
+          hadis: hadithInfo({
+            konum: { kitap_no: 3, kitap_adi: ARABIC_SAMPLE, bab_no: null, bab_adi: ARABIC_SAMPLE },
+          }),
+        }),
+      ),
+    );
+    renderApp(fake, '/birimler?birim=h%3Adeneme%3A1');
+    const place = await screen.findByTestId('hadith-place');
+    const names = place.querySelectorAll('[lang="ar"]');
+    expect(names).toHaveLength(2);
+    for (const name of names) {
+      expect(name).toHaveAttribute('dir', 'rtl');
+      expect(name.textContent).toBe(ARABIC_SAMPLE);
+    }
+    expect(place).toHaveTextContent('No 3');
+    expect(names[0]!.textContent).not.toContain('No');
+    expect(place).not.toHaveTextContent(trc.common.notSet);
+  });
+
+  it('writes the place names of a translation with lang tr and does not name the technical table', async () => {
+    signedIn(fake);
+    fake.get('/api/v1/units', ok(unitPage([])));
+    fake.get('/api/v1/units/{anchor}', ok(translation()));
+    renderApp(fake, '/birimler?birim=ht%3Adeneme-tr%3Adeneme%3A1');
+    const place = await screen.findByTestId('hadith-place');
+    expect(within(place).getByText('Deneme kitabı')).toHaveAttribute('lang', 'tr');
+    expect(within(place).getByText('Deneme bâbı')).toHaveAttribute('lang', 'tr');
+    expect(trc.hadith.numbersCaption).not.toContain('hadith_number_map');
+  });
+
   it('shows the translation as Turkish text and links back to the Arabic hadith', async () => {
     signedIn(fake);
     fake.get('/api/v1/units', ok(unitPage([])));
@@ -211,6 +265,18 @@ describe('units screen: hadith units', () => {
     const field = await screen.findByRole('textbox', { name: trc.units.correctionText });
     expect(field).toHaveAttribute('lang', 'ar');
     expect(field).toHaveAttribute('dir', 'rtl');
+    expect(field).toHaveClass('font-quran');
+  });
+
+  it('gives no Quran font to the correction field of a translation', async () => {
+    signedIn(fake);
+    fake.get('/api/v1/units', ok(unitPage([])));
+    fake.get('/api/v1/units/{anchor}', ok(translation()));
+    const { user } = renderApp(fake, '/birimler?birim=ht%3Adeneme-tr%3Adeneme%3A1');
+    await user.click(await screen.findByRole('button', { name: trc.units.correct }));
+    expect(await screen.findByRole('textbox', { name: trc.units.correctionText })).not.toHaveClass(
+      'font-quran',
+    );
   });
 });
 
@@ -251,6 +317,21 @@ describe('kuyruk/ocr: hadith text reviews', () => {
     expect(screen.queryByLabelText(tr.review.editedText)).toBeNull();
   });
 
+  it('tells in the decision form that a locked source gets a status approval only', async () => {
+    setup(arabicHadith(), AR_ANCHOR);
+    const hint = await screen.findByTestId('status-only-hint');
+    expect(hint).toHaveTextContent(tr.review.statusOnlyHint);
+    const approve = screen.getByRole('radio', { name: tr.review.approve });
+    expect(approve).toHaveAttribute('aria-describedby', hint.id);
+  });
+
+  it('gives no status-only hint for an editable translation', async () => {
+    setup(translation(), TR_ANCHOR);
+    await screen.findByTestId('ocr-correct');
+    await screen.findByRole('radio', { name: tr.review.approve });
+    expect(screen.queryByTestId('status-only-hint')).toBeNull();
+  });
+
   it('keeps the status approval open for a locked source and sends no edited text', async () => {
     const { user } = setup(arabicHadith(), AR_ANCHOR);
     const approve = await screen.findByRole('radio', { name: tr.review.approve });
@@ -274,6 +355,7 @@ describe('kuyruk/ocr: hadith text reviews', () => {
     const edit = await screen.findByLabelText(tr.review.editedText);
     expect(edit).toHaveAttribute('lang', 'ar');
     expect(edit).toHaveAttribute('dir', 'rtl');
+    expect(edit).toHaveClass('font-quran');
   });
 
   it('gives the edit field of an editable translation lang tr and dir ltr', async () => {
@@ -301,5 +383,18 @@ describe('kuyruk/ocr: hadith text reviews', () => {
     // The language follows the unit, which loads after the review: wait for it.
     await waitFor(() => expect(screen.getByTestId('text-diff')).toHaveAttribute('lang', 'ar'));
     expect(screen.getByTestId('text-diff')).toHaveAttribute('dir', 'rtl');
+  });
+
+  it('writes no lang on the review difference while the unit language is unknown', async () => {
+    ocrHandlers(fake, {
+      unit: () => unitDetail({ anchor: 'rn:deneme:p1', kind: 'risale', kaynak_tur: 'risale' }),
+      detail: (id) => ocrDetail(id, { hedef_anahtar: 'rn:deneme:p1' }),
+    });
+    fake.get('/api/v1/reviews', ok(page([ocrItem(1, { hedef_anahtar: 'rn:deneme:p1' })])));
+    fake.get('/api/v1/auth/me', ok(session(['editor'])));
+    renderInRouter(fake, <QueueOcr />, '/?kayit=1');
+    const diff = await screen.findByTestId('text-diff');
+    await screen.findByTestId('ocr-correct');
+    expect(diff).not.toHaveAttribute('lang');
   });
 });

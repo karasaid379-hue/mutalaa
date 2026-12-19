@@ -20,6 +20,8 @@ export function ProposalDiff({
   lang?: UnitTextLang;
 }) {
   const arabic = lang === 'ar';
+  // `lang` is written only when it is known (no guess for an unknown unit).
+  const plainLang = lang === 'tr' ? 'tr' : undefined;
   const headingId = useId();
   const before = readTextPayload(review.onceki)?.metin ?? null;
   const after = readTextPayload(review.onerilen)?.metin ?? null;
@@ -41,7 +43,7 @@ export function ProposalDiff({
           {arabic ? (
             <ArabicText as="p" text={after} />
           ) : (
-            <p lang="tr" className="text-sm whitespace-pre-wrap">
+            <p lang={plainLang} className="text-sm whitespace-pre-wrap">
               {after}
             </p>
           )}
@@ -51,7 +53,13 @@ export function ProposalDiff({
       ) : (
         <div className="flex flex-col gap-1">
           <p className="text-xs text-muted-foreground">{trOcr.diff.beforeAfter}</p>
-          <TextDiff before={before} after={after} arabic={arabic} className="text-sm" />
+          <TextDiff
+            before={before}
+            after={after}
+            arabic={arabic}
+            lang={plainLang}
+            className="text-sm"
+          />
         </div>
       )}
       {edited !== null && after !== null ? (
@@ -62,7 +70,13 @@ export function ProposalDiff({
           ) : (
             <>
               <p className="text-xs text-muted-foreground">{trOcr.diff.editedDiff}</p>
-              <TextDiff before={after} after={edited} arabic={arabic} className="text-sm" />
+              <TextDiff
+                before={after}
+                after={edited}
+                arabic={arabic}
+                lang={plainLang}
+                className="text-sm"
+              />
             </>
           )}
         </div>
