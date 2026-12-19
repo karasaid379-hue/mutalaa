@@ -131,7 +131,7 @@ Sürümler `apps/editor/package.json` ve `pnpm-lock.yaml` dosyalarından yazıld
 | `vitest`, `@testing-library/react`, `/dom`, `/jest-dom`, `/user-event`, `jsdom`, `axe-core` | 5.0.5, 16.3.3, 10.4.2, 7.0.1, 14.6.9, 31.0.0, 4.14.0 | Test (jsdom 31 Node `^22.22.2 \|\| ^24.15.0 \|\| >=26.0.0` ister) |
 | `eslint-plugin-jsx-a11y`, `eslint-plugin-react-hooks`, `eslint-plugin-react-refresh` | 6.10.2, 7.1.1, 0.5.7 | Erişilebilirlik, kanca ve hızlı yenileme kuralları |
 
-Panelin Arapça yazı tipi Amiri Quran'dır (`public/fonts/`, kaynak kaydı `amiri-quran-font`); Latin arayüz yazı tipi Geist Variable'dır (`@fontsource-variable/geist`).
+Panelin Arapça yazı tipi Amiri Quran'dır (`public/fonts/`, kaynak kaydı `amiri-quran-font`); Amiri Quran'da bulunmayan U+FD40–FD4F saygı ifadesi işaretleri için yedek Scheherazade New'dur (kaynak kaydı `scheherazade-new-font`; BÇ-91); Latin arayüz yazı tipi Geist Variable'dır (`@fontsource-variable/geist`).
 
 ### 2.6 Web (Faz 5) ve paylaşılan paketler
 
