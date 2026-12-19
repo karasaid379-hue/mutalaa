@@ -49,6 +49,9 @@ def kaydet(app: typer.Typer, ingest_app: typer.Typer) -> None:
     from mutalaa_pipeline import cli_atif
 
     cli_atif.kaydet(enrich_app)  # A20.7b: enrich risale-citations
+    from mutalaa_pipeline import cli_hadis
+
+    cli_hadis.kaydet_enrich(enrich_app)  # A19.8: enrich hadith-map, enrich hadith-refs
 
     @ingest_app.command("qac")
     def ingest_qac(

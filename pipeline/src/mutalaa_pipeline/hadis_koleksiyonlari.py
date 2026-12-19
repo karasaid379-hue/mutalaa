@@ -147,7 +147,7 @@ def _kaynak_basvurulari(
 def tablo_oku(yol: Path | None = None) -> Tablo:
     """Tabloyu okur ve dogrular; `yol` depo kokunun icinde olmali (aksi `ValueError`)."""
     kaynak_yolu = TABLO_YOLU if yol is None else yol.resolve()
-    if not kaynak_yolu.is_relative_to(DEPO_KOKU):
+    if yol is not None and not kaynak_yolu.is_relative_to(DEPO_KOKU):
         raise ValueError("hadis koleksiyon tablosu depo kokunun disinda olamaz")
     try:
         ham = kati_json(kaynak_yolu.read_bytes().decode("utf-8"))
@@ -208,3 +208,59 @@ def tablo_oku(yol: Path | None = None) -> Tablo:
             )
         )
     return Tablo(kaynaklar, tuple(koleksiyonlar), tuple(ozel))
+
+
+# --- kitap adlari (uretilmis veri dosyasi) ------------------------------------------------
+
+KITAP_ADLARI_YOLU: Final = DEPO_KOKU / "shared" / "data" / "hadis-kitap-adlari.json"
+KITAP_ADLARI_SURUMU: Final = 1
+
+
+@dataclass(frozen=True, slots=True)
+class KitapAdi:
+    """Bir koleksiyonun kitabi: `ar` AhmedBaset bolum basligi, `tr` Turkce atif adlari."""
+
+    kitap_no: int
+    ar: str
+    tr: tuple[str, ...]
+
+
+def kitap_adlari_oku(yol: Path | None = None) -> dict[str, tuple[KitapAdi, ...]]:
+    """`shared/data/hadis-kitap-adlari.json`: koleksiyon -> kitaplar (kitap numarasi artan).
+
+    Dosya `enrich hadith-refs --ad-tablosu-uret` ile uretilir; `tr` listesini insan genisletebilir.
+    """
+    kaynak_yolu = KITAP_ADLARI_YOLU if yol is None else yol.resolve()
+    if yol is not None and not kaynak_yolu.is_relative_to(DEPO_KOKU):
+        raise ValueError("hadis kitap adlari tablosu depo kokunun disinda olamaz")
+    try:
+        ham = kati_json(kaynak_yolu.read_bytes().decode("utf-8"))
+    except (OSError, UnicodeDecodeError):
+        raise GirdiHatasi("hadis-kitap-adlari.json okunamadi (once --ad-tablosu-uret)") from None
+    govde = _nesne(ham, "tablo", frozenset({"surum", "aciklama", "koleksiyonlar"}))
+    if govde["surum"] != KITAP_ADLARI_SURUMU or type(govde["surum"]) is not int:
+        raise _hata("surum", f"{KITAP_ADLARI_SURUMU} olmali")
+    _metin(govde["aciklama"], "aciklama")
+    koleksiyonlar = govde["koleksiyonlar"]
+    if not isinstance(koleksiyonlar, dict) or not koleksiyonlar:
+        raise _hata("koleksiyonlar", "bos olmayan nesne bekleniyor")
+    sonuc: dict[str, tuple[KitapAdi, ...]] = {}
+    for slug, liste in koleksiyonlar.items():
+        if slug not in KOLEKSIYONLAR or not isinstance(liste, list):
+            raise _hata(f"koleksiyonlar.{slug}", "koleksiyon ya da liste gecersiz")
+        kitaplar: list[KitapAdi] = []
+        for i, ham_k in enumerate(liste):
+            yol_k = f"koleksiyonlar.{slug}[{i}]"
+            o = _nesne(ham_k, yol_k, frozenset({"kitap_no", "ar", "tr"}))
+            no = o["kitap_no"]
+            if type(no) is not int or no < 0:
+                raise _hata(f"{yol_k}.kitap_no", "negatif olmayan tam sayi bekleniyor")
+            tr = o["tr"]
+            if not isinstance(tr, list) or any(not isinstance(x, str) or not x.strip() for x in tr):
+                raise _hata(f"{yol_k}.tr", "metin listesi bekleniyor")
+            kitaplar.append(KitapAdi(no, _metin(o["ar"], f"{yol_k}.ar"), tuple(tr)))
+        numaralar = [k.kitap_no for k in kitaplar]
+        if numaralar != sorted(set(numaralar)):
+            raise _hata(f"koleksiyonlar.{slug}", "kitap numaralari artan ve tekil olmali")
+        sonuc[slug] = tuple(kitaplar)
+    return sonuc
