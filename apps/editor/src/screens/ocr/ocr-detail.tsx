@@ -14,9 +14,11 @@ import {
   canEditValue,
   hasOffsetData,
   isFirstStageUnitText,
+  isTextLocked,
+  unitTextLang,
 } from '@/review/rules';
 import type { ReviewDetail, UnitDetail } from '@/review/types';
-import { ayahAnchors } from './ayah-anchors';
+import { ayahAnchors, hadithAnchorLang, isHadithAnchor } from './ayah-anchors';
 import { BasmalaSection, ClosedFix, FollowerSection, PipelineNotes } from './meal-notes';
 import { ProposalDiff } from './proposal-diff';
 import { ScanViewer } from './scan-viewer';
@@ -62,6 +64,9 @@ function CorrectSection({
   if (immutable) {
     // Tanzil text: no correction control at all.
     body = <p className="text-sm text-muted-foreground">{trOcr.correct.immutable}</p>;
+  } else if (isTextLocked(unit)) {
+    // A source that keeps its text (K-53 madde 1): no edit field; the decision form still approves the status.
+    body = <p className="text-sm text-muted-foreground">{trOcr.correct.locked}</p>;
   } else if (meal.follower) {
     // The text of a joined meal is on its head unit (K-49 madde 8): closed, with the reason.
     body = <ClosedFix />;
@@ -111,6 +116,7 @@ export function OcrDetail({ review, onDecided }: QueueDetailProps) {
   const textHeading =
     tryParse(review.hedef_anahtar)?.anchor.t === 'meal' ? trOcr.text.meal : trOcr.text.unit;
   const meal = readMealAttrs(unit.data?.attrs);
+  const textLang = unit.data ? unitTextLang(unit.data) : hadithAnchorLang(review.hedef_anahtar);
   const extras = readPipelineExtras(review.onerilen);
 
   return (
@@ -136,14 +142,17 @@ export function OcrDetail({ review, onDecided }: QueueDetailProps) {
         <ScanArea unit={unit.data} />
       )}
 
-      <AyahSection anchor={review.hedef_anahtar} kapsam={meal.kapsam} />
+      {/* A hadith or hadith translation covers no ayah: there is no Tanzil section for it. */}
+      {isHadithAnchor(review.hedef_anahtar) ? null : (
+        <AyahSection anchor={review.hedef_anahtar} kapsam={meal.kapsam} />
+      )}
       {unit.data && !parsed.isAyah && !(meal.follower && unit.data.metin === '') ? (
-        <UnitTextSection heading={textHeading} text={unit.data.metin} />
+        <UnitTextSection heading={textHeading} text={unit.data.metin} lang={textLang} />
       ) : null}
       {meal.follower ? <FollowerSection headAnchor={meal.headAnchor} /> : null}
       {meal.besmele !== null ? <BasmalaSection besmele={meal.besmele} /> : null}
       <PipelineNotes extras={extras} />
-      <ProposalDiff review={review} />
+      <ProposalDiff review={review} lang={textLang} />
 
       {unit.data ? <CorrectSection review={review} unit={unit.data} meal={meal} /> : null}
       <section

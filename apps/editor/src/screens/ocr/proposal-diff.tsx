@@ -1,7 +1,9 @@
 import { useId } from 'react';
 import { TextDiff } from '@/components/text-diff';
 import { trOcr } from '@/i18n/tr-ocr';
+import { ArabicText } from '@/components/arabic-text';
 import { readTextPayload } from '@/lib/payload';
+import type { UnitTextLang } from '@/review/rules';
 import type { ReviewDetail } from '@/review/types';
 
 /**
@@ -9,7 +11,15 @@ import type { ReviewDetail } from '@/review/types';
  * first approver edited the text, proposed to edited. The texts come from `onceki`, `onerilen` and `duzenlenen`;
  * a payload that cannot be read counts as absent.
  */
-export function ProposalDiff({ review }: { review: ReviewDetail }) {
+export function ProposalDiff({
+  review,
+  lang = null,
+}: {
+  review: ReviewDetail;
+  /** Language of the texts: Arabic is drawn right to left (`ArabicText`), anything else as Turkish. */
+  lang?: UnitTextLang;
+}) {
+  const arabic = lang === 'ar';
   const headingId = useId();
   const before = readTextPayload(review.onceki)?.metin ?? null;
   const after = readTextPayload(review.onerilen)?.metin ?? null;
@@ -28,16 +38,20 @@ export function ProposalDiff({ review }: { review: ReviewDetail }) {
       ) : before === null ? (
         <div className="flex flex-col gap-1">
           <p className="text-xs text-muted-foreground">{trOcr.diff.proposedOnly}</p>
-          <p lang="tr" className="text-sm whitespace-pre-wrap">
-            {after}
-          </p>
+          {arabic ? (
+            <ArabicText as="p" text={after} />
+          ) : (
+            <p lang="tr" className="text-sm whitespace-pre-wrap">
+              {after}
+            </p>
+          )}
         </div>
       ) : before === after ? (
         <p className="text-sm text-muted-foreground">{trOcr.diff.same}</p>
       ) : (
         <div className="flex flex-col gap-1">
           <p className="text-xs text-muted-foreground">{trOcr.diff.beforeAfter}</p>
-          <TextDiff before={before} after={after} className="text-sm" />
+          <TextDiff before={before} after={after} arabic={arabic} className="text-sm" />
         </div>
       )}
       {edited !== null && after !== null ? (
@@ -48,7 +62,7 @@ export function ProposalDiff({ review }: { review: ReviewDetail }) {
           ) : (
             <>
               <p className="text-xs text-muted-foreground">{trOcr.diff.editedDiff}</p>
-              <TextDiff before={after} after={edited} className="text-sm" />
+              <TextDiff before={after} after={edited} arabic={arabic} className="text-sm" />
             </>
           )}
         </div>
