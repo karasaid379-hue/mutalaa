@@ -1,16 +1,16 @@
 # İlerleme
 
-> **Sürüm:** 1.19 · **Tarih:** 20 Aralık 2026 · **Durum:** Canlı belge (`/asama` günceller)
+> **Sürüm:** 1.19 · **Tarih:** 21 Aralık 2026 · **Durum:** Canlı belge (`/asama` günceller)
 > **Bağlı kararlar:** [K-53](../00-ozet/02-karar-defteri.md#k-53--hadis-hatları-metin-değişmezliği-kalıcı-hadis-kimliği-ve-arapça--türkçe-eşleme) · [K-52](../00-ozet/02-karar-defteri.md#k-52--risale-altyapısı-kapsam-metin-baskı-sayfası-ve-onay-yolu) · [K-51](../00-ozet/02-karar-defteri.md#k-51--bağlantı-katmanı-ofsetli-tabloların-korunması-otomatik-türkçe--kök-onayı-değerlendirme-setleri-ve-yayın-kapısı) · [K-31](../00-ozet/02-karar-defteri.md#k-31--geliştirme-aracı-claude-code) · [K-39](../00-ozet/02-karar-defteri.md#k-39--tanzil-alımı-simple-cleanin-yeri-kanonik-kaynakta-hat-yazma-kuralı-kilit) · [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-49](../00-ozet/02-karar-defteri.md#k-49--elmalılı-mealleri-hazır-metin-yolu-ve-ocrın-proje-sonuna-ertelenmesi)
 
 Bu dosya aşamaların durumunu tutar. Aşağıdaki durum bloğu her oturumun başında Claude Code'a otomatik verilir (`.claude/hooks/oturum-baslangici.mjs`). Bloğun işaret satırlarını (`<!-- durum:baslangic -->`, `<!-- durum:bitis -->`) silmeyin.
 
 <!-- durum:baslangic -->
-- Aktif aşama: A19 · Hadis hatları (sürüyor, kapanış doğrulaması bekliyor; dal feat/a19-hadis-hatlari; A19.0–A19.10 tamam, A19.11 inceleme yapıldı, engelleyici bulgu yok). 20 Aralık: BÇ-91 (panel), BÇ-92, BÇ-94, BÇ-95 çözüldü, BÇ-96 açık; Kapı 2 (Tecrîd: numara kapsamı 2189/2189, yinelenen 0, bozuk karakter 0) ve Kapı 3 sonuçları K-53 madde 4'te; Risale ar_norm yeniden yüklemesi yapıldı (K-52 madde 18; 1288 satır, ikinci koşu 0 değişiklik); hadis-tecrid dev 2026.12.1 ile yeniden yayımlandı (hadis-kutub-i-sitte aynı); Risale paketleri dev'de yok. A20 · Risale altyapısı ayrı ağaçta sürüyor (kalan: A20.5b yayın)
+- Aktif aşama: A19 · Hadis hatları (kod, veri ve belge işleri bitti; PR kullanıcıda; 21 Aralık: kullanıcı panel denetimi, İ-14 ve İ-11 hadis turunu yavaş yavaş yapacak, bu adımlar sonraki aşamaları bekletmez; dal feat/a19-hadis-hatlari; A19.0–A19.10 tamam, A19.11 inceleme yapıldı, engelleyici bulgu yok). 20 Aralık: BÇ-91 (panel), BÇ-92, BÇ-94, BÇ-95 çözüldü, BÇ-96 açık; Kapı 2 (Tecrîd: numara kapsamı 2189/2189, yinelenen 0, bozuk karakter 0) ve Kapı 3 sonuçları K-53 madde 4'te; Risale ar_norm yeniden yüklemesi yapıldı (K-52 madde 18; 1288 satır, ikinci koşu 0 değişiklik); hadis-tecrid dev 2026.12.1 ile yeniden yayımlandı (hadis-kutub-i-sitte aynı); Risale paketleri dev'de yok. A20 · Risale altyapısı ayrı ağaçta sürüyor (kalan: A20.5b yayın)
 - Son tamamlanan: A18 · Bağlantılar ve değerlendirme setleri (2026-11-15; PR #23 main'e birleşti)
-- Sıradaki: A19 kapanışı: push ve PR kullanıcıya bırakıldı (kullanıcı birleştirir); A11 onay ve dışa aktarma kalanı İ-23 sonrası /asama A11
+- Sıradaki: A21 · Mobil iskelet (Expo; 21 Aralık: kullanıcı Expo yolunu seçti, Flutter taslağı kullanılmıyor; önkoşullar A02 ve A04 tamam; İ-15 yalnız `eas init` ve ilk derlemeyi bekletir). A19 PR'ı kullanıcıya bırakıldı (kullanıcı birleştirir); A11 onay ve dışa aktarma kalanı İ-23 sonrası /asama A11
 - Bekleyen insan adımları: A19 için kullanıcıda: panelin tarayıcıda gözle denetimi, İ-14 (künye ve mütercim), İ-11 hadis turu, PR açma; ayrıca İ-11 meal turları, İ-12, İ-13, İ-16, İ-23, İ-24, İ-28 (ayrıntı İnsan adımları dosyasında; hiçbiri aşamayı bekletmez)
-- Son güncelleme: 2026-12-20
+- Son güncelleme: 2026-12-21
 <!-- durum:bitis -->
 
 ## Aşama tablosu
