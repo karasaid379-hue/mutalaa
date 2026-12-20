@@ -19,6 +19,9 @@ public enum HadisApprovalExclusion
 
     /// <summary>Acik inceleme satiri uyari tasiyor (<c>review.onerilen.uyari</c> dolu).</summary>
     OpenReviewWarning = 4,
+
+    /// <summary>OCR disinda kalite uyarisi var (<c>attrs.kalite_uyarilari</c> icinde <c>ocr_metni</c> disinda en az bir deger).</summary>
+    QualityWarning = 8,
 }
 
 /// <summary>
@@ -29,7 +32,8 @@ public enum HadisApprovalExclusion
 /// <param name="ContentHash">64 kucuk harf onaltilik.</param>
 /// <param name="MetinDurumu">Birimin metin durumu.</param>
 /// <param name="Status">Birim (capa) durumu.</param>
-/// <param name="OcrText">Metni OCR'dan gelir.</param>
+/// <param name="OcrText">Metni OCR'dan gelir (<c>kalite_uyarilari</c> icinde <c>ocr_metni</c>).</param>
+/// <param name="QualityWarning">OCR disinda en az bir kalite uyarisi var (<c>kalite_uyarilari</c> icinde <c>ocr_metni</c> disinda deger).</param>
 /// <param name="WeakPairing">Eslesme zayif.</param>
 /// <param name="OpenReviewWarning">Acik (ya da uzmanda) inceleme satirinda uyari var.</param>
 public readonly record struct HadisUnitFacts(
@@ -38,6 +42,7 @@ public readonly record struct HadisUnitFacts(
     TextStatus MetinDurumu,
     UnitStatus Status,
     bool OcrText,
+    bool QualityWarning,
     bool WeakPairing,
     bool OpenReviewWarning);
 
@@ -48,6 +53,7 @@ public readonly record struct HadisUnitFacts(
 /// <param name="Approved">Metin durumu <c>onayli</c> birim sayisi.</param>
 /// <param name="ToApprove">Onaylanacak birim sayisi.</param>
 /// <param name="ExcludedOcr">OCR nedeniyle girmeyen taslak birim sayisi.</param>
+/// <param name="ExcludedQualityWarning">OCR disi kalite uyarisi nedeniyle girmeyen taslak birim sayisi.</param>
 /// <param name="ExcludedWeak">Zayif eslesme nedeniyle girmeyen taslak birim sayisi.</param>
 /// <param name="ExcludedOpenWarning">Acik inceleme uyarisi nedeniyle girmeyen taslak birim sayisi.</param>
 /// <param name="ExcludedTotal">Girmeyen taslak birim sayisi (her birim bir kez; nedenler ust uste binebilir).</param>
@@ -60,6 +66,7 @@ public readonly record struct HadisSourceAssessment(
     int Approved,
     int ToApprove,
     int ExcludedOcr,
+    int ExcludedQualityWarning,
     int ExcludedWeak,
     int ExcludedOpenWarning,
     int ExcludedTotal,
@@ -92,8 +99,9 @@ public enum HadisSourceApprovalOutcome
 /// <summary>
 /// Hadis kaynaginin toplu durum onayi (K-53 madde 8; BC-95), saf islevler: veritabani, saat ve HTTP yok.
 /// <para>
-/// Kapsam: kaynagin <c>metin_durumu = 'taslak'</c> ve <c>status = 'etkin'</c> hadis birimleri (<c>h:</c> ve <c>ht:</c> capali), su uc nedenden
-/// hicbiri yoksa: metni OCR'dan gelmesi (<see cref="OcrMark"/>), zayif eslesme (<see cref="WeakLabel"/>), acik inceleme satirinda uyari.
+/// Kapsam: kaynagin <c>metin_durumu = 'taslak'</c> ve <c>status = 'etkin'</c> hadis birimleri (<c>h:</c> ve <c>ht:</c> capali), su dort nedenden
+/// hicbiri yoksa: metni OCR'dan gelmesi (<see cref="OcrMark"/>), OCR disi herhangi bir kalite uyarisi (<c>attrs.kalite_uyarilari</c> bos degil),
+/// zayif eslesme (<see cref="WeakLabel"/>), acik inceleme satirinda uyari. Yani <c>kalite_uyarilari</c> dizisi bos degilse birim girmez.
 /// Girmeyen birim taslak kalir ve tek tek onaylanir; onizleme nedenleri ayri ayri sayar. Onay yalniz durumu <c>onayli</c> yapar: birim metni,
 /// <c>content_hash</c>, <c>rev</c> ve arama sutunlari dokunulmaz (kaynagi <c>metin_degismez</c> olan birimde de; K-53 madde 1: durum onayi
 /// serbesttir, yalniz metni degistiren yollar reddedilir).
@@ -131,6 +139,11 @@ public static class HadisSourceApproval
             reasons |= HadisApprovalExclusion.OcrText;
         }
 
+        if (unit.QualityWarning)
+        {
+            reasons |= HadisApprovalExclusion.QualityWarning;
+        }
+
         if (unit.WeakPairing)
         {
             reasons |= HadisApprovalExclusion.WeakPairing;
@@ -164,6 +177,7 @@ public static class HadisSourceApproval
         int draft = 0;
         int approved = 0;
         int excludedOcr = 0;
+        int excludedQuality = 0;
         int excludedWeak = 0;
         int excludedWarning = 0;
         int excluded = 0;
@@ -197,6 +211,7 @@ public static class HadisSourceApproval
 
             excluded++;
             excludedOcr += reasons.HasFlag(HadisApprovalExclusion.OcrText) ? 1 : 0;
+            excludedQuality += reasons.HasFlag(HadisApprovalExclusion.QualityWarning) ? 1 : 0;
             excludedWeak += reasons.HasFlag(HadisApprovalExclusion.WeakPairing) ? 1 : 0;
             excludedWarning += reasons.HasFlag(HadisApprovalExclusion.OpenReviewWarning) ? 1 : 0;
         }
@@ -208,6 +223,7 @@ public static class HadisSourceApproval
             approved,
             scope.Count,
             excludedOcr,
+            excludedQuality,
             excludedWeak,
             excludedWarning,
             excluded,

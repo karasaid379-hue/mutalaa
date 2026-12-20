@@ -15,7 +15,8 @@ using Mutalaa.Infrastructure.Reviews;
 namespace Mutalaa.Api.Endpoints;
 
 /// <summary>Toplu onaya girmeyen taslak birimlerin nedene gore sayilari (nedenler ust uste binebilir; <c>toplam</c> her birimi bir kez sayar).</summary>
-public sealed record HadisSourceExclusionsDto(int Ocr, int Zayif, int AcikUyari, int Toplam);
+/// <remarks><c>ocr</c>: <c>ocr_metni</c> isaretli; <c>kalite_uyarisi</c>: OCR disinda herhangi bir <c>attrs.kalite_uyarilari</c> degeri (bir birimde ikisi birlikte olabilir).</remarks>
+public sealed record HadisSourceExclusionsDto(int Ocr, int KaliteUyarisi, int Zayif, int AcikUyari, int Toplam);
 
 /// <summary>Hadis kaynaginin toplu durum onayi onizlemesi: sayilar, girmeyenler ve onaylanacak birimlerin ozeti (If-Match degeri).</summary>
 /// <param name="SourceId">Kaynak kimligi.</param>
@@ -72,7 +73,7 @@ public static class HadisSourceEndpoints
 
         sources.MapPost("/{source_id}", ApproveAsync)
             .WithName("approveHadisSource")
-            .WithSummary("Kaynağın taslak hadis birimlerini (OCR metni, zayıf eşleşme ve uyarılı açık inceleme hariç) tek işlemde onaylar (editor ve admin; If-Match onaylanacak birimlerin özeti).")
+            .WithSummary("Kaynağın taslak hadis birimlerini (OCR metni, kalite uyarısı taşıyanlar, zayıf eşleşme ve uyarılı açık inceleme hariç) tek işlemde onaylar (editor ve admin; If-Match onaylanacak birimlerin özeti).")
             .RequireAuthorization(AuthPolicies.Editor)
             .AddOpenApiOperationTransformer((operation, _, _) =>
             {
@@ -122,7 +123,7 @@ public static class HadisSourceEndpoints
             assessment.Draft,
             assessment.Approved,
             assessment.ToApprove,
-            new HadisSourceExclusionsDto(assessment.ExcludedOcr, assessment.ExcludedWeak, assessment.ExcludedOpenWarning, assessment.ExcludedTotal),
+            new HadisSourceExclusionsDto(assessment.ExcludedOcr, assessment.ExcludedQualityWarning, assessment.ExcludedWeak, assessment.ExcludedOpenWarning, assessment.ExcludedTotal),
             assessment.Digest));
     }
 
@@ -235,6 +236,7 @@ public static class HadisSourceEndpoints
                 ["girmeyen"] = new JsonObject
                 {
                     ["ocr"] = assessment.ExcludedOcr,
+                    ["kalite_uyarisi"] = assessment.ExcludedQualityWarning,
                     ["zayif"] = assessment.ExcludedWeak,
                     ["acik_uyari"] = assessment.ExcludedOpenWarning,
                     ["toplam"] = assessment.ExcludedTotal,

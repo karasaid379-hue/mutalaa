@@ -560,7 +560,7 @@ export interface paths {
         /** Hadis kaynağının toplu durum onayı önizlemesini (koleksiyon, sayılar, girmeyenler ve onaylanacak birimlerin özeti: ETag) döndürür. */
         get: operations["getHadisSource"];
         put?: never;
-        /** Kaynağın taslak hadis birimlerini (OCR metni, zayıf eşleşme ve uyarılı açık inceleme hariç) tek işlemde onaylar (editor ve admin; If-Match onaylanacak birimlerin özeti). */
+        /** Kaynağın taslak hadis birimlerini (OCR metni, kalite uyarısı taşıyanlar, zayıf eşleşme ve uyarılı açık inceleme hariç) tek işlemde onaylar (editor ve admin; If-Match onaylanacak birimlerin özeti). */
         post: operations["approveHadisSource"];
         delete?: never;
         options?: never;
@@ -679,6 +679,8 @@ export interface components {
         HadisSourceExclusionsDto: {
             /** Format: int32 */
             ocr: number;
+            /** Format: int32 */
+            kalite_uyarisi: number;
             /** Format: int32 */
             zayif: number;
             /** Format: int32 */

@@ -31,7 +31,8 @@ public static class HadisSourceStore
     }
 
     /// <summary>
-    /// Kaynagin butun hadis birimleri (<c>kind</c> hadis ya da hadis_ceviri) ve olgulari: OCR isareti (<c>attrs.kalite_uyarilari</c>),
+    /// Kaynagin butun hadis birimleri (<c>kind</c> hadis ya da hadis_ceviri) ve olgulari: OCR isareti (<c>attrs.kalite_uyarilari</c> icinde
+    /// <c>ocr_metni</c>), OCR disi kalite uyarisi (<c>kalite_uyarilari</c> icinde <c>ocr_metni</c> disinda deger; dizi degilse bos olmayan deger),
     /// zayif eslesme (<c>attrs.eslesme</c>) ve acik (ya da uzmanda) metin incelemesinde uyari (<c>review.onerilen.uyari</c> bos degil).
     /// Metin yuklenmez.
     /// </summary>
@@ -51,6 +52,13 @@ public static class HadisSourceStore
             )
             SELECT u.anchor AS anchor, u.content_hash AS content_hash, u.metin_durumu::text AS metin_durumu, u.status::text AS status,
                    COALESCE(u.attrs -> 'kalite_uyarilari' @> to_jsonb({ocrMark}::text), false) AS ocr_text,
+                   CASE
+                       WHEN jsonb_typeof(u.attrs -> 'kalite_uyarilari') = 'array' THEN EXISTS (
+                           SELECT 1 FROM jsonb_array_elements(u.attrs -> 'kalite_uyarilari') AS e(v) WHERE e.v <> to_jsonb({ocrMark}::text))
+                       WHEN u.attrs -> 'kalite_uyarilari' IS NULL
+                            OR u.attrs -> 'kalite_uyarilari' IN (jsonb_build_object(), '""'::jsonb, 'null'::jsonb) THEN false
+                       ELSE true
+                   END AS quality_warning,
                    COALESCE(u.attrs ->> 'eslesme' = {weak}, false) AS weak_pairing,
                    (w.hedef_anahtar IS NOT NULL) AS open_warning
             FROM icerik.unit u
@@ -66,7 +74,7 @@ public static class HadisSourceStore
                 throw new InvalidOperationException($"Bilinmeyen birim durumu: {row.Anchor}");
             }
 
-            result.Add(new HadisUnitFacts(row.Anchor, row.ContentHash, text, status, row.OcrText, row.WeakPairing, row.OpenWarning));
+            result.Add(new HadisUnitFacts(row.Anchor, row.ContentHash, text, status, row.OcrText, row.QualityWarning, row.WeakPairing, row.OpenWarning));
         }
 
         return result;
@@ -154,6 +162,8 @@ public static class HadisSourceStore
         public required string Status { get; init; }
 
         public bool OcrText { get; init; }
+
+        public bool QualityWarning { get; init; }
 
         public bool WeakPairing { get; init; }
 

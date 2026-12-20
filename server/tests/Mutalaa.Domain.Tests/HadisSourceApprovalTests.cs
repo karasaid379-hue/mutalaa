@@ -19,8 +19,9 @@ public class HadisSourceApprovalTests
         UnitStatus status = UnitStatus.Etkin,
         bool ocr = false,
         bool weak = false,
-        bool warning = false) =>
-        new(anchor, Hash(hash), text, status, ocr, weak, warning);
+        bool warning = false,
+        bool quality = false) =>
+        new(anchor, Hash(hash), text, status, ocr, quality, weak, warning);
 
     [Theory]
     [InlineData(TextStatus.Taslak, UnitStatus.Etkin, false, false, false, true)]
@@ -41,9 +42,21 @@ public class HadisSourceApprovalTests
         Assert.Equal(expected, HadisSourceApproval.IsInScope(Unit("ht:test-tr:test-a:1", 'a', text, status, ocr, weak, warning)));
 
     [Fact]
+    public void A_unit_with_a_non_ocr_quality_warning_is_out_of_scope_and_a_clean_one_is_in()
+    {
+        Assert.False(HadisSourceApproval.IsInScope(Unit("ht:test-tr:test-a:1", 'a', quality: true)));
+        Assert.False(HadisSourceApproval.IsInScope(Unit("ht:test-tr:test-a:1", 'a', ocr: true, quality: true)));
+        Assert.True(HadisSourceApproval.IsInScope(Unit("ht:test-tr:test-a:1", 'a')));
+    }
+
+    [Fact]
     public void Exclusion_reasons_combine_as_flags()
     {
         Assert.Equal(HadisApprovalExclusion.None, HadisSourceApproval.Exclusions(Unit("h:test-a:1", 'a')));
+        Assert.Equal(HadisApprovalExclusion.QualityWarning, HadisSourceApproval.Exclusions(Unit("h:test-a:1", 'a', quality: true)));
+        Assert.Equal(
+            HadisApprovalExclusion.OcrText | HadisApprovalExclusion.QualityWarning,
+            HadisSourceApproval.Exclusions(Unit("h:test-a:1", 'a', ocr: true, quality: true)));
         Assert.Equal(HadisApprovalExclusion.OcrText, HadisSourceApproval.Exclusions(Unit("h:test-a:1", 'a', ocr: true)));
         Assert.Equal(HadisApprovalExclusion.WeakPairing, HadisSourceApproval.Exclusions(Unit("h:test-a:1", 'a', weak: true)));
         Assert.Equal(HadisApprovalExclusion.OpenReviewWarning, HadisSourceApproval.Exclusions(Unit("h:test-a:1", 'a', warning: true)));
@@ -77,18 +90,21 @@ public class HadisSourceApprovalTests
             Unit("ht:test-tr:test-a:7", 'a', text: TextStatus.Onayli),
             Unit("ht:test-tr:test-a:8", 'b', text: TextStatus.Incelemede),
             Unit("ht:test-tr:test-a:9", 'c', status: UnitStatus.KullanimDisi),
+            Unit("ht:test-tr:test-a:10", 'd', quality: true),
+            Unit("ht:test-tr:test-a:11", 'e', ocr: true, quality: true),
         ];
 
         HadisSourceAssessment assessment = HadisSourceApproval.Assess(units);
 
-        Assert.Equal(9, assessment.Total);
-        Assert.Equal(6, assessment.Draft);
+        Assert.Equal(11, assessment.Total);
+        Assert.Equal(8, assessment.Draft);
         Assert.Equal(1, assessment.Approved);
         Assert.Equal(2, assessment.ToApprove);
-        Assert.Equal(2, assessment.ExcludedOcr);
+        Assert.Equal(3, assessment.ExcludedOcr);
+        Assert.Equal(2, assessment.ExcludedQualityWarning);
         Assert.Equal(2, assessment.ExcludedWeak);
         Assert.Equal(3, assessment.ExcludedOpenWarning);
-        Assert.Equal(4, assessment.ExcludedTotal);
+        Assert.Equal(6, assessment.ExcludedTotal);
         Assert.Equal(["ht:test-tr:test-a:1", "ht:test-tr:test-a:2"], assessment.ToApproveAnchors);
         Assert.Equal(
             HadisSourceApproval.ComputeDigest([("ht:test-tr:test-a:1", Hash('a')), ("ht:test-tr:test-a:2", Hash('b'))]),
