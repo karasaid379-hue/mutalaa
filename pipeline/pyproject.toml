@@ -12,7 +12,7 @@ dependencies = [
   "httpx",              # indirme
   "anthropic",          # yapay zeka taslaklari
   "snowballstemmer==3.1.1",  # Turkce govde (K-36 madde 6); tam surum sabit, BSD-3-Clause
-  "mwparserfromhell==0.7.2",
+  "mwparserfromhell==0.7.3",
   "quran-toolkit==0.1.0",
   "scikit-learn>=1.9.1,<2",
 ]
