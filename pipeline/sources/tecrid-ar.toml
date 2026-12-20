@@ -1,10 +1,15 @@
-# A06 (2026-10-26) · kaynak: docs/04-icerik/01-kaynaklar.md §2-§3
+# A19 (2026-12-14) · K-53 madde 1 ve 5
 slug = "tecrid-ar"
 tur = "hadis"
-baslik = "Tecrîd-i Sarîh Arapça metni"
-atif_metni = "Tecrîd-i Sarîh, Arapça metin. Özgün baskıdan Mütâlaa tarafından aktarılmıştır."
+baslik = "Tecrîd-i Sarîh, Arapça hadis metni"
+surum = "ia-20220404"
+provider = "archive.org"
+kaynak_url = "https://archive.org/download/buhari_tecrid-i_sarih/Tecridi_Sarih_epub.zip"
+atif_url = "https://archive.org/details/buhari_tecrid-i_sarih"
+atif_metni = "Tecrîd-i Sarîh, Arapça metin. Diyanet İşleri yayınının ePUB dizgisinden alınmıştır (archive.org, buhari_tecrid-i_sarih)."
+# K-53 madde 1: kod noktası dizisi aynen saklanır; NFC ve düzeltme yok.
+metin_degismez = true
 notlar = '''
-Yazar Zebîdî (TDV İA: https://islamansiklopedisi.org.tr/zebidi-ahmed-b-ahmed).
-Hazır dijital kopyalar: OpenITI (Zenodo sürümü) ve Shamela 2009 tarihli Risâle baskısına dayanır; editör Buhârî numaralarını ve zevâid hadislerini eklemiştir (Doğrulanacak).
-Kendi OCR'ımız için aday: archive.org AAlexandrina-103522 (Kahire, el-Matbaatü'l-Hayriyye, 1322/1904); tarama kaynağı Doğrulanacak.
-A19'da kopya kaynağı doğrulanmadan ingest yapılmaz.'''
+Künye dosyadan ve archive.org üst verisinden: başlık "Buhari_Tecrid-i_Sarih", yayıncı "Diyanet İşleri", öğe 4 Nisan 2022'de eklenmiş, ePUB üst verisindeki tarih Ocak 2022. Basılı baskı yılı ve yeri dosyada ve üst veride okunamadı; boş bırakıldı.
+Metin, ePUB'daki hadis bloğudur; çıkarıcı tecrid-diyanet-epub dipnot işaretlerini çıkarır ve yazı tipine özgü kısaltma harflerini tek kod noktalı saygı ifadelerine çevirir (tecrid_kodlar.json). Numara ePUB'daki hadis sırasıdır (1-2189).
+Dosya özeti ingest kilidinde (hadis.lock.json) ve gelen klasöründeki SHA256SUMS dosyasında.'''

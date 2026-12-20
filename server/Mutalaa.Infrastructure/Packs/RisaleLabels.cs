@@ -62,23 +62,30 @@ public static class RisaleLabels
                 return;
             }
 
-            if (root.TryGetProperty("baslik_yolu", out JsonElement path) && path.ValueKind == JsonValueKind.Array)
-            {
-                foreach (JsonElement item in path.EnumerateArray())
-                {
-                    if (item.ValueKind == JsonValueKind.String && item.GetString() is { Length: > 0 } title)
-                    {
-                        parts.Add(title);
-                    }
-                }
-            }
-
+            AddHeadingPath(root, parts);
             paragraph = ReadNumber(root, "p");
             footnote = ReadNumber(root, "hasiye_no");
         }
         catch (JsonException)
         {
             // Okunamayan attrs etiketi bozmaz: kitap basligi ve capadan paragraf numarasi yeter.
+        }
+    }
+
+    /// <summary><c>attrs.baslik_yolu</c> dizisinin bos olmayan metin ogelerini sirayla ekler (hadis etiketi de ayni alani okur).</summary>
+    internal static void AddHeadingPath(JsonElement root, List<string> parts)
+    {
+        if (!root.TryGetProperty("baslik_yolu", out JsonElement path) || path.ValueKind != JsonValueKind.Array)
+        {
+            return;
+        }
+
+        foreach (JsonElement item in path.EnumerateArray())
+        {
+            if (item.ValueKind == JsonValueKind.String && item.GetString() is { Length: > 0 } title)
+            {
+                parts.Add(title);
+            }
         }
     }
 

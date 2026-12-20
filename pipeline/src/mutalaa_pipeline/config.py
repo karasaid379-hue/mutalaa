@@ -5,6 +5,7 @@ iletilerine baglanti dizesi ya da girdi degeri yazilmaz: yalniz alan adi.
 """
 
 import tomllib
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Final
 
@@ -161,3 +162,49 @@ def ayarlar_yukle(config: Path | None = None, **bayraklar: object) -> Ayarlar:
     except ValidationError as hata:
         alanlar = ", ".join(sorted({str(e["loc"][0]) for e in hata.errors() if e["loc"]}))
         raise GirdiHatasi(f"yapilandirma gecersiz: {alanlar}") from None
+
+
+@dataclass(frozen=True)
+class TecridSinirlari:
+    """`mutalaa.toml` `[hadis.tecrid]`: hadis sayisi, Naim/Miras siniri ve mutercim istisnalari."""
+
+    hadis_sayisi: int
+    naim_son: int
+    miras_ek: frozenset[int] = frozenset()  # Naim araliginda olup cevirisi Miras'in
+    ortak_mutercim: frozenset[int] = frozenset()  # Naim'in basladigi, Miras'in tamamladigi
+
+    def numaralar(self, ceviri: str | None) -> frozenset[int]:
+        """Kaynagin kapsadigi hadis numaralari (`None`: Arapca, butun koleksiyon)."""
+        if ceviri == "naim":
+            return frozenset(range(1, self.naim_son + 1)) - self.miras_ek
+        if ceviri == "miras":
+            return frozenset(range(self.naim_son + 1, self.hadis_sayisi + 1)) | self.miras_ek
+        return frozenset(range(1, self.hadis_sayisi + 1))
+
+
+def tecrid_sinirlari(yol: Path) -> TecridSinirlari:
+    """Sinirlari `yol` dosyasindan okur; eksik ya da tutarsizsa `GirdiHatasi`."""
+    try:
+        veri = tomllib.loads(yol.read_bytes().decode("utf-8"))
+        bolum = veri["hadis"]["tecrid"]
+        sayi, naim = bolum["hadis_sayisi"], bolum["naim_son"]
+        ek, ortak = bolum.get("miras_ek", []), bolum.get("ortak_mutercim", [])
+    except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError, KeyError, TypeError):
+        raise GirdiHatasi("mutalaa.toml: [hadis.tecrid] hadis_sayisi ve naim_son gerekli") from None
+    if type(sayi) is not int or type(naim) is not int or not 0 < naim < sayi:
+        raise GirdiHatasi("mutalaa.toml: [hadis.tecrid] 0 < naim_son < hadis_sayisi olmali")
+    for liste in (ek, ortak):
+        if not isinstance(liste, list) or any(
+            type(n) is not int or not 0 < n <= naim for n in liste
+        ):
+            raise GirdiHatasi(
+                "mutalaa.toml: [hadis.tecrid] miras_ek ve ortak_mutercim 1..naim_son olmali"
+            )
+    if set(ek) & set(ortak):
+        raise GirdiHatasi("mutalaa.toml: [hadis.tecrid] bir numara iki istisnada birden olamaz")
+    return TecridSinirlari(
+        hadis_sayisi=sayi,
+        naim_son=naim,
+        miras_ek=frozenset(ek),
+        ortak_mutercim=frozenset(ortak),
+    )

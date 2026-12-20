@@ -1,0 +1,14 @@
+# A19.7 (2026-12-15) · K-53 madde 3 ve 4: Kütüb-i Sitte Türkçesi (Tirmizî)
+slug = "tirmizi-parliyan"
+tur = "hadis_ceviri"
+baslik = "Sünen-i Tirmizî Türkçesi (Abdullah Parlıyan)"
+yazar = "Abdullah Parlıyan"
+surum = "ia-20200926"
+provider = "archive.org"
+kaynak_url = "https://archive.org/download/Sunen_i_Tirmizi/S%C3%BCneni_Tirmizi.docx"
+atif_url = "https://archive.org/details/Sunen_i_Tirmizi"
+atif_metni = "Sünen-i Tirmizî Tercümesi, mütercim Abdullah Parlıyan. Dijital dosya: archive.org, Sunen_i_Tirmizi."
+notlar = '''
+Ana kaynak DOCX dosyasıdır; mütercim adı dosyadaki imzadan okunmuştur. Numaralar mütercimin kendi numaralarıdır (sistem parliyan; Ahmed Muhammed Şâkir neşrini izler), Arapça tabanla eşleme içerik ve sıra ile yapılır.
+Elle yönlendirme, dolgu ve "çevirisi yok" kayıtları gerekçeleriyle ingest/hadith_tr_kararlar.json dosyasındadır. İki hadisin metni bu dosyada yoktur; hadis-fawaz-tr satırından alınır, attrs.kaynak bunu gösterir ve birim zayıf işaretlidir.
+Dosya özetleri ingest kilidinde (hadis.lock.json) ve gelen klasöründeki SHA256SUMS dosyasında.'''

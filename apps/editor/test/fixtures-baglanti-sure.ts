@@ -98,6 +98,8 @@ export function unitText(anchor: string, metin: string): S['UnitDetail'] {
     updated_at: '2026-11-01T10:00:00Z',
     duzeltilebilir: false,
     kaynak_tur: 'risale',
+    metin_degismez: false,
+    hadis: null,
   };
 }
 

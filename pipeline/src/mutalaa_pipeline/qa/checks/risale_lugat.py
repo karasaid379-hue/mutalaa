@@ -30,6 +30,7 @@ from typing import Final
 
 from mutalaa_pipeline.export.ortak import GirdiHatasi
 from mutalaa_pipeline.ingest import sozluk_ocr
+from mutalaa_pipeline.ingest.arsiv_guvenli import GuvenliZip
 from mutalaa_pipeline.ingest.kelime_frekans import (
     KAYNAK,
     KelimeFrekansKilidi,
@@ -48,7 +49,6 @@ from mutalaa_pipeline.ingest.lugat_madde import (
     duzey_hesapla,
     madde_hash,
 )
-from mutalaa_pipeline.ingest.risale_zip import GuvenliZip
 from mutalaa_pipeline.lineage import sha256_bayt
 from mutalaa_pipeline.qa.checks.risale_lugat_kaynak import (
     KAPI_ISLEVLERI as KAYNAK_KAPI_ISLEVLERI,

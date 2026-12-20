@@ -1,0 +1,14 @@
+# A19.7 (2026-12-15) · K-53 madde 3, 4 ve 6: Ebû Dâvûd Türkçesinin ikinci taraması
+slug = "ebu-davud-samil-yedek"
+tur = "hadis_ceviri"
+baslik = "Sünen-i Ebû Dâvûd Tercüme ve Şerhi (Şamil Yayınevi), ikinci tarama"
+yazar = "belirsiz"
+surum = "ia-20181202"
+provider = "archive.org"
+kaynak_url = "https://archive.org/download/EbuDavud_201812/ebu%20davud_djvu.txt"
+atif_url = "https://archive.org/details/EbuDavud_201812"
+atif_metni = "Sünen-i Ebû Dâvûd Tercüme ve Şerhi, Şamil Yayınevi; mütercim belirsiz (dosyada adla belirtilmemiş). Taramadan okunmuş metin (ABBYY FineReader 11): archive.org, EbuDavud_201812."
+notlar = '''
+Ana taramayla aynı baskının ikinci taramasıdır (ABBYY FineReader 11). Hadis metni tanıkla daha çok örtüştüğü ya da ana taramada bulunmadığı birimlerde alınır; birimlerin çoğu bu taramadandır. Mütercim belirsiz (ebu-davud-samil kaydına bakın).
+Metin düzeltilmez; bu birimler attrs.kalite_uyarilari içinde ocr_metni ve yedek_tarama taşır.
+Dosya özetleri ingest kilidinde (hadis.lock.json) ve gelen klasöründeki SHA256SUMS dosyasında.'''

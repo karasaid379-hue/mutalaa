@@ -173,6 +173,7 @@ public partial class ModelNamingTests
             "lugat_madde_origin_check", "lugat_madde_content_hash_check", "lugat_madde_onayli_tanim_check", "lugat_madde_anlam_no_check", "lugat_madde_duzey_check",
             "lemma_onay_yolu_check", "lemma_tr_onayli_onay_yolu_check", "lemma_otomatik_kanit_check", "tr_root_index_unit_hash_check",
             "xref_gate_set_sinifi_check", "xref_gate_sonuc_check", "xref_gate_rapor_sha256_check", "xref_gate_alt_tur_check",
+            "hadith_number_map_iliski_check",
         ];
 
         OnAllModels(model =>

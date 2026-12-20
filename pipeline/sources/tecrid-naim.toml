@@ -1,12 +1,14 @@
-# A06 (2026-10-26) · kaynak: docs/04-icerik/01-kaynaklar.md §2-§3
+# A19 (2026-12-14) · K-53 madde 3 ve 5
 slug = "tecrid-naim"
 tur = "hadis_ceviri"
 baslik = "Tecrîd-i Sarîh, Ahmed Naim Türkçesi"
 yazar = "Babanzâde Ahmed Naim"
-atif_metni = "Tecrîd-i Sarîh Tercümesi, mütercim Babanzâde Ahmed Naim. Özgün baskıdan Mütâlaa tarafından aktarılmıştır."
+surum = "ia-20220404"
+provider = "archive.org"
+kaynak_url = "https://archive.org/download/buhari_tecrid-i_sarih/Tecridi_Sarih_epub.zip"
+atif_url = "https://archive.org/details/buhari_tecrid-i_sarih"
+atif_metni = "Tecrîd-i Sarîh Tercümesi, mütercim Babanzâde Ahmed Naim (574 numaralı hadisin tercümesini Kâmil Miras tamamlamıştır). Diyanet İşleri yayınının ePUB dizgisinden alınmıştır (archive.org, buhari_tecrid-i_sarih)."
 notlar = '''
-Naim'in çevirdiği ciltler Doğrulanacak (A19).
-Küre (Hansu, 2024): Naim mukaddimeyle 477 hadisi iki cilt hâlinde yayımladı (İstanbul 1346/1928); III. cildi hazırladı, yayımlanmadan öldü, Miras gözden geçirip yayımladı. Naim'in çevirdiği 589, baskıda 574 hadis görünüyor (Doğrulanacak). TDV İA (Babanzâde) ilk üç cildi Naim'e veriyor.
-İTÜ Dijital Koleksiyonlar: 1926-1928, c.1-3, dil "Osmanlıca"; yalnız üst veri görülebiliyor. Açık tarama yok.
-Diyanet ePUB (yayin.diyanet.gov.tr) arama özetine göre ücretli, modern baskı ve Miras ciltlerini de içeriyor (Doğrulanacak); kaynak olarak kullanılmaz.
-Sonraki baskılardaki sadeleştirme ve editoryal ek kullanılmaz.'''
+Numara aralığı 1-574 (pipeline/mutalaa.toml [hadis.tecrid]; ön sınır, İ-14 doğrular).
+İstisna: 556 tecrid-miras'tadır (tercümesi ve izahı müsveddede bulunmadığından Kâmil Miras yazmıştır; dipnot, cilt 3). 574'ü Naim başlamış, Miras tamamlamıştır (dipnot, cilt 3); birim burada kalır ve attrs.mutercim_ortak taşır.
+Birim, aynı ePUB'da hadisin tercüme paragraflarıdır; dipnot ve şerh alınmaz, kaynak işareti metinden çıkarılıp numarası saklanır. Basılı baskı yılı dosyada okunamadı.'''

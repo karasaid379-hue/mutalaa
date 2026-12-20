@@ -6,7 +6,10 @@ using Mutalaa.Infrastructure.Persistence;
 
 namespace Mutalaa.Api.Endpoints;
 
-/// <summary>Kaynak kaydi (icerik.source) ve birim sayisi. Enum alanlari veritabani etiketidir; baski_bilgisi JSON nesnesidir.</summary>
+/// <summary>
+/// Kaynak kaydi (icerik.source) ve birim sayisi. Enum alanlari veritabani etiketidir; baski_bilgisi JSON nesnesidir.
+/// <c>metin_degismez</c>: kaynagin birim metni degistirilemez (K-53 madde 1).
+/// </summary>
 public sealed record SourceDto(
     string Slug,
     string Tur,
@@ -24,7 +27,8 @@ public sealed record SourceDto(
     string? Notlar,
     DateTime CreatedAt,
     DateTime UpdatedAt,
-    long BirimSayisi);
+    long BirimSayisi,
+    bool MetinDegismez);
 
 /// <summary>Kaynak uclari: salt okunur. GET disindaki yontemler eslesmez; ASP.NET 405 ve Allow basligini kendisi verir.</summary>
 public static class SourceEndpoints
@@ -84,6 +88,7 @@ public static class SourceEndpoints
             CreatedAt = s.CreatedAt,
             UpdatedAt = s.UpdatedAt,
             BirimSayisi = db.Units.LongCount(u => u.SourceId == s.Slug),
+            MetinDegismez = s.MetinDegismez,
         });
 
     private static SourceDto ToDto(SourceRow r) => new(
@@ -103,7 +108,8 @@ public static class SourceEndpoints
         r.Notlar,
         r.CreatedAt,
         r.UpdatedAt,
-        r.BirimSayisi);
+        r.BirimSayisi,
+        r.MetinDegismez);
 
     private sealed class SourceRow
     {
@@ -140,5 +146,7 @@ public static class SourceEndpoints
         public DateTime UpdatedAt { get; init; }
 
         public long BirimSayisi { get; init; }
+
+        public bool MetinDegismez { get; init; }
     }
 }

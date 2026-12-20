@@ -113,6 +113,8 @@ export const trOcr = {
       'Bu birimin ofsetli alanları (işaretler, cümleler) var; metin değişince ofsetler kayar. Üçüncü taraf Risale metni düzeltilmez (K-52); düzeltme kapalıdır.',
     notAvailable: 'Bu kayıtta metin düzeltmesi yapılamaz (ikinci onay aşaması ya da kapalı kayıt).',
     immutable: 'Âyet metni düzenlenemez.',
+    locked:
+      'Bu kaynağın metni değişmez (hazır kaynak metni); düzeltilemez, düzenlenen metin gönderilmez.',
   },
   actions: {
     heading: 'Henüz çalışmayan işlemler',

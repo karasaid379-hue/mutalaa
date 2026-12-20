@@ -20,7 +20,7 @@ public class UnitEndpointsTests(EditorialDatabase<UnitEndpointsTests> fixture)
     [
         .. ListItemFields,
         "marks", "attrs", "sentences", "ayah_range", "successors", "data_version", "provenance", "created_at", "updated_at",
-        "duzeltilebilir", "kaynak_tur",
+        "duzeltilebilir", "kaynak_tur", "metin_degismez", "hadis",
     ];
 
     // Iki kaynak, yedi birim: test-u1 (ord 1..5, ord 3 iki kez), test-u2 (2 birim). Sentetik metinler.
@@ -407,7 +407,9 @@ public class UnitEndpointsTests(EditorialDatabase<UnitEndpointsTests> fixture)
         Assert.Equal("[2,4]", unit.GetProperty("ayah_range").GetRawText().Replace(" ", string.Empty, StringComparison.Ordinal));
         Assert.Equal(JsonValueKind.Null, unit.GetProperty("successors").ValueKind);
         Assert.Equal("risale", unit.GetProperty("kaynak_tur").GetString());
+        Assert.False(unit.GetProperty("metin_degismez").GetBoolean());
         Assert.True(unit.GetProperty("duzeltilebilir").GetBoolean());
+        Assert.Equal(JsonValueKind.Null, unit.GetProperty("hadis").ValueKind);
 
         string xmin = await Db.ScalarAsync<string>("SELECT xmin::text FROM icerik.unit WHERE anchor = 'rn:sozler:soz-10:p1'", Ct);
         Assert.Equal("\"" + xmin + "\"", response.Headers.ETag?.Tag);

@@ -33,6 +33,7 @@ class StagedUnit:
     text: str  # kanonik metin, normalize edilmemis
     attrs: dict[str, object] = field(default_factory=dict)
     provenance: dict[str, object] = field(default_factory=dict)
+    source_id: str | None = None  # dolgu birimi: gercek kaynak (None: bagdastiricinin kaynagi)
 
 
 class SourceAdapter(Protocol):
@@ -58,7 +59,7 @@ def units_satiri(source_id: str, birim: StagedUnit) -> str:
         json.dumps(
             {
                 "anchor": birim.anchor,
-                "source_id": source_id,
+                "source_id": birim.source_id or source_id,
                 "text": birim.text,
                 "attrs": birim.attrs,
                 "provenance": birim.provenance,

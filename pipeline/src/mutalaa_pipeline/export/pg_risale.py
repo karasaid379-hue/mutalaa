@@ -22,8 +22,15 @@ BIRIM KURALLARI (K-52 madde 8 ve 11, K-26; hat Risale metnini DUZELTMEZ):
   TURETILMIS sutunlar (`parent_path`, `ord`, `marks`, `sentences`, `ar_norm`, `tr_narrow`,
   `tr_wide`, `tr_stem`, `provenance`, `data_version`, `run_id`) staged'den gelir. `metin`,
   `content_hash`, `role`, `attrs`, `rev`, `status`, `successors` ve durum SET listesinde yoktur.
-* Capa varsa ve `metin_durumu <> 'taslak'` (incelemede, onayli, red) satira HIC yazilmaz
-  (`atlanan_onayli`; ozeti ya da metni staged'den farkli olani ayrica `atlanan_metin_degisti`).
+* Capa varsa ve `metin_durumu <> 'taslak'` (incelemede, onayli, red) satirda YALNIZ arama
+  sutunlari ve iz sutunlari yazilir (K-52 madde 18; `UPDATE_ONAYLI`): `ar_norm`, `tr_narrow`,
+  `tr_wide`, `tr_stem`, `provenance`, `data_version`, `run_id`, `updated_at` (`tsv_ar` ve
+  `tsv_tr` uretilmis sutundur). `metin`, `content_hash`, `metin_durumu`, `status`, `rev`,
+  `marks`, `sentences`, `successors`, `source_id`, `parent_path`, `ord`, `role` ve `attrs`
+  yazilmaz. Staged `metin` ya da `content_hash` veritabanindakinden farkliysa o birimde HICBIR
+  sutun yazilmaz ve komut 1 ile durur (islem geri alinir; ileti farkli birimlerin capalarini
+  tasir, bu yuzden basarili kosuda `atlanan_metin_degisti` hep 0'dir). Yazilan satirlar
+  `onayli_guncellenen`, yazilmayanlar (turetilmis sutunlari zaten ayni) `atlanan_onayli` sayilir.
 * Capa varsa, TASLAK, metin ya da `content_hash` farkli VE birimin kaynak dosyasi degismisse
   (`provenance.sha256` staged'de farkli: kilitli yeni RNK dosyasi; K-52 madde 7, degisen kitap
   guncel dosyayla girer) satir kaynaktan YENILENIR: `metin`, `content_hash`, `role`, `attrs` ve
@@ -39,8 +46,8 @@ BIRIM KURALLARI (K-52 madde 8 ve 11, K-26; hat Risale metnini DUZELTMEZ):
   kitapta `tr_*` hep NULL'dur; yalniz `ar_norm` dolar (K-52 madde 4).
 
 Iletiler ve rapor yalniz sayi, capa ve alan adi tasir; metin yazilmaz. Sayaclar: `staging`,
-`kitap`, `eklenen`, `ayni_kalan`, `guncellenen`, `kaynak_yenilenen`, `metin_degisti`,
-`atlanan_onayli`, `atlanan_metin_degisti`, `tr_stem_dolan`.
+`kitap`, `eklenen`, `ayni_kalan`, `guncellenen`, `onayli_guncellenen`, `kaynak_yenilenen`,
+`metin_degisti`, `atlanan_onayli`, `atlanan_metin_degisti`, `tr_stem_dolan`.
 """
 
 import json
@@ -406,6 +413,25 @@ UPDATE_UNIT: Final = (
     " IS DISTINCT FROM (s.parent_path, s.ord, s.marks, s.sentences, s.ar_norm, s.tr_narrow,"
     " s.tr_wide, s.tr_stem, s.provenance, s.data_version)"
 )
+# Taslak olmayan (onayli, incelemede, red) satirda yalniz arama ve iz sutunlari (K-52 madde 18);
+# metin ve content_hash staged ile ayni olmali (farkli birim `ONAYLI_FARKLI_CAPALAR` ile hata).
+# parent_path, ord, marks, sentences, role, attrs, rev, status, successors ve metin_durumu yazilmaz.
+UPDATE_ONAYLI: Final = (
+    "UPDATE icerik.unit AS o SET ar_norm = s.ar_norm, tr_narrow = s.tr_narrow,"
+    " tr_wide = s.tr_wide, tr_stem = s.tr_stem, provenance = s.provenance,"
+    " data_version = s.data_version, run_id = %s::uuid, updated_at = now()"
+    " FROM pg_temp.staging_risale s"
+    " WHERE o.anchor = s.anchor AND o.source_id = s.source_id AND o.metin_durumu <> 'taslak'"
+    " AND o.content_hash = s.content_hash AND o.metin = s.metin"
+    " AND (o.ar_norm, o.tr_narrow, o.tr_wide, o.tr_stem, o.provenance, o.data_version)"
+    " IS DISTINCT FROM (s.ar_norm, s.tr_narrow, s.tr_wide, s.tr_stem, s.provenance,"
+    " s.data_version)"
+)
+ONAYLI_FARKLI_CAPALAR: Final = (
+    "SELECT u.anchor FROM icerik.unit u JOIN pg_temp.staging_risale s ON s.anchor = u.anchor"
+    " WHERE u.metin_durumu <> 'taslak' AND (u.content_hash <> s.content_hash"
+    " OR u.metin IS DISTINCT FROM s.metin) ORDER BY u.anchor"
+)
 # Kaynak dosyasi degismis (`provenance.sha256` farkli) taslak birimde metin farki: satir kaynaktan
 # yenilenir (K-52 madde 7). Ayni dosyadan gelen metin farki burada YOK (`metin_degisti`).
 _KAYNAK_DEGISTI: Final = (
@@ -623,9 +649,15 @@ def yukle(conn: psycopg.Connection, ctx: RunContext, h: Hazirlik) -> dict[str, i
     if yazilan != girdi.satir_sayisi:
         raise GirdiHatasi(f"{UNITS_ADI} satir sayisi hazirliktan farkli")
     _denetimler(conn, h.source_id)
-    metin_degisti, atlanan, atlanan_degisti = _say3(conn, SAYAC)
+    metin_degisti, onayli_var, onayli_farkli = _say3(conn, SAYAC)
+    if onayli_farkli:  # K-52 madde 18: onayli satirda icerik farki hata; hicbir sey yazilmaz
+        farkli = _capa_listesi(conn, ONAYLI_FARKLI_CAPALAR)
+        raise QaKaldi(
+            f"taslak olmayan {onayli_farkli} birimde metin ya da content_hash staged'den farkli:"
+            f" hicbir satir yazilmaz (K-52 madde 18; Risale metni duzeltilmez): {_capalar(farkli)}"
+        )
     degisen = _capa_listesi(conn, METIN_DEGISTI_CAPALAR) if metin_degisti else []
-    if metin_degisti or atlanan_degisti:
+    if metin_degisti:
         _kayma_denetle(conn)
     yenilenen_capalar = _capa_listesi(conn, KAYNAK_YENILE_CAPALAR)
     if yenilenen_capalar:
@@ -635,6 +667,8 @@ def yukle(conn: psycopg.Connection, ctx: RunContext, h: Hazirlik) -> dict[str, i
         raise GirdiHatasi("kaynak yenileme sayisi capa listesiyle tutmuyor")
     eklenen = conn.execute(INSERT_UNIT, (ctx.run_id,)).rowcount
     guncellenen = conn.execute(UPDATE_UNIT, (ctx.run_id,)).rowcount
+    onayli_guncellenen = conn.execute(UPDATE_ONAYLI, (ctx.run_id,)).rowcount
+    atlanan = onayli_var - onayli_guncellenen  # taslak olmayan ve yazilmayan (zaten ayni) satir
     tr_stem_dolan = _tr_stem_doldur(conn, h.source_id)
     if metin_degisti:
         ctx.uyar(
@@ -646,18 +680,28 @@ def yukle(conn: psycopg.Connection, ctx: RunContext, h: Hazirlik) -> dict[str, i
             f"{yenilenen} taslak birim degisen kaynak dosyasindan yenilendi (K-52 madde 7):"
             f" {_capalar(yenilenen_capalar)}"
         )
-    if atlanan_degisti:
-        ctx.uyar(f"{atlanan_degisti} taslak olmayan birimde metin staged'den farkli: dokunulmadi")
+    if onayli_guncellenen:
+        ctx.uyar(
+            f"{onayli_guncellenen} taslak olmayan birimde yalniz arama ve iz sutunlari"
+            " guncellendi (K-52 madde 18)"
+        )
     return {
         "staging": yazilan,
         "kitap": girdi.kitap_sayisi,
         "eklenen": eklenen,
-        "ayni_kalan": yazilan - eklenen - guncellenen - yenilenen - metin_degisti - atlanan,
+        "ayni_kalan": yazilan
+        - eklenen
+        - guncellenen
+        - onayli_guncellenen
+        - yenilenen
+        - metin_degisti
+        - atlanan,
         "guncellenen": guncellenen,
+        "onayli_guncellenen": onayli_guncellenen,
         "kaynak_yenilenen": yenilenen,
         "metin_degisti": metin_degisti,
         "atlanan_onayli": atlanan,
-        "atlanan_metin_degisti": atlanan_degisti,
+        "atlanan_metin_degisti": 0,  # farkli birim hata (komut 1) olur; basarili kosuda hep 0
         "tr_stem_dolan": tr_stem_dolan,
     }
 

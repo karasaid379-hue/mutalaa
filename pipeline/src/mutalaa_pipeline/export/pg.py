@@ -75,6 +75,7 @@ from mutalaa_pipeline.enums import SourceKind
 from mutalaa_pipeline.export import pg_kelime
 from mutalaa_pipeline.export.ortak import GirdiHatasi, kati_json
 from mutalaa_pipeline.ingest import fikstur as fikstur_uretec
+from mutalaa_pipeline.ingest.hadis_kaynaklari import hadis_mi
 from mutalaa_pipeline.ingest.kelime_frekans import KAYNAK as LUGAT_KAYNAGI
 from mutalaa_pipeline.ingest.lugat_kaynak import KAYNAKLAR as LUGAT_KAYNAKLARI
 from mutalaa_pipeline.ingest.meal_kaynaklari import MEAL_KAYNAKLARI, meal_mi
@@ -115,9 +116,22 @@ EK_KAYNAKLAR: Final[Mapping[str, tuple[str, ...]]] = {
     "kaikki-tr": (),  # A18.2: Turkce lemma, review, tr_root_index, tr_form (pg_tr_roots.py)
     "xref-baglantilar": (),  # A18.3: kok, lemma, benzer_ayet xref satirlari (pg_xref.py)
     "xref-atif-iktibas": (),  # A18.4: atif ve iktibas xref satirlari + review (pg_xref_atif.py)
+    "xref-hadis-esleme": (),  # A19.8: Tecrid -> Buhari adaylari, yalniz xref (pg_xref_hadis.py)
+    "xref-hadis-atif": (),  # A19.8: hadis atif adaylari, yalniz xref (pg_xref_hadis.py)
     "test-kucuk": (),  # sentetik kitap fiksturu (A13.6; pg_fikstur.py)
     "test-tefsir-ornek": (),  # sentetik tefsir fiksturu (A13.6; pg_fikstur.py)
     "test-ses": (),  # sentetik ses fiksturu: yalniz source satiri (A13.6)
+    # A19 (K-53): Tecrid Arapcasi tanigin kaynak satiriyla, ceviriler tek basina (pg_hadis.py).
+    "tecrid-ar": ("tecrid-shamela",),
+    "tecrid-naim": (),
+    "tecrid-miras": (),
+    "tirmizi-parliyan": ("hadis-fawaz-tr",),
+    "buhari-sofuoglu": ("buhari-sofuoglu-ocr", "tecrid-naim"),
+    "ibn-mace-hatipoglu": ("ibn-mace-hatipoglu-ocr2",),
+    "ebu-davud-samil": ("ebu-davud-samil-yedek",),
+    "nesai-dizgi": (),
+    "muslim-davudoglu": ("muslim-davudoglu-docx",),
+    "hadis-ahmedbaset": ("hadis-fawaz-ar", "hadis-openiti", "hadis-fawaz-en"),
     # Iki meal (A16.4; pg_meal.py). Tanik `elmalili-meal-epub` yuklenmez: tabloda yoktur.
     **{slug: () for slug in MEAL_KAYNAKLARI},
     KAYNAK_RNK: (),  # A20.2b: RNK Risale metni (pg_risale.py); Diyanet karsilastirmadir, yuklenmez
@@ -183,22 +197,29 @@ BETIMLEYICI_ALANLAR: Final = (
     "alinma_tarihi",
     "dosya_sha256",
 )
+# K-53 madde 1: koruma bayragi betimleyici degildir ama ayni kuralla HER yuklemede TOML degerine
+# getirilir (yalniz ilk eklemede yazilan `tur`, `yazar`, `provider`, `baski_bilgisi`, `notlar`
+# alanlarindan farkli): veritabanindaki bayrak kayittan sapamaz.
+KORUMA_ALANLARI: Final = ("metin_degismez",)
+GUNCELLENEN_ALANLAR: Final = BETIMLEYICI_ALANLAR + KORUMA_ALANLARI
 TURETILMIS_ALANLAR: Final = ("ar_norm", "provenance", "data_version", "ord", "ayah_range")
 # K-39 madde 3: satir yoksa TOML'daki butun alanlarla eklenir (alinma ve ozet ham dosyadan).
 INSERT_SOURCE: Final = (
     "INSERT INTO icerik.source (slug, tur, baslik, yazar, surum, provider, kaynak_url,"
-    " alinma_tarihi, dosya_sha256, baski_bilgisi, atif_metni, atif_url, notice_text, notlar)"
+    " alinma_tarihi, dosya_sha256, baski_bilgisi, atif_metni, atif_url, notice_text, notlar,"
+    " metin_degismez)"
     " VALUES (%(slug)s, %(tur)s::icerik.source_kind, %(baslik)s, %(yazar)s, %(surum)s,"
     " %(provider)s, %(kaynak_url)s, %(alinma_tarihi)s, %(dosya_sha256)s, %(baski_bilgisi)s,"
-    " %(atif_metni)s, %(atif_url)s, %(notice_text)s, %(notlar)s)"
+    " %(atif_metni)s, %(atif_url)s, %(notice_text)s, %(notlar)s, %(metin_degismez)s)"
 )
 SELECT_SOURCE: Final = sql.SQL("SELECT {} FROM icerik.source WHERE slug = %s FOR UPDATE").format(
-    sql.SQL(", ").join(sql.Identifier(alan) for alan in BETIMLEYICI_ALANLAR)
+    sql.SQL(", ").join(sql.Identifier(alan) for alan in GUNCELLENEN_ALANLAR)
 )
 
 BAGLANTI = Callable[[], psycopg.Connection]
 
 if TYPE_CHECKING:
+    from mutalaa_pipeline.export.pg_hadis import HadisYuk
     from mutalaa_pipeline.export.pg_lugat import LugatKaynakSatiri, LugatSatiri
     from mutalaa_pipeline.export.pg_risale import RisaleGirdisi
     from mutalaa_pipeline.export.pg_risale_atif import XrefYuk
@@ -383,6 +404,7 @@ class Hazirlik:
     yalniz_kaynak: bool = False  # True: yalniz source satiri yuklenir (zincir ve birim yok)
     meal: bool = False  # True: taslak meal birimleri ve inceleme kuyrugu (pg_meal.py)
     meal_satirlari: list[MealSatiri] = field(default_factory=list)
+    hadis: "HadisYuk | None" = None  # dolu: hadis birimleri, konum ve numara (pg_hadis.py)
     risale: "RisaleGirdisi | None" = None  # dolu: RNK Risale birimleri akitilarak yuklenir
     risale_sayfa: list[RisaleSayfaSatiri] = field(default_factory=list)  # dolu: page_map upsert'i
     lugat: "Sequence[LugatSatiri | LugatKaynakSatiri]" = field(default_factory=list)  # pg_lugat
@@ -808,6 +830,10 @@ def hazirla(
         from mutalaa_pipeline.export import pg_meal
 
         return pg_meal.hazirla(ctx, source_id, run, ek_kaynaklar)
+    if hadis_mi(source_id):  # A19: Tecrid (ve ileride Kutub-i Sitte)
+        from mutalaa_pipeline.export import pg_hadis
+
+        return pg_hadis.hazirla(ctx, source_id, run, ek_kaynaklar)
     if source_id in FIKSTUR_KAYNAKLARI or source_id in YALNIZ_KAYNAK_KAYNAKLARI:
         from mutalaa_pipeline.export import pg_fikstur
 
@@ -909,8 +935,22 @@ def _alinma(ham: Sequence[Mapping[str, str]]) -> tuple[date | None, str | None]:
     return tarih, ham[0]["sha256"]
 
 
+def metinli_inceleme_denetle(kaynak: Kaynak) -> None:
+    """K-53 madde 1: hat `metin_degismez` kaynagin birimi icin metin tasiyan inceleme acmaz.
+
+    Metin tasiyan inceleme satiri (`hedef_tablo = 'unit'`, `alan = 'metin'`, `onerilen.metin`)
+    acan her yukleyici bunu hazirlikta (dosya onkosullarindan once) ve yuklemenin basinda cagirir;
+    bayrakli kaynakta `GirdiHatasi` (cikis 2).
+    """
+    if kaynak.metin_degismez:
+        raise GirdiHatasi(
+            f"kaynak {_g(kaynak.slug)}: metin_degismez; bu yukleyici metin tasiyan inceleme"
+            " satiri acar (K-53 madde 1)"
+        )
+
+
 def _istenen(kaynak: Kaynak, h: Hazirlik) -> dict[str, object]:
-    """Betimleyici alanlarin istenen degerleri (`BETIMLEYICI_ALANLAR` sirasinda)."""
+    """Her yuklemede esitlenen alanlarin istenen degerleri (`GUNCELLENEN_ALANLAR` sirasinda)."""
     alinma, dosya_sha = _alinma(h.ham[kaynak.slug])
     return {
         "baslik": kaynak.baslik,
@@ -921,11 +961,12 @@ def _istenen(kaynak: Kaynak, h: Hazirlik) -> dict[str, object]:
         "notice_text": h.bildirimler[kaynak.slug],
         "alinma_tarihi": alinma,
         "dosya_sha256": dosya_sha,
+        "metin_degismez": kaynak.metin_degismez,
     }
 
 
 def _ekleme_parametreleri(kaynak: Kaynak, istenen: Mapping[str, object]) -> dict[str, object]:
-    """`INSERT_SOURCE` parametreleri: betimleyici alanlar ve yalniz ilk eklemede yazilanlar."""
+    """`INSERT_SOURCE` parametreleri: her yuklemede esitlenenler ve yalniz ilk eklemede yazilan."""
     return {
         **istenen,
         "slug": kaynak.slug,
@@ -942,8 +983,9 @@ def _ekleme_parametreleri(kaynak: Kaynak, istenen: Mapping[str, object]) -> dict
 def _source_satirlari(conn: psycopg.Connection, h: Hazirlik) -> dict[str, int]:
     """K-39 madde 3: yoksa butun TOML alanlariyla ekler, varsa betimleyici alanlari gunceller.
 
-    Betimleyici alan yalniz farkliysa yazilir. Var olan satirda oteki sutunlara (`tur`, `yazar`,
-    `provider`, `baski_bilgisi`, `notlar`) hat dokunmaz.
+    Betimleyici alan ve koruma bayragi (`metin_degismez`, K-53 madde 1) yalniz farkliysa
+    yazilir. Var olan satirda oteki sutunlara (`tur`, `yazar`, `provider`, `baski_bilgisi`,
+    `notlar`) hat dokunmaz.
     """
     sayac = {"kaynak_eklenen": 0, "kaynak_guncellenen": 0, "kaynak_degismeyen": 0}
     mevcutlar: dict[str, dict[str, object] | None] = {}
@@ -962,7 +1004,7 @@ def _source_satirlari(conn: psycopg.Connection, h: Hazirlik) -> dict[str, int]:
             sayac["kaynak_eklenen"] += 1
             continue
         degisen: dict[str, object] = {}
-        for alan in BETIMLEYICI_ALANLAR:
+        for alan in GUNCELLENEN_ALANLAR:
             deger = istenen[alan]
             if alan in ("alinma_tarihi", "dosya_sha256") and deger is None:
                 continue  # ham dosyadan cozulemeyen turetilmis deger veritabanini silmez
@@ -1204,6 +1246,10 @@ def _yukle(conn: psycopg.Connection, ctx: RunContext, h: Hazirlik) -> dict[str, 
         from mutalaa_pipeline.export import pg_meal
 
         sayilar.update(pg_meal.yukle(conn, ctx, h))
+    elif h.hadis is not None:
+        from mutalaa_pipeline.export import pg_hadis
+
+        sayilar.update(pg_hadis.yukle(conn, ctx, h))
     elif h.risale is not None:
         from mutalaa_pipeline.export import pg_risale
 

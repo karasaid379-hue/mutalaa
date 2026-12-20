@@ -10,14 +10,15 @@ from mutalaa_pipeline import (
     cikis,
     cli_gloss_ornek,
     cli_gold,
+    cli_hadis,
     cli_qac,
     cli_risale,
     cli_risale_rapor,
     sources,
 )
-from mutalaa_pipeline.export import ayet_sayilari, ic_kesme, test_vectors
+from mutalaa_pipeline.export import arapca_saygi, ayet_sayilari, ic_kesme, test_vectors
 from mutalaa_pipeline.export.ortak import GirdiHatasi, kok_coz
-from mutalaa_pipeline.ingest import meal_kaynaklari
+from mutalaa_pipeline.ingest import hadis_kaynaklari, meal_kaynaklari
 
 app = typer.Typer(
     name="mutalaa",
@@ -211,6 +212,33 @@ def export_ic_kesme(
         typer.echo(f"yazildi: {yol}")
     if not yazilanlar:
         typer.echo("ic-kesme: degisiklik yok")
+
+
+@export_app.command("arapca-saygi")
+def export_arapca_saygi(
+    check: Annotated[
+        bool, typer.Option("--check", help="Yazmadan diskle karsilastirir; fark varsa 1.")
+    ] = False,
+    kok: KokSecenegi = None,
+) -> None:
+    """`shared/data/arapca-saygi-acilimi.json` tablosundan TypeScript ve C# kopyalarini uretir."""
+    try:
+        depo = kok_coz(kok)
+        if check:
+            farklar = arapca_saygi.denetle(depo)
+            if farklar:
+                for yol in farklar:
+                    typer.echo(f"fark: {yol}")
+                raise typer.Exit(code=1)
+            typer.echo("arapca-saygi: fark yok")
+            return
+        yazilanlar = arapca_saygi.uret(depo)
+    except GirdiHatasi as hata:
+        raise _hata(hata) from hata
+    for yol in yazilanlar:
+        typer.echo(f"yazildi: {yol}")
+    if not yazilanlar:
+        typer.echo("arapca-saygi: degisiklik yok")
 
 
 @export_app.command("pg")
@@ -566,6 +594,12 @@ def normalize_komutu(
         kod = risale_adimlari.komut_normalize(
             source=source, dry_run=dry_run, force=force, config=config, kok=kok
         )
+    elif hadis_kaynaklari.hadis_mi(source):  # A19: ar_norm ya da Turkce anahtarlar
+        from mutalaa_pipeline.adimlar import hadis as hadis_adimlari
+
+        kod = hadis_adimlari.komut_normalize(
+            source=source, dry_run=dry_run, force=force, config=config, kok=kok
+        )
     elif meal_kaynaklari.kayitli_mi(source):  # iki meal: Turkce arama anahtarlari (A16.3)
         from mutalaa_pipeline.adimlar import meal as meal_adimlari
 
@@ -593,6 +627,13 @@ def anchor_komutu(
         int | None,
         typer.Option("--limit", help="Tanzil'de reddedilir (kismi cikti capa kumesini bozar)."),
     ] = None,
+    kilit_olustur: Annotated[
+        bool,
+        typer.Option(
+            "--kilit-olustur",
+            help="Hadis: kilitte olmayan capalari capa kilidine ekler (var olan degismez).",
+        ),
+    ] = False,
     config: Annotated[Path | None, typer.Option("--config", help="Baska bir mutalaa.toml.")] = None,
     kok: KokSecenegi = None,
 ) -> None:
@@ -603,6 +644,8 @@ def anchor_komutu(
 
     try:
         _limit_reddet(limit)
+        if kilit_olustur and not hadis_kaynaklari.hadis_mi(source):
+            raise GirdiHatasi("--kilit-olustur yalniz hadis kaynaklari icindir")
     except GirdiHatasi as hata:
         raise _hata(hata) from hata
     if source == UST_VERI_KAYNAGI:  # isaret ve sayfa satirlari (A11.4, A11.5)
@@ -637,6 +680,17 @@ def anchor_komutu(
         kod = risale_sayfa.komut_anchor(
             source=source, dry_run=dry_run, force=force, config=config, kok=kok
         )
+    elif hadis_kaynaklari.hadis_mi(source):  # A19: h: ve ht: capalari, kilit, numara eslemesi
+        from mutalaa_pipeline.adimlar import hadis as hadis_adimlari
+
+        kod = hadis_adimlari.komut_anchor(
+            source=source,
+            dry_run=dry_run,
+            force=force,
+            config=config,
+            kok=kok,
+            kilit_olustur=kilit_olustur,
+        )
     elif meal_kaynaklari.kayitli_mi(source):  # iki meal: capa, ord, tanik skoru (A16.3)
         from mutalaa_pipeline.adimlar import meal as meal_adimlari
 
@@ -664,7 +718,8 @@ def qa_run(
             "--gate",
             help=(
                 "Yalniz bu kapi(lar)i kosar (G-KAY, G-BUT, G-CAP, G-NOR; meal kaynaklarinda"
-                " ayrica G-HIZ); eksik rapor export pg'ye yetmez."
+                " ayrica G-HIZ, hadis kaynaklarinda hadis-karsilik); eksik rapor export pg'ye"
+                " yetmez."
             ),
         ),
     ] = None,
@@ -797,6 +852,8 @@ def sources_check(kok: KokSecenegi = None) -> None:
         raise typer.Exit(code=cikis.GIRDI_HATASI)
 
 
+cli_hadis.kaydet(ingest_app)  # A19: ingest hadis
+cli_hadis.kaydet_qa(qa_app)  # A19 Kapi 3: qa hadis-bab
 cli_qac.kaydet(app, ingest_app)  # A17: ingest qac, enrich morphology
 cli_gloss_ornek.kaydet(qa_app)  # A17.6: qa gloss-sample, qa gloss-score
 cli_risale.kaydet(ingest_app)  # A20.1: ingest risale

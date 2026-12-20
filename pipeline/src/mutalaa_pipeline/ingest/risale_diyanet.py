@@ -3,7 +3,7 @@
 `mutalaa ingest risale --source risale-asil-nusha`:
 
 1. `data/gelen/risale-asil-nusha/<YYYY-AA-GG>/` altindaki zip BAYT olarak okunur (diske ACILMAZ;
-   `risale_zip.GuvenliZip`) ve `risale.lock.json` ile karsilastirilir: zip boyutu ve SHA-256, uye
+   `arsiv_guvenli.GuvenliZip`) ve `risale.lock.json` ile karsilastirilir: zip boyutu ve SHA-256, uye
    sayisi, kullanilan butun `txt` ve markdown uyelerinin SHA-256'si. Tutmazsa cikis 2 ve "kilit
    guncellenerek (/karar) alinir" uyarisi; `data/raw`'a hicbir sey yazilmaz.
 2. Kitap ve bolum kimligi `risale_diyanet_kimlik.json` tablosundadir; dosya adindan slug
@@ -38,9 +38,9 @@ from mutalaa_pipeline import cikis, lineage, sources
 from mutalaa_pipeline.anchor import risale
 from mutalaa_pipeline.export.ortak import GirdiHatasi, kati_json
 from mutalaa_pipeline.ingest import meal_ortak
+from mutalaa_pipeline.ingest.arsiv_guvenli import GuvenliZip
 from mutalaa_pipeline.ingest.base import RawFile, StagedUnit, run_ingest
 from mutalaa_pipeline.ingest.risale_md import MdBelge, MdSatir, anahtar_uret, md_coz
-from mutalaa_pipeline.ingest.risale_zip import GuvenliZip
 from mutalaa_pipeline.ingest.tanzil import INGEST_ADIMI, tarih_gecerli
 from mutalaa_pipeline.komut_ortak import komutu_yurut
 from mutalaa_pipeline.lineage import OZET_DESENI, kisa_ozet

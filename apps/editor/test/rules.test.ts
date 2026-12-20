@@ -7,9 +7,12 @@ import {
   canEditValue,
   hasOffsetData,
   isGlossEditable,
+  isStatusApprovalOnly,
+  isTextLocked,
   proposedGloss,
   proposedText,
 } from '@/review/rules';
+import { isImmutableUnit } from '@/screens/catalog/unit-rules';
 import { describeChanges } from '@/review/stale';
 import { QUEUES, openCount } from '@/review/queues';
 import { reviewDetail, reviewItem, stats, unitDetail } from './fixtures';
@@ -52,6 +55,50 @@ describe('canEditValue', () => {
     expect(hasOffsetData({ marks: null, sentences: [] })).toBe(false);
     expect(hasOffsetData({ marks: undefined, sentences: undefined })).toBe(false);
     expect(hasOffsetData({ marks: [], sentences: [[0, 1]] })).toBe(true);
+  });
+});
+
+describe('a unit whose source keeps its text (metin_degismez, K-53 madde 1)', () => {
+  const locked = unitDetail({
+    kind: 'hadis',
+    kaynak_tur: 'hadis',
+    duzeltilebilir: false,
+    metin_degismez: true,
+  });
+
+  it('closes the edited-text field, even when duzeltilebilir would allow it', () => {
+    expect(canEditValue(reviewItem(), locked)).toBe(false);
+    expect(canEditValue(reviewItem(), { ...locked, duzeltilebilir: true })).toBe(false);
+  });
+
+  it('is text-locked and immutable for the correction screen', () => {
+    expect(isTextLocked(locked)).toBe(true);
+    expect(isImmutableUnit(locked)).toBe(true);
+    expect(isImmutableUnit({ ...locked, duzeltilebilir: true })).toBe(true);
+  });
+
+  it('keeps the status approval open', () => {
+    expect(isStatusApprovalOnly(locked)).toBe(true);
+    expect(approveBlockReason(reviewItem(), 'editor@deneme.test')).toBeNull();
+  });
+
+  it.each([
+    ['an editable unit', unitDetail()],
+    [
+      'an ayet (Tanzil) unit, where the API refuses every approval',
+      unitDetail({ kind: 'ayet', duzeltilebilir: false }),
+    ],
+    [
+      'a Quran text source with the flag',
+      unitDetail({ kaynak_tur: 'kuran_metni', metin_degismez: true }),
+    ],
+  ])('is not a status-only approval for %s', (_, info) => {
+    expect(isStatusApprovalOnly(info)).toBe(false);
+  });
+
+  it('is not text-locked without the flag', () => {
+    expect(isTextLocked(unitDetail())).toBe(false);
+    expect(isImmutableUnit(unitDetail())).toBe(false);
   });
 });
 

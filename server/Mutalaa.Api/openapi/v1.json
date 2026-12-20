@@ -424,6 +424,48 @@
             }
           },
           {
+            "name": "koleksiyon",
+            "in": "query",
+            "description": "Hadis koleksiyonu (ör. buhari, tecrid): h: ve ht: (Türkçe) birimlerini getirir.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "numara_sistemi",
+            "in": "query",
+            "description": "hadith_number_map numaralama sistemi. Yalnız Arapça h: birimleri döner; Türkçe birimin numaraları ayrıntıdaki hadis.numaralar alanındadır.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "numara",
+            "in": "query",
+            "description": "hadith_number_map baskı numarası. Yalnız Arapça h: birimleri döner; Türkçe birimin numaraları ayrıntıdaki hadis.numaralar alanındadır.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "kitap_no",
+            "in": "query",
+            "description": "hadith_location kitap numarası; koleksiyon gerekir. Yalnız Arapça h: birimleri döner; Türkçe birimin konumu ayrıntıdaki hadis.konum alanındadır.",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "bab_no",
+            "in": "query",
+            "description": "hadith_location bâb numarası; koleksiyon gerekir. Yalnız Arapça h: birimleri döner; Türkçe birimin konumu ayrıntıdaki hadis.konum alanındadır.",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
             "name": "cursor",
             "in": "query",
             "schema": {
@@ -2649,6 +2691,175 @@
           }
         }
       }
+    },
+    "/api/v1/hadis/sources/{source_id}": {
+      "get": {
+        "tags": [
+          "hadis"
+        ],
+        "summary": "Hadis kaynağının toplu durum onayı önizlemesini (koleksiyon, sayılar, girmeyenler ve onaylanacak birimlerin özeti: ETag) döndürür.",
+        "operationId": "getHadisSource",
+        "parameters": [
+          {
+            "name": "source_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HadisSourceDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "hadis"
+        ],
+        "summary": "Kaynağın taslak hadis birimlerini (OCR metni, kalite uyarısı taşıyanlar, zayıf eşleşme ve uyarılı açık inceleme hariç) tek işlemde onaylar (editor ve admin; If-Match onaylanacak birimlerin özeti).",
+        "operationId": "approveHadisSource",
+        "parameters": [
+          {
+            "name": "source_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "Onaylanacak birimlerin özeti (GET /hadis/sources/{source_id} ETag değeri): \"{64 küçük harf onaltılık}\" (yalnız güçlü ve tek etiket).",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HadisSourceApproveBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HadisSourceApprovalResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Precondition Failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Precondition Required",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2986,6 +3197,254 @@
           },
           "status": {
             "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "HadisSourceApprovalResult": {
+        "required": [
+          "source_id",
+          "review_id",
+          "onaylanan_birim_sayisi",
+          "kapatilan_review_sayisi",
+          "ozet"
+        ],
+        "type": "object",
+        "properties": {
+          "source_id": {
+            "type": "string"
+          },
+          "review_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "onaylanan_birim_sayisi": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "kapatilan_review_sayisi": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "ozet": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "HadisSourceApproveBody": {
+        "required": [
+          "koleksiyon",
+          "sayi",
+          "gerekce"
+        ],
+        "type": "object",
+        "properties": {
+          "koleksiyon": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "sayi": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int64"
+          },
+          "gerekce": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "HadisSourceDto": {
+        "required": [
+          "source_id",
+          "koleksiyon",
+          "koleksiyonlar",
+          "metin_degismez",
+          "hadis_birim_sayisi",
+          "taslak_birim_sayisi",
+          "onayli_birim_sayisi",
+          "sayi",
+          "girmeyen",
+          "ozet"
+        ],
+        "type": "object",
+        "properties": {
+          "source_id": {
+            "type": "string"
+          },
+          "koleksiyon": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "koleksiyonlar": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "metin_degismez": {
+            "type": "boolean"
+          },
+          "hadis_birim_sayisi": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "taslak_birim_sayisi": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "onayli_birim_sayisi": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "sayi": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "girmeyen": {
+            "$ref": "#/components/schemas/HadisSourceExclusionsDto"
+          },
+          "ozet": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "HadisSourceExclusionsDto": {
+        "required": [
+          "ocr",
+          "kalite_uyarisi",
+          "zayif",
+          "acik_uyari",
+          "toplam"
+        ],
+        "type": "object",
+        "properties": {
+          "ocr": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "kalite_uyarisi": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "zayif": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "acik_uyari": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "toplam": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "HadithDetail": {
+        "required": [
+          "konum",
+          "numaralar",
+          "karsiliklar"
+        ],
+        "type": "object",
+        "properties": {
+          "konum": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/HadithPlaceInfo"
+              }
+            ]
+          },
+          "numaralar": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HadithNumberInfo"
+            }
+          },
+          "karsiliklar": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "HadithNumberInfo": {
+        "required": [
+          "sistem",
+          "numara",
+          "iliski",
+          "ord"
+        ],
+        "type": "object",
+        "properties": {
+          "sistem": {
+            "type": "string"
+          },
+          "numara": {
+            "type": "string"
+          },
+          "iliski": {
+            "type": "string"
+          },
+          "ord": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "HadithPlaceInfo": {
+        "required": [
+          "kitap_no",
+          "kitap_adi",
+          "bab_no",
+          "bab_adi"
+        ],
+        "type": "object",
+        "properties": {
+          "kitap_no": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "kitap_adi": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "bab_no": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "bab_adi": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
         "additionalProperties": false
@@ -5006,7 +5465,8 @@
           "notlar",
           "created_at",
           "updated_at",
-          "birim_sayisi"
+          "birim_sayisi",
+          "metin_degismez"
         ],
         "type": "object",
         "properties": {
@@ -5095,6 +5555,9 @@
           "birim_sayisi": {
             "type": "integer",
             "format": "int64"
+          },
+          "metin_degismez": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -5195,7 +5658,9 @@
           "created_at",
           "updated_at",
           "duzeltilebilir",
-          "kaynak_tur"
+          "kaynak_tur",
+          "metin_degismez",
+          "hadis"
         ],
         "type": "object",
         "properties": {
@@ -5295,6 +5760,19 @@
           },
           "kaynak_tur": {
             "type": "string"
+          },
+          "metin_degismez": {
+            "type": "boolean"
+          },
+          "hadis": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/HadithDetail"
+              }
+            ]
           }
         },
         "additionalProperties": false
@@ -5563,6 +6041,9 @@
     },
     {
       "name": "lugat"
+    },
+    {
+      "name": "hadis"
     }
   ]
 }

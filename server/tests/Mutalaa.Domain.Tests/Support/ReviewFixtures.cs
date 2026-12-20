@@ -28,8 +28,9 @@ internal static class ReviewFixtures
         SourceKind sourceKind = SourceKind.Meal,
         int rev = 1,
         bool hasOffsetData = false,
-        bool isMergedFollower = false) =>
-        new(kind, sourceKind, durum, metin, ContentHash.Compute(metin), rev, hasOffsetData, isMergedFollower);
+        bool isMergedFollower = false,
+        bool metinDegismez = false) =>
+        new(kind, sourceKind, durum, metin, ContentHash.Compute(metin), rev, hasOffsetData, isMergedFollower, metinDegismez);
 
     /// <summary>Birim metni incelemesi: onceki mevcut metin, onerilen yeni metin.</summary>
     public static Review UnitReview(

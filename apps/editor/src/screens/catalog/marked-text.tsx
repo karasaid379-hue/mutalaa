@@ -22,6 +22,8 @@ export interface MarkedTextProps {
   marks: unknown;
   /** Arabic text (`ayet` unit or a `kuran_metni` source): right to left with the Quran font. */
   arabic?: boolean;
+  /** Turkish text (a hadith translation): `lang="tr"`, left to right. Ignored when `arabic` is set. */
+  turkish?: boolean;
   className?: string;
 }
 
@@ -31,7 +33,13 @@ export interface MarkedTextProps {
  * to UTF-16 only to cut the text, and the joined parts always give back the stored text. The marks are
  * listed in `MarksTable` too, so nothing is carried by the highlight alone.
  */
-export function MarkedText({ text, marks, arabic = false, className }: MarkedTextProps) {
+export function MarkedText({
+  text,
+  marks,
+  arabic = false,
+  turkish = false,
+  className,
+}: MarkedTextProps) {
   const entries = readMarks(marks, codePointCount(text)) ?? [];
   const { segments, points } = layoutMarks(text, entries);
   const drawn = segments.some((segment) => segment.marks.length > 0) || points.length > 0;
@@ -69,7 +77,11 @@ export function MarkedText({ text, marks, arabic = false, className }: MarkedTex
       {body}
     </ArabicText>
   ) : (
-    <p dir="auto" className={cn('break-words whitespace-pre-wrap', className)}>
+    <p
+      lang={turkish ? 'tr' : undefined}
+      dir={turkish ? 'ltr' : 'auto'}
+      className={cn('break-words whitespace-pre-wrap', className)}
+    >
       {body}
     </p>
   );

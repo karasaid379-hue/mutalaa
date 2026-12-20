@@ -3,6 +3,7 @@ import { useApi } from '@/app/api-context';
 import { ArabicText } from '@/components/arabic-text';
 import { ProblemMessage } from '@/components/problem-message';
 import { trOcr } from '@/i18n/tr-ocr';
+import type { UnitTextLang } from '@/review/rules';
 import { ayahAnchors } from './ayah-anchors';
 
 /** One Tanzil ayah as the API gives it (`GET /units/{anchor}`); the text is drawn as stored (K-26). */
@@ -71,8 +72,19 @@ export function AyahSection({ anchor, kapsam }: { anchor: string; kapsam?: strin
   );
 }
 
-/** The current text of the reviewed unit (its meal), as stored. */
-export function UnitTextSection({ heading, text }: { heading: string; text: string }) {
+/**
+ * The current text of the reviewed unit (its meal, hadith or translation), as stored. `lang` is the language of the
+ * text: Arabic is drawn right to left with the Quran font; `lang` is written for Turkish only (no guess otherwise).
+ */
+export function UnitTextSection({
+  heading,
+  text,
+  lang = null,
+}: {
+  heading: string;
+  text: string;
+  lang?: UnitTextLang;
+}) {
   const headingId = useId();
   return (
     <section
@@ -85,8 +97,10 @@ export function UnitTextSection({ heading, text }: { heading: string; text: stri
       </h3>
       {text === '' ? (
         <p className="text-sm text-muted-foreground">{trOcr.text.empty}</p>
+      ) : lang === 'ar' ? (
+        <ArabicText as="p" text={text} />
       ) : (
-        <p lang="tr" className="text-sm whitespace-pre-wrap">
+        <p lang={lang === 'tr' ? 'tr' : undefined} className="text-sm whitespace-pre-wrap">
           {text}
         </p>
       )}

@@ -1,0 +1,70 @@
+{
+  "surum": 1,
+  "aciklama": "Hadis atiflarinda sayinin yorumu ve koleksiyon takma adlari (A19 Kapi 3). Yorum: kitap_bab = kitap adi + bab numarasi; kitap_hadis_no = kitap adi + hadis numarasi; sure_no = sure numarasi. Takma adlar yazar ve kitap adlaridir (hadis metni degil); A19.8 atif cozumleyicisi bu listeyi genisletebilir.",
+  "kaynaklar": {
+    "isnad2-6.1": {
+      "ad": "ISNAD Atif Sistemi, 2. baskı, 6.1 Hadis Kaynakları: 'Kitab adı', Bab numarası sistemi",
+      "url": "https://www.isnadsistemi.org/en/guide/isnad2-2/isnad-author-title-system/6-hadith-sources/6-1-hadith-sources-name-of-chapter-kitab-bab-number-system/",
+      "dogrulandi": true,
+      "dogrulama": "Sayfada Buhari, Ebu Davud, Ibn Mace, Tirmizi, Nesai ve Darimi bu sistemle sayilir; ornek: Buhari, 'Menakib', 24 (no.3437). Tarih: 2026-12-19."
+    },
+    "isnad2-6.2": {
+      "ad": "ISNAD Atif Sistemi, 2. baskı, 6.2 Hadis Kaynakları: 'Kitab adı', Hadis numarası sistemi",
+      "url": "https://www.isnadsistemi.org/en/guide/isnad2-2/isnad-author-title-system/6-hadith-sources/6-2-hadith-sources-name-of-chapter-kitab-hadith-number-system/",
+      "dogrulandi": true,
+      "dogrulama": "Sayfada Muslim ve Malik Muvatta bu sistemle sayilir; ornek: Muslim, 'Ticarat', 45. Numaralamanin Fuad Abdulbaki'ye ait oldugu sayfada yazmaz (yalniz nesir yayimcisi olarak gecer). Tarih: 2026-12-19."
+    },
+    "concordance": {
+      "ad": "A. J. Wensinck, Concordance et indices de la tradition musulmane (Concordance usulu: Tefsir bolumunde sure numarasi)",
+      "url": null,
+      "dogrulandi": false,
+      "dogrulama": "Plan (a19-tranquil-pixel, Kapi 3) Concordance usulunu ve Tefsir icin sure numarasini belirtir; ISNAD 2 sayfalari sure numarasindan soz etmez. Kunye ve usul insan adimi (I-14) ile dogrulanir."
+    }
+  },
+  "koleksiyonlar": [
+    {
+      "slug": "buhari",
+      "adlar": ["Buhârî", "Buhari", "Sahîh-i Buhârî"],
+      "yorum": "kitap_bab",
+      "kaynak": ["isnad2-6.1"]
+    },
+    {
+      "slug": "muslim",
+      "adlar": ["Müslim", "Muslim", "Sahîh-i Müslim"],
+      "yorum": "kitap_hadis_no",
+      "kaynak": ["isnad2-6.2"]
+    },
+    {
+      "slug": "ebu-davud",
+      "adlar": ["Ebû Dâvûd", "Ebu Davud", "Sünen-i Ebû Dâvûd"],
+      "yorum": "kitap_bab",
+      "kaynak": ["isnad2-6.1"]
+    },
+    {
+      "slug": "tirmizi",
+      "adlar": ["Tirmizî", "Tirmizi", "Sünen-i Tirmizî"],
+      "yorum": "kitap_bab",
+      "kaynak": ["isnad2-6.1"]
+    },
+    {
+      "slug": "nesai",
+      "adlar": ["Nesâî", "Nesai", "Sünen-i Nesâî"],
+      "yorum": "kitap_bab",
+      "kaynak": ["isnad2-6.1"]
+    },
+    {
+      "slug": "ibn-mace",
+      "adlar": ["İbn Mâce", "Ibn Mace", "Sünen-i İbn Mâce"],
+      "yorum": "kitap_bab",
+      "kaynak": ["isnad2-6.1"]
+    }
+  ],
+  "ozel_bolumler": [
+    {
+      "kitap": "Tefsîr",
+      "yorum": "sure_no",
+      "kaynak": ["concordance"],
+      "not": "Tefsir kitabinda sayi sure numarasidir; hangi kitap numarasinin Tefsir oldugu koleksiyon basinadir ve A19.8'de kitap adindan cozulur."
+    }
+  ]
+}

@@ -371,10 +371,20 @@ namespace Mutalaa.Infrastructure.Migrations
                         .HasColumnName("number");
 
                     b.Property<string>("Anchor")
-                        .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("anchor")
                         .UseCollation("C");
+
+                    b.Property<string>("Iliski")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasDefaultValue("tam")
+                        .HasColumnName("iliski");
+
+                    b.Property<int>("Ord")
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("ord");
 
                     b.Property<uint>("xmin")
                         .IsConcurrencyToken()
@@ -382,10 +392,13 @@ namespace Mutalaa.Infrastructure.Migrations
                         .HasColumnType("xid")
                         .HasColumnName("xmin");
 
-                    b.HasKey("Collection", "System", "Number")
+                    b.HasKey("Collection", "System", "Number", "Anchor")
                         .HasName("hadith_number_map_pkey");
 
-                    b.ToTable("hadith_number_map", "icerik");
+                    b.ToTable("hadith_number_map", "icerik", t =>
+                        {
+                            t.HasCheckConstraint("hadith_number_map_iliski_check", "iliski IN ('tam','parca','birlesik')");
+                        });
                 });
 
             modelBuilder.Entity("Mutalaa.Domain.Content.Lemma", b =>
@@ -1131,6 +1144,11 @@ namespace Mutalaa.Infrastructure.Migrations
                     b.Property<string>("KaynakUrl")
                         .HasColumnType("text")
                         .HasColumnName("kaynak_url");
+
+                    b.Property<bool>("MetinDegismez")
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("metin_degismez");
 
                     b.Property<string>("NoticeText")
                         .HasColumnType("text")

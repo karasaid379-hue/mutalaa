@@ -1,3 +1,4 @@
+using Mutalaa.Api.Tests.Support;
 using Mutalaa.Domain.Anchors;
 using Mutalaa.Domain.Links;
 using Mutalaa.Infrastructure.Packs;
@@ -54,10 +55,6 @@ public class PackCatalogTests
     public void Future_packs_are_listed_and_kelime_kok_is_in_the_catalog_but_audio_is_not()
     {
         Assert.Equal(["elmalili-tefsir"], Catalog.Get("tefsir-elmalili").Sources.Select(s => s.Slug));
-        Assert.Equal(
-            ["tecrid-ar", "tecrid-miras", "tecrid-naim"],
-            Catalog.Get("hadis-tecrid").Sources.Select(s => s.Slug).Order(StringComparer.Ordinal));
-        Assert.Equal(["hadis-fawaz-ar"], Catalog.Get("hadis-kutub-i-sitte").Sources.Select(s => s.Slug));
         Assert.True(Catalog.TryGet("kelime-kok", out PackDefinition? kelimeKok));
         Assert.Equal(["core"], kelimeKok.DependsOn);
         Assert.False(kelimeKok.Bundled);
@@ -70,6 +67,84 @@ public class PackCatalogTests
         Assert.DoesNotContain(Catalog.All, p => p.PackId.StartsWith("ses-", StringComparison.Ordinal));
         Assert.False(Catalog.TryGet(null, out _));
         Assert.Throws<KeyNotFoundException>(() => Catalog.Get("yok"));
+    }
+
+    [Fact]
+    public void Tecrid_pack_requires_the_arabic_text_and_keeps_the_witness_as_optional_attribution()
+    {
+        PackDefinition tecrid = Catalog.Get("hadis-tecrid");
+
+        Assert.Equal(["core"], tecrid.DependsOn);
+        Assert.False(tecrid.Bundled);
+        Assert.Equal(
+            [
+                ("tecrid-ar", PackSourceRole.Content, true),
+                ("tecrid-naim", PackSourceRole.Content, false),
+                ("tecrid-miras", PackSourceRole.Content, false),
+                ("tecrid-shamela", PackSourceRole.Attribution, false),
+            ],
+            tecrid.Sources.Select(s => (s.Slug, s.Role, s.Required)));
+    }
+
+    [Fact]
+    public void Kutub_pack_takes_arabic_from_ahmedbaset_optional_turkish_per_book_and_fawaz_as_attribution()
+    {
+        PackDefinition kutub = Catalog.Get("hadis-kutub-i-sitte");
+
+        Assert.Equal("Kütüb-i Sitte (Arapça ve Türkçe)", kutub.Title);
+        Assert.Equal(["core"], kutub.DependsOn);
+        Assert.False(kutub.Bundled);
+        Assert.Equal(
+            [
+                ("hadis-ahmedbaset", PackSourceRole.Content, true),
+                ("buhari-sofuoglu", PackSourceRole.Content, false),
+                ("buhari-sofuoglu-ocr", PackSourceRole.Content, false),
+                ("muslim-davudoglu", PackSourceRole.Content, false),
+                ("muslim-davudoglu-docx", PackSourceRole.Content, false),
+                ("ebu-davud-samil", PackSourceRole.Content, false),
+                ("ebu-davud-samil-yedek", PackSourceRole.Content, false),
+                ("tirmizi-parliyan", PackSourceRole.Content, false),
+                ("nesai-dizgi", PackSourceRole.Content, false),
+                ("ibn-mace-hatipoglu", PackSourceRole.Content, false),
+                ("ibn-mace-hatipoglu-ocr2", PackSourceRole.Content, false),
+                ("hadis-fawaz-tr", PackSourceRole.Content, false),
+                ("hadis-fawaz-tr-sunen", PackSourceRole.Content, false),
+                ("hadis-fawaz-ar", PackSourceRole.Attribution, true),
+            ],
+            kutub.Sources.Select(s => (s.Slug, s.Role, s.Required)));
+    }
+
+    [Fact]
+    public void Fawaz_arabic_is_attribution_only_and_never_gives_units_to_a_pack()
+    {
+        Assert.DoesNotContain(
+            Catalog.All.SelectMany(p => p.ContentSources),
+            s => string.Equals(s.Slug, PackCatalog.HadithNumberingSlug, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Every_hadith_source_of_the_catalog_has_a_registry_file_so_no_placeholder_slug_can_stay()
+    {
+        string sources = RepoFiles.PathOf("pipeline/sources");
+        string[] slugs =
+        [
+            .. Catalog.Get("hadis-tecrid").Sources.Select(s => s.Slug),
+            .. Catalog.Get("hadis-kutub-i-sitte").Sources.Select(s => s.Slug),
+        ];
+
+        Assert.All(slugs, slug => Assert.True(File.Exists(Path.Combine(sources, slug + ".toml")), slug));
+        Assert.Equal(slugs.Length, slugs.Distinct(StringComparer.Ordinal).Count());
+    }
+
+    [Theory]
+    [InlineData("h:buhari:52", "hadis-kutub-i-sitte")]
+    [InlineData("ht:sofuoglu:buhari:52", "hadis-kutub-i-sitte")]
+    [InlineData("h:nesai:7", "hadis-kutub-i-sitte")]
+    [InlineData("h:tecrid:15", "hadis-tecrid")]
+    [InlineData("ht:miras:tecrid:15", "hadis-tecrid")]
+    public void Hadith_anchors_land_in_their_collection_pack_regardless_of_the_translator(string anchor, string packId)
+    {
+        Assert.Equal(packId, PackCatalog.PackIdForAnchor(anchor));
     }
 
     [Fact]

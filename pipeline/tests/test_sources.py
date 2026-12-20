@@ -36,7 +36,10 @@ ISTEGE_BAGLI = (
     "notice_text",
     "baski_bilgisi",
     "notlar",
+    "metin_degismez",
 )
+# K-53 madde 1: metin degismezligi bayragi tasiyabilen kaynaklar (oteki her kayitta false).
+METIN_DEGISMEZ_IZINLI = frozenset({"tecrid-ar", "hadis-ahmedbaset"})
 # K-42: kayit semasindan cikan alanlar; her biri "bilinmeyen alan" hatasidir.
 ESKI_ALANLAR: dict[str, object] = {
     "license_name": "Deneme",
@@ -327,6 +330,9 @@ def test_zorunlu_metin_alani_bos(tmp_path: Path, alan: str, metin: str) -> None:
         ("notice_text", 5, "notice_text: metin olmali"),
         ("notlar", ["a"], "notlar: metin olmali"),
         ("baski_bilgisi", "x", "baski_bilgisi: tablo olmali"),
+        ("metin_degismez", "true", "metin_degismez: mantiksal deger olmali"),
+        ("metin_degismez", 1, "metin_degismez: mantiksal deger olmali"),
+        ("metin_degismez", 0, "metin_degismez: mantiksal deger olmali"),
     ],
 )
 def test_tip_hatalari(tmp_path: Path, alan: str, deger: object, beklenen: str) -> None:
@@ -337,6 +343,28 @@ def test_tip_hatalari(tmp_path: Path, alan: str, deger: object, beklenen: str) -
     sonuc = check(kok)
     assert sonuc.exit_code == 2
     assert beklenen in sonuc.stderr
+
+
+# --- check: metin_degismez (K-53 madde 1) ------------------------------------------------
+
+
+def test_metin_degismez_yoksa_false(tmp_path: Path) -> None:
+    kok = kok_kur(tmp_path)
+    kayit_yaz(kok, alanlar_kur("test-bayraksiz"))
+    kaynak = sources.yukle(kok)[0].kaynak
+    assert kaynak is not None
+    assert kaynak.metin_degismez is False
+
+
+@pytest.mark.parametrize("deger", [True, False])
+def test_metin_degismez_okunur(tmp_path: Path, deger: bool) -> None:
+    kok = kok_kur(tmp_path)
+    kayit_yaz(kok, alanlar_kur("test-bayrak", metin_degismez=deger))
+    sonuc = check(kok)
+    assert sonuc.exit_code == 0, sonuc.stderr
+    kaynak = sources.yukle(kok)[0].kaynak
+    assert kaynak is not None
+    assert kaynak.metin_degismez is deger
 
 
 # --- check: toplama ve gizlilik ----------------------------------------------------------
@@ -550,6 +578,14 @@ def test_gercek_depo_hukuk_izi_yok() -> None:
                 eslesme = HUKUK_IZI.search(metin) or SILINEN_ADIM_NO.search(metin)
                 if eslesme is not None:
                     pytest.fail(f"{slug}.{alan}: hukuk ya da izin izi {eslesme.group()!r}")
+
+
+def test_gercek_depo_metin_degismez_yalniz_k53_kaynaklarinda() -> None:
+    """K-53 madde 1: bayrak yalniz hazir Arapca hadis kaynaklarinda; tecrid-ar bayrakli."""
+    kayitlar = gercek_kayitlar()
+    bayrakli = {slug for slug, k in kayitlar.items() if k.metin_degismez}
+    assert bayrakli <= METIN_DEGISMEZ_IZINLI
+    assert kayitlar["tecrid-ar"].metin_degismez is True
 
 
 def test_gercek_depoda_check_sifir_uyari() -> None:

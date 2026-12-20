@@ -16,7 +16,7 @@ import { MAX_REASON_LENGTH } from '@/review/limits';
 import { fieldA11y, focusField, type FieldProblem } from '@/review/field-errors';
 import { ProblemList } from '@/review/problem-list';
 import { ME_PATH, SESSION_QUERY_OPTIONS, invalidateReviewCounts } from '@/review/queries';
-import { hasOffsetData } from '@/review/rules';
+import { hasOffsetData, textFieldClass, textLangAttrs, unitTextLang } from '@/review/rules';
 import type { UnitDetail } from '@/review/types';
 import { isImmutableUnit } from './unit-rules';
 
@@ -26,7 +26,7 @@ export interface UnitCorrectionProps {
 
 /**
  * The correction proposal of a unit text (`POST /units/{anchor}/corrections`, `{metin, gerekce}`).
- * - Immutable text (`duzeltilebilir` false, an `ayet` unit, a `kuran_metni` source): a note only, no button.
+ * - Immutable text (`duzeltilebilir` false, an `ayet` unit, a `kuran_metni` source, a `metin_degismez` source): a note only, no button.
  * - A unit with offset data (`marks`, `sentences`): the button is closed ("Açık soru: A20"), no request.
  * - Otherwise a form behind a "Düzeltme öner" button, for editors and admins only.
  * The proposal opens a review row; the text changes only after an approval, so nothing is applied here.
@@ -203,6 +203,8 @@ function CorrectionForm({ unit }: UnitCorrectionProps) {
               onChange={(event) => setMetin(event.target.value)}
               onKeyDown={onKeyDown}
               rows={6}
+              {...textLangAttrs(unitTextLang(unit))}
+              className={textFieldClass(unitTextLang(unit))}
               aria-required="true"
               {...fieldA11y(problems, ids.text, ids.summary)}
             />

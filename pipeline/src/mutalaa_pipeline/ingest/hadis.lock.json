@@ -1,0 +1,362 @@
+{
+  "surum": 1,
+  "dosyalar": [
+    {
+      "klasor": "tecrid-diyanet-2019",
+      "ad": "Tecridi_Sarih_epub.zip",
+      "boyut": 53578184,
+      "sha256": "82d5c48e569f7c3eeef8fe94613e90946160a5fc855cca0cee11d84de4723992",
+      "url": "https://archive.org/download/buhari_tecrid-i_sarih/Tecridi_Sarih_epub.zip"
+    },
+    {
+      "klasor": "tecrid-ar",
+      "ad": "1145Htm.zip",
+      "boyut": 328078,
+      "sha256": "1240e88b0f8e7960f6b574ed6d824560e9a42b836b3289e88f3b8c315394a22e",
+      "url": "https://archive.org/download/0001Htm48_201901/1145Htm.zip"
+    },
+    {
+      "klasor": "hadis-ahmedbaset",
+      "ad": "bukhari.json",
+      "boyut": 12750789,
+      "sha256": "8b0038db684b9a37efe2f047627c8076496b2a6d05bff576272de17b6da699f7",
+      "url": "https://raw.githubusercontent.com/AhmedBaset/hadith-json/ca32fd72aa16eeeb9a819c80bb65c9e78766532d/db/by_book/the_9_books/bukhari.json"
+    },
+    {
+      "klasor": "hadis-ahmedbaset",
+      "ad": "muslim.json",
+      "boyut": 11453533,
+      "sha256": "530ed720dea65c7eb4d6ebfef86e9be22ed284f3cb2d33e33d1d66c8318fd24f",
+      "url": "https://raw.githubusercontent.com/AhmedBaset/hadith-json/ca32fd72aa16eeeb9a819c80bb65c9e78766532d/db/by_book/the_9_books/muslim.json"
+    },
+    {
+      "klasor": "hadis-ahmedbaset",
+      "ad": "abudawud.json",
+      "boyut": 7876724,
+      "sha256": "7bfced5699eed170bd996601f810863b8fb171c48f093925de4c54e4d194a0bd",
+      "url": "https://raw.githubusercontent.com/AhmedBaset/hadith-json/ca32fd72aa16eeeb9a819c80bb65c9e78766532d/db/by_book/the_9_books/abudawud.json"
+    },
+    {
+      "klasor": "hadis-ahmedbaset",
+      "ad": "tirmidhi.json",
+      "boyut": 7657978,
+      "sha256": "e6fa74f574f6f5e6b4d90bef77e00e672af5ee92901a1eb8da99eefb8858daa1",
+      "url": "https://raw.githubusercontent.com/AhmedBaset/hadith-json/ca32fd72aa16eeeb9a819c80bb65c9e78766532d/db/by_book/the_9_books/tirmidhi.json"
+    },
+    {
+      "klasor": "hadis-ahmedbaset",
+      "ad": "nasai.json",
+      "boyut": 7886749,
+      "sha256": "07c94b52058c781943cfc0f2ddf15af5877c0e134e71b286d40f14aaeb67e7ce",
+      "url": "https://raw.githubusercontent.com/AhmedBaset/hadith-json/ca32fd72aa16eeeb9a819c80bb65c9e78766532d/db/by_book/the_9_books/nasai.json"
+    },
+    {
+      "klasor": "hadis-ahmedbaset",
+      "ad": "ibnmajah.json",
+      "boyut": 5723671,
+      "sha256": "081fb0e9b715c0b9e67de8d6a88276b80f88ec48517e3564b7bd9e8ff9a2312f",
+      "url": "https://raw.githubusercontent.com/AhmedBaset/hadith-json/ca32fd72aa16eeeb9a819c80bb65c9e78766532d/db/by_book/the_9_books/ibnmajah.json"
+    },
+    {
+      "klasor": "hadis-fawaz-ar",
+      "ad": "ara-bukhari.json",
+      "boyut": 9770083,
+      "sha256": "e34a3402889ca378871da3c5984b7875c680920e93f1c8738ac7afe502179562",
+      "url": "https://raw.githubusercontent.com/fawazahmed0/hadith-api/df57907be35291c91ad6a6691180e22ca9920784/editions/ara-bukhari.json"
+    },
+    {
+      "klasor": "hadis-fawaz-ar",
+      "ad": "ara-muslim.json",
+      "boyut": 8685140,
+      "sha256": "194073b24090c5368e4d14a3f55c9e0ef144c7437bd7e5aa83aa4d2bc54a8ea0",
+      "url": "https://raw.githubusercontent.com/fawazahmed0/hadith-api/df57907be35291c91ad6a6691180e22ca9920784/editions/ara-muslim.json"
+    },
+    {
+      "klasor": "hadis-fawaz-ar",
+      "ad": "ara-abudawud.json",
+      "boyut": 7345422,
+      "sha256": "216139c5f40a8147e700d62ffa3b5b2fe45d0e034f86941a193c598c10056189",
+      "url": "https://raw.githubusercontent.com/fawazahmed0/hadith-api/df57907be35291c91ad6a6691180e22ca9920784/editions/ara-abudawud.json"
+    },
+    {
+      "klasor": "hadis-fawaz-ar",
+      "ad": "ara-tirmidhi.json",
+      "boyut": 7120806,
+      "sha256": "408028cd56329ed78edbe3ad443beb96b58e16c3e5bd49f9bc7b0eac77c8820f",
+      "url": "https://raw.githubusercontent.com/fawazahmed0/hadith-api/df57907be35291c91ad6a6691180e22ca9920784/editions/ara-tirmidhi.json"
+    },
+    {
+      "klasor": "hadis-fawaz-ar",
+      "ad": "ara-nasai.json",
+      "boyut": 7152291,
+      "sha256": "c705983c19bb089c87cd6531aff609bd94d862183ed0859115b0ff991826a956",
+      "url": "https://raw.githubusercontent.com/fawazahmed0/hadith-api/df57907be35291c91ad6a6691180e22ca9920784/editions/ara-nasai.json"
+    },
+    {
+      "klasor": "hadis-fawaz-ar",
+      "ad": "ara-ibnmajah.json",
+      "boyut": 5583102,
+      "sha256": "b406e6be81588ab0ec1ddbed32f5fd95bbcdda242c460d88331e82eb5c2bc0aa",
+      "url": "https://raw.githubusercontent.com/fawazahmed0/hadith-api/df57907be35291c91ad6a6691180e22ca9920784/editions/ara-ibnmajah.json"
+    },
+    {
+      "klasor": "hadis-openiti",
+      "ad": "bukhari.44e1c36.mARkdown",
+      "boyut": 6039255,
+      "sha256": "16f95173b9ea1927b577ff85dc7e2a8351b8287e4ea9863782c4c5fc87ac8132",
+      "url": "https://raw.githubusercontent.com/OpenITI/0275AH/44e1c36738a2bf5c14dafa232a6ae1891e6171cd/data/0256Bukhari/0256Bukhari.Sahih/0256Bukhari.Sahih.Shamela0001681-ara1.mARkdown"
+    },
+    {
+      "klasor": "hadis-openiti",
+      "ad": "muslim.44e1c36.mARkdown",
+      "boyut": 4933663,
+      "sha256": "8126f063f53504b68d6e9e133cec049c10acf498c501f5f4897013efc1e56d9e",
+      "url": "https://raw.githubusercontent.com/OpenITI/0275AH/44e1c36738a2bf5c14dafa232a6ae1891e6171cd/data/0261Muslim/0261Muslim.Sahih/0261Muslim.Sahih.Shamela0001727-ara1.mARkdown"
+    },
+    {
+      "klasor": "hadis-openiti",
+      "ad": "abudawud.44e1c36.mARkdown",
+      "boyut": 3398133,
+      "sha256": "f153a439d58e7fbeded321cd6ba9cba3b5402c5d3b3286ca3dde9b620d6feef6",
+      "url": "https://raw.githubusercontent.com/OpenITI/0275AH/44e1c36738a2bf5c14dafa232a6ae1891e6171cd/data/0275AbuDawudSijistani/0275AbuDawudSijistani.Sunan/0275AbuDawudSijistani.Sunan.Shamela0001726-ara1.mARkdown"
+    },
+    {
+      "klasor": "hadis-openiti",
+      "ad": "tirmidhi.01a1544.mARkdown",
+      "boyut": 3702921,
+      "sha256": "965e8032d319ca639eebeac0f213a154acb379e3faaf49fd9a46b1f9289ec6e2",
+      "url": "https://raw.githubusercontent.com/OpenITI/0300AH/01a1544130e0236850ef2698923ad01575c5bd7c/data/0279Tirmidhi/0279Tirmidhi.Sunan/0279Tirmidhi.Sunan.Shamela0001435-ara1.mARkdown"
+    },
+    {
+      "klasor": "hadis-openiti",
+      "ad": "nasai.089e665.mARkdown",
+      "boyut": 3460338,
+      "sha256": "be25ffbca47a4274c181e8955c1f91e5abaeabcebb826c0ef1997650ea27c50c",
+      "url": "https://raw.githubusercontent.com/OpenITI/0325AH/089e665b4958e0f145a46941987fb81cf3dda1b8/data/0303Nasai/0303Nasai.SunanSughra/0303Nasai.SunanSughra.Shamela0000829-ara1.mARkdown"
+    },
+    {
+      "klasor": "hadis-openiti",
+      "ad": "ibnmajah.44e1c36.mARkdown",
+      "boyut": 2535073,
+      "sha256": "a8ca427804457198efc8cb516bb5ad91da500a9d8fe1a697a7e11e5239a07782",
+      "url": "https://raw.githubusercontent.com/OpenITI/0275AH/44e1c36738a2bf5c14dafa232a6ae1891e6171cd/data/0273IbnMaja/0273IbnMaja.Sunan/0273IbnMaja.Sunan.Shamela0001198-ara1.mARkdown"
+    },
+    {
+      "klasor": "hadis-fawaz-en",
+      "ad": "eng-muslim.json",
+      "boyut": 4296152,
+      "sha256": "2ef51a2a1980fb91e395fbf1580cc9c9413297f54bb8cad271e1499417299488",
+      "url": "https://raw.githubusercontent.com/fawazahmed0/hadith-api/df57907be35291c91ad6a6691180e22ca9920784/editions/eng-muslim.json"
+    },
+    {
+      "klasor": "hadis-tr-tirmizi",
+      "ad": "suneni-tirmizi.docx",
+      "boyut": 1558232,
+      "sha256": "8475b7908606583666940e644efa33236ea9dc3e217c0d06c86f58679b3b7fca",
+      "url": "https://archive.org/download/Sunen_i_Tirmizi/S%C3%BCneni_Tirmizi.docx"
+    },
+    {
+      "klasor": "hadis-tr-buhari",
+      "ad": "sahihi-buhari-aciklamali.docx",
+      "boyut": 8145853,
+      "sha256": "2629b626e15325c4b8b24b3d555bbe06348ccf47cf22fbbdd7fd0d23d890d003",
+      "url": "https://archive.org/download/SahihiBuhariAcklamala/Sahihi%20Buhari%20a%C3%A7%C4%B1klamal%C4%B1.docx"
+    },
+    {
+      "klasor": "hadis-tr-buhari",
+      "ad": "yedek-mam-buhari-hadisler_djvu.txt",
+      "boyut": 11745416,
+      "sha256": "e3d8787ca03de3443dc109e5a3a051bfb077ef46566a556610a38828b40604b6",
+      "url": "https://archive.org/download/MamBuhariSahihIBuhariHadisler/%C4%B0mam%20Buhari%20-%20Sahih-i%20Buhari%20-%20Hadisler_djvu.txt"
+    },
+    {
+      "klasor": "hadis-fawaz-tr",
+      "ad": "tur-tirmidhi.json",
+      "boyut": 4132392,
+      "sha256": "4339f0f641d8cad4ee80cf950df409ef67c74b0f162e5d1dfded59066612df8e",
+      "url": "https://raw.githubusercontent.com/fawazahmed0/hadith-api/df57907be35291c91ad6a6691180e22ca9920784/editions/tur-tirmidhi.json"
+    },
+    {
+      "klasor": "hadis-tr-ibn-mace",
+      "ad": "sunen-ibn-mace_djvu.txt",
+      "boyut": 12692245,
+      "sha256": "b84766a96cd1fb7fdfefcbc15e2a5c710c70878ce0c5b7233158a375a2a0a2c2",
+      "url": "https://archive.org/download/SunenIIbnMace/S%C3%BCnen-i%20%C4%B0bn%20Mace_djvu.txt"
+    },
+    {
+      "klasor": "hadis-tr-ibn-mace-ia-sunen01",
+      "ad": "sunen-ibni-mace-01-djvu.txt",
+      "boyut": 1394931,
+      "sha256": "0f6dff84c7620cf1ba88bc890c4a34bdc371316b63f9a018f598af021e13da13",
+      "url": "https://archive.org/download/sunen-i-ibni-mace-01/S%C3%BCnen-i%20%C4%B0bni%20M%C3%A2ce%2001_djvu.txt"
+    },
+    {
+      "klasor": "hadis-tr-ibn-mace-ia-sunen01",
+      "ad": "sunen-ibni-mace-02-djvu.txt",
+      "boyut": 1413164,
+      "sha256": "0c8a535cb85bf139bad893954d05b21637cc65991f945da14024c2ab8129e2e2",
+      "url": "https://archive.org/download/sunen-i-ibni-mace-01/S%C3%BCnen-i%20%C4%B0bni%20M%C3%A2ce%2002_djvu.txt"
+    },
+    {
+      "klasor": "hadis-tr-ibn-mace-ia-sunen01",
+      "ad": "sunen-ibni-mace-03-djvu.txt",
+      "boyut": 1379657,
+      "sha256": "1693ac509a408120322096d7bc9c2d415c6d9374f1a7932acdb8cba91a186403",
+      "url": "https://archive.org/download/sunen-i-ibni-mace-01/S%C3%BCnen-i%20%C4%B0bni%20M%C3%A2ce%2003_djvu.txt"
+    },
+    {
+      "klasor": "hadis-tr-ibn-mace-ia-sunen01",
+      "ad": "sunen-ibni-mace-04-djvu.txt",
+      "boyut": 1372594,
+      "sha256": "753a7cb541ee885207a068f42a80eacd3e8f8c0418a52e749f52c7d86a2a0909",
+      "url": "https://archive.org/download/sunen-i-ibni-mace-01/S%C3%BCnen-i%20%C4%B0bni%20M%C3%A2ce%2004_djvu.txt"
+    },
+    {
+      "klasor": "hadis-tr-ibn-mace-ia-sunen01",
+      "ad": "sunen-ibni-mace-05-djvu.txt",
+      "boyut": 1438396,
+      "sha256": "0b9a6c211af62df4fa1807d2252fef75b5340645489ffc19de5a739f1a7cc857",
+      "url": "https://archive.org/download/sunen-i-ibni-mace-01/S%C3%BCnen-i%20%C4%B0bni%20M%C3%A2ce%2005_djvu.txt"
+    },
+    {
+      "klasor": "hadis-tr-ibn-mace-ia-sunen01",
+      "ad": "sunen-ibni-mace-06-djvu.txt",
+      "boyut": 1367631,
+      "sha256": "ac82a30bf649296ac9ba8407e4efec4488a0b22cd3b28b0cd16d44e85a3a38f0",
+      "url": "https://archive.org/download/sunen-i-ibni-mace-01/S%C3%BCnen-i%20%C4%B0bni%20M%C3%A2ce%2006_djvu.txt"
+    },
+    {
+      "klasor": "hadis-tr-ibn-mace-ia-sunen01",
+      "ad": "sunen-ibni-mace-07-djvu.txt",
+      "boyut": 1311773,
+      "sha256": "e0a9aedc24a5e47539cc3e5c9ea992499ce2388525a5b106884599776b7d6b9d",
+      "url": "https://archive.org/download/sunen-i-ibni-mace-01/S%C3%BCnen-i%20%C4%B0bni%20M%C3%A2ce%2007_djvu.txt"
+    },
+    {
+      "klasor": "hadis-tr-ibn-mace-ia-sunen01",
+      "ad": "sunen-ibni-mace-08-djvu.txt",
+      "boyut": 1206640,
+      "sha256": "84722bf3ac71d093325c873b49e6c09e7683a87f6d7d0c68492816b7008cf100",
+      "url": "https://archive.org/download/sunen-i-ibni-mace-01/S%C3%BCnen-i%20%C4%B0bni%20M%C3%A2ce%2008_djvu.txt"
+    },
+    {
+      "klasor": "hadis-tr-ibn-mace-ia-sunen01",
+      "ad": "sunen-ibni-mace-09-djvu.txt",
+      "boyut": 1167501,
+      "sha256": "4b9f034d82cb4cc4b68bf27f2fd4f3a7ba0613e6c5db22dbfe8970da6cde98d5",
+      "url": "https://archive.org/download/sunen-i-ibni-mace-01/S%C3%BCnen-i%20%C4%B0bni%20M%C3%A2ce%2009_djvu.txt"
+    },
+    {
+      "klasor": "hadis-tr-ibn-mace-ia-sunen01",
+      "ad": "sunen-ibni-mace-10-djvu.txt",
+      "boyut": 1428767,
+      "sha256": "5497796de540b1adb2d645a2dfb81344c636e00b3c0d4a8343297ad221fbcbaa",
+      "url": "https://archive.org/download/sunen-i-ibni-mace-01/S%C3%BCnen-i%20%C4%B0bni%20M%C3%A2ce%2010_djvu.txt"
+    },
+    {
+      "klasor": "hadis-tr-ebu-davud",
+      "ad": "sunen-ebu-davud_djvu.txt",
+      "boyut": 15247156,
+      "sha256": "20ffaf201346bf41376c51b4b66c8e9cb554f474bd9d238f5bb73884332b537b",
+      "url": "https://archive.org/download/hadis-kitaplar-turkce/SuneniEbuDavud1.cilt-13.cilt_djvu.txt"
+    },
+    {
+      "klasor": "hadis-tr-ebu-davud",
+      "ad": "yedek-ebu-davud_djvu.txt",
+      "boyut": 17679042,
+      "sha256": "9d3698cd6ac389bdadacb068d8acb0103ae51b266e680dee63e23d0b4b241dba",
+      "url": "https://archive.org/download/EbuDavud_201812/ebu%20davud_djvu.txt"
+    },
+    {
+      "klasor": "hadis-fawaz-tr",
+      "ad": "tur-abudawud.json",
+      "boyut": 4945471,
+      "sha256": "7ce0518f387a585e64d85fda644135341a4b2b7df5a8138601fb848ad268d5d5",
+      "url": "https://raw.githubusercontent.com/fawazahmed0/hadith-api/df57907be35291c91ad6a6691180e22ca9920784/editions/tur-abudawud.json"
+    },
+    {
+      "klasor": "hadis-fawaz-tr",
+      "ad": "tur-ibnmajah.json",
+      "boyut": 5164419,
+      "sha256": "50b5afbcac685133674fe9472fe74a14524233c319391a5bae9e2e6fce7cb2db",
+      "url": "https://raw.githubusercontent.com/fawazahmed0/hadith-api/df57907be35291c91ad6a6691180e22ca9920784/editions/tur-ibnmajah.json"
+    },
+    {
+      "klasor": "hadis-tr-nesai-epub-ia",
+      "ad": "Sunen-i_Nesai_-_Imam_Nesai2.epub",
+      "boyut": 780783,
+      "sha256": "67bb63db7f4659fb9656ae1f341f376cec665917005fe9f0fb03af37dd54e01c",
+      "url": "https://archive.org/download/hadis_kitaplari_202212/Sunen-i%20Nesai%20-%20Imam%20Nesai2.epub"
+    },
+    {
+      "klasor": "hadis-tr-muslim-davudoglu-docx-ia",
+      "ad": "davudoglu-cilt1.docx",
+      "boyut": 941851,
+      "sha256": "e7c193ffebb788584f55adab5943737a8c55d65d8bb025770a69c22d8544a433",
+      "url": "https://archive.org/download/sahihi_muslim_20240818/muslim_Ahmed_Davudoglu/SAH%C4%B0H-%C4%B0%20MUSLiM_Ahmed%20Davudo%C4%9Flu%201.docx"
+    },
+    {
+      "klasor": "hadis-tr-muslim-davudoglu-docx-ia",
+      "ad": "davudoglu-cilt2.docx",
+      "boyut": 408974,
+      "sha256": "9bbfd02aabed2440e6b661927a4a9a428987cb7749192de060a8c41c55cac9c5",
+      "url": "https://archive.org/download/sahihi_muslim_20240818/muslim_Ahmed_Davudoglu/SAH%C4%B0H-%C4%B0%20MUSLiM_Ahmed%20Davudo%C4%9Flu%202.docx"
+    },
+    {
+      "klasor": "hadis-tr-muslim-davudoglu-docx-ia",
+      "ad": "davudoglu-cilt3.docx",
+      "boyut": 743025,
+      "sha256": "bd548efdda11abc6a2379e7defaef94063aaa195b1ee2b802554d22846f3219e",
+      "url": "https://archive.org/download/sahihi_muslim_20240818/muslim_Ahmed_Davudoglu/SAHiH-i_MUSLiM_Ahmed%20Davudo%C4%9Flu%203.docx"
+    },
+    {
+      "klasor": "hadis-tr-muslim-davudoglu-docx-ia",
+      "ad": "davudoglu-cilt4.docx",
+      "boyut": 375789,
+      "sha256": "fc445a2fde227dc96af04bb8061e476110291ff22bb20da18cd2a717cfe66e7c",
+      "url": "https://archive.org/download/sahihi_muslim_20240818/muslim_Ahmed_Davudoglu/SAHiH-i_MUSLiM_Ahmed%20Davudo%C4%9Flu%204.docx"
+    },
+    {
+      "klasor": "hadis-tr-muslim-davudoglu-docx-ia",
+      "ad": "davudoglu-cilt5.docx",
+      "boyut": 890246,
+      "sha256": "08dc9aed1b9ef96f99c6bdf320e30fa00baed06ef7999e0664fa28efdd610ea9",
+      "url": "https://archive.org/download/sahihi_muslim_20240818/muslim_Ahmed_Davudoglu/SAHiH-i_MUSLiM_Ahmed%20Davudo%C4%9Flu%205.docx"
+    },
+    {
+      "klasor": "hadis-tr-muslim-davudoglu-docx-ia",
+      "ad": "davudoglu-cilt6.docx",
+      "boyut": 871023,
+      "sha256": "97da9e7d0473538fe4027b3d2baa6eaa95aa122c5ebf1123e8422de1ecafc876",
+      "url": "https://archive.org/download/sahihi_muslim_20240818/muslim_Ahmed_Davudoglu/SAHiH-i_MUSLiM_Ahmed%20Davudo%C4%9Flu%206.docx"
+    },
+    {
+      "klasor": "hadis-tr-muslim-davudoglu-docx-ia",
+      "ad": "davudoglu-cilt7.docx",
+      "boyut": 935201,
+      "sha256": "85967fe73ea8448b9e04f7b34c71c459f66950c4e8bdeb58d9cdcd9293202903",
+      "url": "https://archive.org/download/sahihi_muslim_20240818/muslim_Ahmed_Davudoglu/SAHiH-i_MUSLiM_Ahmed%20Davudo%C4%9Flu%207.docx"
+    },
+    {
+      "klasor": "hadis-tr-muslim-davudoglu-docx-ia",
+      "ad": "davudoglu-cilt8.docx",
+      "boyut": 879566,
+      "sha256": "6c1e0842276154a76bba4c56c2285faa35896096cb6eaeda3dec6ca82fc6a6cc",
+      "url": "https://archive.org/download/sahihi_muslim_20240818/muslim_Ahmed_Davudoglu/SAHiH-i_MUSLiM_Ahmed%20Davudo%C4%9Flu%208.docx"
+    },
+    {
+      "klasor": "hadis-tr-muslim-davudoglu-docx-ia",
+      "ad": "davudoglu-cilt9.docx",
+      "boyut": 360283,
+      "sha256": "f842bf6bd308f4b7f5e8ffa8ca76ac04eda70be07425b3fface4829aeb2f9ad6",
+      "url": "https://archive.org/download/sahihi_muslim_20240818/muslim_Ahmed_Davudoglu/SAHiH-i_MUSLiM_Ahmed%20Davudo%C4%9Flu%209.docx"
+    },
+    {
+      "klasor": "hadis-fawaz-tr",
+      "ad": "tur-muslim.json",
+      "boyut": 7114569,
+      "sha256": "7744f5f7b969e05d7ecaeabdac20aaf093d3b82adafd0614c3f952a4f2acfec7",
+      "url": "https://raw.githubusercontent.com/fawazahmed0/hadith-api/df57907be35291c91ad6a6691180e22ca9920784/editions/tur-muslim.json"
+    }
+  ]
+}

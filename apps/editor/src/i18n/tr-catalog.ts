@@ -182,6 +182,8 @@ export const trc = {
     loadFailed: 'Birimler yüklenemedi.',
     detailFailed: 'Birim yüklenemedi.',
     selectPrompt: 'Ayrıntı için soldan bir birim seçin ya da çapa yazın.',
+    /** Spoken through the live region when a unit is opened from a counterpart link. */
+    opened: (anchor: string) => `Birim açıldı: ${anchor}`,
     anchorInvalidTitle: 'Çapa geçersiz; istek gönderilmedi',
     anchorErrorCode: (code: string) => `Çapa hata kodu: ${code}`,
     anchorNotUnit:
@@ -252,6 +254,33 @@ export const trc = {
     correctionShortcut: 'Ctrl+Enter (Mac: ⌘+Enter) ile de gönderilir.',
     correctionDone: (id: number) =>
       `Düzeltme önerisi açıldı (inceleme kaydı ${id}); inceleme kuyruğunda onay bekler.`,
+  },
+  /** The hadith part of a unit detail (A19.9, K-53): place, numbers in the print systems and the Arabic and Turkish counterparts. */
+  hadith: {
+    heading: 'Hadis bilgisi',
+    place: 'Konum',
+    book: 'Kitap',
+    bab: 'Bâb',
+    placeNone: 'Bu hadis için kitap ve bâb konumu kayıtlı değil.',
+    /** The number part of a place value ("No 3"); the name is drawn apart in its own language. */
+    placeNo: (no: number) => `No ${String(no)}`,
+    numbers: 'Baskı numaraları',
+    numbersCaption: 'Hadisin baskı ve sistemlerdeki numaraları',
+    numbersNone: 'Bu hadis için kayıtlı baskı numarası yok.',
+    colSystem: 'Sistem',
+    colNumber: 'Numara',
+    colRelation: 'İlişki',
+    colOrd: 'Sıra',
+    relation: {
+      tam: 'Tam',
+      parca: 'Parça',
+      birlesik: 'Birleşik',
+    },
+    counterparts: 'Karşılıklar',
+    translationsOfArabic: 'Türkçe karşılıkları',
+    arabicOfTranslation: 'Arapça karşılığı',
+    noTranslation: 'Bu Arapça hadisin Türkçe karşılığı kayıtlı değil.',
+    noArabic: 'Bu çevirinin Arapça karşılığı kayıtlı değil.',
   },
   gate: {
     heading: 'Kalite kapısı raporu',

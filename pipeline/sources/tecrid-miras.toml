@@ -1,8 +1,14 @@
-# A06 (2026-10-26) · kaynak: docs/04-icerik/01-kaynaklar.md §2-§3
+# A19 (2026-12-14) · K-53 madde 3 ve 5
 slug = "tecrid-miras"
 tur = "hadis_ceviri"
-baslik = "Tecrîd-i Sarîh, Kâmil Miras ciltleri"
+baslik = "Tecrîd-i Sarîh, Kâmil Miras Türkçesi"
 yazar = "Kâmil Miras"
-atif_metni = "Tecrîd-i Sarîh Tercümesi, Kâmil Miras ciltleri. Özgün baskıdan Mütâlaa tarafından aktarılmıştır."
+surum = "ia-20220404"
+provider = "archive.org"
+kaynak_url = "https://archive.org/download/buhari_tecrid-i_sarih/Tecridi_Sarih_epub.zip"
+atif_url = "https://archive.org/details/buhari_tecrid-i_sarih"
+atif_metni = "Tecrîd-i Sarîh Tercümesi, mütercim Kâmil Miras. Diyanet İşleri yayınının ePUB dizgisinden alınmıştır (archive.org, buhari_tecrid-i_sarih)."
 notlar = '''
-Not: Küre (Hansu) III. cildi Naim'in hazırladığını, Miras'ın gözden geçirip yayımladığını söylüyor; defterdeki "Miras III. cildin müsveddesini hazırladı" ifadesiyle uyuşmuyor (Doğrulanacak).'''
+Numara aralığı 575-2189 ve 556 (pipeline/mutalaa.toml [hadis.tecrid]; ön sınır, İ-14 doğrular).
+556'nın tercümesi Naim müsveddesinde bulunmadığından Kâmil Miras tarafından yazılmıştır (dipnot, cilt 3).
+Birim, aynı ePUB'da hadisin tercüme paragraflarıdır; dipnot ve şerh alınmaz, kaynak işareti metinden çıkarılıp numarası saklanır. Basılı baskı yılı dosyada okunamadı.'''

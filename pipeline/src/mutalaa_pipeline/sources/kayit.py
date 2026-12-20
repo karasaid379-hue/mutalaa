@@ -2,8 +2,10 @@
 
 Kayit adi, adresi, surumu, atif satirini ve kaynagin kendi bildirimini tasir (K-42 madde 4).
 Zorunlu alanlar `slug`, `tur`, `baslik`, `atif_metni`; oteki alanlar istege baglidir ve burada
-sayilmayan her alan hatadir. Hatalar toplanir, ilki durdurmaz. Mesajlara icerik metni degil
-yalniz alan adi, slug ve (enum alaninda) gecersiz etiket yazilir.
+sayilmayan her alan hatadir. `metin_degismez` (mantiksal, varsayilan false) K-53 madde 1'in metin
+degismezligi bayragidir: bayrakli kaynagin birim metnine NFC ve duzeltme uygulanmaz. Hatalar
+toplanir, ilki durdurmaz. Mesajlara icerik metni degil yalniz alan adi, slug ve (enum alaninda)
+gecersiz etiket yazilir.
 """
 
 import re
@@ -36,10 +38,11 @@ ISTEGE_BAGLI_ALANLAR: Final[dict[str, type]] = {
     "notice_text": str,
     "baski_bilgisi": dict,
     "notlar": str,
+    "metin_degismez": bool,
 }
 # Bos (yalniz U+0020, U+0009, U+000A) olamayan metin alanlari.
 DOLU_ALANLAR: Final = ("baslik", "atif_metni")
-TIP_ADLARI: Final[dict[type, str]] = {str: "metin", dict: "tablo"}
+TIP_ADLARI: Final[dict[type, str]] = {str: "metin", dict: "tablo", bool: "mantiksal deger"}
 
 
 def _g(deger: str) -> str:
@@ -63,6 +66,7 @@ class Kaynak:
     notice_text: str | None = None
     baski_bilgisi: dict[str, object] | None = None
     notlar: str | None = None
+    metin_degismez: bool = False  # K-53 madde 1
 
 
 @dataclass
@@ -159,6 +163,7 @@ def _olustur(veri: dict[str, object]) -> Kaynak:
         notice_text=_metin(veri, "notice_text"),
         baski_bilgisi=_tablo(veri, "baski_bilgisi"),
         notlar=_metin(veri, "notlar"),
+        metin_degismez=veri.get("metin_degismez") is True,
     )
 
 

@@ -155,6 +155,66 @@ public class GateInputBuilderTests
     }
 
     [Fact]
+    public void A_turkish_hadith_source_with_a_row_but_no_units_does_not_drop_the_pack()
+    {
+        // hadis-kutub-i-sitte: Arapca ve numara kaynagi zorunlu, Turkce kitaplar istege bagli. buhari-sofuoglu satiri var ama birimi henuz yok.
+        EditorialSnapshot snapshot = PackTestData.Snapshot();
+        EditorialSnapshot changed = With(
+            snapshot,
+            sources:
+            [
+                .. snapshot.Sources,
+                PackTestData.Source("hadis-ahmedbaset", "hadis"),
+                PackTestData.Source("hadis-fawaz-ar", "hadis"),
+                PackTestData.Source("buhari-sofuoglu", "hadis_ceviri"),
+            ],
+            units: [.. snapshot.Units, PackTestData.Unit("h:buhari:1", "hadis-ahmedbaset", "hadis")]);
+
+        GateInput input = Build(changed);
+        GateResult result = GateEvaluator.Evaluate(BuildFlavor.Dev, input);
+
+        GatePack pack = input.Packs.Single(p => p.PackId == "hadis-kutub-i-sitte");
+        Assert.True(pack.HasContent);
+        Assert.Equal(["hadis-ahmedbaset", "buhari-sofuoglu", "hadis-fawaz-ar"], pack.SourceSlugs);
+        Assert.False(result.Rejected, result.Report.ToJson());
+        Assert.Contains("hadis-kutub-i-sitte", result.IncludedPacks);
+    }
+
+    [Fact]
+    public void Every_loaded_turkish_hadith_source_of_a_book_binds_to_the_pack_in_catalog_order_and_numbering_gives_no_content()
+    {
+        // Ayni kitabin iki baskisi (metin ve OCR) ayri kaynaktir; ikisi de pakete baglanir. hadis-fawaz-ar atif rolundedir: birimi yoktur ama kunyededir.
+        EditorialSnapshot snapshot = PackTestData.Snapshot();
+        EditorialSnapshot changed = With(
+            snapshot,
+            sources:
+            [
+                .. snapshot.Sources,
+                PackTestData.Source("hadis-ahmedbaset", "hadis"),
+                PackTestData.Source("hadis-fawaz-ar", "hadis"),
+                PackTestData.Source("buhari-sofuoglu-ocr", "hadis_ceviri"),
+                PackTestData.Source("buhari-sofuoglu", "hadis_ceviri"),
+                PackTestData.Source("nesai-dizgi", "hadis_ceviri"),
+            ],
+            units:
+            [
+                .. snapshot.Units,
+                PackTestData.Unit("h:buhari:1", "hadis-ahmedbaset", "hadis"),
+                PackTestData.Unit("ht:sofuoglu:buhari:1", "buhari-sofuoglu", "hadis_ceviri"),
+                PackTestData.Unit("ht:sofuoglu-ocr:buhari:2", "buhari-sofuoglu-ocr", "hadis_ceviri"),
+                PackTestData.Unit("ht:dizgi:nesai:3", "nesai-dizgi", "hadis_ceviri"),
+            ]);
+
+        GateInput input = Build(changed);
+        GateResult result = GateEvaluator.Evaluate(BuildFlavor.Dev, input);
+
+        GatePack pack = input.Packs.Single(p => p.PackId == "hadis-kutub-i-sitte");
+        Assert.Equal(["hadis-ahmedbaset", "buhari-sofuoglu", "buhari-sofuoglu-ocr", "nesai-dizgi", "hadis-fawaz-ar"], pack.SourceSlugs);
+        Assert.False(result.Rejected, result.Report.ToJson());
+        Assert.DoesNotContain("hadis-fawaz-ar", input.Units.Select(u => u.SourceSlug));
+    }
+
+    [Fact]
     public void Unit_flags_map_status_ai_draft_and_successors()
     {
         EditorialSnapshot snapshot = PackTestData.Snapshot();

@@ -32,6 +32,7 @@ from functools import cached_property
 from typing import Final
 
 from mutalaa_pipeline.export.ortak import GirdiHatasi
+from mutalaa_pipeline.ingest.arsiv_guvenli import GuvenliZip
 from mutalaa_pipeline.ingest.risale_diyanet import (
     KAYNAK,
     Cikarim,
@@ -40,7 +41,6 @@ from mutalaa_pipeline.ingest.risale_diyanet import (
     kilitli_karakter_sayilari,
     yeniden_uret,
 )
-from mutalaa_pipeline.ingest.risale_zip import GuvenliZip
 from mutalaa_pipeline.qa.checks.tanzil import KapiSonucu
 from mutalaa_pipeline.sources.kayit import Kaynak
 from mutalaa_pipeline.staged import Satir

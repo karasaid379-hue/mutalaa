@@ -1,7 +1,7 @@
 """Kelime-Frekans lugat baslik soz listesi (A20.6, K-52 madde 9 ve 10): gelen -> raw -> staged.
 
 `alitekdemir/Risale-i-Nur-Kelime-Frekans` deposunun sabit commit zip'i (`data/gelen/
-risale-kelime-frekans/<tarih>/`) DISKE ACILMAZ; uyeler `ingest/risale_zip.py` ile bellekte okunur
+risale-kelime-frekans/<tarih>/`) DISKE ACILMAZ; uyeler `ingest/arsiv_guvenli.py` ile bellekte okunur
 (yol ve boyut denetimi, hicbir uye calistirilmaz). Kullanilan uyeler:
 
 * `data/eRisale/analysis/terkipsiz/<ad>_frekans.txt` (`kelime,frekans`): baslik soz ve siklik.
@@ -37,6 +37,7 @@ from typing import Final
 from mutalaa_pipeline import cikis, lineage, sources
 from mutalaa_pipeline.export.ortak import GirdiHatasi, kati_json
 from mutalaa_pipeline.ingest import sozluk_ocr
+from mutalaa_pipeline.ingest.arsiv_guvenli import GuvenliZip
 from mutalaa_pipeline.ingest.lugat_madde import (
     LUGAT_ADI,
     MADDE_ANAHTARI,
@@ -46,7 +47,6 @@ from mutalaa_pipeline.ingest.lugat_madde import (
     madde_satiri,
 )
 from mutalaa_pipeline.ingest.meal_ortak import gelen_dizini, gelen_tarihi_coz, ham_kopyala
-from mutalaa_pipeline.ingest.risale_zip import GuvenliZip
 from mutalaa_pipeline.ingest.tanzil import INGEST_ADIMI, tarih_gecerli
 from mutalaa_pipeline.komut_ortak import komutu_yurut
 from mutalaa_pipeline.lineage import OZET_DESENI, kisa_ozet

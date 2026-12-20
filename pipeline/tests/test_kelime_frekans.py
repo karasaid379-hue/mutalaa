@@ -27,6 +27,7 @@ from lugat_yardimci import (
 from mutalaa_pipeline import lineage
 from mutalaa_pipeline.export.ortak import GirdiHatasi
 from mutalaa_pipeline.ingest import kelime_frekans
+from mutalaa_pipeline.ingest.arsiv_guvenli import GuvenliZip
 from mutalaa_pipeline.ingest.kelime_frekans import (
     KAYNAK,
     csv_coz,
@@ -43,7 +44,6 @@ from mutalaa_pipeline.ingest.lugat_madde import (
     duzey_hesapla,
     madde_satiri,
 )
-from mutalaa_pipeline.ingest.risale_zip import GuvenliZip
 
 
 @pytest.fixture

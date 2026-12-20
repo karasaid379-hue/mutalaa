@@ -359,6 +359,7 @@ def test_ilk_yukleme_ekleme_sql_ve_parametreleri(tmp_path: Path) -> None:
         "eklenen": 4,
         "ayni_kalan": 0,
         "guncellenen": 0,
+        "onayli_guncellenen": 0,
         "kaynak_yenilenen": 0,
         "metin_degisti": 0,
         "atlanan_onayli": 0,
@@ -430,6 +431,7 @@ def test_source_varsa_yalniz_betimleyici_alan_guncellenir(tmp_path: Path) -> Non
         "notice_text": None,
         "alinma_tarihi": None,
         "dosya_sha256": None,
+        "metin_degismez": False,
     }
     db = SahteBaglanti()
 
@@ -497,6 +499,25 @@ def test_guncelleme_yalniz_turetilmis_sutunlar_ve_yalniz_taslak() -> None:
     assert "onayli" not in pg_risale.UPDATE_UNIT and "red" not in pg_risale.UPDATE_UNIT.split()
 
 
+def test_onayli_guncelleme_yalniz_arama_ve_iz_sutunlari() -> None:
+    """K-52 madde 18: taslak olmayan satirda yalniz turetilmis ve iz sutunlari yazilir."""
+    sutunlar = _set_sutunlari(pg_risale.UPDATE_ONAYLI)
+    assert sorted(sutunlar) == sorted(
+        ["ar_norm", "tr_narrow", "tr_wide", "tr_stem", "provenance", "data_version", "run_id",
+         "updated_at"]
+    )  # fmt: skip
+    for yasak in ("metin", "content_hash", "metin_durumu", "status", "rev", "marks", "sentences",
+                  "successors", "source_id", "parent_path", "ord", "role", "attrs",
+                  "anchor", "tsv_ar", "tsv_tr"):  # fmt: skip
+        assert yasak not in sutunlar
+    kosul = pg_risale.UPDATE_ONAYLI.split(" WHERE ", 1)[1]
+    assert "o.metin_durumu <> 'taslak'" in kosul and "'onayli'" not in kosul
+    assert "o.content_hash = s.content_hash" in kosul and "o.metin = s.metin" in kosul
+    assert "o.source_id = s.source_id" in kosul
+    assert "IS DISTINCT FROM" in kosul  # degismeyen satir yazilmaz
+    assert "rev" not in pg_risale.UPDATE_ONAYLI.split(" FROM ", 1)[0].split(" SET ", 1)[1]
+
+
 def test_ekleme_yalniz_yeni_capa_ve_taslak_etkin() -> None:
     assert "NOT EXISTS" in pg_risale.INSERT_UNIT and "u.anchor = s.anchor" in pg_risale.INSERT_UNIT
     assert "ON CONFLICT" not in pg_risale.INSERT_UNIT  # upsert yok: var olan satir hic ezilmez
@@ -520,14 +541,14 @@ def test_ikinci_kosu_ayni_kalan_guncellenen_ve_rapor(tmp_path: Path) -> None:
     assert sayilar(s)["ayni_kalan"] == 3
 
 
-def test_metin_degisti_hata_degil_sayilir_ve_satir_degismez(
+def test_taslak_metin_degisti_hata_degil_sayilir_ve_satir_degismez(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     s = senaryo_kur(tmp_path)
     zincir_kur(s)
     db = SahteBaglanti(
         esle(
-            ("count(*) FILTER", SahteSonuc([(2, 1, 1)])),
+            ("count(*) FILTER", SahteSonuc([(2, 0, 0)])),
             (
                 "u.metin_durumu = 'taslak' AND (u.content_hash <> s.content_hash",
                 SahteSonuc([("rn:deneme-kitap:soz-1:p2",), ("rn:deneme-kitap:soz-1:p3",)]),
@@ -540,15 +561,63 @@ def test_metin_degisti_hata_degil_sayilir_ve_satir_degismez(
     assert calistir(s, db) == 0  # yukleme hatasi degil
     rapor = son_rapor(s)
     assert sayilar(s)["metin_degisti"] == 2
-    assert sayilar(s)["atlanan_onayli"] == 1
-    assert sayilar(s)["atlanan_metin_degisti"] == 1
-    assert sayilar(s)["ayni_kalan"] == 1
+    assert sayilar(s)["atlanan_onayli"] == 0
+    assert sayilar(s)["atlanan_metin_degisti"] == 0
+    assert sayilar(s)["ayni_kalan"] == 2
     uyarilar = " ".join(str(u) for u in rapor.get("uyarilar", []))
     assert "degistirilmedi" in uyarilar and "rn:deneme-kitap:soz-1:p2" in uyarilar
     assert "Deneme paragrafi" not in uyarilar  # uyari metin tasimaz
     # metin ve content_hash SET listesinde yok: hicbir yazma ifadesi bunlara dokunmaz
     for metin_, _ in db.sorgular("UPDATE icerik.unit u SET"):
         assert "metin =" not in _set_sutunlari(metin_)
+
+
+def test_onayli_birimde_metin_farki_cikis_1_hicbir_sey_yazilmaz(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """K-52 madde 18: onayli satirda metin ya da content_hash farki komutu 1 ile durdurur."""
+    s = senaryo_kur(tmp_path)
+    zincir_kur(s)
+    capa = "rn:deneme-kitap:soz-1:p2"
+    db = SahteBaglanti(
+        esle(
+            ("count(*) FILTER", SahteSonuc([(0, 3, 1)])),
+            (
+                "u.metin_durumu <> 'taslak' AND (u.content_hash <> s.content_hash",
+                SahteSonuc([(capa,)]),
+            ),
+        )
+    )
+    capsys.readouterr()
+    assert calistir(s, db) == 1
+    hata = ansisiz(capsys.readouterr().err)
+    assert capa in hata and "K-52 madde 18" in hata and "Deneme paragrafi" not in hata
+    assert db.islemler[0].durum == "geri_alindi"
+    for yazma in ("INSERT INTO icerik.unit", "UPDATE icerik.unit u SET",
+                  "UPDATE icerik.unit AS o SET", "UPDATE icerik.unit AS u SET"):  # fmt: skip
+        assert db.sorgular(yazma) == []
+
+
+def test_onayli_guncellenen_ve_atlanan_onayli_sayaclari(tmp_path: Path) -> None:
+    """3 taslak olmayan satirdan 2'si yazilir; 1'i zaten ayni oldugu icin yazilmaz."""
+    s = senaryo_kur(tmp_path)
+    zincir_kur(s)
+    db = SahteBaglanti(
+        esle(
+            ("count(*) FILTER", SahteSonuc([(0, 3, 0)])),
+            ("INSERT INTO icerik.unit", SahteSonuc(rowcount=0)),
+            ("UPDATE icerik.unit u SET", SahteSonuc(rowcount=0)),
+            ("UPDATE icerik.unit AS o SET", SahteSonuc(rowcount=2)),
+        )
+    )
+    assert calistir(s, db) == 0
+    sayi = sayilar(s)
+    assert (sayi["onayli_guncellenen"], sayi["atlanan_onayli"]) == (2, 1)
+    assert (sayi["guncellenen"], sayi["atlanan_metin_degisti"], sayi["ayni_kalan"]) == (0, 0, 1)
+    (yazma,) = db.sorgular("UPDATE icerik.unit AS o SET")
+    assert isinstance(yazma[1], tuple) and len(yazma[1]) == 1
+    uyarilar = " ".join(str(u) for u in son_rapor(s).get("uyarilar", []))
+    assert "K-52 madde 18" in uyarilar and "Deneme paragrafi" not in uyarilar
 
 
 YENILE_CAPALARI = pg_risale.KAYNAK_YENILE_CAPALAR.split(" AND (u.metin", 1)[0]
@@ -974,10 +1043,17 @@ def test_gercek_ilk_yukleme_ikinci_kosu_sifir_degisiklik(
     assert (ikinci["eklenen"], ikinci["guncellenen"], ikinci["ayni_kalan"]) == (0, 0, 4)
 
 
+ONAYLI_SUTUNLAR = (
+    "metin, content_hash, metin_durumu, status, rev, marks, sentences, successors, source_id,"
+    " parent_path, ord, role, attrs"
+)
+
+
 @pytest.mark.veritabani
-def test_gercek_onayli_satira_yazilmaz_taslak_metni_degismez(
+def test_gercek_onayli_satirda_yalniz_turetilmis_sutun_degisir(
     tmp_path: Path, conn: psycopg.Connection
 ) -> None:
+    """K-52 madde 18: ar_norm ve izler yazilir; metin, rev, marks, durum degismez; ikinci kosu 0."""
     s = senaryo_kur(tmp_path)
     zincir_kur(s)
     assert calistir(s, lambda: conn) == 0
@@ -985,25 +1061,92 @@ def test_gercek_onayli_satira_yazilmaz_taslak_metni_degismez(
         "UPDATE icerik.unit SET metin_durumu = 'onayli' WHERE anchor = %s",
         (f"rn:{KITAP}:soz-1:p2",),
     )
+    onceki = conn.execute(
+        f"SELECT anchor, md5(row({ONAYLI_SUTUNLAR})::text) FROM icerik.unit"
+        " WHERE source_id = %s ORDER BY anchor",
+        (KAYNAK,),
+    ).fetchall()
     degisen = varsayilan_satirlar()
-    degisen[1]["data_version"] = f"{KAYNAK}@deneme-2.0"  # onayli satir: yazilmamali
+    degisen[1]["data_version"] = f"{KAYNAK}@deneme-2.0"
+    degisen[1]["ar_norm"] = "yeni arama anahtari"
+    degisen[1]["marks"] = []  # onayli satirda marks yazilmaz
+    degisen[1]["sentences"] = []  # onayli satirda sentences yazilmaz
+    degisen[1]["ord"] = 99  # onayli satirda ord yazilmaz
     degisen[2]["data_version"] = f"{KAYNAK}@deneme-2.0"  # taslak, ayni ozet: guncellenir
-    degisen[3] = satir(
-        1, kitap=KITAP_OTA, dil="ota", metin="Deneme baska metin. Ikinci cumle 1."
-    )  # metin farki
     zincir_kur(s, degisen)
     assert calistir(s, lambda: conn) == 0
     sayi = sayilar(s)
-    assert (sayi["guncellenen"], sayi["atlanan_onayli"], sayi["metin_degisti"]) == (1, 1, 1)
-    ana = conn.execute(
-        "SELECT anchor, data_version, metin FROM icerik.unit WHERE source_id = %s ORDER BY anchor",
+    assert (sayi["onayli_guncellenen"], sayi["guncellenen"], sayi["atlanan_onayli"]) == (1, 1, 0)
+    assert (sayi["metin_degisti"], sayi["atlanan_metin_degisti"], sayi["ayni_kalan"]) == (0, 0, 2)
+    p2 = conn.execute(
+        "SELECT ar_norm, data_version, tsv_ar::text, rev, metin_durumu FROM icerik.unit"
+        " WHERE anchor = %s",
+        (f"rn:{KITAP}:soz-1:p2",),
+    ).fetchone()
+    assert p2 is not None
+    assert p2[0] == "yeni arama anahtari" and p2[1].endswith("deneme-2.0")
+    assert "yeni" in p2[2] and p2[3] == 1 and p2[4] == "onayli"
+    taslak_p3 = conn.execute(
+        "SELECT data_version FROM icerik.unit WHERE anchor = %s", (f"rn:{KITAP}:soz-1:p3",)
+    ).fetchone()
+    assert taslak_p3 is not None and taslak_p3[0].endswith("deneme-2.0")
+    # onayli satirda metin, content_hash, rev, marks, sentences, ord ... bayt bayt ayni
+    sonraki = conn.execute(
+        f"SELECT anchor, md5(row({ONAYLI_SUTUNLAR})::text) FROM icerik.unit"
+        " WHERE source_id = %s ORDER BY anchor",
         (KAYNAK,),
     ).fetchall()
-    surum = {r[0]: r[1] for r in ana}
-    assert surum[f"rn:{KITAP}:soz-1:p2"].endswith("deneme-1.0")
-    assert surum[f"rn:{KITAP}:soz-1:p3"].endswith("deneme-2.0")
-    metinler = {r[0]: r[2] for r in ana}
-    assert metinler[f"rn:{KITAP_OTA}:soz-1:p1"] == "Deneme paragrafi 1. Ikinci cumle 1."
+    assert sonraki == onceki
+    # ikinci kosu: hicbir satir yazilmaz
+    assert calistir(s, lambda: conn) == 0
+    ikinci = sayilar(s)
+    assert (ikinci["onayli_guncellenen"], ikinci["guncellenen"], ikinci["eklenen"]) == (0, 0, 0)
+    assert (ikinci["atlanan_onayli"], ikinci["ayni_kalan"]) == (1, 3)
+
+
+@pytest.mark.veritabani
+@pytest.mark.parametrize("durum", ["onayli", "incelemede"])
+@pytest.mark.parametrize("fark", ["metin", "content_hash"])
+def test_gercek_onayli_birimde_icerik_farki_cikis_1_satir_degismez(
+    tmp_path: Path,
+    conn: psycopg.Connection,
+    capsys: pytest.CaptureFixture[str],
+    durum: str,
+    fark: str,
+) -> None:
+    s = senaryo_kur(tmp_path)
+    capa = f"rn:{KITAP}:soz-1:p2"
+    zincir_kur(s)
+    assert calistir(s, lambda: conn) == 0
+    if fark == "metin":  # veritabaninda editor duzeltmesi: staged farkli
+        conn.execute(
+            "UPDATE icerik.unit SET metin = metin || ' x', metin_durumu = %s WHERE anchor = %s",
+            (durum, capa),
+        )
+    else:
+        conn.execute(
+            "UPDATE icerik.unit SET content_hash = repeat('0', 64), metin_durumu = %s"
+            " WHERE anchor = %s",
+            (durum, capa),
+        )
+    degisen = varsayilan_satirlar()
+    degisen[2]["data_version"] = f"{KAYNAK}@deneme-2.0"  # komsu taslak: yazilmamali (geri alinir)
+    degisen[1]["ar_norm"] = "yeni arama anahtari"
+    zincir_kur(s, degisen)
+    onceki = conn.execute(
+        "SELECT anchor, md5(unit::text) FROM icerik.unit WHERE source_id = %s ORDER BY anchor",
+        (KAYNAK,),
+    ).fetchall()
+    capsys.readouterr()
+
+    assert calistir(s, lambda: conn) == 1
+
+    assert capa in ansisiz(capsys.readouterr().err)
+    sonraki = conn.execute(
+        "SELECT anchor, md5(unit::text) FROM icerik.unit WHERE source_id = %s ORDER BY anchor",
+        (KAYNAK,),
+    ).fetchall()
+    assert sonraki == onceki
 
 
 def _kaynak_surumu(sha: str, **degisim: object) -> list[dict[str, object]]:
@@ -1101,8 +1244,8 @@ def test_gercek_kaynak_yenileme_yayin_ve_onayli_baglantida_durur(
         ("onayli", True, True, "yeni-capa", 1),
         ("taslak", False, True, "yeni-capa", 1),
         ("onayli", True, True, "yenilenen-taslak", 1),
-        ("onayli", True, True, "yok", 0),
-        ("onayli", False, True, "yok", 0),
+        ("onayli", True, True, "yok", 1),
+        ("onayli", False, True, "yok", 1),
         ("onayli", True, False, "yeni-capa", 0),
     ],
     ids=[
@@ -1110,8 +1253,8 @@ def test_gercek_kaynak_yenileme_yayin_ve_onayli_baglantida_durur(
         "onayli-dosya-degisti-yeni-capa",
         "taslak-ayni-dosya-yeni-capa",
         "onayli-yaninda-taslak-yenileniyor",
-        "onayli-yerinde-duzeltme-uyari",
-        "onayli-yalniz-metin-farki",
+        "onayli-yerinde-duzeltme-hata",
+        "onayli-yalniz-metin-farki-hata",
         "onayli-ayni-metin-ekleme",
     ],
 )

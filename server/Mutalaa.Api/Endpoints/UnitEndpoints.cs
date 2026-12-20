@@ -1,7 +1,10 @@
 using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using System.Text.Json;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.OpenApi;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.OpenApi;
 using Mutalaa.Api.Paging;
 using Mutalaa.Api.Problems;
 using Mutalaa.Api.Validation;
@@ -28,7 +31,10 @@ public sealed record UnitListItem(
 
 public sealed record UnitListResponse(IReadOnlyList<UnitListItem> Items, string? NextCursor);
 
-/// <summary>Birim ayrintisi: liste alanlari + jsonb alanlari (ham JSON), cumle ve ayet araliklari, kaynak turu, duzeltilebilirlik.</summary>
+/// <summary>
+/// Birim ayrintisi: liste alanlari + jsonb alanlari (ham JSON), cumle ve ayet araliklari, kaynak turu, duzeltilebilirlik ve kaynagin
+/// <c>metin_degismez</c> bayragi (K-53 madde 1: metin duzenlenemez, durum onayi acik). <c>hadis</c> yalniz <c>h:</c> ve <c>ht:</c> birimlerinde dolu, digerlerinde null.
+/// </summary>
 public sealed record UnitDetail(
     string Anchor,
     string Kind,
@@ -51,7 +57,9 @@ public sealed record UnitDetail(
     DateTime CreatedAt,
     DateTime UpdatedAt,
     bool Duzeltilebilir,
-    string KaynakTur);
+    string KaynakTur,
+    bool MetinDegismez,
+    HadithDetail? Hadis);
 
 public sealed record CorrectionRequest(
     [property: Required(ErrorMessage = "{0} alanı zorunludur.")] string Metin,
@@ -77,6 +85,7 @@ public static partial class UnitEndpoints
         units.MapGet(string.Empty, ListAsync)
             .WithName("listUnits")
             .WithSummary("Birimleri (source_id, ord, id) sırasıyla ve imleçle sayfalayarak listeler.")
+            .AddOpenApiOperationTransformer(DescribeHadithFilters)
             .Produces<UnitListResponse>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status404NotFound);
@@ -93,10 +102,38 @@ public static partial class UnitEndpoints
         return editor;
     }
 
+    // Hadis süzgeçlerinin kapsamı şemadan anlaşılmaz (numara ve konum tabloları yalnız h: çapalıdır); istemci üreticisi görsün diye belgelenir.
+    private static Task DescribeHadithFilters(OpenApiOperation operation, OpenApiOperationTransformerContext context, CancellationToken cancellationToken)
+    {
+        Dictionary<string, string> descriptions = new(StringComparer.Ordinal)
+        {
+            ["koleksiyon"] = "Hadis koleksiyonu (ör. buhari, tecrid): h: ve ht: (Türkçe) birimlerini getirir.",
+            ["numara_sistemi"] = "hadith_number_map numaralama sistemi. Yalnız Arapça h: birimleri döner; Türkçe birimin numaraları ayrıntıdaki hadis.numaralar alanındadır.",
+            ["numara"] = "hadith_number_map baskı numarası. Yalnız Arapça h: birimleri döner; Türkçe birimin numaraları ayrıntıdaki hadis.numaralar alanındadır.",
+            ["kitap_no"] = "hadith_location kitap numarası; koleksiyon gerekir. Yalnız Arapça h: birimleri döner; Türkçe birimin konumu ayrıntıdaki hadis.konum alanındadır.",
+            ["bab_no"] = "hadith_location bâb numarası; koleksiyon gerekir. Yalnız Arapça h: birimleri döner; Türkçe birimin konumu ayrıntıdaki hadis.konum alanındadır.",
+        };
+
+        foreach (IOpenApiParameter parameter in operation.Parameters ?? [])
+        {
+            if (parameter is OpenApiParameter writable && parameter.Name is { } name && descriptions.TryGetValue(name, out string? text))
+            {
+                writable.Description = text;
+            }
+        }
+
+        return Task.CompletedTask;
+    }
+
     private static async Task<IResult> ListAsync(
         string? source,
         string? prefix,
         string? q,
+        [FromQuery(Name = "koleksiyon")] string? koleksiyon,
+        [FromQuery(Name = "numara_sistemi")] string? numaraSistemi,
+        [FromQuery(Name = "numara")] string? numara,
+        [FromQuery(Name = "kitap_no")] int? kitapNo,
+        [FromQuery(Name = "bab_no")] int? babNo,
         string? cursor,
         int? limit,
         IcerikDbContext db,
@@ -126,6 +163,7 @@ public static partial class UnitEndpoints
 
         WritableText.Check(errors, "prefix", prefix);
         WritableText.Check(errors, "source", source);
+        HadithFilter hadith = HadithFilter.From(koleksiyon, numaraSistemi, numara, kitapNo, babNo, errors);
 
         UnitCursor? after = null;
         if (!string.IsNullOrEmpty(cursor))
@@ -167,6 +205,15 @@ public static partial class UnitEndpoints
         }
 
         bool filterQuery = trPattern is not null || arPattern is not null;
+        string? hadithCollection = hadith.Koleksiyon;
+        string? hadithArabic = hadith.ArabicPattern;
+        string? hadithTranslation = hadith.TranslationPattern;
+        bool filterNumber = hadith.FilterNumber;
+        bool filterLocation = hadith.FilterLocation;
+        string? hadithSystem = hadith.Sistem;
+        string? hadithNumber = hadith.Numara;
+        int? hadithBook = hadith.KitapNo;
+        int? hadithBab = hadith.BabNo;
         string? cursorSource = after?.SourceId;
         long? cursorOrd = after?.Ord;
         long? cursorId = after?.Id;
@@ -180,6 +227,20 @@ public static partial class UnitEndpoints
               AND (NOT {filterQuery}::boolean
                    OR tr_wide LIKE {trPattern}::text ESCAPE '\'
                    OR ar_norm LIKE {arPattern}::text ESCAPE '\')
+              AND ({hadithArabic}::text IS NULL
+                   OR anchor LIKE {hadithArabic}::text ESCAPE '\'
+                   OR anchor LIKE {hadithTranslation}::text ESCAPE '\')
+              AND (NOT {filterNumber}::boolean
+                   OR EXISTS (SELECT 1 FROM icerik.hadith_number_map m
+                              WHERE m.anchor = unit.anchor
+                                AND ({hadithCollection}::text IS NULL OR m.collection = {hadithCollection}::text)
+                                AND ({hadithSystem}::text IS NULL OR m.system = {hadithSystem}::text)
+                                AND ({hadithNumber}::text IS NULL OR m.number = {hadithNumber}::text)))
+              AND (NOT {filterLocation}::boolean
+                   OR EXISTS (SELECT 1 FROM icerik.hadith_location l
+                              WHERE l.anchor = unit.anchor
+                                AND ({hadithBook}::integer IS NULL OR l.book_no = {hadithBook}::integer)
+                                AND ({hadithBab}::integer IS NULL OR l.bab_no = {hadithBab}::integer)))
               AND ({cursorOrd}::bigint IS NULL
                    OR (source_id COLLATE "C", ord, id) > ({cursorSource}::text, {cursorOrd}::bigint, {cursorId}::bigint))
             """);
@@ -254,6 +315,7 @@ public static partial class UnitEndpoints
                 CreatedAt = u.CreatedAt,
                 UpdatedAt = u.UpdatedAt,
                 SourceKind = s.Tur,
+                MetinDegismez = s.MetinDegismez,
                 Xmin = EF.Property<uint>(u, RowVersion.Name),
             }).FirstOrDefaultAsync(cancellationToken);
 
@@ -284,8 +346,10 @@ public static partial class UnitEndpoints
             EditorJson.Raw(row.Provenance)!.Value,
             row.CreatedAt,
             row.UpdatedAt,
-            !TextMutability.IsImmutable(row.Kind, row.SourceKind),
-            row.SourceKind.ToLabel()));
+            !TextMutability.IsImmutable(row.Kind, row.SourceKind, row.MetinDegismez),
+            row.SourceKind.ToLabel(),
+            row.MetinDegismez,
+            await LoadHadithAsync(db, key, cancellationToken)));
     }
 
     private static UnitListItem ToItem(UnitListRow r) => new(
@@ -405,6 +469,8 @@ public static partial class UnitEndpoints
         public DateTime UpdatedAt { get; init; }
 
         public required SourceKind SourceKind { get; init; }
+
+        public bool MetinDegismez { get; init; }
 
         public uint Xmin { get; init; }
     }
