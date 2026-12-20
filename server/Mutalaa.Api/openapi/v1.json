@@ -2746,7 +2746,7 @@
         "tags": [
           "hadis"
         ],
-        "summary": "Kaynağın taslak hadis birimlerini (OCR metni, zayıf eşleşme ve uyarılı açık inceleme hariç) tek işlemde onaylar (editor ve admin; If-Match onaylanacak birimlerin özeti).",
+        "summary": "Kaynağın taslak hadis birimlerini (OCR metni, kalite uyarısı taşıyanlar, zayıf eşleşme ve uyarılı açık inceleme hariç) tek işlemde onaylar (editor ve admin; If-Match onaylanacak birimlerin özeti).",
         "operationId": "approveHadisSource",
         "parameters": [
           {
@@ -3323,6 +3323,7 @@
       "HadisSourceExclusionsDto": {
         "required": [
           "ocr",
+          "kalite_uyarisi",
           "zayif",
           "acik_uyari",
           "toplam"
@@ -3330,6 +3331,10 @@
         "type": "object",
         "properties": {
           "ocr": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "kalite_uyarisi": {
             "type": "integer",
             "format": "int32"
           },

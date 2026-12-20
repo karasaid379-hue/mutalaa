@@ -172,7 +172,8 @@ public class HadisSourceApprovalEndpointsTests(EditorialDatabase<HadisSourceAppr
         Birim b = await SeedUnitAsync(Kaynak, "ht:deneme:test-a:2", "Deneme paragrafi 2");
         Birim c = await SeedUnitAsync(Kaynak, "ht:deneme:test-a:3", "Deneme paragrafi 3");
         Birim closedWarning = await SeedUnitAsync(Kaynak, "ht:deneme:test-a:8", "Deneme paragrafi 8");
-        Birim emptyWarning = await SeedUnitAsync(Kaynak, "ht:deneme:test-a:9", "Deneme paragrafi 9", attrs: """{"kalite_uyarilari":["kisa"]}""");
+        Birim emptyWarning = await SeedUnitAsync(Kaynak, "ht:deneme:test-a:9", "Deneme paragrafi 9", attrs: """{"kalite_uyarilari":[]}""");
+        Birim qualityOnly = await SeedUnitAsync(Kaynak, "ht:deneme:test-a:13", "Deneme paragrafi 13", attrs: """{"kalite_uyarilari":["kisa"]}""");
         Birim ocr = await SeedUnitAsync(Kaynak, "ht:deneme:test-a:4", "Deneme paragrafi 4", attrs: """{"kalite_uyarilari":["ocr_metni","kisa"]}""");
         Birim weak = await SeedUnitAsync(Kaynak, "ht:deneme:test-a:5", "Deneme paragrafi 5", attrs: """{"eslesme":"zayif","eslesme_nedenleri":["tek_sinyal"]}""");
         Birim warned = await SeedUnitAsync(Kaynak, "ht:deneme:test-a:6", "Deneme paragrafi 6");
@@ -189,12 +190,13 @@ public class HadisSourceApprovalEndpointsTests(EditorialDatabase<HadisSourceAppr
         long rClosedWarning = await SeedReviewAsync(closedWarning.Anchor, durum: "onaylandi", uyariJson: """["tek_sinyal"]""");
         long rEmptyWarning = await SeedReviewAsync(emptyWarning.Anchor, uyariJson: "[]");
         long rOcr = await SeedReviewAsync(ocr.Anchor);
+        long rQuality = await SeedReviewAsync(qualityOnly.Anchor);
         long rWeak = await SeedReviewAsync(weak.Anchor, uyariJson: """["tek_sinyal"]""");
         long rWarned = await SeedReviewAsync(warned.Anchor, uyariJson: """["isaretsiz"]""");
         long rOther = await SeedReviewAsync(otherSource.Anchor);
 
         Birim[] scope = [a, b, c, closedWarning, emptyWarning];
-        Birim[] stay = [ocr, weak, warned, weakAttrOnly, onayli, incelemede, retired, otherKind, otherSource];
+        Birim[] stay = [ocr, qualityOnly, weak, warned, weakAttrOnly, onayli, incelemede, retired, otherKind, otherSource];
         Dictionary<string, string> before = [];
         foreach (Birim u in scope.Concat(stay))
         {
@@ -227,6 +229,7 @@ public class HadisSourceApprovalEndpointsTests(EditorialDatabase<HadisSourceAppr
 
         // Girmeyenler ve baska kaynak, tur, durum: degismedi.
         Assert.Equal("taslak", await DurumAsync(ocr.Anchor));
+        Assert.Equal("taslak", await DurumAsync(qualityOnly.Anchor));
         Assert.Equal("taslak", await DurumAsync(weak.Anchor));
         Assert.Equal("taslak", await DurumAsync(warned.Anchor));
         Assert.Equal("taslak", await DurumAsync(weakAttrOnly.Anchor));
@@ -250,7 +253,7 @@ public class HadisSourceApprovalEndpointsTests(EditorialDatabase<HadisSourceAppr
             Assert.True(await Db.ScalarAsync<bool>("SELECT incelendi_at IS NOT NULL FROM icerik.review WHERE id = @id", Ct, ("id", id)));
         }
 
-        foreach (long id in new[] { rOcr, rWeak, rWarned, rOther })
+        foreach (long id in new[] { rOcr, rQuality, rWeak, rWarned, rOther })
         {
             Assert.Equal("acik", await ReviewDurumAsync(id));
         }
@@ -269,7 +272,9 @@ public class HadisSourceApprovalEndpointsTests(EditorialDatabase<HadisSourceAppr
         Assert.Equal(Reason, await Db.ScalarAsync<string>("SELECT gerekce FROM icerik.review WHERE id = @id", Ct, ("id", summaryId)));
         Assert.Equal(digest, await Db.ScalarAsync<string>("SELECT onceki->>'ozet' FROM icerik.review WHERE id = @id", Ct, ("id", summaryId)));
         Assert.Equal(5, await Db.ScalarAsync<int>("SELECT (onceki->>'onaylanacak_birim_sayisi')::int FROM icerik.review WHERE id = @id", Ct, ("id", summaryId)));
-        Assert.Equal(4, await Db.ScalarAsync<int>("SELECT (onceki->'girmeyen'->>'toplam')::int FROM icerik.review WHERE id = @id", Ct, ("id", summaryId)));
+        Assert.Equal(5, await Db.ScalarAsync<int>("SELECT (onceki->'girmeyen'->>'toplam')::int FROM icerik.review WHERE id = @id", Ct, ("id", summaryId)));
+        Assert.Equal(1, await Db.ScalarAsync<int>("SELECT (onceki->'girmeyen'->>'ocr')::int FROM icerik.review WHERE id = @id", Ct, ("id", summaryId)));
+        Assert.Equal(2, await Db.ScalarAsync<int>("SELECT (onceki->'girmeyen'->>'kalite_uyarisi')::int FROM icerik.review WHERE id = @id", Ct, ("id", summaryId)));
         Assert.Equal("onayli", await Db.ScalarAsync<string>("SELECT onerilen->>'status' FROM icerik.review WHERE id = @id", Ct, ("id", summaryId)));
         Assert.Equal(3, await Db.ScalarAsync<int>("SELECT (onerilen->>'kapatilan_review_sayisi')::int FROM icerik.review WHERE id = @id", Ct, ("id", summaryId)));
 
@@ -467,6 +472,8 @@ public class HadisSourceApprovalEndpointsTests(EditorialDatabase<HadisSourceAppr
         Birim warned = await SeedUnitAsync(Kaynak, "ht:deneme:test-a:6");
         await SeedReviewAsync(warned.Anchor, uyariJson: """["isaretsiz"]""");
         await SeedUnitAsync(Kaynak, "ht:deneme:test-a:7", metinDurumu: "onayli");
+        await SeedUnitAsync(Kaynak, "ht:deneme:test-a:8", attrs: """{"kalite_uyarilari":["kisa"]}""");
+        await SeedUnitAsync(Kaynak, "ht:deneme:test-a:9", attrs: """{"kalite_uyarilari":["ocr_metni","kisa","cumle_sonu_yok"]}""");
         using HttpClient editor = await ReleaseTestKit.EditorAsync(Factory, Ct);
 
         using HttpResponseMessage response = await editor.GetAsync($"/api/v1/hadis/sources/{Kaynak}", Ct);
@@ -476,15 +483,16 @@ public class HadisSourceApprovalEndpointsTests(EditorialDatabase<HadisSourceAppr
         Assert.Equal(Kaynak, body.GetProperty("source_id").GetString());
         Assert.Equal("test-a", body.GetProperty("koleksiyon").GetString());
         Assert.False(body.GetProperty("metin_degismez").GetBoolean());
-        Assert.Equal(7, body.GetProperty("hadis_birim_sayisi").GetInt32());
-        Assert.Equal(6, body.GetProperty("taslak_birim_sayisi").GetInt32());
+        Assert.Equal(9, body.GetProperty("hadis_birim_sayisi").GetInt32());
+        Assert.Equal(8, body.GetProperty("taslak_birim_sayisi").GetInt32());
         Assert.Equal(1, body.GetProperty("onayli_birim_sayisi").GetInt32());
         Assert.Equal(1, body.GetProperty("sayi").GetInt32());
         JsonElement excluded = body.GetProperty("girmeyen");
-        Assert.Equal(3, excluded.GetProperty("ocr").GetInt32());
+        Assert.Equal(4, excluded.GetProperty("ocr").GetInt32());
+        Assert.Equal(2, excluded.GetProperty("kalite_uyarisi").GetInt32());
         Assert.Equal(3, excluded.GetProperty("zayif").GetInt32());
         Assert.Equal(3, excluded.GetProperty("acik_uyari").GetInt32());
-        Assert.Equal(5, excluded.GetProperty("toplam").GetInt32());
+        Assert.Equal(7, excluded.GetProperty("toplam").GetInt32());
         string digest = DigestOf([ok]);
         Assert.Equal(digest, body.GetProperty("ozet").GetString());
         Assert.Equal(Etag(digest), response.Headers.ETag?.Tag);
@@ -713,7 +721,115 @@ public class HadisSourceApprovalEndpointsTests(EditorialDatabase<HadisSourceAppr
         Assert.Equal("inceleme-desteklenmiyor", await CodeAsync(decided, HttpStatusCode.UnprocessableEntity));
     }
 
+    // --- kalite uyarisi (attrs.kalite_uyarilari bos degilse birim toplu onaya girmez) ---
+
+    // Hattin yazdigi OCR disi degerlerin tamami (yerel veritabaninda sayilanlar ve ocr_uyarilari icindeki aksan_yok).
+    [Theory]
+    [InlineData("kisa")]
+    [InlineData("uzun")]
+    [InlineData("cumle_sonu_yok")]
+    [InlineData("yerlesim_kaymasi")]
+    [InlineData("kucuk_harfle_basliyor")]
+    [InlineData("arapca_karisik")]
+    [InlineData("bozuk_karakter")]
+    [InlineData("aksan_yok")]
+    [InlineData("yedek_tarama")]
+    [InlineData("farkli_bicem")]
+    [InlineData("davudoglu_dolgu")]
+    [InlineData("elle_duzeltildi")]
+    [InlineData("numara_onarildi")]
+    [InlineData("varyant_paylasimli")]
+    [InlineData("kismi_turkce")]
+    [InlineData("kaynak_bas_eksik")]
+    [InlineData("kaynak_metni_uyusmuyor")]
+    [InlineData("tekrar_lafiz_farkli")]
+    [InlineData("tekrar_metni_daha_uzun")]
+    public async Task A_unit_with_any_single_quality_warning_stays_out_of_the_bulk_approval(string warning)
+    {
+        await ResetAsync();
+        Birim clean = await SeedUnitAsync(Kaynak, "ht:deneme:test-a:1", "Deneme paragrafi 1");
+        Birim warned = await SeedUnitAsync(Kaynak, "ht:deneme:test-a:2", "Deneme paragrafi 2", attrs: $$"""{"kalite_uyarilari":["{{warning}}"]}""");
+        using HttpClient editor = await ReleaseTestKit.EditorAsync(Factory, Ct);
+
+        using HttpResponseMessage preview = await editor.GetAsync($"/api/v1/hadis/sources/{Kaynak}", Ct);
+        JsonElement body = await ReadAsync(preview);
+        Assert.Equal(1, body.GetProperty("sayi").GetInt32());
+        Assert.Equal(2, body.GetProperty("taslak_birim_sayisi").GetInt32());
+        JsonElement excluded = body.GetProperty("girmeyen");
+        Assert.Equal(0, excluded.GetProperty("ocr").GetInt32());
+        Assert.Equal(1, excluded.GetProperty("kalite_uyarisi").GetInt32());
+        Assert.Equal(0, excluded.GetProperty("zayif").GetInt32());
+        Assert.Equal(0, excluded.GetProperty("acik_uyari").GetInt32());
+        Assert.Equal(1, excluded.GetProperty("toplam").GetInt32());
+        Assert.Equal(DigestOf([clean]), body.GetProperty("ozet").GetString());
+
+        using HttpResponseMessage response = await editor.SendAsync(Approve(Kaynak, Etag(DigestOf([clean])), Body("test-a", 1)), Ct);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("onayli", await DurumAsync(clean.Anchor));
+        Assert.Equal("taslak", await DurumAsync(warned.Anchor));
+    }
+
+    [Fact]
+    public async Task A_unit_with_both_ocr_and_quality_warnings_is_counted_once_and_a_second_call_changes_nothing()
+    {
+        await ResetAsync();
+        Birim clean = await SeedUnitAsync(Kaynak, "ht:deneme:test-a:1", "Deneme paragrafi 1");
+        Birim both = await SeedUnitAsync(Kaynak, "ht:deneme:test-a:2", "Deneme paragrafi 2", attrs: """{"kalite_uyarilari":["ocr_metni","kisa","uzun"]}""");
+        Birim ocrOnly = await SeedUnitAsync(Kaynak, "ht:deneme:test-a:3", "Deneme paragrafi 3", attrs: """{"kalite_uyarilari":["ocr_metni"]}""");
+        Birim emptyList = await SeedUnitAsync(Kaynak, "ht:deneme:test-a:4", "Deneme paragrafi 4", attrs: """{"kalite_uyarilari":[]}""");
+        using HttpClient editor = await ReleaseTestKit.EditorAsync(Factory, Ct);
+
+        using HttpResponseMessage preview = await editor.GetAsync($"/api/v1/hadis/sources/{Kaynak}", Ct);
+        JsonElement excluded = (await ReadAsync(preview)).GetProperty("girmeyen");
+        Assert.Equal(2, excluded.GetProperty("ocr").GetInt32());
+        Assert.Equal(1, excluded.GetProperty("kalite_uyarisi").GetInt32());
+        Assert.Equal(2, excluded.GetProperty("toplam").GetInt32());
+
+        string digest = DigestOf([clean, emptyList]);
+        using HttpResponseMessage first = await editor.SendAsync(Approve(Kaynak, Etag(digest), Body("test-a", 2)), Ct);
+        Assert.Equal(HttpStatusCode.OK, first.StatusCode);
+        Assert.Equal(2, (await ReadAsync(first)).GetProperty("onaylanan_birim_sayisi").GetInt32());
+        Assert.Equal(2, await ApprovedCountAsync());
+
+        using HttpResponseMessage second = await editor.SendAsync(Approve(Kaynak, Etag(digest), Body("test-a", 2)), Ct);
+
+        Assert.Equal("onaylanacak-birim-yok", await CodeAsync(second, HttpStatusCode.UnprocessableEntity));
+        Assert.Equal(2, await ApprovedCountAsync());
+        Assert.Equal(1, await SummaryCountAsync());
+        Assert.Equal("taslak", await DurumAsync(both.Anchor));
+        Assert.Equal("taslak", await DurumAsync(ocrOnly.Anchor));
+    }
+
+    [Fact]
+    public async Task A_quality_warning_value_that_is_not_an_array_also_keeps_the_unit_out()
+    {
+        await ResetAsync();
+        Birim clean = await SeedUnitAsync(Kaynak, "ht:deneme:test-a:1", "Deneme paragrafi 1");
+        Birim scalar = await SeedUnitAsync(Kaynak, "ht:deneme:test-a:2", "Deneme paragrafi 2", attrs: """{"kalite_uyarilari":"kisa"}""");
+        Birim nullValue = await SeedUnitAsync(Kaynak, "ht:deneme:test-a:3", "Deneme paragrafi 3", attrs: """{"kalite_uyarilari":null}""");
+        using HttpClient editor = await ReleaseTestKit.EditorAsync(Factory, Ct);
+
+        using HttpResponseMessage preview = await editor.GetAsync($"/api/v1/hadis/sources/{Kaynak}", Ct);
+
+        JsonElement body = await ReadAsync(preview);
+        Assert.Equal(2, body.GetProperty("sayi").GetInt32());
+        Assert.Equal(1, body.GetProperty("girmeyen").GetProperty("kalite_uyarisi").GetInt32());
+        Assert.Equal(DigestOf([clean, nullValue]), body.GetProperty("ozet").GetString());
+        Assert.Equal("taslak", await DurumAsync(scalar.Anchor));
+    }
+
     // --- hat ile sozlesme ---
+
+    [Fact]
+    public void The_pipeline_writes_the_quality_warning_values_the_gate_tests_cover()
+    {
+        string hadithTr = RepoFiles.ReadUtf8(RepoFiles.PathOf("pipeline/src/mutalaa_pipeline/ingest/hadith_tr.py"));
+        foreach (string value in new[] { "kisa", "uzun", "cumle_sonu_yok", "yerlesim_kaymasi", "kucuk_harfle_basliyor" })
+        {
+            Assert.Contains($"\"{value}\"", hadithTr, StringComparison.Ordinal);
+        }
+    }
 
     [Fact]
     public void The_ocr_and_weak_markers_are_the_values_the_pipeline_writes()
