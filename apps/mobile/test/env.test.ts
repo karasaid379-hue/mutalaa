@@ -1,7 +1,7 @@
 // Tests for src/lib/env.ts (A21.5): the build values are read from Constants.expoConfig.extra only.
-// Jest test files are plain CommonJS for now: the repository has no Jest type declarations (see the A21.5 report).
+import { describe, expect, it, jest } from '@jest/globals';
 
-let mockExpoConfig;
+let mockExpoConfig: unknown;
 jest.mock('expo-constants', () => ({
   __esModule: true,
   default: {
@@ -11,14 +11,16 @@ jest.mock('expo-constants', () => ({
   },
 }));
 
+type EnvModule = typeof import('../src/lib/env');
+
 /** Loads a fresh copy of env.ts against a fake Constants.expoConfig. */
-function loadEnv(expoConfig) {
+function loadEnv(expoConfig: unknown): EnvModule {
   mockExpoConfig = expoConfig;
-  let loaded;
+  let loaded: EnvModule | undefined;
   jest.isolateModules(() => {
-    loaded = require('../src/lib/env');
+    loaded = jest.requireActual<EnvModule>('../src/lib/env');
   });
-  return loaded;
+  return loaded!;
 }
 
 describe('env.ts', () => {

@@ -438,6 +438,9 @@ importers:
       '@babel/plugin-transform-react-jsx':
         specifier: 7.29.17
         version: 7.29.17(@babel/core@7.29.13(supports-color@10.2.2))(supports-color@10.2.2)
+      '@jest/globals':
+        specifier: 30.5.2
+        version: 30.5.2(supports-color@10.2.2)
       '@react-native/jest-preset':
         specifier: 0.88.2
         version: 0.88.2(@babel/core@7.29.13(supports-color@10.2.2))(react@19.3.0)(supports-color@10.2.2)

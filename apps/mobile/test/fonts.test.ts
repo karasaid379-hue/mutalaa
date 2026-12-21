@@ -1,8 +1,14 @@
 // Tests for src/lib/fonts.ts (A21.4): weight and style to PostScript name, no fontWeight on a custom font.
 // test/node/fonts.test.mjs checks the files and the expo-font list; this file checks the mapping logic.
-// Jest test files are plain CommonJS for now: the repository has no Jest type declarations (see the A21.5 report).
+import { describe, expect, it } from '@jest/globals';
 
-const { FONT_NAMES, fontName, fontStyle } = require('../src/lib/fonts');
+import {
+  FONT_NAMES,
+  fontName,
+  fontStyle,
+  type FontFamily,
+  type FontWeight,
+} from '../src/lib/fonts';
 
 describe('fonts.ts', () => {
   it('maps the Latin families, weight by weight', () => {
@@ -56,7 +62,7 @@ describe('fonts.ts', () => {
   });
 
   it('every name it returns is an embedded font', () => {
-    const families = [
+    const families: FontFamily[] = [
       'literata',
       'plexSans',
       'amiriQuran',
@@ -64,8 +70,9 @@ describe('fonts.ts', () => {
       'notoNaskhArabic',
       'scheherazadeNew',
     ];
+    const weights: FontWeight[] = [400, 500, 600, 700];
     for (const family of families) {
-      for (const weight of [400, 500, 600, 700]) {
+      for (const weight of weights) {
         for (const italic of [false, true]) {
           expect(FONT_NAMES).toContain(fontName(family, { weight, italic }));
         }

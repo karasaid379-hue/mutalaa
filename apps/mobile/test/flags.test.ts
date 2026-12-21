@@ -1,7 +1,10 @@
 // Tests for src/lib/flags.ts (A21.5): the matrix of Mobil mimari 10 and the 'paket' rule.
-// Jest test files are plain CommonJS for now: the repository has no Jest type declarations (see the A21.5 report).
+import { describe, expect, it, jest } from '@jest/globals';
 
-let mockFlavor = 'dev';
+import type { Flavor } from '../src/lib/env';
+import type { FlagName } from '../src/lib/flags';
+
+let mockFlavor: Flavor = 'dev';
 jest.mock('expo-constants', () => ({
   __esModule: true,
   default: {
@@ -11,18 +14,22 @@ jest.mock('expo-constants', () => ({
   },
 }));
 
-function loadFlags(flavor = 'dev') {
+type FlagsModule = typeof import('../src/lib/flags');
+
+function loadFlags(flavor: Flavor = 'dev'): FlagsModule {
   mockFlavor = flavor;
-  let loaded;
+  let loaded: FlagsModule | undefined;
   jest.isolateModules(() => {
-    loaded = require('../src/lib/flags');
+    loaded = jest.requireActual<FlagsModule>('../src/lib/flags');
   });
-  return loaded;
+  return loaded!;
 }
+
+const FLAVORS: Flavor[] = ['dev', 'internal', 'public'];
 
 // Written out here on purpose: the test must not read its expectations from the module under test.
 // 'paket' = open only when the pack behind the flag is visible (isPackVisible).
-const EXPECTED = {
+const EXPECTED: Record<FlagName, Record<Flavor, boolean | 'paket'>> = {
   mushafA: { dev: 'paket', internal: 'paket', public: 'paket' },
   mushafB: { dev: 'paket', internal: 'paket', public: 'paket' },
   kelimeKok: { dev: 'paket', internal: 'paket', public: 'paket' },
@@ -34,16 +41,16 @@ const EXPECTED = {
   gelistiriciMenusu: { dev: true, internal: true, public: false },
 };
 
+const CASES = (Object.keys(EXPECTED) as FlagName[]).flatMap((flag) =>
+  FLAVORS.map((flavor): [FlagName, Flavor] => [flag, flavor]),
+);
+
 describe('flags.ts', () => {
   const { isFlagEnabled, isFlagPackVisible } = loadFlags();
 
-  it.each(
-    Object.entries(EXPECTED).flatMap(([flag, rules]) =>
-      Object.keys(rules).map((flavor) => [flag, flavor]),
-    ),
-  )('%s in the %s build', (flag, flavor) => {
+  it.each(CASES)('%s in the %s build', (flag, flavor) => {
     const rule = EXPECTED[flag][flavor];
-    const asked = [];
+    const asked: [FlagName, Flavor][] = [];
     const enabled = isFlagEnabled(flag, {
       flavor,
       packVisible: (askedFlag, askedFlavor) => {
@@ -69,8 +76,8 @@ describe('flags.ts', () => {
 
   it("until A23 no pack is visible: every 'paket' flag is closed by default", () => {
     expect(isFlagPackVisible('mushafA', 'dev')).toBe(false);
-    for (const flavor of ['dev', 'internal', 'public']) {
-      for (const flag of ['mushafA', 'mushafB', 'kelimeKok']) {
+    for (const flavor of FLAVORS) {
+      for (const flag of ['mushafA', 'mushafB', 'kelimeKok'] as const) {
         expect(isFlagEnabled(flag, { flavor })).toBe(false);
       }
     }
