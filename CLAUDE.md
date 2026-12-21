@@ -85,7 +85,7 @@ Bağımlılık kuralları ve klasörlerin tamamı: [Proje yapısı](docs/02-mima
 
 ## Windows notları
 
-- Proje yolu boşluk, Türkçe karakter ve OneDrive içerir. Komutlarda göreli yol kullan; mutlak yolu tırnakla.
+- Proje yolu `C:\mutalaa-kit`: ASCII, boşluksuz ve OneDrive dışı (K-31). Yine de komutlarda göreli yol kullan; mutlak yolu tırnakla.
 - Oturum proje kökünde açılmış olmalı: çalışma dizini bu dosyanın klasörü değilse (alt klasörde açıldıysa) projenin ayarları ve hook'ları yüklenmemiştir; dur ve kullanıcıdan Claude Code'u proje kökünde yeniden başlatmasını iste.
 - Komutlar Git Bash'te çalışır (bash sözdizimi); PowerShell aracı kapalıdır (`CLAUDE_CODE_USE_POWERSHELL_TOOL=0`). PowerShell betikleri `powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/<betik>.ps1` ile çağrılır.
 - Terminal komutları (satır içi `node -e`, `python -c` ve betikler dahil), `WebFetch` ve `WebSearch` onaysız çalışır (`settings.json` › `allow`); araştırma ve plan uygulaması sırasında onay sorulmaz. `settings.json` yalnız ücretli iş (`eas build`, `eas update`) ve genel kurulum (`git config --global`, `dotnet tool install -g`) için sorar. Klasör bekçisi hook'u ayrıca proje dışı yol, korunan dosyalar (CLAUDE.md, ayarlar, hook'lar, karar defteri) ve depo tarihini yok eden git işlemleri (`--no-verify`, `filter-branch`, `gc`, `reflog expire`) için sorar. `git push/reset/clean/restore/rebase` ve `rm -r` sorulmaz (kural 11); ajan, beceri ve kural dosyaları sorulmaz. CLAUDE.md, ayar ve hook düzenleme onayının da kalkması istendi; auto mode hook'un kendi koruma listesini silmeyi reddettiği için bu satırlar kullanıcı tarafından kaldırılır. Tekrar kullanılacak denetimleri yine ilgili paketin ya da `scripts/` klasörünün içinde, proje dışı yol kullanmayan betik olarak yaz.
