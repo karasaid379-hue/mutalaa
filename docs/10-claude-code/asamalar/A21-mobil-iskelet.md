@@ -64,7 +64,7 @@ Yapılar internetten, GitHub'dan ve paket kayıtlarından alınır; sürümler s
 | Hata izleme | `@sentry/react-native` ~8.28.1 (Expo SDK 58 listesi); eklenti `@sentry/react-native/expo`, Metro ayarı `@sentry/react-native/metro`; hesap: altyapı (İ-27) | `expo install` yolu | Expo SDK 58 ile uyum A21.1'de sınanır | — | 21 Aralık 2026 |
 | Test | `jest` 30.5.2, `@testing-library/react-native` 14.1.1, `test-renderer` 1.3.0, `@react-native/jest-preset` 0.88.2, `jest-expo` ~58.0.17 | `pnpm --filter @mutalaa/mobile add --save-exact -D` | `test-renderer` 1.3.0 jest-expo'nun sabitlediği sürümdür; tek kopya olduğu `pnpm why test-renderer` ile kanıtlanır | — | 21 Aralık 2026 |
 | Lint | `eslint-plugin-react-hooks` 7.1.1 | `pnpm --filter @mutalaa/mobile add --save-exact -D` | `eslint-config-expo` kullanılmaz: eklentilerini ESLint en çok 9 destekliyor, depo ESLint 10 kullanıyor (K-54 madde 9) | — | 21 Aralık 2026 |
-| Araçlar | `eas-cli` 28.5.0 (`pnpm dlx` ile; yerelde 25.2.0 kurulu), `expo-doctor` 1.21.9, Node 24.21.0 (`.nvmrc`), pnpm 12.14.0 (K-32); hesap: altyapı (İ-15) | `pnpm -C apps/mobile dlx eas-cli@28.5.0 …` | `eas.json` `cli.version` ve `eas-build.yml` aynı eas-cli sürümünü taşır. Ücretsiz plan ayda 15 Android ve 15 iOS derleme verir, düşük öncelikli kuyruk ([fiyatlar](https://expo.dev/pricing)) | Yerel `expo run:android` (isteğe bağlı) | 21 Aralık 2026 |
+| Araçlar | `eas-cli` 28.5.0 (`pnpm dlx` ile; yerelde 25.2.0 kurulu), `expo-doctor` 1.21.9, Node 24.21.0 (`.nvmrc`), pnpm 12.14.0 (K-32); hesap: altyapı (İ-15) | `pnpm --filter @mutalaa/mobile exec pnpm dlx eas-cli@28.5.0 …` | `eas.json` `cli.version` ve `eas-build.yml` aynı eas-cli sürümünü taşır. Ücretsiz plan ayda 15 Android ve 15 iOS derleme verir, düşük öncelikli kuyruk ([fiyatlar](https://expo.dev/pricing)) | Yerel `expo run:android` (isteğe bağlı) | 21 Aralık 2026 |
 | Yazı tipi denetim araçları | `fonttools` 4.69.1, `uharfbuzz` 0.57.0 (PyPI; Python 3.13 için Windows paketi var) | `uv run --no-project --with fonttools==4.69.1 --with uharfbuzz==0.57.0 python -I scripts/fonts/check_fonts.py` | Sürümler bu satırda sabittir | — | 21 Aralık 2026 |
 | Yazı tipleri | Aile başına kaynak tablosu aşağıdadır | `curl` ile, kaynak başına yeni boş klasöre | Dosya ve bildirim aynı arşivden ya da aynı commit'ten gelir | Aşağıdaki notlar | 21 Aralık 2026 |
 
@@ -214,7 +214,7 @@ Taşımadan sonra, `feat/a21-mobil-iskelet` dalında yapılır. Aşamaya atanmı
 - **Bitti sayılır:** her maddenin sonucu kaynak bağlantısıyla `/belge-esitle` üzerinden ilgili dokümanda; ME-3 denemesi `dev` ve `public` paketlerinde beklenen sonucu verdi; SDK 58 seçimi K-09'dadır (A21.R).
 
 ### A21.2 · Kurulum (`mobil-gelistirici`)
-Mobil komutlar `apps/mobile` bağlamında çalışır: `pnpm --filter @mutalaa/mobile exec …` ya da `pnpm -C apps/mobile dlx …`. `cd` kullanılmaz.
+Mobil komutlar `apps/mobile` bağlamında çalışır: `pnpm --filter @mutalaa/mobile exec …`; `dlx` ile çalışan araçlar `pnpm --filter @mutalaa/mobile exec pnpm dlx <araç>@<sürüm> …` biçiminde verilir. `pnpm -C apps/mobile dlx …` çalışmaz: `dlx` çalışma alanı kökünde koşar, orada Expo projesi yoktur ve `npx` kökteki `devEngines.packageManager` yüzünden `EBADDEVENGINES` verir (21 Aralık 2026'da denendi). `cd` kullanılmaz.
 - Şablon `expo-template-default@58.0.40` tarball'ından kurulur. Integrity ve SHA-256 değeri `.tmp/a21/` altına ve bu dosyaya yazılır. A02'nin bıraktığı yer tutucu varsa onun yerine geçer; bu durumda tarball elle açılır (`package/` öneki atılır, `gitignore` → `.gitignore`, `_vscode/` alınmaz, `app.json` ve `package.json` yer tutucuları yazılır; A21.1 sonuçları). `create-expo` kullanılırsa `--no-install --no-agents-md` verilir.
 - `src/app` yapısı korunur. Örnek içerik ve `scripts/reset-project.js` silinir. Gereksiz şablon paketleri çıkarılır: `expo-glass-effect`, `expo-symbols`, `expo-web-browser`, `@expo/ui`, `react-native-web`, `react-dom`.
 - Bütün paketler `pnpm add --save-exact paket@x.y.z` ile tam sürümle kurulur. Expo paketlerinin sürümü SDK tablosundan alınır. Expo'ya bağlı paketler `expo install` aralığından çözülür: `expo-router`, `expo-dev-client`, `expo-updates`, `expo-sqlite`, `expo-audio`, `expo-file-system`, `expo-font`, `expo-image`, `expo-application`, `expo-constants`, `expo-build-properties`, `react-native-reanimated`, `react-native-worklets`, `react-native-gesture-handler`, `react-native-safe-area-context`, `react-native-svg`, `@sentry/react-native` ve A21.0'ın seçtiği yerel modüller (`expo-crypto`, `expo-sharing`, `expo-document-picker`, `expo-clipboard`, `expo-keep-awake`, `expo-haptics`, `expo-device`, `expo-asset`, `expo-network`) ve `@react-native-community/netinfo`. pnpm'in izole düzeninde uygulama kodunun içe aktardığı her paket `package.json`'da doğrudan bağımlılık olarak yazılır (`expo-asset`, `expo-constants`, `expo-font`, `expo-file-system` dahil). v1'in yerel modülleri burada bir kez kurulur ki sonraki aşamalar yeni geliştirme derlemesi istemesin.
@@ -223,12 +223,12 @@ Mobil komutlar `apps/mobile` bağlamında çalışır: `pnpm --filter @mutalaa/m
 - Betikler: `start` (`expo start --dev-client`), `typecheck`, `lint` (`eslint …`), `test` (`jest`), `export:dev`, `export:public`, `verify`, `prebuild:check`.
   - Kökteki `dev:mobile` betiği zaten var (`pnpm --filter @mutalaa/mobile start`, 21 Aralık 2026'da denetlendi); A21.8 onu kullanır.
   - Ortam değişkeni betik satırına `APP_FLAVOR=public expo …` biçiminde yazılmaz; bu biçim Windows'un `cmd` kabuğunda çalışmaz. Bunun yerine `node scripts/with-flavor.mjs <tür> <komut…>` kullanılır: betik `APP_FLAVOR` değerini çocuk sürecin ortamına koyar ve komutu çalıştırır. Örnek: `export:public` = `node scripts/with-flavor.mjs public expo export --platform android --output-dir dist/public`.
-  - `verify` = `node scripts/verify.mjs`. Önce iki paketi üretir (`dev`, `public`), sonra `node --test test/node/` ile Node testlerini koşar. Bu testler A21.5 ve A21.6'da tanımlıdır.
+  - `verify` = `node scripts/verify.mjs`. Önce iki paketi üretir (`dev`, `public`), sonra `node --test test/node/*.test.mjs` ile Node testlerini koşar (klasör değil glob verilir: Node 22'den beri `node --test <klasör>` klasörü dosya sayıp hata verir). Bu testler A21.5 ve A21.6'da tanımlıdır.
   - Böylece kabul ölçütlerindeki her komut Git Bash'te ve PowerShell'de aynı çalışır.
   - Windows'ta çocuk süreç başlatma (`scripts/lib/spawn-bin.mjs`; `with-flavor`, `verify` ve `prebuild-check` bunu kullanır):
     - Node 20.12'den beri `.cmd` ve `.bat` dosyaları `shell: true` olmadan başlatılamıyor (`EINVAL`). Kabuk açmak da tırnak sorunları getirir. Bu yüzden `expo.cmd` ya da `pnpm.cmd` çağrılmaz.
     - Expo CLI: `expo/package.json` içindeki `bin.expo` alanı okunur ve JS giriş dosyası çözülür. Sonra `spawn(process.execPath, [giriş, …argümanlar], { shell: false, env })` çağrılır.
-    - pnpm: betikler pnpm altında koştuğu için `process.env.npm_execpath` pnpm'in JS dosyasını gösterir; o da aynı yolla `process.execPath` ile çalıştırılır. Değer yoksa betik açık bir iletiyle 2 ile çıkar.
+    - pnpm: betikler pnpm altında koştuğu için `process.env.npm_execpath` pnpm'i gösterir. Değer JS dosyasıysa aynı yolla `process.execPath` ile çalıştırılır; pnpm 12'nin bağımsız yerel derlemesinde (bu makinede böyle) `.exe` dosyasını gösterir ve doğrudan başlatılır. `.cmd`, `.bat`, `.ps1` ve boş değer açık bir iletiyle 2 ile çıkar.
     - Ortam her zaman `{ ...process.env, APP_FLAVOR, CI: '1' }` biçiminde çocuk sürece verilir; komut satırında önek yok.
     - Birim testi (`test/node/spawn-bin.test.mjs`): çözülen giriş `.cmd` ya da `.bat` değil; `shell` `false`; ortam değerleri çocuk sürece geçiyor (çocuk süreç `process.env` değerini yazdırır).
 - `metro.config.js`: `withNativeWind`, Sentry Metro ayarı (`getSentryExpoConfig`), `dev-tools` çözücüsü. pnpm çalışma alanı için elle `watchFolders` ya da `nodeModulesPaths` yazılmaz; `expo/metro-config` monorepoyu kendisi kurar (A21.1). NativeWind ve Sentry sarmalayıcılarının sırası denemede sınanır.
@@ -240,11 +240,20 @@ Mobil komutlar `apps/mobile` bağlamında çalışır: `pnpm --filter @mutalaa/m
   ```text
   pnpm install --frozen-lockfile
   pnpm --filter @mutalaa/mobile exec expo install --check
-  pnpm -C apps/mobile dlx expo-doctor@1.21.9
+  pnpm --filter @mutalaa/mobile exec pnpm dlx expo-doctor@1.21.9
   pnpm --filter @mutalaa/mobile run typecheck
   pnpm --filter @mutalaa/mobile run export:dev
   ```
   `expo-doctor` kritik bulgu vermemeli.
+- **A21.2 sonuçları** (21 Aralık 2026; `mobil-gelistirici` kurdu, komutları ayrıca yeniden koştum):
+  - **Şablon:** `https://registry.npmjs.org/expo-template-default/-/expo-template-default-58.0.40.tgz`, 1.407.861 bayt; `shasum` ve `integrity` A21.1'deki değerlerle aynı; **SHA-256 `b2c7bda4d3268d12a149c82c5def51caf86862a03d81b687c4125fd045a90276`**. Elle açıldı (`create-expo` kullanılmadı); `_vscode/` alınmadı, `gitignore` → `.gitignore` oldu. `app.json` ve `package.json` yer tutucuları yazıldı; şablonun `reactCompiler` ve `typedRoutes` deneyleri, `web` bölümü ve onaltılık renkleri kaldırıldı (karar defterinde yoktur; A21.3 ve A22 karar verir). Simgeler Expo'nun yer tutucusudur.
+  - **Kurulum:** bütün sürümler `apps/mobile/package.json` içinde tam sürümdür. `expo install` aralıkları taban sürüme çözüldü. `pnpm why test-renderer`: tek sürüm (1.3.0). TrueSheet 4.2.3 `minimumReleaseAge` korumasına takılmadı; `minimumReleaseAgeExclude`'a satır eklenmedi. Kurulmayanlar: gorhom, NativeWind v5, `eslint-config-expo`, eski plan kitaplıkları. Kilit dosyası: önceki 617 paketin hiçbiri silinmedi ya da çözümü değişmedi, 805 paket eklendi; `apps/editor` ve `packages/*` importer blokları aynı kaldı.
+  - **Listenin dışında eklenenler** (pnpm izole düzeninde doğrudan bağımlılık gerekti): `react-native-css-interop` 0.2.7 (derlenen kod `react-native-css-interop/jsx-runtime` içe aktarır), `@babel/plugin-transform-react-jsx` 7.29.17 (`nativewind/babel` eklentiyi ada göre verir, Babel onu `apps/mobile`'dan çözer) ve `babel-preset-expo` 58.0.31 (dev).
+  - **Kök dosyalar:** `.nvmrc` 24.21.0; `eas-build.yml` `eas-version: 28.5.0`; Dependabot `npm` girdisine Expo'ya bağlı paketler için `ignore` (`react` bilerek listede değil: editör paylaşır, mobilde tek başına yükselirse `ci-ts.yml`'deki `expo install --check` yakalar). `pnpm-workspace.yaml` içine `allowBuilds: { '@parcel/watcher': false, '@sentry/cli': false }` eklendi: pnpm 12 gözden geçirilmemiş kurulum betiğinde `ERR_PNPM_IGNORED_BUILDS` ile duruyordu; bu iki paketin betiği yalnız yedek ikili indirir, platform ikilisi isteğe bağlı bağımlılıktan zaten kurulur. Yani bir güvenlik ayarı gevşetilmedi, **reddetme** kaydı eklendi. `hoisted` gerekmedi.
+  - **Metro ve Babel:** sarmalayıcı sırası `withNativeWind(getSentryExpoConfig(__dirname), …)`; iki sıra da aynı JS paketini ve kaynak eşlemesini verdi, paketlerde Sentry `debugId` ve NativeWind'in derlediği stil görüldü. `disableTypeScriptGeneration: true` verildi (yoksa NativeWind `tsconfig.json`'u yeniden yazar). `babel-preset-expo` worklets eklentisini kendisi ekliyor; `nativewind/babel` de aynı eklentiyi `react-native-reanimated/plugin` üzerinden ekliyor. Paket derleniyor, çalışma zamanı etkisi İ-30'da görülür. TypeScript 6 yan etkili `.css` içe aktarmasını denetlediği için `nativewind-env.d.ts` içine `declare module '*.css'` yazıldı.
+  - **Komut sonuçları:** `pnpm install --frozen-lockfile` 0; `expo install --check` 0 ("Dependencies are up to date"); `expo-doctor@1.21.9` (`exec pnpm dlx` biçimiyle) 20/20 denetim geçti; mobil `typecheck`, `lint`, `test` (henüz test yok, `--passWithNoTests`) 0; `verify` 0 (dev ve public paketleri, 10/10 Node testi); kökte `pnpm lint`, `typecheck`, `test` 0; hook testleri 68/68, `scripts/ci` testleri 15/15; actionlint 1.7.12 ve `check-jsonschema` 0 (ajan koştu).
+  - **Açık notlar:** `pnpm peers check` iki isteğe bağlı eş bağımlılığı eşleşmemiş gösteriyor (`react-dom@19.3.1`, `@react-native/metro-config@0.89.1`); kurulumu, tip denetimini ve export'u etkilemiyor, A21.7'de EAS derlemesinde sorun çıkarsa `peerDependencyRules` ile bakılır. pnpm 12 `expo-sqlite` için "agent skills awaiting approval" uyarısı veriyor (bilgi amaçlı). ESLint yalnız taban ve `react-hooks` kurallarını içeriyor; katman, renk ve metin kuralları A21.6'dadır, `jest --passWithNoTests` bayrağı da o zaman kalkar. `prebuild-check.mjs` bir yer tutucudur ve bilerek 2 ile çıkar (A21.7). Tailwind mobilde 3, editörde 4'tür; Dependabot'a `tailwindcss` ve `nativewind` için ana sürüm engeli eklenmedi.
+  - **A21.9'da eşitlenecekler:** Teknoloji yığını §2 (`.nvmrc (24)`), A15 satır 53 ve A02'deki eski `.nvmrc` değeri; `eas-build.yml` içindeki "the app does not exist until A21" yorumu.
 
 ### A21.3 · Rotalar, sağlayıcılar, hata sınırları, ME-3 (`mobil-gelistirici`)
 - `src/app/` ağacı [Mobil ekranlar](../../01-urun/03-mobil-ekranlar.md) §2'deki gibi kurulur. Rota dosyası yalnız `src/features/<özellik>/index.ts`'den bir bileşen çağırır; bileşen şimdilik `t('genel.hazirlaniyor')` metnini gösterir. Hariç kalan rotalar: vitrin (`ayarlar/gelistirici/vitrin.tsx`, A22), `[...capa]` (A25; öteki çapa türleri MM-14 kapanınca aynı rotaya eklenir), `ayarlar/gelistirici/arama-olcumu.tsx` (A28), `ayarlar/gelistirici/oz-test.tsx` (A32), `sayfa/[no]` (MM-14).
@@ -474,7 +483,7 @@ Mobil komutlar `apps/mobile` bağlamında çalışır: `pnpm --filter @mutalaa/m
   - Bugün izlenmeyen tek yol kullanıcının `.vscode/` klasörü. Klasöre dokunulmaz, commit edilmez ve `.gitignore` değişmez. Yolu yalnız bu klonda yok saymak için `.git/info/exclude` dosyasına `/.vscode/` satırı eklenir. Bu dosya yereldir ve commit'e girmez. İşlem geri alınabilir: satır silinir.
   - Ağaç başka bir nedenle kirliyse derleme başlatılmaz; değişiklik listesi kullanıcıya gösterilir.
 - Arşiv denetimi (derleme başlatmaz, ücretsizdir; İ-15'teki `eas login` gerekir):
-  - `pnpm -C apps/mobile dlx eas-cli@28.5.0 build:inspect --platform android --profile development --stage archive --output ../../.tmp/a21/eas-archive --force`. Çıktı `.tmp/` altındadır (git dışı); `--force` eski klasörü siler.
+  - `pnpm --filter @mutalaa/mobile exec pnpm dlx eas-cli@28.5.0 build:inspect --platform android --profile development --stage archive --output ../../.tmp/a21/eas-archive --force`. Çıktı `.tmp/` altındadır (git dışı); `--force` eski klasörü siler.
   - `apps/mobile/scripts/check-eas-archive.mjs .tmp/a21/eas-archive` arşivi tarar. Şunlardan biri bulunursa 1 ile çıkar:
     - `.env` ve `.env.*` dosyaları (`.env.example` dışında)
     - `.tmp/`, `data/` (`gold`, `backups`, `raw`, `staged`, `gelen` dahil), `node_modules/`, `.venv/`
@@ -484,7 +493,7 @@ Mobil komutlar `apps/mobile` bağlamında çalışır: `pnpm --filter @mutalaa/m
   - Betik ayrıca arşivdeki dosya kümesinin `git ls-tree -r --name-only HEAD` kümesiyle aynı olduğunu denetler. Ayrıca toplam boyutu yazar.
   - `build:inspect` etkileşimsiz kipte çalışmazsa (bayrağı yok, soru sorabilir), denetim aynı betikle `git ls-tree` kümesi üzerinden yapılır; `requireCommit` iken arşiv HEAD'in klonudur. Bu durum ilerleme notuna yazılır.
 - Derleme:
-  - `pnpm -C apps/mobile dlx eas-cli@28.5.0 build --profile development --platform android --non-interactive --no-wait --json > .tmp/a21/eas-build.json`. Dosyaya yalnız stdout yazılır; eas-cli JSON dışındaki iletileri stderr'e basar. Komut derlemeyi kuyruğa koyup döner; Bash aracının süre sınırına takılmaz. Komut yeniden çalıştırılırsa ikinci derleme başlar; bu yüzden tekrarlanmaz. İlk derlemede anahtar deposu gibi bir soru gerekiyorsa `--non-interactive` hata verir; o zaman komutu kullanıcı kendi terminalinde etkileşimli çalıştırır.
+  - `pnpm --filter @mutalaa/mobile exec pnpm dlx eas-cli@28.5.0 build --profile development --platform android --non-interactive --no-wait --json > .tmp/a21/eas-build.json`. Dosyaya yalnız stdout yazılır; eas-cli JSON dışındaki iletileri stderr'e basar. Komut derlemeyi kuyruğa koyup döner; Bash aracının süre sınırına takılmaz. Komut yeniden çalıştırılırsa ikinci derleme başlar; bu yüzden tekrarlanmaz. İlk derlemede anahtar deposu gibi bir soru gerekiyorsa `--non-interactive` hata verir; o zaman komutu kullanıcı kendi terminalinde etkileşimli çalıştırır.
   - Kimlik `apps/mobile/scripts/eas-build-id.mjs` ile okunur. Biçim eas-cli `v28.5.0` kaynağından alındı (A21.1 çözülenler). Betik şunları denetler; biri tutmazsa kimlik vermez ve 1 ile çıkar:
     - çıktı geçerli JSON ve tam bir öğeli dizi
     - `id` UUID biçiminde
@@ -536,7 +545,7 @@ Mobil komutlar `apps/mobile` bağlamında çalışır: `pnpm --filter @mutalaa/m
   - Mobil ekranlar §2 ve ME-3
   - Gizlilik §2.2 ve §2.5
   - Tasarım sistemi §3.1 ve dokunma hedefi (iOS 44×44 pt, Android 48×48 dp; uygulamada 48); Kapsam B-10; Test stratejisi
-  - Kaynaklar §3.1; Teknoloji yığını §2.1; Proje yapısı §1 ve §5; Yerel geliştirme §1, §2, §5, §6
+  - Kaynaklar §3.1; Teknoloji yığını §2.1 ve §2'deki `.nvmrc (24)` satırı (`24.21.0`); Proje yapısı §1 ve §5; Yerel geliştirme §1, §2, §5, §6; A15 satır 53 ve A02'deki eski `.nvmrc` değeri; `eas-build.yml` içindeki "the app does not exist until A21" yorumu
   - A22, A24 ve A25'teki alt sayfa satırları (A24.0 karşılaştırma ölçütleri: sürükleme, klavye, modal yaşam döngüsü, ekran okuyucu, Android ve iOS davranışı, uzun içerik)
   - A24 (KFGQPC Hafs) ve A26 (`QPC1BSML`, `Surahs`) yazı tipi satırları: `expo-font` eklentisiyle gömme yerine çalışma anında `Font.loadAsync`; A23, A29 ve Mobil mimari §11 ağ modülü satırları: `expo-network` ve `@react-native-community/netinfo` A21'de kurulu, seçim A23.1'de; Mobil mimari §7.1 `fontCache.ts` örneğindeki `File.write()` çağrısı (SDK 58'de asenkron; kaynak kodundan doğrulanır)
   - `.claude/rules/mobil.md`, `mobil-ekran` becerisi, `arayuz-denetcisi`
@@ -574,7 +583,7 @@ uv run --no-project --with fonttools==4.69.1 --with uharfbuzz==0.57.0 python -I 
 # A21.2 sonrası (her komut ayrı çalışır)
 pnpm install --frozen-lockfile
 pnpm --filter @mutalaa/mobile exec expo install --check
-pnpm -C apps/mobile dlx expo-doctor@1.21.9
+pnpm --filter @mutalaa/mobile exec pnpm dlx expo-doctor@1.21.9
 pnpm --filter @mutalaa/mobile run typecheck
 pnpm --filter @mutalaa/mobile run lint
 pnpm --filter @mutalaa/mobile run test
