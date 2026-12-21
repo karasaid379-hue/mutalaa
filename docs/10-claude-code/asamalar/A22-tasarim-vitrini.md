@@ -1,7 +1,7 @@
 # A22 · Tasarım vitrini ve `ui-tokens`
 
-> **Sürüm:** 1.1 · **Tarih:** 1 Kasım 2026 · **Durum:** Taslak · **Bağlı kararlar:** [K-24](../../00-ozet/02-karar-defteri.md#k-24--tasarım-dili) · [K-29](../../00-ozet/02-karar-defteri.md#k-29--mobil-arayüz-kitaplıkları) · [K-25](../../00-ozet/02-karar-defteri.md#k-25--i̇lkeler) · [K-14](../../00-ozet/02-karar-defteri.md#k-14--web) · [K-42](../../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük)
-> **Faz:** 2 · Mobil v1 (iç test) · **Önkoşul:** [A21](./A21-mobil-iskelet.md) · **İnsan adımı:** İ-22 (durdurmaz)
+> **Sürüm:** 1.2 · **Tarih:** 21 Aralık 2026 · **Durum:** Taslak · **Bağlı kararlar:** [K-24](../../00-ozet/02-karar-defteri.md#k-24--tasarım-dili) · [K-29](../../00-ozet/02-karar-defteri.md#k-29--mobil-arayüz-kitaplıkları) · [K-25](../../00-ozet/02-karar-defteri.md#k-25--i̇lkeler) · [K-14](../../00-ozet/02-karar-defteri.md#k-14--web) · [K-42](../../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük)
+> **Faz:** 2 · Mobil v1 (iç test) · **Önkoşul:** [A21](./A21-mobil-iskelet.md) · [İ-30](../06-insan-adimlari.md) (A21 cihaz kabulü) · **İnsan adımı:** İ-22 (durdurmaz)
 > **Ajanlar:** `mobil-gelistirici` · `arayuz-denetcisi` · `arastirmaci` · `inceleyici` · **Beceriler:** `mobil-ekran` · **Tahmini oturum:** 2–3
 > **Başlat:** `/asama A22`
 
