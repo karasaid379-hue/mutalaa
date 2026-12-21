@@ -327,6 +327,12 @@ Mobil komutlar `apps/mobile` bağlamında çalışır: `pnpm --filter @mutalaa/m
   - Yazı tipi eşlemesindeki her ad, eklenti listesinde bulunur.
 - **Bitti sayılır:** yukarıdaki testler yeşil; `assets/fonts/` altı yazı tipi ailesini ve `notices/` klasörünü içerir ve her dosyanın özeti A21.0 kaydıyla aynıdır (`fonts.test.mjs`, A21.6).
 
+- **A21.4 sonuçları** (22 Aralık 2026):
+  - **MMKV kurtarma:** `createMMKV({ id: 'mmkv.default', recoveryStrategy: 'recover-on-error' })`. MMKV’nin varsayılanı CRC ya da uzunluk hatasında dosyayı atar (`OnErrorDiscard`); depo `yeni` görünür ve kapatılmış hata raporları yeniden açılırdı. Kaynak: MMKV `Core/MMKV.cpp`, `MMKV_IO.cpp` (master 2.5.0 okundu; uygulamadaki çekirdek 2.4.1).
+  - **Kalan risk:** dosya 4 bayttan kısaysa ya da kurtarma girdiyi okuyamazsa veri yine sessizce kaybolabilir; MMKV son onaylanan eski duruma da dönebilir. Bu durumda `hataRaporlari` `true` olabilir.
+  - **Plandan yorumlar:** ayar anahtarı `ayarlar.tercihler` (`alan.ad` kuralı); `createJSONStorage` yerine zarfı denetleyen kendi sarmalayıcı; sürüm 0 = `hataRaporlari` alanı olmayan kayıt; göç edilen veri şemaya uymazsa `goc_hatasi`; MMKV açık olup okuma hata verirse `kv_hata`; tema `src/lib/theme/` altında ve tercihi prop olarak alır; `AppError` `code` alanlı sınıftır.
+  - **Testler:** mobil Jest 85 (`@jest/globals` 30.5.2 eklendi, testler TypeScript). `ThemeProvider` A21.3’te `_layout`’a bağlanır.
+
 ### A21.5 · Derleme türleri ve EAS (`mobil-gelistirici`)
 - `app.config.ts`:
   - Mobil mimari §10'daki yapı: `APP_FLAVOR` (varsayılan `dev`), ad, kimlikler `app.mutalaa.dev` / `app.mutalaa.internal` / `app.mutalaa`, şemalar `mutalaa-dev` / `mutalaa-internal` / `mutalaa`, `runtimeVersion: { policy: 'fingerprint' }`, eklentiler (`expo-router`, `expo-audio`, `enableFTS: true` ile `expo-sqlite`, `expo-font`, Sentry). Kimlikler yer tutucudur.
@@ -554,6 +560,7 @@ Mobil komutlar `apps/mobile` bağlamında çalışır: `pnpm --filter @mutalaa/m
   - Gizlilik §2.2 ve §2.5
   - Tasarım sistemi §3.1 ve dokunma hedefi (iOS 44×44 pt, Android 48×48 dp; uygulamada 48); Kapsam B-10; Test stratejisi
   - Mobil mimari §10 örnekleri: `android.image`, `development` profilinde `channel` yok, `app.config.ts` örneği (yazı tipi listesi, `extra`, `expo-audio` seçenekleri)
+  - Mobil mimari §5 (ayar anahtarı, `hataRaporlari`, kendi depolama sarmalayıcısı, `recover-on-error`) ve §11 (`AppError` biçimi)
   - Kaynaklar §3.1; Teknoloji yığını §2.1 ve §2'deki `.nvmrc (24)` satırı (`24.21.0`); Proje yapısı §1 ve §5; Yerel geliştirme §1, §2, §5, §6; A15 satır 53 ve A02'deki eski `.nvmrc` değeri; `eas-build.yml` içindeki "the app does not exist until A21" yorumu
   - A22, A24 ve A25'teki alt sayfa satırları (A24.0 karşılaştırma ölçütleri: sürükleme, klavye, modal yaşam döngüsü, ekran okuyucu, Android ve iOS davranışı, uzun içerik)
   - A24 (KFGQPC Hafs) ve A26 (`QPC1BSML`, `Surahs`) yazı tipi satırları: `expo-font` eklentisiyle gömme yerine çalışma anında `Font.loadAsync`; A23, A29 ve Mobil mimari §11 ağ modülü satırları: `expo-network` ve `@react-native-community/netinfo` A21'de kurulu, seçim A23.1'de; Mobil mimari §7.1 `fontCache.ts` örneğindeki `File.write()` çağrısı (SDK 58'de asenkron; kaynak kodundan doğrulanır)
