@@ -3,7 +3,7 @@
 # - NuGet: lock files of projects reached only through ProjectReference are not updated, which breaks
 #   `dotnet restore --locked-mode` (dependabot-core#13950). Update NuGet packages by hand.
 # - docker-compose: image tags come from .env variables, which Dependabot does not read.
-# Expo packages are excluded when apps/mobile is added (A21): they move only with the SDK.
+# Expo packages are excluded from the npm entry (apps/mobile, A21.2): they move only with the SDK.
 version: 2
 updates:
   - package-ecosystem: npm
@@ -18,6 +18,26 @@ updates:
         applies-to: version-updates
         patterns: ['*']
         update-types: [minor, patch]
+    # Packages tied to the Expo SDK (apps/mobile, A21): the SDK pins exact versions (bundledNativeModules.json of
+    # expo@58.1.4 and the React Native version), so they move only with a hand-made SDK upgrade (Teknoloji yigini
+    # 4.2), never one by one. `expo install --check` in ci-ts.yml flags any drift. `react` is not listed: the editor
+    # shares it, so Dependabot keeps updating it there, and the same check rejects a mobile-only bump.
+    ignore:
+      - dependency-name: expo
+      - dependency-name: 'expo-*'
+      - dependency-name: '@expo/*'
+      - dependency-name: jest-expo
+      - dependency-name: babel-preset-expo
+      - dependency-name: react-native
+      - dependency-name: '@react-native/*'
+      - dependency-name: '@react-native-community/*'
+      - dependency-name: react-native-gesture-handler
+      - dependency-name: react-native-reanimated
+      - dependency-name: react-native-safe-area-context
+      - dependency-name: react-native-screens
+      - dependency-name: react-native-svg
+      - dependency-name: react-native-worklets
+      - dependency-name: '@sentry/react-native'
 
   - package-ecosystem: github-actions
     directory: /
