@@ -1,7 +1,7 @@
 # Karar Defteri
 
-> **Sürüm:** 2.3 · **Tarih:** 13 Aralık 2026 · **Durum:** Onaylı
-> **Kapsam:** 16–18 Ekim 2026 beyin fırtınası oturumunda verilen bütün kararlar ve sonraki eklemeler (K-31, 19 Ekim 2026; K-32, K-33 ve K-34, 21 Ekim 2026; K-35, 24 Ekim 2026; K-36, 25 Ekim 2026; K-37, 26 Ekim 2026; K-38, 27 Ekim 2026; K-39 ve K-40, 28 Ekim 2026; K-41, 30 Ekim 2026; K-42, 31 Ekim 2026; K-43, 8 Kasım 2026; K-44, K-45, K-46 ve K-47, 9 Kasım 2026; K-48, 10 Kasım 2026; K-49, 11 Kasım 2026; K-50, 12 Kasım 2026; K-51, 13 Kasım 2026, eklemeleri 15 ve 16 Kasım 2026; K-52, 12 Kasım 2026, eklemeleri 13 ve 15 Kasım ile 13 Aralık 2026; K-53, 13 Aralık 2026, Kapı 1 ve Kütüb-i Sitte ekleri 14 Aralık 2026).
+> **Sürüm:** 2.4 · **Tarih:** 21 Aralık 2026 · **Durum:** Onaylı
+> **Kapsam:** 16–18 Ekim 2026 beyin fırtınası oturumunda verilen bütün kararlar ve sonraki eklemeler (K-31, 19 Ekim 2026; K-32, K-33 ve K-34, 21 Ekim 2026; K-35, 24 Ekim 2026; K-36, 25 Ekim 2026; K-37, 26 Ekim 2026; K-38, 27 Ekim 2026; K-39 ve K-40, 28 Ekim 2026; K-41, 30 Ekim 2026; K-42, 31 Ekim 2026; K-43, 8 Kasım 2026; K-44, K-45, K-46 ve K-47, 9 Kasım 2026; K-48, 10 Kasım 2026; K-49, 11 Kasım 2026; K-50, 12 Kasım 2026; K-51, 13 Kasım 2026, eklemeleri 15 ve 16 Kasım 2026; K-52, 12 Kasım 2026, eklemeleri 13 ve 15 Kasım ile 13 Aralık 2026; K-53, 13 Aralık 2026, Kapı 1 ve Kütüb-i Sitte ekleri 14 Aralık 2026; K-31 proje yolu güncellemesi, 21 Aralık 2026).
 > **Kural:** Karar metni bugünkü kuralı anlatır. Karar değişince metin yerinde güncellenir; özet tablo ve bağlı dosyalar aynı değişiklikte eşitlenir. Kaldırılan kararın numarası yeniden kullanılmaz.
 
 Bu dosya projenin tek doğruluk kaynağıdır. Diğer dosyalar bir kararı ayrıntılandırır ama değiştiremez. Çelişki görülürse bu dosya geçerlidir.
@@ -172,7 +172,7 @@ Bu dosya projenin tek doğruluk kaynağıdır. Diğer dosyalar bir kararı ayrı
 ### K-23 · Doküman yeri
 - **Karar:** Yeni klasör `mutalaa-docs`. Eski `quran-app-docs` dokunulmadan arşiv ve referans olarak kalır.
 - **Güncelleme (19 Ekim 2026):** Masaüstündeki `mutalaa-docs` klasörü proje kökü oldu; belgeler bu klasörün `docs/` alt klasörüne taşındı ([K-31](#k-31--geliştirme-aracı-claude-code)).
-- **Güncelleme (19 Ekim 2026, A00):** Proje kökünün gerçek adı `mutalaa-kit`tir (`C:\Users\MEHMET SAİD\OneDrive\Masaüstü\mutalaa-kit`); `mutalaa-docs` adı proje kökü olarak kullanılmaz. Ayrıntı: [K-31](#k-31--geliştirme-aracı-claude-code).
+- **Güncelleme (19 Ekim 2026, A00; yol 21 Aralık 2026'da güncellendi):** Proje kökünün gerçek adı `mutalaa-kit`tir (`C:\mutalaa-kit`); `mutalaa-docs` adı proje kökü olarak kullanılmaz. Ayrıntı: [K-31](#k-31--geliştirme-aracı-claude-code).
 
 ### K-24 · Tasarım dili
 - **Karar:** "Sade Osmanlı": kâğıt yüzeyler, İznik çinisi paletinden çini mavisi, turkuaz ve lâl; altın yalnız süs çizgilerinde. Kâğıt, Âhar ve Gece temaları.
@@ -217,7 +217,7 @@ Eski plandan aynen devralınır:
 Eski planın okuyucu tasarımları, "okuma simetrisi" çekirdeği (son okunan yer, yer imi klasörleri, beş renkli vurgu, bağlantılı notlar) ve içerik etiği korunur.
 
 ### K-31 · Geliştirme aracı: Claude Code
-- **Karar:** Proje yalnız Claude Code ile ve proje klasörünün içinde geliştirilir. Proje kökü masaüstündeki `mutalaa-docs` klasörüdür; belgeler `docs/` altındadır. Kit kökteki `CLAUDE.md`, `.claude/` klasörü (ajanlar, beceriler, kurallar, hook'lar, `settings.json`) ve `docs/10-claude-code/` bölümüdür (rehber, A00–A40 aşamaları, ilerleme, insan adımları).
+- **Karar:** Proje yalnız Claude Code ile ve proje klasörünün içinde geliştirilir. Proje kökü `C:\mutalaa-kit` klasörüdür; belgeler `docs/` altındadır. Kit kökteki `CLAUDE.md`, `.claude/` klasörü (ajanlar, beceriler, kurallar, hook'lar, `settings.json`) ve `docs/10-claude-code/` bölümüdür (rehber, A00–A40 aşamaları, ilerleme, insan adımları).
 - **Kurallar:**
   - Claude Code proje klasörünün dışına yazmaz ve dışından dosya okumaz. Dosya araçlarını `permissions.blockReadsOutsideWorkingDirectories` ve `klasor-bekcisi` hook'u kesin olarak sınırlar; kabuk komutlarında hook görünen yolları denetler; çalıştırılan programlar Windows'ta işletim sistemi düzeyinde sınırlanmaz, bu yüzden kural Claude için bağlayıcı bir talimattır ([Kurulum](../10-claude-code/01-kurulum.md) §7). Geçici dosyalar `.tmp/`, plan dosyaları `.tmp/planlar` altındadır; Claude Code'un proje dışındaki karalama klasörü kapalıdır (`enableArtifact: false`). Araçların kendi önbellek ve geçici dosyaları ile Claude Code'un oturum kayıtları bu kuralın dışındadır.
   - Claude Code proje kökünde başlatılır; komutlar Git Bash'te çalışır (PowerShell aracı kapalı).
@@ -225,9 +225,9 @@ Eski planın okuyucu tasarımları, "okuma simetrisi" çekirdeği (son okunan ye
   - İş birimi aşamadır. Her aşama `/asama` ile yürütülür; kabul ölçütleri komut çıktısıyla kanıtlanmadan ve inceleme yapılmadan bitmiş sayılmaz. Durum [İlerleme](../10-claude-code/05-ilerleme.md) dosyasındadır.
   - Claude Code Kur'an, meal, tefsir, hadis ve Risale metnini hafızadan yazmaz; bu metinler yalnız kaynak dosyalardan, içerik hattıyla gelir.
   - Commit kapsam listesine kit değişiklikleri için `kit` eklendi ([Proje yapısı](../02-mimari/03-proje-yapisi.md) §6).
-- **Not:** Proje yolu boşluk, Türkçe karakter ve OneDrive içerdiği için Android geliştirme derlemesi varsayılan olarak EAS bulutunda yapılır; yol ve OneDrive kararı A00 aşamasında verilir ([Yerel geliştirme](../02-mimari/04-yerel-gelistirme.md) §2).
+- **Not:** Proje yolu ASCII, boşluksuz ve OneDrive dışıdır; yoldan kaynaklı Metro ve eşitleme sorunları beklenmez. Android geliştirme derlemesi yine varsayılan olarak EAS bulutunda yapılır; yerel derleme isteğe bağlıdır ([Yerel geliştirme](../02-mimari/04-yerel-gelistirme.md) §2).
 - **Güncelleme (19 Ekim 2026, A00):**
-  - Proje kökü `mutalaa-kit` klasörüdür; yol kararı "yerinde kal"dır (OneDrive altında; yoğun işlerde eşitleme duraklatılır, Android derlemesi EAS bulutunda). Metindeki `mutalaa-docs` ifadesi bu karara göre okunur.
+  - Proje kökü `mutalaa-kit` klasörüdür. 21 Aralık 2026'da OneDrive altından `C:\mutalaa-kit` yoluna taşındı (kullanıcı kararı; ilk önerilen `C:\dev\mutalaa` yerine bu yol seçildi). Taşıma, taşıma öncesi ve sonrası manifestlerin karşılaştırmasıyla doğrulandı: 5.524 dosya SHA-256, 31 tablo satır sayısı, 10 göç, 2 Docker birimi ve S3 manifest özeti eşit. Metindeki `mutalaa-docs` ifadesi bu karara göre okunur.
   - Uzak depo özel (private) GitHub deposu `karasaid379-hue/mutalaa`'dır. A08'e kadar her aşama sonunda commit'ler `main` dalına itilir (`git push origin main`; onay sorulmaz, CLAUDE.md kural 11). A08'den sonra [Proje yapısı](../02-mimari/03-proje-yapisi.md) §6'daki akış (aşama dalı, PR, squash) geçerlidir. Zorla push yasaktır.
 - **Kaynak:** Proje sahibinin talebi (19 Ekim 2026).
 
