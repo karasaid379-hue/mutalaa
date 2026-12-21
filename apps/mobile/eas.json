@@ -1,0 +1,49 @@
+{
+  "cli": {
+    "version": "28.5.0",
+    "appVersionSource": "remote",
+    "requireCommit": true
+  },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "environment": "development",
+      "pnpm": "12.14.0",
+      "node": "24.21.0",
+      "android": {
+        "image": "sdk-58"
+      },
+      "env": {
+        "APP_FLAVOR": "dev",
+        "SENTRY_DISABLE_AUTO_UPLOAD": "true"
+      }
+    },
+    "internal": {
+      "distribution": "internal",
+      "environment": "preview",
+      "channel": "internal",
+      "pnpm": "12.14.0",
+      "node": "24.21.0",
+      "android": {
+        "image": "sdk-58"
+      },
+      "env": {
+        "APP_FLAVOR": "internal"
+      }
+    },
+    "production": {
+      "environment": "production",
+      "channel": "production",
+      "autoIncrement": true,
+      "pnpm": "12.14.0",
+      "node": "24.21.0",
+      "android": {
+        "image": "sdk-58"
+      },
+      "env": {
+        "APP_FLAVOR": "public"
+      }
+    }
+  }
+}
