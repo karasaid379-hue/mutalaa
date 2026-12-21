@@ -1,7 +1,7 @@
 # Karar Defteri
 
 > **Sürüm:** 2.4 · **Tarih:** 21 Aralık 2026 · **Durum:** Onaylı
-> **Kapsam:** 16–18 Ekim 2026 beyin fırtınası oturumunda verilen bütün kararlar ve sonraki eklemeler (K-31, 19 Ekim 2026; K-32, K-33 ve K-34, 21 Ekim 2026; K-35, 24 Ekim 2026; K-36, 25 Ekim 2026; K-37, 26 Ekim 2026; K-38, 27 Ekim 2026; K-39 ve K-40, 28 Ekim 2026; K-41, 30 Ekim 2026; K-42, 31 Ekim 2026; K-43, 8 Kasım 2026; K-44, K-45, K-46 ve K-47, 9 Kasım 2026; K-48, 10 Kasım 2026; K-49, 11 Kasım 2026; K-50, 12 Kasım 2026; K-51, 13 Kasım 2026, eklemeleri 15 ve 16 Kasım 2026; K-52, 12 Kasım 2026, eklemeleri 13 ve 15 Kasım ile 13 Aralık 2026; K-53, 13 Aralık 2026, Kapı 1 ve Kütüb-i Sitte ekleri 14 Aralık 2026; K-31 proje yolu güncellemesi, 21 Aralık 2026).
+> **Kapsam:** 16–18 Ekim 2026 beyin fırtınası oturumunda verilen bütün kararlar ve sonraki eklemeler (K-31, 19 Ekim 2026; K-32, K-33 ve K-34, 21 Ekim 2026; K-35, 24 Ekim 2026; K-36, 25 Ekim 2026; K-37, 26 Ekim 2026; K-38, 27 Ekim 2026; K-39 ve K-40, 28 Ekim 2026; K-41, 30 Ekim 2026; K-42, 31 Ekim 2026; K-43, 8 Kasım 2026; K-44, K-45, K-46 ve K-47, 9 Kasım 2026; K-48, 10 Kasım 2026; K-49, 11 Kasım 2026; K-50, 12 Kasım 2026; K-51, 13 Kasım 2026, eklemeleri 15 ve 16 Kasım 2026; K-52, 12 Kasım 2026, eklemeleri 13 ve 15 Kasım ile 13 Aralık 2026; K-53, 13 Aralık 2026, Kapı 1 ve Kütüb-i Sitte ekleri 14 Aralık 2026; K-31 proje yolu güncellemesi, K-09 ve K-29 güncellemeleri ile K-54, 21 Aralık 2026).
 > **Kural:** Karar metni bugünkü kuralı anlatır. Karar değişince metin yerinde güncellenir; özet tablo ve bağlı dosyalar aynı değişiklikte eşitlenir. Kaldırılan kararın numarası yeniden kullanılmaz.
 
 Bu dosya projenin tek doğruluk kaynağıdır. Diğer dosyalar bir kararı ayrıntılandırır ama değiştiremez. Çelişki görülürse bu dosya geçerlidir.
@@ -18,7 +18,7 @@ Bu dosya projenin tek doğruluk kaynağıdır. Diğer dosyalar bir kararı ayrı
 | K-04 | Hadis | Tecrîd-i Sarîh (Arapça + Ahmed Naim ve Kâmil Miras Türkçesi) ve Kütüb-i Sitte (Arapça + hazır Türkçe çeviri) birlikte; her Arapça hadis Türkçesiyle eşlenir (K-53) | [Hadis hazırlığı](../04-icerik/04-hadis-hazirligi.md) |
 | K-07 | Mushaf görünümü | A, B ve C üçü de seçenek; kullanıcı seçer | [Okuma deneyimi](../01-urun/02-okuma-deneyimi.md) |
 | K-08 | Platform sırası | Önce mobil, web mobilden sonra | [Fazlar](../08-yol-haritasi/01-fazlar.md) |
-| K-09 | Mobil | React Native + TypeScript, Expo SDK 57 (58'e geçiş), Expo Router | [Teknoloji yığını](../02-mimari/02-teknoloji-yigini.md) |
+| K-09 | Mobil | React Native + TypeScript, Expo SDK 58 (`expo` ≥ 58.1.4; SDK 59 betası kullanılmaz), Expo Router | [Teknoloji yığını](../02-mimari/02-teknoloji-yigini.md) |
 | K-10 | Arka uç | ASP.NET Core 10 (LTS), Minimal API, EF Core 10 | [Backend API](../02-mimari/05-backend-api.md) |
 | K-11 | Veritabanı | PostgreSQL 18 | [Editoryal veritabanı](../03-veri/02-editoryal-veritabani.md) |
 | K-12 | İçerik hattı | Python 3.13 (uv) | [İçerik hattı](../04-icerik/02-icerik-hatti.md) |
@@ -38,7 +38,7 @@ Bu dosya projenin tek doğruluk kaynağıdır. Diğer dosyalar bir kararı ayrı
 | K-26 | Kalıcı adresler | Tek çapa grameri, yeniden numaralama yok | [Çapa şeması](../03-veri/01-capa-semasi.md) |
 | K-27 | Bağlantılar | Tek `xref` tablosu; tür, güven, kanıt, durum | [Bağlantı modeli](../05-capraz-referans/01-baglanti-modeli.md) |
 | K-28 | Ses | expo-audio + XState | [Ses sistemi](../06-mobil/02-ses-sistemi.md) |
-| K-29 | Mobil arayüz | NativeWind v4 + React Native Reusables + @gorhom/bottom-sheet + Reanimated 4 | [Mobil mimari](../06-mobil/01-mobil-mimari.md) |
+| K-29 | Mobil arayüz | NativeWind v4 + React Native Reusables + Reanimated 4; alt sayfa kitaplığı A24.0'da seçilir (@gorhom/bottom-sheet ya da TrueSheet) | [Mobil mimari](../06-mobil/01-mobil-mimari.md) |
 | K-30 | Eski plandan çıkarılanlar | .NET 9 monolit, Azure yığını, Expo SDK 51 ve kapsam dışı modüller | [Bu dosya, K-30](#k-30--eski-plandan-çıkarılanlar) |
 | K-31 | Geliştirme aracı | Yalnız Claude Code ile, proje klasörünün içinde, aşama aşama (A00–A40) | [Claude Code rehberi](../10-claude-code/README.md) |
 | K-32 | pnpm kurulumu ve düzeni | npm ile kurulur (Corepack yok); sürüm yalnız `devEngines.packageManager` ile sabitlenir; `node_modules` düzeni izole (varsayılan) | [Proje yapısı](../02-mimari/03-proje-yapisi.md) |
@@ -63,6 +63,7 @@ Bu dosya projenin tek doğruluk kaynağıdır. Diğer dosyalar bir kararı ayrı
 | K-51 | Bağlantı katmanı: ofsetli tablolar, otomatik Türkçe → kök onayı, değerlendirme setleri, yayın kapısı | Ofsetli tablolar yeniden hesaplanır (`unit_hash`); `uzman` rolü ve `uzmanda` durumu; `kok`/`lemma` bağlantıları `kelime-kok`'ta, `benzer_ayet` `core`'da; N = 5 ve `idf_n < 0,3`; iki meal; otomatik türler `review` açmaz; yapısal sözlük kanıtı ve QAC kesin eşleşmesiyle otomatik onay (`onay_yolu`, `kanit`); değerlendirme setleri `altin`/`silver`/`sentetik` ve döngüsellik yasağı; `xref_gate` kapısı (tür ve alt tür bazında; ölçülmemiş kapı `public`'e girmez) | [Bu dosya, K-51](#k-51--bağlantı-katmanı-ofsetli-tabloların-korunması-otomatik-türkçe--kök-onayı-değerlendirme-setleri-ve-yayın-kapısı) |
 | K-52 | Risale altyapısı: kapsam, metin, baskı sayfası, onay yolu | Kapsam RNK Türkçe, Osmanlıca ve Arapça raflarındaki bütün kitaplar (87) ve `evr` rafından altı evrad kitabı (93; âyetler RNK metni ve `q:` bağı, eksiz slug); proje sahibi onayı (İ-24, İ-28: kitaplar, slug'lar, kaynaklı lügat); metin RNK'dan (`risale-rnk-metin`), Diyanet karşılaştırma; derleme kitaplar ayrı metin kopyası; baskı sayfası RNK güncel baskısından (`risale-baski-rnk`), `page_map` tek tablo, bütün kitaplarda paragraf hizalaması; Risale metnini değiştiren onay 422; lügat `risale-dizin`'de, anlam yalnız editör başvurusu; kitap bazında toplu onay ve ucu; yayın PR sonrası ana ağaçtan | [Bu dosya, K-52](#k-52--risale-altyapısı-kapsam-metin-baskı-sayfası-ve-onay-yolu) |
 | K-53 | Hadis hatları: metin değişmezliği, kalıcı hadis kimliği, Arapça ↔ Türkçe eşleme | Kaynak bayrağı `metin_degismez` (kod noktası dizisi korunur, NFC yok, metin düzeltilmez, durum onayı serbest; bayt koruması ham dosya ve soy kaydında); çapa kalıcı kimliktir, baskı numaraları çoktan çoğa `hadith_number_map`'te (`iliski`, `ord`); çapa kilidi; her Arapça hadis Türkçesiyle aynı çapa numarasında eşlenir (iki sinyal, `kesin` ≥ %98, eşleşmeyen 0); Türkçe katman ve bâb kapılarının eşikleri ölçümden önce yazılı; Tecrîd → Buhârî eşleme güven kuralı; saygı ifadesi işaretleri arama metninde açık yazılışa açılır (kanonik metin değişmez); hadis kaynağı için süzgeçli toplu durum onayı ucu | [Bu dosya, K-53](#k-53--hadis-hatları-metin-değişmezliği-kalıcı-hadis-kimliği-ve-arapça--türkçe-eşleme) |
+| K-54 | Mobil iskelet (A21) | Rota kökü `apps/mobile/src/app`; yazı tipi bildirimi `notice_text` alanında (K-42 değişmez); Android 7+ (minSdk 24) ve statik TTF; hata raporu varsayılan açık ve çalışma anında açılıp kapanır; ME-3: geliştirici rotası yönlenir ve kodu `public` paketinden çıkar; hadis Arapçası için Noto Naskh Arabic (BÇ-91); dokunma hedefi 48; cihaz kabulü (İ-30) A22'nin önkoşuludur; uygulamaya özel ESLint; veri gönderim politikası (yalnız JavaScript katmanı, izin listesi) | [Bu dosya, K-54](#k-54--mobil-iskelet-a21) |
 
 ---
 
@@ -102,8 +103,8 @@ Bu dosya projenin tek doğruluk kaynağıdır. Diğer dosyalar bir kararı ayrı
 - **Karar:** Önce mobil (iOS ve Android), web mobilden sonra.
 
 ### K-09 · Mobil teknoloji
-- **Karar:** React Native + TypeScript, Expo SDK 57 (SDK 58 kararlı çıkınca geçiş), Expo Router, geliştirme derlemeleri (Expo Go değil).
-- **Gerekçe:** Eski plandaki SDK 51 altı sürüm geride. React Native 0.82'den beri yalnız Yeni Mimari'de çalışıyor.
+- **Karar:** React Native + TypeScript, Expo SDK 58 (kararlı; `expo` ≥ 58.1.4), Expo Router, geliştirme derlemeleri (Expo Go değil). SDK 59 betası kullanılmaz; SDK 59 kararlı çıkınca geçiş ayrı bir kararla yapılır.
+- **Gerekçe:** Eski plandaki SDK 51 altı sürüm geride. React Native 0.82'den beri yalnız Yeni Mimari'de çalışıyor. SDK 58, 21 Aralık 2026'da `latest` etiketindedir (`expo` 58.1.4; React Native 0.88.2, React 19.3.0).
 - **Not:** SDK 56'dan itibaren asgari iOS sürümü 16.4; iPhone 7, 6s ve ilk SE desteklenmiyor.
 
 ### K-10 · Arka uç
@@ -204,7 +205,8 @@ Eski plandan aynen devralınır:
 - **Güncelleme (2026-10-30):** expo-audio + XState sürer. SDK 58'de varsayılan motor `AudioPlaylist` (kilit ekranı denetimi listeyle çalışıyor), tek oynatıcı yedektir; ses modeli [K-41](#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme)'dedir.
 
 ### K-29 · Mobil arayüz kitaplıkları
-- **Karar:** NativeWind v4 (kararlı sürüm) + React Native Reusables + @gorhom/bottom-sheet + Reanimated 4 + Gesture Handler; durum için Zustand + TanStack Query + MMKV.
+- **Karar:** NativeWind v4 (kararlı sürüm) + React Native Reusables + Reanimated 4 + Gesture Handler; durum için Zustand + TanStack Query + MMKV.
+- **Alt sayfa:** Kitaplık A21'de kesinleşmez; A24.0'da cihaz denemesiyle seçilir (adaylar: @gorhom/bottom-sheet 5.2.14, JavaScript; TrueSheet 4.2.3, yerel). `SheetHost` A24'te kurulur. TrueSheet A21 derlemesine aday olarak girer ve kullanılmaz. A24.0'da seçilmeyen aday aynı aşamada `package.json`'dan çıkarılır; ilk `internal` derlemede (A33) bulunmaz.
 
 ### K-30 · Eski plandan çıkarılanlar
 `quran-app-docs` (Mayıs 2026) şu kararlar için geçersizdir:
@@ -633,6 +635,21 @@ Eski planın okuyucu tasarımları, "okuma simetrisi" çekirdeği (son okunan ye
 - **Gerekçe:** Çapa şeması §7 bayt bayt alınan metni değişmez sayarken K-38 madde 3 çıkarılmış metne NFC uyguluyordu ve API yalnız âyeti değişmez sayıyordu (BÇ-52); inceleme kararı ve düzeltme ucu metni her zaman NFC'den geçirdiği için NFC olmayan hazır Arapça hadis metni ilk onayda sessizce değişirdi. Hadis baskıları birbirinden farklı numaralar kullanır: ön okumaya göre (A19.1 ölçümünde kesinleşir) Tecrîd'in Risâle 2009 neşri 1–2254, Diyanet takımı 1–2189 numaralıdır ve Naim bazı hadisleri birleştirmiştir; fawazahmed0 setinde Müslim numarası Darussalam sıra numarasıdır, AhmedBaset `idInBook` alanı ise baskı numarası değil, sürümden sürüme değişebilen bir sayaçtır. Tek numaralı eşleme tablosu birleşik ve bölünmüş hadisi taşıyamaz. Proje sahibi 13 Aralık 2026'da bütün hadislerin Arapça ve Türkçe, birbirine bağlı olarak projede olmasını ve eşlemenin kesin olmasını istedi. Kütüb-i Sitte Türkçesinin hazır metin katmanları archive.org'da bulundu (A19 tedarik taraması, 13 Aralık 2026); bunların çoğu OCR kökenli olduğu için kabul eşikleri ölçümden önce yazıldı. 14 Aralık 2026 ölçümünde hiçbir kitap kabulü karşılamadı: sözcük geçerliliği dizgi kaynaklı temiz metinde de %91–92 kaldı (zeyrek özel adları ve eski yazımları tanımıyor); Ebû Dâvûd ve İbn Mâce'de ikinci sinyal yalnız fawazahmed0 tanığıyla sağlandı. Aynı gün yapılan kaynak araştırmasında daha iyi bir hazır Türkçe kaynak bulunamadı: yeni toplu setler makine çevirisi şüpheli, fawazahmed0 kopyası ya da dar kapsamlıydı. Ölçülen OCR'lı kitaplarda sınır hatası 0 sağlanamadı; İbn Mâce'de sözcük geçerliliği %89,7–91,2 kaldı. Proje sahibi bu metinlerin taslak olarak yüklenmesini seçti.
 - **Değerlendirilen alternatifler:** Kaynak yerine birim türüne göre değişmezlik (Türkçe hadis de değişmez olurdu). Çapa numarasının baskı numarasına kalıcı bağlanması (baskı değişince kimlik kayar). Arapça ↔ Türkçe ilişki için yeni `xref_type` (okuyucu ve paket ek tablo arardı). Kabul edilmeyen cildin OCR'ının proje sonuna bırakılması (Türkçesiz hadis kalırdı). fawazahmed0 Türkçe sürümlerinin birincil kaynak olması (çevirmen belgesiz, metne şerh karışık, Nesâî'nin çoğu boş). OCR'lı kitapların temizlenene kadar yüklenmemesi; Müslim'in bekletilmesi ya da mütercimi belirsiz metnin olduğu gibi kabulü; Tirmizî'nin 9 hadisin çevirisi bulunana kadar bekletilmesi. Nesâî'nin `kesin` oranı %98'e çıkana kadar yüklenmemesi (ek sinyal olarak yalnız aynı yöntemle üretilen iki tarama kaldı).
 - **Kaynak:** Proje sahibinin kararları (13 Aralık 2026): BÇ-52 için kaynak bayrağıyla değişmezlik; bayt ile kod noktası ayrımı, Kapı 2 sırası, bâb kuralı, kalıcı kimlik ve eşiklerin önceden yazılması; Kütüb-i Sitte Türkçesinin kapsama alınması ve her Arapça hadisin Türkçesiyle eşlenmesi. 14 Aralık 2026: eksik Türkçenin başka kaynaklardan tamamlanması, Müslim için kaynak araştırması, ölçütlerin güncellenmesi ve altı kitap tamamlanmadan aşamanın bitmemesi; kaynak araştırmasından sonra OCR metninin taslak yüklenmesi, Müslim'in Davudoğlu'ndan tamamlanması, Tirmizî'nin 9 hadisi için "çevirisi yok" ve iki dolgu kuralı. 15–19 Aralık 2026: Buhârî'nin iki, Müslim'in 60 ve Nesâî'nin 12 hadisi için "çevirisi yok"; Nesâî'nin %97,85 ile yüklenmesi; mütercimi belirsiz kayıtların "belirsiz" yazılması; Nesâî varyantlarının ayrı birim olması. Ayrıntı: [Hadis hazırlığı](../04-icerik/04-hadis-hazirligi.md), [A19](../10-claude-code/asamalar/A19-hadis-hatlari.md). Proje sahibinin kararları (19 Aralık 2026): BÇ-92 için açık yazılış, BÇ-95 için süzgeçli toplu durum onayı (madde 7 ve 8).
+
+### K-54 · Mobil iskelet (A21)
+- **Karar:**
+  1. **Rota kökü** `apps/mobile/src/app`dir (Expo Router).
+  2. **Yazı tipi bildirimi.** Bildirim dosyası (`OFL.txt` ya da eşdeğeri) yazı tipi dosyasıyla aynı arşivden ya da aynı commit'ten indirilir; metni kaynak kaydında `notice_text` alanına bayt bayt yazılır ve uygulamayla dağıtılır. Lisans adı ya da lisans denetimi eklenmez; [K-42](#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) değişmez.
+  3. **Android 7+ ve statik TTF.** Asgari Android sürümü 7'dir (minSdk 24). Yazı tipleri statik TTF'dir ve dosya adı PostScript adıdır. MM-12 kapanır.
+  4. **Hata raporu varsayılan açıktır** (`hataRaporlari: true`) ve çalışma anında açılıp kapanır. Kullanıcı bilgilendirmesi şarttır; ekranı A32'de, metni [Gizlilik](../07-yayin/02-gizlilik.md) belgesindedir. Ayarlar okunamazsa hata raporu kapalı kalır.
+  5. **ME-3.** Geliştirici rotası yönlendirilir ve kodu `public` paketinden çıkarılır. Kanıt, gerçek paket testidir.
+  6. **BÇ-91 (mobil).** Hadis Arapçası için metin içi yazı tipi Noto Naskh Arabic'tir; Scheherazade New'in dört ağırlığı da gömülür.
+  7. **Dokunma hedefi.** iOS 44×44 pt, Android 48×48 dp; uygulamada tek değer 48 kullanılır.
+  8. **Cihaz kabulü.** A21 iki durumla izlenir: teknik tamam (kod ve otomatik testler) ve cihaz kabulü (İ-30). İ-30 bitene kadar ilerleme dosyasında A21 `engelli` olur ("teknik tamam; İ-30 bekleniyor"). A22'nin önkoşulu İ-30'dur. CLAUDE.md çalışma düzeni 3'e bu istisna yazılır.
+  9. **ESLint.** Uygulamaya özel düz yapılandırma kullanılır; `eslint-config-expo` kullanılmaz, çünkü eklentileri ESLint'in en çok 9'unu destekliyor, depo ESLint 10 kullanıyor.
+  10. **Veri gönderim politikası.** A21'de yalnız JavaScript katmanı gönderir (`enableNative: false`). Giden alanlar bir izin listesinden geçer; cihaz bilgisi ve kullanıcı kimliği gönderilmez. Yerel çökme, ANR ve oturum raporlanmaz; çevrimdışıyken gönderilemeyen olaylar kaybolabilir (kabul edilen bedel). Yerel katman A33'te yeniden değerlendirilir. Ayrıntı: [A21](../10-claude-code/asamalar/A21-mobil-iskelet.md), [Mobil mimari](../06-mobil/01-mobil-mimari.md) §12.
+- **Gerekçe:** Yerel Sentry SDK'sı yerel olaylara kurulum kimliğini (`user.id`) yazar ve JavaScript süzgeçleri yerel olayları görmez; bu, Gizlilik'teki "kullanıcı tanımlayıcısı gönderilmez" kuralını çiğner. Yerel süzgeç A21'de doğrulanamadığı için yerel gönderim kapalı başlar. Cihaz kabulü, emülatör ve cihaz doğrulamasını A22'den önce zorunlu kılar.
+- **Kaynak:** Proje sahibinin kararları (21 Aralık 2026).
 
 ---
 
