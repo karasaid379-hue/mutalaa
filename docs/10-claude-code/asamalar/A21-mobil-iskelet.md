@@ -117,7 +117,7 @@ Bu yüzden yerel süzgeç doğrulanamıyorsa yerel gönderim kapalı başlar:
 |---|---|
 | Üst düzey | `event_id`, `timestamp`, `platform`, `level`, `release`, `dist`, `environment`, `exception`, `breadcrumbs`, `sdk`, `debug_meta`, `tags`, `extra`, `contexts` (her birinin içi aşağıdaki satırlara göre süzülür) |
 | İstisna | Tür; değer olarak yalnız `AppError` kodu, ötekiler `[ayıklandı]`; `mechanism` (`type`, `handled`); yığın çerçevelerinde `filename`, `abs_path`, `function`, `lineno`, `colno`, `in_app` |
-| `sdk` | Yalnız `name` ve `version`; `packages` ve `integrations` düşer |
+| `sdk` | Yalnız `name` ve `version`; `packages` ve `integrations` düşer (SDK bunları `beforeSend`’den sonra ekler, `beforeEnvelope` kancası yeniden süzer). Ek olarak uygulama `settings.infer_ip: 'never'` yazar: veri taşımaz, sunucunun IP’yi bağlantıdan doldurmasını kapatır |
 | `debug_meta.images[]` | Yalnız `type`, `code_file`, `debug_id`. Hermes kaynak eşlemeleri Debug ID ile bu alandan eşleşir; alan düşerse yığın izi okunmaz |
 | `tags` | Yalnız `flavor` |
 | `extra` | Yalnız `errorKind`, `packId`, `packVersion` |
@@ -474,6 +474,13 @@ Mobil komutlar `apps/mobile` bağlamında çalışır: `pnpm --filter @mutalaa/m
   - `spawn-bin.test.mjs` (A21.2).
   - Onaltılık renk denetimi ESLint kuralındadır; ayrıca `grep` kullanılmaz.
 - **Bitti sayılır:** `lint`, `typecheck`, `test` ve `verify` yeşil.
+
+- **A21.6 sonuçları, ilk yarı** (22 Aralık 2026; metinler ve telemetri):
+  - `close()` sonrası yeniden `init()` gerçek SDK (8.28.1) ve sahte taşımayla geçti; yedek davranışa gerek yok.
+  - Yığın ayrıştırıcısı hata iletisinden sahte çerçeve üretebiliyor. İleti çok satırlıysa fonksiyon adlarının hepsi, ada benzemiyorsa o ad gönderilmez; satır ve sütun kalır. Adların kaynak eşlemesinden geri gelmesi A33’te doğrulanır.
+  - Açılış modülü `src/features/startup` (A21.3’te `_layout.tsx` içe aktarır). Gezinme kırıntısında yalnız `scrub.ts` içindeki `ROUTE_SEGMENTS` parçaları kalır; rota testi `src/app` parçalarının bu listede olduğunu sınar.
+  - Mobil Jest 120, `verify` 45.
+  - **Açık soru (A27):** politika ağ kırıntısında URL yolunu korur; âyet başına ses adresi okuma konumunu taşıyabilir. Yolun da kısaltılıp kısaltılmayacağı A27’de karara bağlanır.
 
 ### A21.7 · EAS geliştirme derlemesi (Claude; İ-15'ten sonra ve kullanıcının açık onayıyla)
 - Ücretsiz planda ayda 15 Android derlemesi var; bu bir tanesi. Kota içinde maliyeti 0'dır.
