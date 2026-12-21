@@ -368,7 +368,7 @@ Mobil komutlar `apps/mobile` bağlamında çalışır: `pnpm --filter @mutalaa/m
     - Arşiv yalnız HEAD commit'inden çıkar (`git clone --depth 1`, çalışma ağacı kopyalanmaz). Böylece derlenen kod, prebuild denetiminden geçen ve commit edilen koddur.
     - Bu yüzden `.easignore` eklenmez. `requireCommit` ile birlikte kullanılınca uyarı verir ve `.gitignore` dosyalarını devre dışı bırakır.
   - Her profilde `pnpm: "12.14.0"` (eas-json şeması yalnız tam semver kabul eder) ve `node: "24.21.0"`. EAS'in `sdk-58` imajı pnpm 11.27.0 ve Node 22.23.2 ile geliyor; sabitleme yapılmazsa derleme bunlarla koşar. `corepack` verilmez (K-32; varsayılanı `false`).
-  - Her profilde `image: "sdk-58"`. Bu ad `ubuntu-26.04-jdk-17-ndk-r27b-sdk-58` imajının takma adıdır. `latest` hâlâ SDK 57 imajını gösteriyor.
+  - Her profilde `android.image: "sdk-58"` (profil kökünde `image` yazılamaz; eas-cli 28.5.0 doğrulayıcısı reddeder). Bu ad `ubuntu-26.04-jdk-17-ndk-r27b-sdk-58` imajının takma adıdır. `latest` hâlâ SDK 57 imajını gösteriyor.
 
     | Ortam | Node | pnpm |
     |---|---|---|
@@ -404,6 +404,14 @@ Mobil komutlar `apps/mobile` bağlamında çalışır: `pnpm --filter @mutalaa/m
 - Testler:
   - Yapılandırma: `MANIFEST_URL` ve `SENTRY_DSN` ortamda varken `extra.manifestUrl` ve `extra.sentryDsn` onları taşır, yokken `null` olur; `env.ts` bu değerleri `Constants.expoConfig.extra`'dan okur (sahte `expo-constants` ile). Üç derleme türünde ad, kimlik, şema, minSdk ve eklentiler; Sentry eklentisinde `organization`, `project` ve `url` alanları yok; `softwareKeyboardLayoutMode` `pan` değil; `expo-audio` eklentisinin dört seçeneği yukarıdaki değerlerde; `blockedPermissions` içinde `RECORD_AUDIO` var.
   - `eas.json`: `cli.requireCommit` `true`; her profilde `pnpm` kök `package.json` içindeki `devEngines.packageManager` sürümüyle, `node` `.nvmrc` ile aynı; her profilde `image` `sdk-58`; `corepack` yok; profil ve ortam eşlemesi; her profilde `env.APP_FLAVOR` tablodaki değer; yalnız `development` profilinde `SENTRY_DISABLE_AUTO_UPLOAD=true`; kanal; `cli` alanı; `env` alanında EAS ortamındaki adlardan (`SENTRY_*`, `MANIFEST_URL`) hiçbiri yok.
+- **A21.5 sonuçları** (22 Aralık 2026; yazı tipi kopyaları A21.4’ten buraya alındı):
+  - **`image` yeri:** `android.image`. `ios.image` yazılmadı (doğrulanmadı).
+  - **`null` değerleri:** Expo `app.config.ts` içindeki `null` değerini `{}` olarak serileştirir. `env.ts` boş olmayan dize dışındaki her şeyi "yok" sayar; testler bunu sınar.
+  - **Proje kimliği:** `app.config.ts` içindeki `EAS_PROJECT_ID` sabiti `null`; `updates.url` ve `extra.eas` yazılmaz. A21.7 `eas init` sonrası doldurur.
+  - **Yazı tipleri:** 23 `.ttf` ve 6 bildirim `assets/fonts/` altında, `SHA256SUMS` ile; bildirimler için `.gitattributes` `-text` kuralı. PostScript adı = dosya adı (test).
+  - **İzinler** (`expo config --type introspect`): `RECORD_AUDIO`, `POST_NOTIFICATIONS`, `FOREGROUND_SERVICE_MICROPHONE` yok.
+  - **Testler:** mobil Jest 47, Node 45; `verify` 0, `expo-doctor` 20/20 (ajan koştu), kök `lint`/`typecheck`/`test` 0.
+  - **Açık:** Jest testleri `.js` yazıldı; `@jest/globals` 30.5.2 devDependency eklenince `.ts`’e çevrilir (A21.4). A21.6’daki `process.env` ESLint kuralı `app.config.ts` ve `test/` dosyalarını muaf tutar.
 - **Bitti sayılır:** yapılandırma testi üç `APP_FLAVOR` değerinde ad, kimlik ve şemayı; `eas.json` testi profil, kanal ve `APP_FLAVOR` eşlemesini doğrular.
 
 ### A21.6 · Metinler, telemetri, lint, testler (`mobil-gelistirici`, `test-yazari`)
@@ -545,6 +553,7 @@ Mobil komutlar `apps/mobile` bağlamında çalışır: `pnpm --filter @mutalaa/m
   - Mobil ekranlar §2 ve ME-3
   - Gizlilik §2.2 ve §2.5
   - Tasarım sistemi §3.1 ve dokunma hedefi (iOS 44×44 pt, Android 48×48 dp; uygulamada 48); Kapsam B-10; Test stratejisi
+  - Mobil mimari §10 örnekleri: `android.image`, `development` profilinde `channel` yok, `app.config.ts` örneği (yazı tipi listesi, `extra`, `expo-audio` seçenekleri)
   - Kaynaklar §3.1; Teknoloji yığını §2.1 ve §2'deki `.nvmrc (24)` satırı (`24.21.0`); Proje yapısı §1 ve §5; Yerel geliştirme §1, §2, §5, §6; A15 satır 53 ve A02'deki eski `.nvmrc` değeri; `eas-build.yml` içindeki "the app does not exist until A21" yorumu
   - A22, A24 ve A25'teki alt sayfa satırları (A24.0 karşılaştırma ölçütleri: sürükleme, klavye, modal yaşam döngüsü, ekran okuyucu, Android ve iOS davranışı, uzun içerik)
   - A24 (KFGQPC Hafs) ve A26 (`QPC1BSML`, `Surahs`) yazı tipi satırları: `expo-font` eklentisiyle gömme yerine çalışma anında `Font.loadAsync`; A23, A29 ve Mobil mimari §11 ağ modülü satırları: `expo-network` ve `@react-native-community/netinfo` A21'de kurulu, seçim A23.1'de; Mobil mimari §7.1 `fontCache.ts` örneğindeki `File.write()` çağrısı (SDK 58'de asenkron; kaynak kodundan doğrulanır)
