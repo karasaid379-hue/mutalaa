@@ -487,6 +487,10 @@ Mobil komutlar `apps/mobile` bağlamında çalışır: `pnpm --filter @mutalaa/m
   - Açılış modülü `src/features/startup` (A21.3’te `_layout.tsx` içe aktarır). Gezinme kırıntısında yalnız `scrub.ts` içindeki `ROUTE_SEGMENTS` parçaları kalır; rota testi `src/app` parçalarının bu listede olduğunu sınar.
   - Mobil Jest 120, `verify` 45.
   - **Açık soru (A27):** politika ağ kırıntısında URL yolunu korur; âyet başına ses adresi okuma konumunu taşıyabilir. Yolun da kısaltılıp kısaltılmayacağı A27’de karara bağlanır.
+- **A21.6 sonuçları, ikinci yarı** (22 Aralık 2026; ESLint):
+  - Katman, tek sahip (`react-native-mmkv`, `@sentry/*`), `process.env`/`extra`, onaltılık renk, sabit metin ve yerel ayar kuralları `no-restricted-imports` ve `no-restricted-syntax` ile; 12 sınır testi. Mobil Jest 198, `verify` 59.
+  - **Görmediği durumlar:** veri dizilerindeki metinler, `rgb()` ve renk adları, `process` takma adı, beş klasörden derin özellik dosyaları.
+  - `jest.config.js` `testTimeout: 60_000`: soğuk önbellekte ilk ekran çizimi 5 sn’yi aşıyor.
 
 ### A21.7 · EAS geliştirme derlemesi (Claude; İ-15'ten sonra ve kullanıcının açık onayıyla)
 - Ücretsiz planda ayda 15 Android derlemesi var; bu bir tanesi. Kota içinde maliyeti 0'dır.
@@ -576,6 +580,7 @@ Mobil komutlar `apps/mobile` bağlamında çalışır: `pnpm --filter @mutalaa/m
   - Mobil mimari §5 (ayar anahtarı, `hataRaporlari`, kendi depolama sarmalayıcısı, `recover-on-error`) ve §11 (`AppError` biçimi)
   - Mobil ekranlar §2 (`index.tsx`), Mobil mimari §3 (`features/errors`, `lib/ui`) ve §4 (`BottomSheetModalProvider` ve sekme grubu `ErrorBoundary` satırları eskidi)
   - A25’e not: iç yığınlarda `anchor` yok; doğrudan bağlantıyla açılan alt ekranın altında kök ekran olmaz. A33/A34’e not: `eas update` `APP_FLAVOR` verilmeden çalışırsa geliştirici kodu pakete girer (ME-3 bu değişkene bağlı)
+  - Proje yapısı §2 ve §5, Mobil mimari: `import/no-restricted-paths` ve “Expo ESLint yapılandırması” ifadeleri (`no-restricted-imports`, K-54 madde 9)
   - Kaynaklar §3.1; Teknoloji yığını §2.1 ve §2'deki `.nvmrc (24)` satırı (`24.21.0`); Proje yapısı §1 ve §5; Yerel geliştirme §1, §2, §5, §6; A15 satır 53 ve A02'deki eski `.nvmrc` değeri; `eas-build.yml` içindeki "the app does not exist until A21" yorumu
   - A22, A24 ve A25'teki alt sayfa satırları (A24.0 karşılaştırma ölçütleri: sürükleme, klavye, modal yaşam döngüsü, ekran okuyucu, Android ve iOS davranışı, uzun içerik)
   - A24 (KFGQPC Hafs) ve A26 (`QPC1BSML`, `Surahs`) yazı tipi satırları: `expo-font` eklentisiyle gömme yerine çalışma anında `Font.loadAsync`; A23, A29 ve Mobil mimari §11 ağ modülü satırları: `expo-network` ve `@react-native-community/netinfo` A21'de kurulu, seçim A23.1'de; Mobil mimari §7.1 `fontCache.ts` örneğindeki `File.write()` çağrısı (SDK 58'de asenkron; kaynak kodundan doğrulanır)
