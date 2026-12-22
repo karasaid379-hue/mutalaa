@@ -14,7 +14,7 @@ export function RootErrorScreen({ error, retry }: ErrorBoundaryProps) {
   useErrorReport(error, 'kok_siniri');
   return (
     <Screen testID="hata-kok">
-      <ThemedText accessibilityRole="header" className="text-lg">
+      <ThemedText rol="alt-baslik" accessibilityRole="header">
         {t('hata.baslik')}
       </ThemedText>
       <Button

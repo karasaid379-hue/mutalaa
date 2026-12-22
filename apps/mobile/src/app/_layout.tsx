@@ -13,6 +13,7 @@ import { RootErrorScreen } from '@/features/errors';
 import { useSettings } from '@/features/settings';
 import { queryClient } from '@/lib/query';
 import { ThemeProvider } from '@/lib/theme';
+import { BehindModals } from '@/lib/ui';
 
 // Keeps the tabs under a modal or a not-found screen that the app is opened with; without it the modals are drawn
 // as plain cards there.
@@ -36,10 +37,12 @@ export default function RootLayout() {
         <ThemeProvider preference={theme}>
           <QueryClientProvider client={queryClient}>
             <DbGate>
-              <Stack screenOptions={{ headerShown: false }}>
-                <Stack.Screen name="not/[id]" options={{ presentation: 'fullScreenModal' }} />
-                <Stack.Screen name="hatim/yeni" options={{ presentation: 'modal' }} />
-              </Stack>
+              <BehindModals>
+                <Stack screenOptions={{ headerShown: false }}>
+                  <Stack.Screen name="not/[id]" options={{ presentation: 'fullScreenModal' }} />
+                  <Stack.Screen name="hatim/yeni" options={{ presentation: 'modal' }} />
+                </Stack>
+              </BehindModals>
               {/* After the navigator, so that portals are drawn above the screens. */}
               <PortalHost />
             </DbGate>

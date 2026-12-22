@@ -16,6 +16,12 @@ export const tr = {
   'bulunamadi.aciklama': 'Aradığın sayfa bulunamadı.',
   'bulunamadi.aradaDene': "Ara'da dene",
   'ayarlar.gelistirici': 'Geliştirici',
+  'genel.kapat': 'Kapat',
+  'genel.geriAl': 'Geri al',
+  'genel.acik': 'açık',
+  'genel.kapali': 'kapalı',
+  'rozet.dogrulanmamis': 'doğrulanmamış',
+  'tab.konum': '{ad}, sekme {sira}/{toplam}',
 } as const;
 
 export type MessageKey = keyof typeof tr;

@@ -1,0 +1,136 @@
+[
+  {
+    "component": "utils",
+    "source_url": "https://raw.githubusercontent.com/founded-labs/react-native-reusables/385834c2196f8a303cbc9057d1ac768f3bde0a3b/packages/registry/src/nativewind/lib/utils.ts",
+    "source_commit": "385834c2196f8a303cbc9057d1ac768f3bde0a3b",
+    "source_sha256": "74e8fe9d0d680c442ed6adb13e7d119d6c210c19ae6c114313b2a72552be0883",
+    "adaptations": []
+  },
+  {
+    "component": "text",
+    "source_url": "https://raw.githubusercontent.com/founded-labs/react-native-reusables/385834c2196f8a303cbc9057d1ac768f3bde0a3b/packages/registry/src/nativewind/components/ui/text.tsx",
+    "source_commit": "385834c2196f8a303cbc9057d1ac768f3bde0a3b",
+    "source_sha256": "d945ec8118f6a859cb6b9ff9c253c887fab4a632e957b1f86db1980df5a94d97",
+    "adaptations": [
+      "Sınıf bağlamı yerine yazı rolü ve ton bağlamı (TextContext); metin ThemedText ile çizilir.",
+      "variant, asChild ve web rolleri kaldırıldı."
+    ]
+  },
+  {
+    "component": "native-only-animated-view",
+    "source_url": "https://raw.githubusercontent.com/founded-labs/react-native-reusables/385834c2196f8a303cbc9057d1ac768f3bde0a3b/packages/registry/src/nativewind/components/ui/native-only-animated-view.tsx",
+    "source_commit": "385834c2196f8a303cbc9057d1ac768f3bde0a3b",
+    "source_sha256": "f52338e78758e21df7aa48930a5377b61695e623172f379b9df710d573808646",
+    "adaptations": ["Web dalı kaldırıldı."]
+  },
+  {
+    "component": "button",
+    "source_url": "https://raw.githubusercontent.com/founded-labs/react-native-reusables/385834c2196f8a303cbc9057d1ac768f3bde0a3b/packages/registry/src/nativewind/components/ui/button.tsx",
+    "source_commit": "385834c2196f8a303cbc9057d1ac768f3bde0a3b",
+    "source_sha256": "97d2c4edcdd08d67417b1ff18a6c437da97ead2e3b85e08ca7fe74d72665337f",
+    "adaptations": [
+      "Web dalları, dark: ve sm: sınıfları, gölgeler çıkarıldı; içe aktarmalar göreli yol oldu.",
+      "En küçük dokunma alanı 48 dp; boyutlar sabit yükseklik yerine dolgu ile.",
+      "Metin rengi sınıf yerine ton ile verilir (BUTTON_TONES); destructive metni isaret-ustu."
+    ]
+  },
+  {
+    "component": "dialog",
+    "source_url": "https://raw.githubusercontent.com/founded-labs/react-native-reusables/385834c2196f8a303cbc9057d1ac768f3bde0a3b/packages/registry/src/nativewind/components/ui/dialog.tsx",
+    "source_commit": "385834c2196f8a303cbc9057d1ac768f3bde0a3b",
+    "source_sha256": "422889fcec6fbe177196cb3e3518292cc0c1d16f8fc442117da6b5157d7d1eeb",
+    "adaptations": [
+      "Web dalları, dark: ve sm: sınıfları, gölgeler çıkarıldı; içe aktarmalar göreli yol oldu.",
+      "Örtü bg-perde, içerik bg-popover, en çok 480 dp genişlik.",
+      "Kapatma düğmesi 48×48 dp ve etiketi t(\"genel.kapat\"); İngilizce sr-only \"Close\" kaldırıldı.",
+      "Animasyon süreleri hareket jetonlarından; Hareketi Azalt açıkken animasyon yok.",
+      "DialogTitle ve DialogDescription ilkel yerine tema metni (ilkel Title asChild desteklemiyor).",
+      "Açıkken arkadaki ekran ekran okuyucudan gizlenir (ModalLayer).",
+      "Simge lib/ui/Icon ile çizilir; upstream icon.tsx alınmadı."
+    ]
+  },
+  {
+    "component": "popover",
+    "source_url": "https://raw.githubusercontent.com/founded-labs/react-native-reusables/385834c2196f8a303cbc9057d1ac768f3bde0a3b/packages/registry/src/nativewind/components/ui/popover.tsx",
+    "source_commit": "385834c2196f8a303cbc9057d1ac768f3bde0a3b",
+    "source_sha256": "deba161d7a98dc8cd02bd10eb6aec691d816ef8e09b9482b1144cc0fdd48eb96",
+    "adaptations": [
+      "Web dalları, dark: ve sm: sınıfları, gölgeler çıkarıldı; içe aktarmalar göreli yol oldu.",
+      "Genişlik 288 dp; insets varsayılanı güvenli alan ve sekme çubuğu (useOverlayInsets).",
+      "Animasyon süreleri hareket jetonlarından; Hareketi Azalt açıkken animasyon yok.",
+      "PopoverClose dışa aktarıldı.",
+      "Açıkken arkadaki ekran ekran okuyucudan gizlenir (ModalLayer)."
+    ]
+  },
+  {
+    "component": "progress",
+    "source_url": "https://raw.githubusercontent.com/founded-labs/react-native-reusables/385834c2196f8a303cbc9057d1ac768f3bde0a3b/packages/registry/src/nativewind/components/ui/progress.tsx",
+    "source_commit": "385834c2196f8a303cbc9057d1ac768f3bde0a3b",
+    "source_sha256": "fd82cc17323221b0b4a0ff72882014f59c232db5cbd583555765f3a292f1bcab",
+    "adaptations": [
+      "Web dalları, dark: ve sm: sınıfları, gölgeler çıkarıldı; içe aktarmalar göreli yol oldu.",
+      "Gösterge bg-primary; değer 0–100 aralığına kırpılır.",
+      "Hareketi Azalt açıkken withSpring kullanılmaz.",
+      "accessibilityLabel zorunlu."
+    ]
+  },
+  {
+    "component": "select",
+    "source_url": "https://raw.githubusercontent.com/founded-labs/react-native-reusables/385834c2196f8a303cbc9057d1ac768f3bde0a3b/packages/registry/src/nativewind/components/ui/select.tsx",
+    "source_commit": "385834c2196f8a303cbc9057d1ac768f3bde0a3b",
+    "source_sha256": "6c0c9da7b024bdad1ff38fd99594b8767e85a3400aff8a1229021387f56622d0",
+    "adaptations": [
+      "Web dalları, dark: ve sm: sınıfları, gölgeler çıkarıldı; içe aktarmalar göreli yol oldu.",
+      "Tetik ve satırlar en az 48 dp; seçili değer ya da yer tutucu (metin-ikincil) tetik içinde çizilir.",
+      "Tetik accessibilityLabel ve placeholder ister; değeri accessibilityValue ile de verir.",
+      "Açıkken arkadaki ekran ekran okuyucudan gizlenir (ModalLayer).",
+      "insets varsayılanı güvenli alan ve sekme çubuğu; kaydırma düğmeleri (yalnız web) kaldırıldı.",
+      "Animasyon süreleri hareket jetonlarından; Hareketi Azalt açıkken animasyon yok.",
+      "Simge lib/ui/Icon ile çizilir; upstream icon.tsx alınmadı."
+    ]
+  },
+  {
+    "component": "switch",
+    "source_url": "https://raw.githubusercontent.com/founded-labs/react-native-reusables/385834c2196f8a303cbc9057d1ac768f3bde0a3b/packages/registry/src/nativewind/components/ui/switch.tsx",
+    "source_commit": "385834c2196f8a303cbc9057d1ac768f3bde0a3b",
+    "source_sha256": "8b0244a4f4abd0bbc79fe9951dfcd4eedff5f153dd94dab767607761af3523a4",
+    "adaptations": [
+      "Web dalları, dark: ve sm: sınıfları, gölgeler çıkarıldı; içe aktarmalar göreli yol oldu.",
+      "Dokunma alanı 48 dp; ray (32×56 dp) kök içinde ayrı görünüm.",
+      "aria-valuetext \"açık\"/\"kapalı\"; ilkel İngilizce \"on\"/\"off\" okuturdu.",
+      "accessibilityLabel zorunlu."
+    ]
+  },
+  {
+    "component": "tabs",
+    "source_url": "https://raw.githubusercontent.com/founded-labs/react-native-reusables/385834c2196f8a303cbc9057d1ac768f3bde0a3b/packages/registry/src/nativewind/components/ui/tabs.tsx",
+    "source_commit": "385834c2196f8a303cbc9057d1ac768f3bde0a3b",
+    "source_sha256": "2917e228f241f6dbdb52ad20f5c15602dce3177346be46ec53106291b27743d6",
+    "adaptations": [
+      "Web dalları, dark: ve sm: sınıfları, gölgeler çıkarıldı; içe aktarmalar göreli yol oldu.",
+      "Sekme en az 48 dp; seçili sekme zemin ve çerçeveyle gösterilir."
+    ]
+  },
+  {
+    "component": "toggle",
+    "source_url": "https://raw.githubusercontent.com/founded-labs/react-native-reusables/385834c2196f8a303cbc9057d1ac768f3bde0a3b/packages/registry/src/nativewind/components/ui/toggle.tsx",
+    "source_commit": "385834c2196f8a303cbc9057d1ac768f3bde0a3b",
+    "source_sha256": "0d0cede3ef6c907f898d5440fee40f0e3fd65aaf1df96a577b585f66a0e83fcc",
+    "adaptations": [
+      "Yalnız toggle-group için sınıf varyantları alındı; Toggle ve ToggleIcon alınmadı.",
+      "En küçük dokunma alanı 48 dp; gölgeler ve web sınıfları çıkarıldı."
+    ]
+  },
+  {
+    "component": "toggle-group",
+    "source_url": "https://raw.githubusercontent.com/founded-labs/react-native-reusables/385834c2196f8a303cbc9057d1ac768f3bde0a3b/packages/registry/src/nativewind/components/ui/toggle-group.tsx",
+    "source_commit": "385834c2196f8a303cbc9057d1ac768f3bde0a3b",
+    "source_sha256": "b62d27cbb0db8d4a99d1ccf72bfd04c5e7c3c81b8e525bc0980d1130e8012d64",
+    "adaptations": [
+      "Web dalları, dark: ve sm: sınıfları, gölgeler çıkarıldı; içe aktarmalar göreli yol oldu.",
+      "Seçili öğe zemin ve onay işaretiyle gösterilir (renk tek başına anlam taşımaz).",
+      "ToggleGroupIcon alınmadı.",
+      "Büyük yazıda öğeler alt satıra geçer; komşu çizgi -ml-px ile örtüşür."
+    ]
+  }
+]

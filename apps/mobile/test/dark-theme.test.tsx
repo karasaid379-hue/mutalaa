@@ -10,6 +10,7 @@ import './router-setup';
 import { useSettings } from '../src/features/settings';
 import { ThemeProvider } from '../src/lib/theme';
 import { Button, PlaceholderScreen } from '../src/lib/ui';
+import { renderWithCss } from './css';
 import { backgroundOf, contrast, expectReadable, luminance, type Appearance } from './readable';
 
 const APP_DIR = './src/app';
@@ -59,7 +60,8 @@ describe('Screen and Button', () => {
     'paint their own background, text and outline (%s)',
     async (appearance) => {
       systemAppearance(appearance);
-      const view = await render(
+      // The outline and the fill of a button are classes, so the CSS of the app is compiled.
+      const view = await renderWithCss(
         <ThemeProvider preference="sistem">
           <PlaceholderScreen testID="deneme">
             <Button testID="deneme-dugme" label="Deneme" onPress={() => {}} />

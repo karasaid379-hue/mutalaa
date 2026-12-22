@@ -11,20 +11,20 @@ const LATIN: readonly FontFamily[] = ['literata', 'plexSans'];
 const ARABIC: readonly FontFamily[] = ['amiriQuran', 'amiri', 'notoNaskhArabic', 'scheherazadeNew'];
 
 const rtl = { writingDirection: 'rtl', textAlign: 'right' } as const;
+/** Room for the marks above and below the letters. */
+const arabic = { fontSize: 28, lineHeight: 56 } as const;
 
 export function FontSamples() {
   return (
     <View className="gap-3">
-      <ThemedText accessibilityRole="header" className="text-lg">
+      <ThemedText rol="alt-baslik" accessibilityRole="header">
         {texts.yaziTipleri}
       </ThemedText>
       {LATIN.map((family) => (
         <View key={family} className="gap-1">
-          <ThemedText className="text-base" style={fontStyle(family)}>
-            {texts.ornek.uzunParagraf}
-          </ThemedText>
+          <ThemedText style={fontStyle(family)}>{texts.ornek.uzunParagraf}</ThemedText>
           {FONT_FACES[family].map((face) => (
-            <ThemedText key={face.name} className="text-base" style={{ fontFamily: face.name }}>
+            <ThemedText key={face.name} style={{ fontFamily: face.name }}>
               {`${face.name}: ${texts.ornek.kisaSatir}`}
             </ThemedText>
           ))}
@@ -34,15 +34,14 @@ export function FontSamples() {
         <View key={family} className="gap-3">
           {FONT_FACES[family].map((face) => (
             <View key={face.name} className="gap-1">
-              <ThemedText className="text-sm">{face.name}</ThemedText>
+              <ThemedText rol="aciklama">{face.name}</ThemedText>
               {ARABIC_SAMPLES.map((sample) => (
                 <View key={sample.id}>
-                  <ThemedText className="text-sm">{sample.source}</ThemedText>
+                  <ThemedText rol="aciklama">{sample.source}</ThemedText>
                   <ThemedText
                     testID={`ornek-${face.name}-${sample.id}`}
                     accessibilityLanguage="ar"
-                    className="text-[28px] leading-[56px]"
-                    style={[{ fontFamily: face.name }, rtl]}
+                    style={[{ fontFamily: face.name }, arabic, rtl]}
                   >
                     {sample.text}
                   </ThemedText>
@@ -52,23 +51,22 @@ export function FontSamples() {
           ))}
         </View>
       ))}
-      <ThemedText
-        testID="ornek-karisik"
-        className="text-base leading-[40px]"
-        style={fontStyle('literata')}
-      >
+      <ThemedText testID="ornek-karisik" style={[fontStyle('literata'), { lineHeight: 40 }]}>
         {`${texts.ornek.karisikOnce} `}
         <ThemedText
           testID="ornek-karisik-arapca"
           accessibilityLanguage="ar"
-          className="text-[24px]"
-          style={[fontStyle('notoNaskhArabic'), { writingDirection: rtl.writingDirection }]}
+          // No line height of its own: the inner run would clip the marks above and below.
+          style={[
+            fontStyle('notoNaskhArabic'),
+            { fontSize: 24, lineHeight: undefined, writingDirection: rtl.writingDirection },
+          ]}
         >
           {ARABIC_SAMPLES[0].text}
         </ThemedText>
         {` ${texts.ornek.karisikSonra}`}
       </ThemedText>
-      <ThemedText className="text-sm">{ARABIC_SAMPLES[0].source}</ThemedText>
+      <ThemedText rol="aciklama">{ARABIC_SAMPLES[0].source}</ThemedText>
     </View>
   );
 }
