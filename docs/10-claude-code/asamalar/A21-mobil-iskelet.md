@@ -294,6 +294,12 @@ Mobil komutlar `apps/mobile` bağlamında çalışır: `pnpm --filter @mutalaa/m
   - Mantık `native-checks.ts` dosyasındadır ve sahte modüllerle birim testinden geçer.
 - **Bitti sayılır:** rota testi bütün rotaların çizildiğini ve `public` bayrağıyla geliştirici rotasının yönlendiğini gösterir; ekran ve kök hata sınırı testleri (A21.6) yeşil.
 
+- **A21.3 sonuçları** (22 Aralık 2026):
+  - Rota ağacı, sağlayıcılar, ekran ve kök hata sınırları, `+not-found`, geliştirici ekranı ve ME-3 kuruldu; mobil Jest 198, `verify` 47. ME-3: `public` paketinde `DevToolsScreen` yok; çözücü kapatılınca `bundle.test.mjs` düşüyor.
+  - **Plandan yorumlar:** `src/app/index.tsx` (`/` → `/oku`) eklendi; kök düzende `unstable_settings = { anchor: '(tabs)' }` (onsuz doğrudan açılan modallar kart çiziliyor); `PortalHost` `Stack`’ten sonra; sekme simgesi A22’ye kadar gizli; yeniden yükleme `reloadAppAsync`; dışa aktarılan ad `DeveloperScreen` (boş modül `DevToolsScreen` dizgisini `public` pakete taşımasın).
+  - **Site haritası:** `expo-router` eklentisi `sitemap: false` (`/_sitemap` rota adlarını listeliyordu).
+  - **İ-30’da bakılacaklar:** sürükleme, animasyon, NativeWind ölçüsü, yeniden yükleme, modal sunumu, koyu sistem temasında gezinme zemini.
+
 ### A21.4 · Ayar deposu, tema, yazı tipleri (`mobil-gelistirici`)
 - `src/lib/kv.ts` tek MMKV giriş noktasıdır. MMKV açılamazsa bellekteki yedeğe düşer ve durumu `kvDurumu: 'hata'` olarak dışa verir. Hata yalnız geliştirme günlüğüne yazılır; telemetriye gitmez (aşağıdaki kurala göre telemetri o oturumda kapalıdır). Anahtarlar `alan.ad` biçiminde küçük ASCII olur ve `kv-keys.ts` dosyasında listelenir. `src/lib/query.ts`: `QueryClient` ve `focusManager` (AppState); `onlineManager` ağ modülü seçilince A23'te bağlanır.
 - `src/features/settings/` altında `store.ts` (`persist`, sürüm 1, `migrate`), `schema.ts`, `defaults.ts`, `migrations.ts`. `useSettings` Mobil mimari §5'teki gibidir; `theme` `sistem` değerini de alır; varsayılanlar `sistem`, `C`, `mushaf_meal`, `rtl`, ölçekler 1.
@@ -568,6 +574,8 @@ Mobil komutlar `apps/mobile` bağlamında çalışır: `pnpm --filter @mutalaa/m
   - Tasarım sistemi §3.1 ve dokunma hedefi (iOS 44×44 pt, Android 48×48 dp; uygulamada 48); Kapsam B-10; Test stratejisi
   - Mobil mimari §10 örnekleri: `android.image`, `development` profilinde `channel` yok, `app.config.ts` örneği (yazı tipi listesi, `extra`, `expo-audio` seçenekleri)
   - Mobil mimari §5 (ayar anahtarı, `hataRaporlari`, kendi depolama sarmalayıcısı, `recover-on-error`) ve §11 (`AppError` biçimi)
+  - Mobil ekranlar §2 (`index.tsx`), Mobil mimari §3 (`features/errors`, `lib/ui`) ve §4 (`BottomSheetModalProvider` ve sekme grubu `ErrorBoundary` satırları eskidi)
+  - A25’e not: iç yığınlarda `anchor` yok; doğrudan bağlantıyla açılan alt ekranın altında kök ekran olmaz. A33/A34’e not: `eas update` `APP_FLAVOR` verilmeden çalışırsa geliştirici kodu pakete girer (ME-3 bu değişkene bağlı)
   - Kaynaklar §3.1; Teknoloji yığını §2.1 ve §2'deki `.nvmrc (24)` satırı (`24.21.0`); Proje yapısı §1 ve §5; Yerel geliştirme §1, §2, §5, §6; A15 satır 53 ve A02'deki eski `.nvmrc` değeri; `eas-build.yml` içindeki "the app does not exist until A21" yorumu
   - A22, A24 ve A25'teki alt sayfa satırları (A24.0 karşılaştırma ölçütleri: sürükleme, klavye, modal yaşam döngüsü, ekran okuyucu, Android ve iOS davranışı, uzun içerik)
   - A24 (KFGQPC Hafs) ve A26 (`QPC1BSML`, `Surahs`) yazı tipi satırları: `expo-font` eklentisiyle gömme yerine çalışma anında `Font.loadAsync`; A23, A29 ve Mobil mimari §11 ağ modülü satırları: `expo-network` ve `@react-native-community/netinfo` A21'de kurulu, seçim A23.1'de; Mobil mimari §7.1 `fontCache.ts` örneğindeki `File.write()` çağrısı (SDK 58'de asenkron; kaynak kodundan doğrulanır)
