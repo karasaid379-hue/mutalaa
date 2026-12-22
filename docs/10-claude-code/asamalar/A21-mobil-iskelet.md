@@ -204,7 +204,7 @@ Taşımadan sonra, `feat/a21-mobil-iskelet` dalında yapılır. Aşamaya atanmı
   - ProGuard/R8: kitaplık kendi kurallarını `consumerProguardFiles` ile taşıyor (R8 sorunu #883 kapalı). Elle kural yazılmaz. Küçültme açık ilk derleme A33'teki `internal` derlemedir; orada yeniden sınanır.
   - Klavye: Android'de pencere `adjustResize` olmalı. `app.config.ts` içinde `android.softwareKeyboardLayoutMode` ya hiç yazılmaz ya da `resize` olur; `pan` olmaz (A21.5 testi).
   - Erişilebilirlik: `accessibilityOptions` prop'u ekran okuyucu metinlerini yerelleştirir. Türkçe metinler A24.0 denemesinde verilir.
-  - EAS derlemesinde bağlanma A21.7'deki prebuild denetiminde görülür.
+  - Bağlanma autolinking iledir ve prebuild çıktısında görünmez; kitaplığın autolinking listesinde olduğu 22 Aralık 2026'da elle görüldü. Çalışma zamanı İ-30'da sınanır.
 - ME-3 paket denemesi; yalnız belge okumakla yetinilmez:
   - Örnek kod: `@/features/dev-tools` içinde `DevToolsScreen` ve işaret dizgesi.
   - Metro'da `resolveRequest`, hem takma adı (`@/features/dev-tools`) hem de çözülmüş dosya yolunu yakalar.
@@ -538,6 +538,12 @@ Mobil komutlar `apps/mobile` bağlamında çalışır: `pnpm --filter @mutalaa/m
   - `ERRORED` ya da `CANCELED` olursa `error.message` ve derleme bağlantısı kullanıcıya verilir; yeni derleme yalnız onayla başlar.
 - iOS geliştirme derlemesi isteğe bağlıdır; Apple Developer hesabı (İ-15) ve `eas device:create` gerekir.
 - **Bitti sayılır:** prebuild denetimi ve arşiv denetimi temiz; derleme kimliği kayıtlı, `gitCommitHash` ara commit'e eşit, durum `FINISHED`, APK ve SHA-256 var, günlükte Node 24.21.0 ve pnpm 12.14.0 görüldü. Bu noktada A21 **teknik tamam**dır ve İlerleme'de `engelli` ("teknik tamam; İ-30 bekleniyor") yazılır.
+- **A21.7 sonuçları, hesap istemeyen kısım** (22 Aralık 2026):
+  - `eas init` yapıldı: `@erdemdogan/mutalaa`, proje kimliği `app.config.ts` içinde.
+  - `prebuild:check` 0: `minSdkVersion` 24, `adjustResize`, yazı tipleri 23/23, `AudioControlsService` var; `RECORD_AUDIO` yalnız `tools:node="remove"` ile; `POST_NOTIFICATIONS` ve `FOREGROUND_SERVICE_MICROPHONE` yok. `verify` 77.
+  - Denetim yalnız kaynak manifesti görür; birleşik manifestin kanıtı A21.8’deki `dumpsys` çıktısıdır.
+  - **A33/A34’te karar:** tabloda olmayan `SYSTEM_ALERT_WINDOW`, `READ_EXTERNAL_STORAGE` ve `WRITE_EXTERNAL_STORAGE` (son ikisi `maxSdkVersion` 32) manifestte var; mağaza derlemesinden önce engellenip engellenmeyeceği belirlenir.
+  - `MANIFEST_URL` EAS ortam değişkeni A23’e bırakıldı (A21’de uygulama okumuyor).
 
 ### A21.8 · Cihaz kabulü (İ-30; kullanıcı yapar; A22'nin önkoşulu)
 - Claude adım adım kontrol listesini bu dosyaya yazar; sonuçları kullanıcı bildirir. Claude Code emülatörde ya da cihazda uygulama çalıştırmaz, ekran görüntüsü almaz.
