@@ -533,7 +533,7 @@ Mobil komutlar `apps/mobile` bağlamında çalışır: `pnpm --filter @mutalaa/m
     - `gitCommitHash` yerel `HEAD` ile aynı (ara commit)
   - Kimlik, commit SHA'sı ve başlangıç zamanı `.tmp/a21/eas-build-id.txt` dosyasına ve bu dosyaya yazılır.
   - Durum yalnız bu kimlikle izlenir: `build:view <id> --json`, birkaç dakika arayla. Aynı betik bu tek nesnenin `id` değerinin kayıtlı kimlikle aynı olduğunu denetler. `build:list` kullanılmaz.
-  - `FINISHED` olunca APK `artifacts.buildUrl` adresinden `.tmp/a21/mutalaa-dev.apk` altına iner; SHA-256 değeri kaydedilir.
+  - `FINISHED` olunca APK `artifacts.buildUrl` adresinden `.tmp/a21/apk/mutalaa-dev.apk` altına iner; SHA-256 değeri kaydedilir.
   - Derleme günlüğünde Node 24.21.0 ve pnpm 12.14.0 kullanıldığı görülür ve bu dosyaya yazılır.
   - `ERRORED` ya da `CANCELED` olursa `error.message` ve derleme bağlantısı kullanıcıya verilir; yeni derleme yalnız onayla başlar.
 - iOS geliştirme derlemesi isteğe bağlıdır; Apple Developer hesabı (İ-15) ve `eas device:create` gerekir.
@@ -544,6 +544,14 @@ Mobil komutlar `apps/mobile` bağlamında çalışır: `pnpm --filter @mutalaa/m
   - Denetim yalnız kaynak manifesti görür; birleşik manifestin kanıtı A21.8’deki `dumpsys` çıktısıdır.
   - **A33/A34’te karar:** tabloda olmayan `SYSTEM_ALERT_WINDOW`, `READ_EXTERNAL_STORAGE` ve `WRITE_EXTERNAL_STORAGE` (son ikisi `maxSdkVersion` 32) manifestte var; mağaza derlemesinden önce engellenip engellenmeyeceği belirlenir.
   - `MANIFEST_URL` EAS ortam değişkeni A23’e bırakıldı (A21’de uygulama okumuyor).
+- **A21.7 sonuçları, derleme** (22 Aralık 2026; kullanıcı onayıyla tek derleme):
+  - **Arşiv denetimi:** `build:inspect` etkileşimsiz çalıştı; 1701 dosya, 35.116.176 bayt, HEAD kümesiyle aynı, yasak dosya yok. `pnpm`’in kendi satırları stdout’a karışmasın diye komutlar `pnpm --silent --filter @mutalaa/mobile exec pnpm --silent dlx …` biçiminde koşar.
+  - **Derleme:** kimlik `0b43eb37-8df6-427c-9eb0-7ddba66b676e`, commit `c70d35c9a421b44a9d1b97a1616b76fb2fa1e848`, `FINISHED` (yaklaşık 24 dakika). Anahtar deposu `--non-interactive` kipte Expo sunucusunda üretildi (uzak kimlik bilgisi); `versionCode` 1.
+  - **APK:** `.tmp/a21/apk/mutalaa-dev.apk`, 326.838.168 bayt (dört ABI, geliştirme derlemesi), SHA-256 `49283dab79a45c3816e2d688c46ce039870e86be1a37b9f117817238272cff4c`.
+  - **Günlük:** Node 24.21.0 ve pnpm 12.14.0 kuruldu (imajdaki 22.23.5 ve 11.28.13 yerine); `devEngines` derlemeyi kırmadı; `expo doctor` 20/20; runtime sürümü `93fc43154252ba0daa2415795d05f0659f6930c2`.
+  - **Birleşik manifest (APK’den okundu):** `app.mutalaa.dev`, `minSdk` 24, `targetSdk` 36, `adjustResize`; `RECORD_AUDIO`, `FOREGROUND_SERVICE_MICROPHONE` ve `POST_NOTIFICATIONS` yok; 23/23 yazı tipi bayt bayt aynı.
+  - **Tabloda olmayan izinler (A33/A34’te karar):** `ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE`, `CHANGE_WIFI_MULTICAST_STATE`, `ACCESS_LOCAL_NETWORK`, `WAKE_LOCK`, `com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE` (`expo-application` içindeki `installreferrer` 2.2; uygulama çağırmıyor, mağaza derlemesine de girer).
+  - **Google ML Kit ve `datatransport`:** yalnız `expo-dev-launcher`’ın `debugOnly` bağımlılığı; mağaza derlemesine girmez. A33’te `internal` derlemenin manifestinde doğrulanır (Gizlilik: analitik yoktur).
 
 ### A21.8 · Cihaz kabulü (İ-30; kullanıcı yapar; A22'nin önkoşulu)
 - Claude adım adım kontrol listesini bu dosyaya yazar; sonuçları kullanıcı bildirir. Claude Code emülatörde ya da cihazda uygulama çalıştırmaz, ekran görüntüsü almaz.
@@ -554,7 +562,7 @@ Mobil komutlar `apps/mobile` bağlamında çalışır: `pnpm --filter @mutalaa/m
   - Küçük ve büyük ekran.
   - iOS isteğe bağlıdır (Apple hesabı gerekir).
 - Bağlantı sırası:
-  1. `adb install -r .tmp/a21/mutalaa-dev.apk`
+  1. `adb install -r .tmp/a21/apk/mutalaa-dev.apk`
   2. `pnpm dev:mobile` çalıştırılır (kökte tanımlı: `pnpm --filter @mutalaa/mobile start`), `a` tuşuna basılır. Yedek yol: `adb reverse tcp:8081 tcp:8081`, sonra `exp+mutalaa://?__expo_url=http%3A%2F%2F127.0.0.1%3A8081`.
   3. JS paketi yüklenir.
   4. Uygulama açıkken `mutalaa-dev://bilinmeyen-yol` açılır ve `+not-found` görünür. Uygulamaya özgü bağlantıyla soğuk açılış desteklenmiyor.
