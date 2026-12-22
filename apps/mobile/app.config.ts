@@ -34,7 +34,7 @@ const SCHEME: Record<Flavor, string> = {
 
 // EAS project ID (İ-15). `eas init` cannot edit a dynamic config, so A21.7 writes the ID here by hand after
 // `eas init`. While it is null, neither `updates.url` nor `extra.eas` is written and the config stays valid.
-const EAS_PROJECT_ID = null as string | null;
+const EAS_PROJECT_ID = 'e261c94b-5238-4210-b4d3-9bb292748651' as string | null;
 
 // Static font list: the expo-font plugin accepts only lower-case .ttf, .otf, .woff and .woff2 extensions and
 // skips anything else without a message. File names are PostScript names, so Android and iOS use the same
