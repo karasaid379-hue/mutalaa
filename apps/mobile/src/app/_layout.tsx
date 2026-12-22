@@ -19,7 +19,13 @@ import { ThemeProvider } from '@/lib/theme';
 export const unstable_settings = { anchor: '(tabs)' };
 
 export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
-  return <RootErrorScreen error={error} retry={retry} />;
+  // The boundary replaces the providers of RootLayout, so it brings the theme itself.
+  const theme = useSettings((state) => state.theme);
+  return (
+    <ThemeProvider preference={theme}>
+      <RootErrorScreen error={error} retry={retry} />
+    </ThemeProvider>
+  );
 }
 
 export default function RootLayout() {

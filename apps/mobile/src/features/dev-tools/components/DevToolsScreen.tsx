@@ -1,13 +1,14 @@
+import { useTheme } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { t } from '@/lib/i18n';
-import { Button } from '@/lib/ui';
+import { Button, ThemedText } from '@/lib/ui';
 
 import { DEV_TOOLS_MARKER } from '../marker';
 import { runModuleChecks, type ModuleCheck } from '../native-modules';
 import type { CheckResult } from '../native-checks';
+import { texts } from '../texts';
 import { CheckRow } from './CheckRow';
 import { FontSamples } from './FontSamples';
 import { AnimationCheck, DragCheck, StyleCheck } from './InteractiveChecks';
@@ -26,23 +27,20 @@ function ThrowButton() {
   if (broken) throw new Error('Deneme hatasi (gelistirici ekrani).');
   return (
     <View className="gap-1">
-      <Button
-        testID="hata-uret"
-        label={t('gelistirici.hataUret')}
-        onPress={() => setBroken(true)}
-      />
-      <Text className="text-sm">{t('gelistirici.sentryNotu')}</Text>
+      <Button testID="hata-uret" label={texts.hataUret} onPress={() => setBroken(true)} />
+      <ThemedText className="text-sm">{texts.sentryNotu}</ThemedText>
     </View>
   );
 }
 
 /** ReactNode, so that the empty module of a public build (../empty.ts) has the same signature. */
 export function DevToolsScreen(): ReactNode {
+  const { colors } = useTheme();
   const [results, setResults] = useState<Partial<Record<ModuleCheck, CheckResult>>>({});
 
   useEffect(() => {
     let active = true;
-    void runModuleChecks(t('gelistirici.bos')).then((value) => {
+    void runModuleChecks(texts.bos).then((value) => {
       if (active) setResults(value);
     });
     return () => {
@@ -51,12 +49,12 @@ export function DevToolsScreen(): ReactNode {
   }, []);
 
   return (
-    <SafeAreaView style={{ flex: 1 }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
       <ScrollView testID="ekran-gelistirici" nativeID={DEV_TOOLS_MARKER}>
         <View className="gap-3 p-4">
-          <Text accessibilityRole="header" className="text-lg">
-            {t('gelistirici.moduller')}
-          </Text>
+          <ThemedText accessibilityRole="header" className="text-lg">
+            {texts.moduller}
+          </ThemedText>
           {MODULE_ROWS.map(([id, label]) => (
             <CheckRow key={id} id={id} label={label} result={results[id]} />
           ))}

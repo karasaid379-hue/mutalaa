@@ -1,10 +1,9 @@
 // Screen error boundaries (unstable_settings.screenErrorBoundary): they replace one screen; the tab bar stays.
 // Keep them plain: an error thrown here goes to the root boundary.
 import { router, type ErrorBoundaryProps } from 'expo-router';
-import { Text } from 'react-native';
 
 import { t } from '@/lib/i18n';
-import { Button, Screen } from '@/lib/ui';
+import { Button, Screen, ThemedText } from '@/lib/ui';
 
 import { useErrorReport } from '../useErrorReport';
 
@@ -18,9 +17,9 @@ function ErrorScreen({ error, retry, second }: ErrorBoundaryProps & { second: Se
   useErrorReport(error, 'ekran_siniri');
   return (
     <Screen testID="hata-ekran">
-      <Text accessibilityRole="header" className="text-lg">
+      <ThemedText accessibilityRole="header" className="text-lg">
         {t('hata.baslik')}
-      </Text>
+      </ThemedText>
       <Button
         testID="hata-yeniden-dene"
         label={t('hata.yenidenDene')}

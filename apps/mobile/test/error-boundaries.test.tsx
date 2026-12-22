@@ -5,10 +5,12 @@
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { reloadAppAsync } from 'expo';
 import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
+import { useColorScheme } from 'react-native';
 
 import './router-setup';
 
 import { captureError } from '../src/lib/telemetry';
+import { expectReadable } from './readable';
 
 const APP_DIR = './src/app';
 
@@ -183,5 +185,30 @@ describe('root error boundary', () => {
     await renderRouter(APP_DIR, { initialUrl: '/oku' });
     await press('hata-yeniden-yukle');
     expect(reloadAppAsync).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('error screens', () => {
+  const CASES = [
+    ['search', 'hata-ekran'],
+    ['gate', 'hata-kok'],
+  ] as const;
+
+  afterEach(() => {
+    jest.mocked(useColorScheme).mockReturnValue('light');
+  });
+
+  // The root boundary replaces the providers, so it is the one that could lose the theme.
+  it.each(CASES)('are readable in the dark appearance (%s)', async (key, testID) => {
+    jest.mocked(useColorScheme).mockReturnValue('dark');
+    mockBroken[key] = true;
+    await renderRouter(APP_DIR, { initialUrl: '/ara' });
+    expectReadable(screen.getByTestId(testID), 'dark');
+  });
+
+  it.each(['search', 'gate'] as const)('have a header for screen readers (%s)', async (key) => {
+    mockBroken[key] = true;
+    await renderRouter(APP_DIR, { initialUrl: '/ara' });
+    expect(screen.getByRole('header', { name: 'Bir sorun oluştu' })).toBeOnTheScreen();
   });
 });

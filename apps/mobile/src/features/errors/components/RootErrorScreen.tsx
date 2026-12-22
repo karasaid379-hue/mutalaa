@@ -1,9 +1,8 @@
 import { reloadAppAsync } from 'expo';
 import { router, type ErrorBoundaryProps } from 'expo-router';
-import { Text } from 'react-native';
 
 import { t } from '@/lib/i18n';
-import { Button, Screen } from '@/lib/ui';
+import { Button, Screen, ThemedText } from '@/lib/ui';
 
 import { useErrorReport } from '../useErrorReport';
 
@@ -15,9 +14,9 @@ export function RootErrorScreen({ error, retry }: ErrorBoundaryProps) {
   useErrorReport(error, 'kok_siniri');
   return (
     <Screen testID="hata-kok">
-      <Text accessibilityRole="header" className="text-lg">
+      <ThemedText accessibilityRole="header" className="text-lg">
         {t('hata.baslik')}
-      </Text>
+      </ThemedText>
       <Button
         testID="hata-yeniden-dene"
         label={t('hata.yenidenDene')}

@@ -1,5 +1,5 @@
 // App lint rules (A21.6; K-54 item 9): the layer limits, the single owners of native modules and build values,
-// and the hex color and hard-coded text bans. test/node/eslint-boundaries.test.mjs locks them.
+// and the hex color, style case and hard-coded text bans. test/node/eslint-boundaries.test.mjs locks them.
 //
 // Every glob starts with '**/': see the note at the top of the root eslint.config.mjs. The layer globs also leave
 // out the 'src' segment, so a shifted relative path cannot switch them off.
@@ -117,6 +117,20 @@ const colorSyntax = [`Literal[value=${HEX}]`, `TemplateElement[value.raw=${HEX}]
   (selector) => ({ selector, message: COLOR_MESSAGE }),
 );
 
+// Android changes the case of a textTransform with the locale of the device, not of the text: a phone that is not
+// set to Turkish turns i into I. Text changes case in JavaScript (trUpper and trLower of lib/i18n). The class
+// names are matched as whole words of a class list, with or without a variant (ios:...) or the ! modifier.
+const CASE_CLASS = String.raw`/(^|[\s:!])(uppercase|lowercase|capitalize)(\s|$)/`;
+const CASE_MESSAGE =
+  '[harf] textTransform ve buyuk-kucuk harf siniflari yazilmaz; trUpper/trLower (lib/i18n) kullanin.';
+
+const caseSyntax = [
+  "Property[key.name='textTransform']",
+  "Property[key.value='textTransform']",
+  `Literal[value=${CASE_CLASS}]`,
+  `TemplateElement[value.raw=${CASE_CLASS}]`,
+].map((selector) => ({ selector, message: CASE_MESSAGE }));
+
 const NON_BLANK = String.raw`/\S/`;
 // A letter of the Latin (Turkish included) or Arabic script: separators such as ': ' in a template are allowed.
 const LETTER = String.raw`/[A-Za-z\u00C0-\u024F\u0600-\u06FF]/`;
@@ -161,6 +175,7 @@ function block(glob, { layer = [], allow = {} } = {}) {
     ...localeRestrictedSyntax,
     ...(allow.env ? [] : envSyntax),
     ...(allow.color ? [] : colorSyntax),
+    ...(allow.textCase ? [] : caseSyntax),
     ...patterns.map(dynamicImportSyntax),
   ];
   const rules = (extraSyntax) => ({
@@ -176,7 +191,7 @@ function block(glob, { layer = [], allow = {} } = {}) {
 const FEATURE_DEPTHS = [1, 2, 3, 4, 5];
 /** Build scripts and tests run in Node or Jest: they may read the environment. */
 const TOOLING = { env: true };
-const TESTS = { env: true, color: true, uiText: true, mmkv: true, sentry: true };
+const TESTS = { env: true, color: true, textCase: true, uiText: true, mmkv: true, sentry: true };
 
 export default defineConfig([
   ...baseConfig,

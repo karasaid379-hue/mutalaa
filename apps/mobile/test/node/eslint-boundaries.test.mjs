@@ -105,6 +105,31 @@ test('hex color codes are rejected in source, routes included', async () => {
   await accepts('src/lib/a.ts', `export const c = ['#12', '#12345', '#add-item', 'bolum#1'];\n`);
 });
 
+test('textTransform and the case classes of a style are rejected', async () => {
+  for (const code of [
+    `export const s = { textTransform: 'uppercase' };\n`,
+    `export const s = { 'textTransform': 'none' };\n`,
+    `export const c = 'text-base capitalize';\n`,
+  ]) {
+    await rejects('[harf]', 'src/lib/a.ts', code);
+  }
+  for (const body of [
+    `<Text className="uppercase">{n}</Text>`,
+    `<Text className="text-base ios:lowercase">{n}</Text>`,
+    `<Text className="!capitalize text-base">{n}</Text>`,
+    '<Text className={`lowercase ${n}`}>{n}</Text>',
+    `<Text style={{ textTransform: 'capitalize' }}>{n}</Text>`,
+  ]) {
+    await rejects('[harf]', 'src/features/x/components/A.tsx', jsx(body));
+  }
+  await accepts(
+    'src/lib/a.ts',
+    `export const c = ['uppercased', 'text-uppercase-x', 'lowercaseName', 'normal-case'];\n`,
+  );
+  // Tests write the banned forms as sample code.
+  await accepts('test/a.test.ts', `export const s = { textTransform: 'uppercase' };\n`);
+});
+
 test('visible and spoken text comes from t()', async () => {
   const file = 'src/features/x/components/A.tsx';
   for (const body of [

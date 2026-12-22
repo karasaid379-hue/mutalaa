@@ -23,19 +23,41 @@ function bundle(flavor) {
   return read('dist', flavor, fileMetadata.android.bundle);
 }
 
-// Hermes keeps ASCII strings as they are in the bytecode, so a byte search finds them.
-const needles = () => [marker, 'DevToolsScreen'];
+/** A text of the developer screen, read from its dictionary. */
+function devText(key) {
+  const source = read('src', 'features', 'dev-tools', 'texts.ts').toString('utf8');
+  const value = new RegExp(`\\b${key}: '([^']+)'`).exec(source)?.[1];
+  assert.ok(value, `${key} not found in texts.ts`);
+  return value;
+}
+
+// Hermes keeps ASCII strings as they are in the bytecode and every other string as UTF-16, so a byte search
+// finds both when the needle is written the same way. One text of each kind is searched for.
+function needles() {
+  assert.ok(marker, 'marker not found in marker.ts');
+  const ascii = devText('animasyonOynat');
+  const turkish = devText('moduller');
+  assert.match(ascii, /^[\x20-\x7e]+$/);
+  assert.match(turkish, /[^\x20-\x7e]/);
+  return [
+    ['marker', marker],
+    ['component name', 'DevToolsScreen'],
+    [ascii, ascii],
+    [turkish, Buffer.from(turkish, 'utf16le')],
+  ];
+}
 
 test('the dev bundle holds the developer tools', () => {
-  assert.ok(marker, 'marker not found in marker.ts');
   const bytes = bundle('dev');
-  for (const needle of needles()) assert.ok(bytes.includes(needle), `missing in dev: ${needle}`);
+  for (const [name, needle] of needles())
+    assert.ok(bytes.includes(needle), `missing in dev: ${name}`);
 });
 
 test('the public bundle does not hold the developer tools', () => {
-  assert.ok(marker, 'marker not found in marker.ts');
   const bytes = bundle('public');
-  for (const needle of needles()) assert.ok(!bytes.includes(needle), `found in public: ${needle}`);
+  for (const [name, needle] of needles()) {
+    assert.ok(!bytes.includes(needle), `found in public: ${name}`);
+  }
   // The search itself works on this bundle: a text of the shared screens is found.
   assert.ok(bytes.includes('ekran-ayarlar'), 'the public bundle does not look like the app bundle');
 });

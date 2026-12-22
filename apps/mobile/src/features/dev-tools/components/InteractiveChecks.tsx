@@ -1,20 +1,25 @@
 // The checks that need something on the screen: an animation, a drag and a styled view.
+import { useTheme } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { t } from '@/lib/i18n';
-import { Button } from '@/lib/ui';
+import { Button, ThemedText } from '@/lib/ui';
 
 import { checkStyledSize, type CheckResult } from '../native-checks';
+import { texts } from '../texts';
 import { CheckRow } from './CheckRow';
 
 const DONE: CheckResult = { status: 'tamam' };
 
+/** At least this large; it grows with its label when the font is large. */
+const dragBox = { alignSelf: 'flex-start', minWidth: 160, minHeight: 64 } as const;
+
 /** Moves a box; the row turns to done when the animation reports its end. */
 export function AnimationCheck() {
+  const { colors } = useTheme();
   const offset = useSharedValue(0);
   const [result, setResult] = useState<CheckResult>();
   const [end, setEnd] = useState(80);
@@ -30,13 +35,13 @@ export function AnimationCheck() {
 
   return (
     <View>
-      <CheckRow id="reanimated" label={t('gelistirici.modul.reanimated')} result={result} />
+      <CheckRow id="reanimated" label={texts.modul.reanimated} result={result} />
       <Animated.View style={style}>
-        <View className="h-[24px] w-[24px] border-2" />
+        <View className="h-[24px] w-[24px] border-2" style={{ borderColor: colors.text }} />
       </Animated.View>
       <Button
         testID="animasyon-oynat"
-        label={t('gelistirici.animasyonOynat')}
+        label={texts.animasyonOynat}
         onPress={() => setEnd((value) => (value === 0 ? 80 : 0))}
       />
     </View>
@@ -45,6 +50,7 @@ export function AnimationCheck() {
 
 /** The row turns to done after one drag of the box. */
 export function DragCheck() {
+  const { colors } = useTheme();
   const [result, setResult] = useState<CheckResult>();
   const offsetX = useSharedValue(0);
   const pan = usePanGesture({
@@ -63,16 +69,17 @@ export function DragCheck() {
 
   return (
     <View>
-      <CheckRow id="gesture" label={t('gelistirici.modul.gesture')} result={result} />
+      <CheckRow id="gesture" label={texts.modul.gesture} result={result} />
       <GestureDetector gesture={pan}>
         <Animated.View style={style}>
           <View
             testID="surukleme-kutusu"
             accessible
-            accessibilityLabel={t('gelistirici.surukle')}
-            className="h-[64px] w-[160px] items-center justify-center border-2"
+            accessibilityLabel={texts.surukle}
+            className="items-center justify-center border-2 p-2"
+            style={[dragBox, { borderColor: colors.text }]}
           >
-            <Text className="text-base">{t('gelistirici.surukle')}</Text>
+            <ThemedText className="text-base">{texts.surukle}</ThemedText>
           </View>
         </Animated.View>
       </GestureDetector>
@@ -82,13 +89,15 @@ export function DragCheck() {
 
 /** Measures a view whose size comes from class names only. */
 export function StyleCheck() {
+  const { colors } = useTheme();
   const [result, setResult] = useState<CheckResult>();
   return (
     <View>
-      <CheckRow id="nativewind" label={t('gelistirici.modul.nativewind')} result={result} />
+      <CheckRow id="nativewind" label={texts.modul.nativewind} result={result} />
       <View
         testID="nativewind-kutusu"
         className="h-[40px] w-[40px] border-2"
+        style={{ borderColor: colors.text }}
         onLayout={(event) => {
           const { width, height } = event.nativeEvent.layout;
           setResult(checkStyledSize(width, height, 40));

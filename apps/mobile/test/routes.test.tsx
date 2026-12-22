@@ -1,12 +1,14 @@
 // Tests for the route tree (A21.3): the real files of src/app, drawn with expo-router/testing-library.
 import { beforeEach, describe, expect, it } from '@jest/globals';
-import { fireEvent, renderRouter, screen, testRouter } from 'expo-router/testing-library';
+import { fireEvent, renderRouter, screen, testRouter, within } from 'expo-router/testing-library';
 import { readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { Dimensions, StyleSheet } from 'react-native';
 
 import { mockEnv } from './router-setup';
 
 import { scrubBreadcrumb } from '../src/lib/telemetry/scrub';
+import { TAB_LABEL_MAX_SCALE } from '../src/lib/ui';
 
 const APP_DIR = './src/app';
 
@@ -130,6 +132,35 @@ describe('tabs', () => {
     expect(router.getPathname()).toBe('/ara');
     expect(screen.getByTestId('ekran-ara')).toBeOnTheScreen();
   });
+
+  it('draws labels of at least 12 sp that grow with the font size and wrap', async () => {
+    await renderRouter(APP_DIR, { initialUrl: '/oku' });
+    expect(TAB_LABEL_MAX_SCALE).toBeGreaterThan(1);
+    expect(TAB_LABEL_MAX_SCALE).toBeLessThanOrEqual(2);
+    for (const [testID, label] of TABS) {
+      const text = within(screen.getByTestId(testID)).getByText(label);
+      expect(StyleSheet.flatten(text.props.style).fontSize).toBeGreaterThanOrEqual(12);
+      expect(text.props.numberOfLines).toBe(2);
+      expect(text.props.maxFontSizeMultiplier).toBe(TAB_LABEL_MAX_SCALE);
+      expect(text.props.allowFontScaling).not.toBe(false);
+    }
+  });
+
+  it.each([
+    [1, 49],
+    [2, 52],
+  ])('makes room for the labels at a font scale of %d', async (fontScale, height) => {
+    const window = Dimensions.get('window');
+    Dimensions.set({ window: { ...window, fontScale }, screen: { ...window, fontScale } });
+    try {
+      await renderRouter(APP_DIR, { initialUrl: '/oku' });
+      const [list] = screen.container.queryAll((node) => node.props.role === 'tablist');
+      const bar = StyleSheet.flatten(list!.parent!.props.style);
+      expect(Number(bar.height) - Number(bar.paddingBottom)).toBe(height);
+    } finally {
+      Dimensions.set({ window, screen: window });
+    }
+  });
 });
 
 describe('+not-found', () => {
@@ -141,6 +172,11 @@ describe('+not-found', () => {
     await fireEvent.press(screen.getByTestId(button));
     expect(router.getPathname()).toBe(pathname);
     expect(screen.getByTestId(testID)).toBeOnTheScreen();
+  });
+
+  it('has a header for screen readers', async () => {
+    await renderRouter(APP_DIR, { initialUrl: '/boyle/bir/adres/yok' });
+    expect(screen.getByRole('header', { name: 'Aradığın sayfa bulunamadı.' })).toBeOnTheScreen();
   });
 });
 
