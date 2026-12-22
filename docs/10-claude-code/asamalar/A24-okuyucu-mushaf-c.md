@@ -1,7 +1,7 @@
 # A24 · Okuyucu: Mushaf C, okuma biçimleri, sayfalayıcı
 
-> **Sürüm:** 1.2 · **Tarih:** 22 Aralık 2026 · **Durum:** Taslak · **Bağlı kararlar:** [K-54](../../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) · [K-07](../../00-ozet/02-karar-defteri.md#k-07--mushaf-görünümü-üç-seçenek) · [K-26](../../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-03](../../00-ozet/02-karar-defteri.md#k-03--tefsir-önce-elmalılı-meali) · [K-29](../../00-ozet/02-karar-defteri.md#k-29--mobil-arayüz-kitaplıkları) · [K-42](../../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-49](../../00-ozet/02-karar-defteri.md#k-49--elmalılı-mealleri-hazır-metin-yolu-ve-ocrın-proje-sonuna-ertelenmesi)
-> **Faz:** 2 · Mobil v1 (iç test) · **Önkoşul:** [A23](./A23-cihaz-veri-katmani.md) · [A11](./A11-kuran-yapisi-ve-sayfa-eslemesi.md) (A11.2, A11.4–A11.6) · **İnsan adımı:** —
+> **Sürüm:** 1.3 · **Tarih:** 22 Aralık 2026 · **Durum:** Taslak · **Bağlı kararlar:** [K-54](../../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) · [K-55](../../00-ozet/02-karar-defteri.md#k-55--tasarım-jetonları-ve-tasarım-vitrini-a22) · [K-07](../../00-ozet/02-karar-defteri.md#k-07--mushaf-görünümü-üç-seçenek) · [K-26](../../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-03](../../00-ozet/02-karar-defteri.md#k-03--tefsir-önce-elmalılı-meali) · [K-29](../../00-ozet/02-karar-defteri.md#k-29--mobil-arayüz-kitaplıkları) · [K-42](../../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-49](../../00-ozet/02-karar-defteri.md#k-49--elmalılı-mealleri-hazır-metin-yolu-ve-ocrın-proje-sonuna-ertelenmesi)
+> **Faz:** 2 · Mobil v1 (iç test) · **Önkoşul:** [A23](./A23-cihaz-veri-katmani.md) · [A11](./A11-kuran-yapisi-ve-sayfa-eslemesi.md) (A11.2, A11.4–A11.6) · [İ-31](../06-insan-adimlari.md) (A22 görsel kabulü) · **İnsan adımı:** İ-31 (önkoşul)
 > **Ajanlar:** `mobil-gelistirici` · `arayuz-denetcisi` · `test-yazari` · `arastirmaci` · `inceleyici` · **Beceriler:** `mobil-ekran` · `capa-gramer` · `metin-butunlugu` · **Tahmini oturum:** 3–4
 > **Başlat:** `/asama A24`
 
@@ -121,6 +121,7 @@ Kendimiz yapacağımız işler: `reader-core` modeli ve sorguları; sayfa ↔ â
 - [ ] `reading_position` zincir açıkken yazılmaz; sayfa durduktan 1 saniye sonra yazılır (test).
 - [ ] Yazı tipleri `data/gelen/amiri-quran-font/` ve `data/gelen/kfgqpc-hafs-font/` altında, `SHA256SUMS` Tedarik tablosuyla aynı; `kfgqpc-hafs-font` ve `amiri-quran-font` kayıtları güncel; `mutalaa sources check` temiz.
 - [ ] Sayfalayıcı kitaplığı, Mod C yazı tipi, besmele ve bölünen âyet sonuçları dokümanda ya da karar defterinde.
+- [ ] Harekeli Arapça, karışık yönlü paragraf ve hareke kesilmesi (harekenin satırda kırpılması) `core` metniyle vitrinde ve okuyucuda denetlendi (üç tema, büyük kademe, %200). A22'de gerçek metin olmadığı için buraya yazıldı. Görsel bakış kullanıcıya bırakılır; sonucu ya da "kullanıcıya bırakıldı" ilerleme notunda yazılı.
 - [ ] `arayuz-denetcisi` raporunda engelleyici bulgu yok; görsel denetim ve cihaz ölçümleri "kullanıcıya bırakıldı" diye ilerleme notunda yazılı.
 
 ## Doğrulama
@@ -155,7 +156,8 @@ Fihrist'teki giriş alanına odak gerekirse `mobil-ekran` becerisindeki dokunma 
 - Commit kapsamları `mobile` ve `reader-core`.
 
 ## İnsan adımları
-- Yok. Cihaz denetimleri kullanıcıya bırakılır ve aşamayı bekletmez. Ayrıntı: [İnsan adımları](../06-insan-adimlari.md).
+- İ-31 · A22 görsel kabulü bu aşamanın önkoşuludur ([K-55](../../00-ozet/02-karar-defteri.md#k-55--tasarım-jetonları-ve-tasarım-vitrini-a22) madde 8); A24 İ-31 bitmeden başlamaz.
+- Bu aşamanın cihaz denetimleri kullanıcıya bırakılır ve aşamayı bekletmez. Ayrıntı: [İnsan adımları](../06-insan-adimlari.md).
 
 ## Çıktılar
 - `packages/reader-core/src/`: sayfa ve kelime modelleri, sorgular, testler
