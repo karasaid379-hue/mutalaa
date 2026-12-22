@@ -240,7 +240,8 @@ export function semanticProblems(tokens: Tokens): string[] {
     ...tokens.bilesen.map((state) => (typeof state.on === 'string' ? state.on : state.on.renk)),
   ];
   for (const name of tokens.yalnizSus) {
-    if (texts.includes(name)) problems.push(`${name} yalniz sus icindir, metin rolunde kullanilamaz`);
+    if (texts.includes(name))
+      problems.push(`${name} yalniz sus icindir, metin rolunde kullanilamaz`);
   }
   const { turkce, arapca, varsayilan } = tokens.kademe;
   for (const [role, spec] of Object.entries(tokens.yazi)) {
@@ -434,6 +435,14 @@ export function fontSizeNames(tokens: Tokens): string[] {
   ];
 }
 
+/** Size and line height, in px, of each font size class. */
+function fontSizes(tokens: Tokens): [string, number, number][] {
+  return fontSizeNames(tokens).map((name) => {
+    const spec = tokens.yazi[SIZE_ALIASES[name] ?? name]!;
+    return [name, spec.boyut!, linePt(spec)];
+  });
+}
+
 export function nativewindPreset(tokens: Tokens): string {
   const themed = (name: string) => `rgb(var(--${name}) / <alpha-value>)`;
   const first = tokens.temalar[0]!;
@@ -445,10 +454,6 @@ export function nativewindPreset(tokens: Tokens): string {
   ]);
   const px = (value: number) => `${value}px`;
   const radius = tokens.kose;
-  const size = (role: string) => {
-    const spec = tokens.yazi[role]!;
-    return [px(spec.boyut!), px(linePt(spec))];
-  };
   const theme = {
     colors,
     spacing: Object.fromEntries([
@@ -466,7 +471,7 @@ export function nativewindPreset(tokens: Tokens): string {
       full: px(radius.tam!),
     },
     fontSize: Object.fromEntries(
-      fontSizeNames(tokens).map((name) => [name, size(SIZE_ALIASES[name] ?? name)]),
+      fontSizes(tokens).map(([name, size, line]) => [name, [px(size), px(line)]]),
     ),
     extend: {
       borderColor: { DEFAULT: themed(COMPONENT_COLORS.border!) },
@@ -493,6 +498,11 @@ export function tailwindStylesheet(tokens: Tokens): string {
       ([name]) => `  --color-${name}: var(--mt-${name});`,
     ),
     '  --color-perde: var(--mt-perde);',
+    // Interface roles only; reading roles follow the slider and are computed from the tokens.
+    ...fontSizes(tokens).flatMap(([name, size, line]) => [
+      `  --text-${name}: ${size}px;`,
+      `  --text-${name}--line-height: ${line}px;`,
+    ]),
     ...Object.entries(tokens.aileler).map(
       ([name, family]) => `  --font-${name}: '${family.css}', ${family.yedek};`,
     ),
@@ -530,7 +540,10 @@ export function contrastMarkdown(tokens: Tokens, report: ContrastReport): string
     key: (row: T) => string[],
     cell: (row: T) => string,
   ) => {
-    const result = new Map<string, { labels: string[]; cells: Partial<Record<ThemeKey, string>> }>();
+    const result = new Map<
+      string,
+      { labels: string[]; cells: Partial<Record<ThemeKey, string>> }
+    >();
     for (const row of rows) {
       const labels = key(row);
       const entry = result.get(labels.join('|')) ?? { labels, cells: {} };

@@ -24,7 +24,7 @@ beforeAll(() => {
     resolve(workDir, 'input.css'),
     `@import 'tailwindcss' source(none);
 @import '../../dist/tailwind.css';
-@source inline("bg-yuzey bg-yuzey/20 text-metin dark:text-baglanti rounded-md font-literata");
+@source inline("bg-yuzey bg-yuzey/20 text-metin dark:text-baglanti rounded-md font-literata text-govde text-base");
 `,
     'utf8',
   );
@@ -59,6 +59,13 @@ describe('tailwind.css with Tailwind 4', () => {
     expect(css).toContain('color-mix(in oklab, var(--mt-yuzey) 20%, transparent)');
     expect(rule('.text-metin')).toContain('color: var(--mt-metin)');
     expect(css).toContain("font-family: 'Literata', serif");
+  });
+
+  it('carries the interface type scale', () => {
+    for (const name of ['.text-govde', '.text-base']) {
+      expect(rule(name)).toContain('font-size: 17px');
+      expect(rule(name)).toContain('line-height');
+    }
   });
 
   it('switches dark: with data-theme="gece", not with the system', () => {

@@ -8,7 +8,5 @@
     "sourceMap": false
   },
   "include": [],
-  "files": [
-    "dist/tokens.ts"
-  ]
+  "files": ["dist/tokens.ts"]
 }

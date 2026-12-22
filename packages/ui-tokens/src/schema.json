@@ -29,10 +29,7 @@
     "meta": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "ad",
-        "surum"
-      ],
+      "required": ["ad", "surum"],
       "properties": {
         "ad": {
           "type": "string"
@@ -44,11 +41,7 @@
       }
     },
     "temalar": {
-      "const": [
-        "kagit",
-        "ahar",
-        "gece"
-      ]
+      "const": ["kagit", "ahar", "gece"]
     },
     "renk": {
       "type": "object",
@@ -269,22 +262,12 @@
         "vurgu": {
           "type": "object",
           "additionalProperties": false,
-          "required": [
-            "onemli",
-            "ezber",
-            "ders",
-            "soru",
-            "tefekkur"
-          ],
+          "required": ["onemli", "ezber", "ders", "soru", "tefekkur"],
           "properties": {
             "onemli": {
               "type": "object",
               "additionalProperties": false,
-              "required": [
-                "ad",
-                "zemin",
-                "isaret"
-              ],
+              "required": ["ad", "zemin", "isaret"],
               "properties": {
                 "ad": {
                   "type": "string",
@@ -301,11 +284,7 @@
             "ezber": {
               "type": "object",
               "additionalProperties": false,
-              "required": [
-                "ad",
-                "zemin",
-                "isaret"
-              ],
+              "required": ["ad", "zemin", "isaret"],
               "properties": {
                 "ad": {
                   "type": "string",
@@ -322,11 +301,7 @@
             "ders": {
               "type": "object",
               "additionalProperties": false,
-              "required": [
-                "ad",
-                "zemin",
-                "isaret"
-              ],
+              "required": ["ad", "zemin", "isaret"],
               "properties": {
                 "ad": {
                   "type": "string",
@@ -343,11 +318,7 @@
             "soru": {
               "type": "object",
               "additionalProperties": false,
-              "required": [
-                "ad",
-                "zemin",
-                "isaret"
-              ],
+              "required": ["ad", "zemin", "isaret"],
               "properties": {
                 "ad": {
                   "type": "string",
@@ -364,11 +335,7 @@
             "tefekkur": {
               "type": "object",
               "additionalProperties": false,
-              "required": [
-                "ad",
-                "zemin",
-                "isaret"
-              ],
+              "required": ["ad", "zemin", "isaret"],
               "properties": {
                 "ad": {
                   "type": "string",
@@ -395,19 +362,12 @@
     "perde": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "kagit",
-        "ahar",
-        "gece"
-      ],
+      "required": ["kagit", "ahar", "gece"],
       "properties": {
         "kagit": {
           "type": "object",
           "additionalProperties": false,
-          "required": [
-            "renk",
-            "alfa"
-          ],
+          "required": ["renk", "alfa"],
           "properties": {
             "renk": {
               "$ref": "#/$defs/renk"
@@ -420,10 +380,7 @@
         "ahar": {
           "type": "object",
           "additionalProperties": false,
-          "required": [
-            "renk",
-            "alfa"
-          ],
+          "required": ["renk", "alfa"],
           "properties": {
             "renk": {
               "$ref": "#/$defs/renk"
@@ -436,10 +393,7 @@
         "gece": {
           "type": "object",
           "additionalProperties": false,
-          "required": [
-            "renk",
-            "alfa"
-          ],
+          "required": ["renk", "alfa"],
           "properties": {
             "renk": {
               "$ref": "#/$defs/renk"
@@ -470,11 +424,7 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "on",
-          "arka",
-          "temalar"
-        ],
+        "required": ["on", "arka", "temalar"],
         "properties": {
           "on": {
             "type": "string"
@@ -487,11 +437,7 @@
             "minItems": 1,
             "uniqueItems": true,
             "items": {
-              "enum": [
-                "kagit",
-                "ahar",
-                "gece"
-              ]
+              "enum": ["kagit", "ahar", "gece"]
             }
           }
         }
@@ -503,11 +449,7 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "on",
-          "arka",
-          "enAz"
-        ],
+        "required": ["on", "arka", "enAz"],
         "properties": {
           "on": {
             "type": "string"
@@ -527,11 +469,7 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "ad",
-          "on",
-          "arka"
-        ],
+        "required": ["ad", "on", "arka"],
         "properties": {
           "ad": {
             "type": "string",
@@ -545,11 +483,7 @@
               {
                 "type": "object",
                 "additionalProperties": false,
-                "required": [
-                  "renk",
-                  "alfa",
-                  "zemin"
-                ],
+                "required": ["renk", "alfa", "zemin"],
                 "properties": {
                   "renk": {
                     "type": "string"
@@ -572,11 +506,7 @@
               {
                 "type": "object",
                 "additionalProperties": false,
-                "required": [
-                  "renk",
-                  "alfa",
-                  "zemin"
-                ],
+                "required": ["renk", "alfa", "zemin"],
                 "properties": {
                   "renk": {
                     "type": "string"
@@ -612,120 +542,84 @@
         "literata": {
           "type": "object",
           "additionalProperties": false,
-          "required": [
-            "css",
-            "yedek"
-          ],
+          "required": ["css", "yedek"],
           "properties": {
             "css": {
               "type": "string",
               "minLength": 1
             },
             "yedek": {
-              "enum": [
-                "serif",
-                "sans-serif"
-              ]
+              "enum": ["serif", "sans-serif"]
             }
           }
         },
         "ibm-plex-sans": {
           "type": "object",
           "additionalProperties": false,
-          "required": [
-            "css",
-            "yedek"
-          ],
+          "required": ["css", "yedek"],
           "properties": {
             "css": {
               "type": "string",
               "minLength": 1
             },
             "yedek": {
-              "enum": [
-                "serif",
-                "sans-serif"
-              ]
+              "enum": ["serif", "sans-serif"]
             }
           }
         },
         "amiri": {
           "type": "object",
           "additionalProperties": false,
-          "required": [
-            "css",
-            "yedek"
-          ],
+          "required": ["css", "yedek"],
           "properties": {
             "css": {
               "type": "string",
               "minLength": 1
             },
             "yedek": {
-              "enum": [
-                "serif",
-                "sans-serif"
-              ]
+              "enum": ["serif", "sans-serif"]
             }
           }
         },
         "amiri-quran": {
           "type": "object",
           "additionalProperties": false,
-          "required": [
-            "css",
-            "yedek"
-          ],
+          "required": ["css", "yedek"],
           "properties": {
             "css": {
               "type": "string",
               "minLength": 1
             },
             "yedek": {
-              "enum": [
-                "serif",
-                "sans-serif"
-              ]
+              "enum": ["serif", "sans-serif"]
             }
           }
         },
         "noto-naskh-arabic": {
           "type": "object",
           "additionalProperties": false,
-          "required": [
-            "css",
-            "yedek"
-          ],
+          "required": ["css", "yedek"],
           "properties": {
             "css": {
               "type": "string",
               "minLength": 1
             },
             "yedek": {
-              "enum": [
-                "serif",
-                "sans-serif"
-              ]
+              "enum": ["serif", "sans-serif"]
             }
           }
         },
         "scheherazade-new": {
           "type": "object",
           "additionalProperties": false,
-          "required": [
-            "css",
-            "yedek"
-          ],
+          "required": ["css", "yedek"],
           "properties": {
             "css": {
               "type": "string",
               "minLength": 1
             },
             "yedek": {
-              "enum": [
-                "serif",
-                "sans-serif"
-              ]
+              "enum": ["serif", "sans-serif"]
             }
           }
         }
@@ -754,13 +648,7 @@
             {
               "type": "object",
               "additionalProperties": false,
-              "required": [
-                "aile",
-                "boyut",
-                "satirPt",
-                "agirlik",
-                "olcek"
-              ],
+              "required": ["aile", "boyut", "satirPt", "agirlik", "olcek"],
               "properties": {
                 "aile": {
                   "$ref": "#/$defs/aile"
@@ -782,13 +670,7 @@
             {
               "type": "object",
               "additionalProperties": false,
-              "required": [
-                "aile",
-                "boyut",
-                "satirOrani",
-                "agirlik",
-                "olcek"
-              ],
+              "required": ["aile", "boyut", "satirOrani", "agirlik", "olcek"],
               "properties": {
                 "aile": {
                   "$ref": "#/$defs/aile"
@@ -803,23 +685,14 @@
                   "$ref": "#/$defs/agirlik"
                 },
                 "olcek": {
-                  "enum": [
-                    "turkce",
-                    "arapca"
-                  ]
+                  "enum": ["turkce", "arapca"]
                 }
               }
             },
             {
               "type": "object",
               "additionalProperties": false,
-              "required": [
-                "aile",
-                "turkceCarpani",
-                "satirOrani",
-                "agirlik",
-                "olcek"
-              ],
+              "required": ["aile", "turkceCarpani", "satirOrani", "agirlik", "olcek"],
               "properties": {
                 "aile": {
                   "$ref": "#/$defs/aile"
@@ -849,13 +722,7 @@
             {
               "type": "object",
               "additionalProperties": false,
-              "required": [
-                "aile",
-                "boyut",
-                "satirPt",
-                "agirlik",
-                "olcek"
-              ],
+              "required": ["aile", "boyut", "satirPt", "agirlik", "olcek"],
               "properties": {
                 "aile": {
                   "$ref": "#/$defs/aile"
@@ -877,13 +744,7 @@
             {
               "type": "object",
               "additionalProperties": false,
-              "required": [
-                "aile",
-                "boyut",
-                "satirOrani",
-                "agirlik",
-                "olcek"
-              ],
+              "required": ["aile", "boyut", "satirOrani", "agirlik", "olcek"],
               "properties": {
                 "aile": {
                   "$ref": "#/$defs/aile"
@@ -898,23 +759,14 @@
                   "$ref": "#/$defs/agirlik"
                 },
                 "olcek": {
-                  "enum": [
-                    "turkce",
-                    "arapca"
-                  ]
+                  "enum": ["turkce", "arapca"]
                 }
               }
             },
             {
               "type": "object",
               "additionalProperties": false,
-              "required": [
-                "aile",
-                "turkceCarpani",
-                "satirOrani",
-                "agirlik",
-                "olcek"
-              ],
+              "required": ["aile", "turkceCarpani", "satirOrani", "agirlik", "olcek"],
               "properties": {
                 "aile": {
                   "$ref": "#/$defs/aile"
@@ -944,13 +796,7 @@
             {
               "type": "object",
               "additionalProperties": false,
-              "required": [
-                "aile",
-                "boyut",
-                "satirPt",
-                "agirlik",
-                "olcek"
-              ],
+              "required": ["aile", "boyut", "satirPt", "agirlik", "olcek"],
               "properties": {
                 "aile": {
                   "$ref": "#/$defs/aile"
@@ -972,13 +818,7 @@
             {
               "type": "object",
               "additionalProperties": false,
-              "required": [
-                "aile",
-                "boyut",
-                "satirOrani",
-                "agirlik",
-                "olcek"
-              ],
+              "required": ["aile", "boyut", "satirOrani", "agirlik", "olcek"],
               "properties": {
                 "aile": {
                   "$ref": "#/$defs/aile"
@@ -993,23 +833,14 @@
                   "$ref": "#/$defs/agirlik"
                 },
                 "olcek": {
-                  "enum": [
-                    "turkce",
-                    "arapca"
-                  ]
+                  "enum": ["turkce", "arapca"]
                 }
               }
             },
             {
               "type": "object",
               "additionalProperties": false,
-              "required": [
-                "aile",
-                "turkceCarpani",
-                "satirOrani",
-                "agirlik",
-                "olcek"
-              ],
+              "required": ["aile", "turkceCarpani", "satirOrani", "agirlik", "olcek"],
               "properties": {
                 "aile": {
                   "$ref": "#/$defs/aile"
@@ -1039,13 +870,7 @@
             {
               "type": "object",
               "additionalProperties": false,
-              "required": [
-                "aile",
-                "boyut",
-                "satirPt",
-                "agirlik",
-                "olcek"
-              ],
+              "required": ["aile", "boyut", "satirPt", "agirlik", "olcek"],
               "properties": {
                 "aile": {
                   "$ref": "#/$defs/aile"
@@ -1067,13 +892,7 @@
             {
               "type": "object",
               "additionalProperties": false,
-              "required": [
-                "aile",
-                "boyut",
-                "satirOrani",
-                "agirlik",
-                "olcek"
-              ],
+              "required": ["aile", "boyut", "satirOrani", "agirlik", "olcek"],
               "properties": {
                 "aile": {
                   "$ref": "#/$defs/aile"
@@ -1088,23 +907,14 @@
                   "$ref": "#/$defs/agirlik"
                 },
                 "olcek": {
-                  "enum": [
-                    "turkce",
-                    "arapca"
-                  ]
+                  "enum": ["turkce", "arapca"]
                 }
               }
             },
             {
               "type": "object",
               "additionalProperties": false,
-              "required": [
-                "aile",
-                "turkceCarpani",
-                "satirOrani",
-                "agirlik",
-                "olcek"
-              ],
+              "required": ["aile", "turkceCarpani", "satirOrani", "agirlik", "olcek"],
               "properties": {
                 "aile": {
                   "$ref": "#/$defs/aile"
@@ -1134,13 +944,7 @@
             {
               "type": "object",
               "additionalProperties": false,
-              "required": [
-                "aile",
-                "boyut",
-                "satirPt",
-                "agirlik",
-                "olcek"
-              ],
+              "required": ["aile", "boyut", "satirPt", "agirlik", "olcek"],
               "properties": {
                 "aile": {
                   "$ref": "#/$defs/aile"
@@ -1162,13 +966,7 @@
             {
               "type": "object",
               "additionalProperties": false,
-              "required": [
-                "aile",
-                "boyut",
-                "satirOrani",
-                "agirlik",
-                "olcek"
-              ],
+              "required": ["aile", "boyut", "satirOrani", "agirlik", "olcek"],
               "properties": {
                 "aile": {
                   "$ref": "#/$defs/aile"
@@ -1183,23 +981,14 @@
                   "$ref": "#/$defs/agirlik"
                 },
                 "olcek": {
-                  "enum": [
-                    "turkce",
-                    "arapca"
-                  ]
+                  "enum": ["turkce", "arapca"]
                 }
               }
             },
             {
               "type": "object",
               "additionalProperties": false,
-              "required": [
-                "aile",
-                "turkceCarpani",
-                "satirOrani",
-                "agirlik",
-                "olcek"
-              ],
+              "required": ["aile", "turkceCarpani", "satirOrani", "agirlik", "olcek"],
               "properties": {
                 "aile": {
                   "$ref": "#/$defs/aile"
@@ -1229,13 +1018,7 @@
             {
               "type": "object",
               "additionalProperties": false,
-              "required": [
-                "aile",
-                "boyut",
-                "satirPt",
-                "agirlik",
-                "olcek"
-              ],
+              "required": ["aile", "boyut", "satirPt", "agirlik", "olcek"],
               "properties": {
                 "aile": {
                   "$ref": "#/$defs/aile"
@@ -1257,13 +1040,7 @@
             {
               "type": "object",
               "additionalProperties": false,
-              "required": [
-                "aile",
-                "boyut",
-                "satirOrani",
-                "agirlik",
-                "olcek"
-              ],
+              "required": ["aile", "boyut", "satirOrani", "agirlik", "olcek"],
               "properties": {
                 "aile": {
                   "$ref": "#/$defs/aile"
@@ -1278,23 +1055,14 @@
                   "$ref": "#/$defs/agirlik"
                 },
                 "olcek": {
-                  "enum": [
-                    "turkce",
-                    "arapca"
-                  ]
+                  "enum": ["turkce", "arapca"]
                 }
               }
             },
             {
               "type": "object",
               "additionalProperties": false,
-              "required": [
-                "aile",
-                "turkceCarpani",
-                "satirOrani",
-                "agirlik",
-                "olcek"
-              ],
+              "required": ["aile", "turkceCarpani", "satirOrani", "agirlik", "olcek"],
               "properties": {
                 "aile": {
                   "$ref": "#/$defs/aile"
@@ -1324,13 +1092,7 @@
             {
               "type": "object",
               "additionalProperties": false,
-              "required": [
-                "aile",
-                "boyut",
-                "satirPt",
-                "agirlik",
-                "olcek"
-              ],
+              "required": ["aile", "boyut", "satirPt", "agirlik", "olcek"],
               "properties": {
                 "aile": {
                   "$ref": "#/$defs/aile"
@@ -1352,13 +1114,7 @@
             {
               "type": "object",
               "additionalProperties": false,
-              "required": [
-                "aile",
-                "boyut",
-                "satirOrani",
-                "agirlik",
-                "olcek"
-              ],
+              "required": ["aile", "boyut", "satirOrani", "agirlik", "olcek"],
               "properties": {
                 "aile": {
                   "$ref": "#/$defs/aile"
@@ -1373,23 +1129,14 @@
                   "$ref": "#/$defs/agirlik"
                 },
                 "olcek": {
-                  "enum": [
-                    "turkce",
-                    "arapca"
-                  ]
+                  "enum": ["turkce", "arapca"]
                 }
               }
             },
             {
               "type": "object",
               "additionalProperties": false,
-              "required": [
-                "aile",
-                "turkceCarpani",
-                "satirOrani",
-                "agirlik",
-                "olcek"
-              ],
+              "required": ["aile", "turkceCarpani", "satirOrani", "agirlik", "olcek"],
               "properties": {
                 "aile": {
                   "$ref": "#/$defs/aile"
@@ -1419,13 +1166,7 @@
             {
               "type": "object",
               "additionalProperties": false,
-              "required": [
-                "aile",
-                "boyut",
-                "satirPt",
-                "agirlik",
-                "olcek"
-              ],
+              "required": ["aile", "boyut", "satirPt", "agirlik", "olcek"],
               "properties": {
                 "aile": {
                   "$ref": "#/$defs/aile"
@@ -1447,13 +1188,7 @@
             {
               "type": "object",
               "additionalProperties": false,
-              "required": [
-                "aile",
-                "boyut",
-                "satirOrani",
-                "agirlik",
-                "olcek"
-              ],
+              "required": ["aile", "boyut", "satirOrani", "agirlik", "olcek"],
               "properties": {
                 "aile": {
                   "$ref": "#/$defs/aile"
@@ -1468,23 +1203,14 @@
                   "$ref": "#/$defs/agirlik"
                 },
                 "olcek": {
-                  "enum": [
-                    "turkce",
-                    "arapca"
-                  ]
+                  "enum": ["turkce", "arapca"]
                 }
               }
             },
             {
               "type": "object",
               "additionalProperties": false,
-              "required": [
-                "aile",
-                "turkceCarpani",
-                "satirOrani",
-                "agirlik",
-                "olcek"
-              ],
+              "required": ["aile", "turkceCarpani", "satirOrani", "agirlik", "olcek"],
               "properties": {
                 "aile": {
                   "$ref": "#/$defs/aile"
@@ -1514,13 +1240,7 @@
             {
               "type": "object",
               "additionalProperties": false,
-              "required": [
-                "aile",
-                "boyut",
-                "satirPt",
-                "agirlik",
-                "olcek"
-              ],
+              "required": ["aile", "boyut", "satirPt", "agirlik", "olcek"],
               "properties": {
                 "aile": {
                   "$ref": "#/$defs/aile"
@@ -1542,13 +1262,7 @@
             {
               "type": "object",
               "additionalProperties": false,
-              "required": [
-                "aile",
-                "boyut",
-                "satirOrani",
-                "agirlik",
-                "olcek"
-              ],
+              "required": ["aile", "boyut", "satirOrani", "agirlik", "olcek"],
               "properties": {
                 "aile": {
                   "$ref": "#/$defs/aile"
@@ -1563,23 +1277,14 @@
                   "$ref": "#/$defs/agirlik"
                 },
                 "olcek": {
-                  "enum": [
-                    "turkce",
-                    "arapca"
-                  ]
+                  "enum": ["turkce", "arapca"]
                 }
               }
             },
             {
               "type": "object",
               "additionalProperties": false,
-              "required": [
-                "aile",
-                "turkceCarpani",
-                "satirOrani",
-                "agirlik",
-                "olcek"
-              ],
+              "required": ["aile", "turkceCarpani", "satirOrani", "agirlik", "olcek"],
               "properties": {
                 "aile": {
                   "$ref": "#/$defs/aile"
@@ -1609,13 +1314,7 @@
             {
               "type": "object",
               "additionalProperties": false,
-              "required": [
-                "aile",
-                "boyut",
-                "satirPt",
-                "agirlik",
-                "olcek"
-              ],
+              "required": ["aile", "boyut", "satirPt", "agirlik", "olcek"],
               "properties": {
                 "aile": {
                   "$ref": "#/$defs/aile"
@@ -1637,13 +1336,7 @@
             {
               "type": "object",
               "additionalProperties": false,
-              "required": [
-                "aile",
-                "boyut",
-                "satirOrani",
-                "agirlik",
-                "olcek"
-              ],
+              "required": ["aile", "boyut", "satirOrani", "agirlik", "olcek"],
               "properties": {
                 "aile": {
                   "$ref": "#/$defs/aile"
@@ -1658,23 +1351,14 @@
                   "$ref": "#/$defs/agirlik"
                 },
                 "olcek": {
-                  "enum": [
-                    "turkce",
-                    "arapca"
-                  ]
+                  "enum": ["turkce", "arapca"]
                 }
               }
             },
             {
               "type": "object",
               "additionalProperties": false,
-              "required": [
-                "aile",
-                "turkceCarpani",
-                "satirOrani",
-                "agirlik",
-                "olcek"
-              ],
+              "required": ["aile", "turkceCarpani", "satirOrani", "agirlik", "olcek"],
               "properties": {
                 "aile": {
                   "$ref": "#/$defs/aile"
@@ -1704,13 +1388,7 @@
             {
               "type": "object",
               "additionalProperties": false,
-              "required": [
-                "aile",
-                "boyut",
-                "satirPt",
-                "agirlik",
-                "olcek"
-              ],
+              "required": ["aile", "boyut", "satirPt", "agirlik", "olcek"],
               "properties": {
                 "aile": {
                   "$ref": "#/$defs/aile"
@@ -1732,13 +1410,7 @@
             {
               "type": "object",
               "additionalProperties": false,
-              "required": [
-                "aile",
-                "boyut",
-                "satirOrani",
-                "agirlik",
-                "olcek"
-              ],
+              "required": ["aile", "boyut", "satirOrani", "agirlik", "olcek"],
               "properties": {
                 "aile": {
                   "$ref": "#/$defs/aile"
@@ -1753,23 +1425,14 @@
                   "$ref": "#/$defs/agirlik"
                 },
                 "olcek": {
-                  "enum": [
-                    "turkce",
-                    "arapca"
-                  ]
+                  "enum": ["turkce", "arapca"]
                 }
               }
             },
             {
               "type": "object",
               "additionalProperties": false,
-              "required": [
-                "aile",
-                "turkceCarpani",
-                "satirOrani",
-                "agirlik",
-                "olcek"
-              ],
+              "required": ["aile", "turkceCarpani", "satirOrani", "agirlik", "olcek"],
               "properties": {
                 "aile": {
                   "$ref": "#/$defs/aile"
@@ -1799,13 +1462,7 @@
             {
               "type": "object",
               "additionalProperties": false,
-              "required": [
-                "aile",
-                "boyut",
-                "satirPt",
-                "agirlik",
-                "olcek"
-              ],
+              "required": ["aile", "boyut", "satirPt", "agirlik", "olcek"],
               "properties": {
                 "aile": {
                   "$ref": "#/$defs/aile"
@@ -1827,13 +1484,7 @@
             {
               "type": "object",
               "additionalProperties": false,
-              "required": [
-                "aile",
-                "boyut",
-                "satirOrani",
-                "agirlik",
-                "olcek"
-              ],
+              "required": ["aile", "boyut", "satirOrani", "agirlik", "olcek"],
               "properties": {
                 "aile": {
                   "$ref": "#/$defs/aile"
@@ -1848,23 +1499,14 @@
                   "$ref": "#/$defs/agirlik"
                 },
                 "olcek": {
-                  "enum": [
-                    "turkce",
-                    "arapca"
-                  ]
+                  "enum": ["turkce", "arapca"]
                 }
               }
             },
             {
               "type": "object",
               "additionalProperties": false,
-              "required": [
-                "aile",
-                "turkceCarpani",
-                "satirOrani",
-                "agirlik",
-                "olcek"
-              ],
+              "required": ["aile", "turkceCarpani", "satirOrani", "agirlik", "olcek"],
               "properties": {
                 "aile": {
                   "$ref": "#/$defs/aile"
@@ -1894,10 +1536,7 @@
     "olcekSiniri": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "sistem",
-        "sekme"
-      ],
+      "required": ["sistem", "sekme"],
       "properties": {
         "sistem": {
           "$ref": "#/$defs/sinir"
@@ -1910,11 +1549,7 @@
     "kademe": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "turkce",
-        "arapca",
-        "varsayilan"
-      ],
+      "required": ["turkce", "arapca", "varsayilan"],
       "properties": {
         "turkce": {
           "$ref": "#/$defs/kademeDizisi"
@@ -1932,19 +1567,7 @@
     "bosluk": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "1",
-        "2",
-        "3",
-        "4",
-        "5",
-        "6",
-        "8",
-        "10",
-        "12",
-        "16",
-        "0.5"
-      ],
+      "required": ["1", "2", "3", "4", "5", "6", "8", "10", "12", "16", "0.5"],
       "properties": {
         "1": {
           "$ref": "#/$defs/olcu"
@@ -1984,15 +1607,7 @@
     "kose": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "yok",
-        "xs",
-        "sm",
-        "md",
-        "lg",
-        "xl",
-        "tam"
-      ],
+      "required": ["yok", "xs", "sm", "md", "lg", "xl", "tam"],
       "properties": {
         "yok": {
           "$ref": "#/$defs/olcu"
@@ -2020,14 +1635,7 @@
     "hareket": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "anlik",
-        "hizli",
-        "orta",
-        "sayfa",
-        "yavas",
-        "iskelet"
-      ],
+      "required": ["anlik", "hizli", "orta", "sayfa", "yavas", "iskelet"],
       "properties": {
         "anlik": {
           "$ref": "#/$defs/sure"
@@ -2070,11 +1678,7 @@
     "temaRengi": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "kagit",
-        "ahar",
-        "gece"
-      ],
+      "required": ["kagit", "ahar", "gece"],
       "properties": {
         "kagit": {
           "$ref": "#/$defs/renk"
@@ -2090,9 +1694,7 @@
     "ayni": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "ayni"
-      ],
+      "required": ["ayni"],
       "properties": {
         "ayni": {
           "type": "string"
@@ -2119,12 +1721,7 @@
       "maximum": 3
     },
     "agirlik": {
-      "enum": [
-        400,
-        500,
-        600,
-        700
-      ]
+      "enum": [400, 500, 600, 700]
     },
     "alfa": {
       "type": "number",
@@ -2132,10 +1729,7 @@
       "maximum": 1
     },
     "esik": {
-      "enum": [
-        3,
-        4.5
-      ]
+      "enum": [3, 4.5]
     },
     "sinir": {
       "type": "number",

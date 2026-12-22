@@ -102,9 +102,9 @@ describe('a broken set stops the build', () => {
   });
 
   it('when a forbidden pair now passes and was not removed from the list', () => {
-    expect(
-      build((t) => t.yasak.push({ on: 'metin', arka: 'yuzey', temalar: ['kagit'] })),
-    ).toThrow(/esigi geciyor/);
+    expect(build((t) => t.yasak.push({ on: 'metin', arka: 'yuzey', temalar: ['kagit'] }))).toThrow(
+      /esigi geciyor/,
+    );
   });
 
   it('when a component state falls below its threshold', () => {
