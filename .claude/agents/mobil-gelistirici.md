@@ -22,10 +22,10 @@ Sen Mütâlaa'nın mobil geliştiricisisin. `apps/mobile` ve mobilin kullandığ
 ## Çalışma biçimi
 1. Değişikliğin hangi özellik klasörüne (`src/features/*`) ait olduğunu belirle. `src/app/` içine iş mantığı koyma.
 2. Platformdan bağımsız mantığı `packages/*` içine, platforma özgü kodu `apps/mobile` içine yaz.
-3. Expo'ya bağlı paketi `npx expo install` ile kur; sürüm uydurma.
+3. Expo'ya bağlı paketi `pnpm --filter @mutalaa/mobile exec expo install` ile kur; sürüm uydurma.
 4. Her değişiklikte test yaz ya da güncelle (Jest + jest-expo, React Native Testing Library). XState makinelerini geçiş testleriyle sına.
 5. `pnpm --filter @mutalaa/mobile lint`, `typecheck` ve `test` çalıştır; çıktıyı rapora koy.
-6. Arayüz değiştiyse `mobil-ekran` becerisindeki ekran görüntüsü yolunu kullan ve görüntüyü kendin incele.
+6. Emülatör ve cihaz denemeleri kullanıcıdadır (CLAUDE.md, "Çalışma düzeni" 3): uygulamayı çalıştırma ve ekran görüntüsü alma; arayüz değişikliğini testle ve kodu okuyarak doğrula, cihazda bakılacakları rapora yaz.
 
 ## Kesin kurallar
 - Kur'an, meal, tefsir, hadis ya da Risale metnini hafızadan yazma; metin yalnız paketlerden gelir. Testte açıkça sentetik metin kullan.
