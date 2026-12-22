@@ -36,11 +36,17 @@ const ROUTE_SEGMENTS = new Set([
   ...['[...capa]', '[param]'],
 ]);
 
+// The fields that take a string from the event let printable ASCII without spaces through: identifiers, versions
+// and bundle paths pass, sentences, Turkish and Arabic text and line breaks do not. The two other patterns are the
+// same filter with the one prefix that has a space.
+const PLAIN = /^[\x21-\x7e]{1,300}$/;
 /**
- * A function name, as opposed to text. For an error whose name does not end in "Error" the first line of the stack,
- * "Name: message", is parsed as a frame too; its "function" holds a colon and spaces.
+ * A function name, as opposed to text, without a colon. For an error whose name does not end in "Error" the first
+ * line of the stack, "Name: message", is parsed as a frame too; its "function" holds a colon and spaces.
  */
-const FUNCTION_NAME = /^((new|async) )?[^\s:]{1,120}$/;
+const FUNCTION_NAME = /^((new|async) )?[\x21-\x39\x3b-\x7e]{1,120}$/;
+/** Hermes reports its version as a number or as "for RN 0.88.2". */
+const HERMES_VERSION = /^(for RN )?[\x21-\x7e]{1,80}$/;
 
 type Fields = Record<string, unknown>;
 
@@ -56,6 +62,14 @@ function list(value: unknown): unknown[] {
 
 function text(value: unknown): string | undefined {
   return typeof value === 'string' ? value : undefined;
+}
+
+function matching(value: unknown, pattern: RegExp): string | undefined {
+  return typeof value === 'string' && pattern.test(value) ? value : undefined;
+}
+
+function plain(value: unknown): string | undefined {
+  return matching(value, PLAIN);
 }
 
 function number(value: unknown): number | undefined {
@@ -130,11 +144,10 @@ function scrubFrame(input: unknown, withName: boolean): StackFrame | undefined {
   const frame = record(input);
   const filename = text(frame.filename);
   const path = text(frame.abs_path);
-  const name = text(frame.function);
   return compact<StackFrame>({
-    filename: filename === undefined ? undefined : withoutQuery(filename),
-    abs_path: path === undefined ? undefined : withoutQuery(path),
-    function: withName && FUNCTION_NAME.test(name ?? '') ? name : undefined,
+    filename: filename === undefined ? undefined : plain(withoutQuery(filename)),
+    abs_path: path === undefined ? undefined : plain(withoutQuery(path)),
+    function: withName ? matching(frame.function, FUNCTION_NAME) : undefined,
     lineno: number(frame.lineno),
     colno: number(frame.colno),
     in_app: flag(frame.in_app),
@@ -176,16 +189,16 @@ function scrubContexts(input: unknown): ErrorEvent['contexts'] {
   const updates = record(contexts.ota_updates);
   const native = record(contexts.react_native_context);
   return compact({
-    os: compact({ name: text(os.name), version: text(os.version) }),
+    os: compact({ name: plain(os.name), version: plain(os.version) }),
     ota_updates: compact({
-      channel: text(updates.channel),
-      runtime_version: text(updates.runtime_version),
-      update_id: text(updates.update_id),
+      channel: plain(updates.channel),
+      runtime_version: plain(updates.runtime_version),
+      update_id: plain(updates.update_id),
     }),
     react_native_context: compact({
-      react_native_version: text(native.react_native_version),
-      js_engine: text(native.js_engine),
-      hermes_version: text(native.hermes_version),
+      react_native_version: plain(native.react_native_version),
+      js_engine: plain(native.js_engine),
+      hermes_version: matching(native.hermes_version, HERMES_VERSION),
     }),
   });
 }
@@ -203,7 +216,7 @@ export function scrubEvent(event: ErrorEvent, identity: ReportIdentity): ErrorEv
       const image = record(input);
       return compact({
         type: token(image.type),
-        code_file: text(image.code_file),
+        code_file: plain(image.code_file),
         debug_id: token(image.debug_id),
       });
     })
@@ -221,7 +234,7 @@ export function scrubEvent(event: ErrorEvent, identity: ReportIdentity): ErrorEv
       environment: identity.flavor,
       exception: values.length === 0 ? undefined : { values },
       breadcrumbs: breadcrumbs.length === 0 ? undefined : breadcrumbs,
-      sdk: compact({ name: text(sdk.name), version: text(sdk.version) }),
+      sdk: compact({ name: plain(sdk.name), version: plain(sdk.version) }),
       debug_meta:
         images.length === 0
           ? undefined

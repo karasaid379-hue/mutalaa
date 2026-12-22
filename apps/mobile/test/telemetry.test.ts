@@ -8,9 +8,13 @@ import * as Sentry from '@sentry/react-native';
 
 import { AppError } from '../src/lib/errors';
 import * as telemetry from '../src/lib/telemetry';
+import { scrubEvent } from '../src/lib/telemetry/scrub';
 
 const DSN = 'https://public@example.invalid/1';
 const SECRET = 'GIZLI-DENEME-METNI-7F3A';
+// Synthetic secrets that are not ASCII. The Arabic one is the first letters of the alphabet in order, not a text.
+const TURKISH_SECRET = 'GİZLİ-DENEME-ŞİFRESİ-çğıöü';
+const ARABIC_SECRET = '\u0628\u062A\u062B\u062C\u062D\u062E\u062F\u0630';
 
 const mockEnv: { flavor: string; sentryDsn: string | null } = {
   flavor: 'internal',
@@ -76,17 +80,45 @@ function start(): void {
   telemetry.init(ON, { transport });
 }
 
+// The SDK replaces the `ota_updates` context of every event with what the expo-updates native module says, so that
+// module is faked too.
+const expoModules = (globalThis as unknown as { expo: { modules: Record<string, unknown> } }).expo
+  .modules;
+const realExpoUpdates = expoModules.ExpoUpdates;
+const UPDATES = {
+  isEnabled: true,
+  updateId: '99999999-2222-3333-4444-555555555555',
+  channel: 'internal',
+  runtimeVersion: 'deneme-runtime-1',
+};
+
+function fakeExpoUpdates(fields: Record<string, unknown> = {}): void {
+  Object.defineProperty(expoModules, 'ExpoUpdates', {
+    configurable: true,
+    enumerable: true,
+    writable: true,
+    value: { ...UPDATES, ...fields },
+  });
+}
+
 beforeEach(() => {
   jest.clearAllMocks();
   envelopes.length = 0;
   mockEnv.flavor = 'internal';
   mockEnv.sentryDsn = DSN;
+  fakeExpoUpdates();
 });
 
 afterEach(async () => {
   await telemetry.shutdown();
   Sentry.getIsolationScope().clear();
   Sentry.getCurrentScope().clear();
+  Object.defineProperty(expoModules, 'ExpoUpdates', {
+    configurable: true,
+    enumerable: true,
+    writable: true,
+    value: realExpoUpdates,
+  });
 });
 
 describe('sentryOptions()', () => {
@@ -197,84 +229,92 @@ describe('on, off, on', () => {
 
 describe('data sending policy', () => {
   /** One breadcrumb of every kind; the secret sits wherever the policy does not allow a value. */
-  function addEveryBreadcrumb(): void {
+  function addEveryBreadcrumb(secret = SECRET): void {
     const others = ['console', 'touch', 'ui.input', 'ui.click', 'http', 'sentry.event', 'deeplink'];
     for (const category of [...others, 'navigation.dispatch', undefined]) {
-      Sentry.addBreadcrumb({ category, message: SECRET, data: { value: SECRET, to: SECRET } });
+      Sentry.addBreadcrumb({ category, message: secret, data: { value: secret, to: secret } });
     }
     Sentry.addBreadcrumb({
       category: 'navigation',
       type: 'navigation',
-      message: SECRET,
+      message: secret,
       data: {
-        from: `/kutuphane/hadis/${SECRET}?arama=${SECRET}`,
-        to: `/not/[id]?metin=${SECRET}#${SECRET}`,
-        params: { id: SECRET },
+        from: `/kutuphane/hadis/${secret}?arama=${secret}`,
+        to: `/not/[id]?metin=${secret}#${secret}`,
+        params: { id: secret },
       },
     });
     for (const category of ['xhr', 'fetch']) {
       Sentry.addBreadcrumb({
         category,
         type: 'http',
-        message: SECRET,
+        message: secret,
         data: {
-          url: `https://${SECRET}@paket.example.invalid/manifest.json?q=${SECRET}#${SECRET}`,
+          url: `https://${secret}@paket.example.invalid/manifest.json?q=${secret}#${secret}`,
           method: 'GET',
           status_code: 200,
-          request_body_size: SECRET,
-          body: SECRET,
+          request_body_size: secret,
+          body: secret,
         },
       });
     }
   }
 
-  function leakingEvent(): Parameters<typeof Sentry.captureEvent>[0] {
+  function leakingEvent(secret = SECRET): Parameters<typeof Sentry.captureEvent>[0] {
     return {
-      message: SECRET,
-      logentry: { message: SECRET },
-      transaction: SECRET,
-      server_name: SECRET,
-      logger: SECRET,
-      release: SECRET,
-      dist: SECRET,
-      environment: SECRET,
-      fingerprint: [SECRET],
-      modules: { [SECRET]: SECRET },
-      user: { id: SECRET, email: SECRET, ip_address: SECRET, username: SECRET },
+      message: secret,
+      logentry: { message: secret },
+      transaction: secret,
+      server_name: secret,
+      logger: secret,
+      release: secret,
+      dist: secret,
+      environment: secret,
+      fingerprint: [secret],
+      modules: { [secret]: secret },
+      user: { id: secret, email: secret, ip_address: secret, username: secret },
       request: {
-        url: SECRET,
-        data: SECRET,
-        query_string: SECRET,
-        headers: { a: SECRET },
-        cookies: { a: SECRET },
+        url: secret,
+        data: secret,
+        query_string: secret,
+        headers: { a: secret },
+        cookies: { a: secret },
       },
-      extra: { not: SECRET, errorKind: 'ekran', packId: 'core', packVersion: '3' },
-      tags: { flavor: SECRET, not: SECRET },
+      extra: { not: secret, errorKind: 'ekran', packId: 'core', packVersion: '3' },
+      tags: { flavor: secret, not: secret },
       contexts: {
-        device: { name: SECRET, model: SECRET },
-        app: { app_name: SECRET },
-        expo_constants: { session_id: SECRET, eas_project_id: SECRET },
-        os: { name: 'Android', version: '16', kernel_version: SECRET },
-        baska: { deger: SECRET },
+        device: { name: secret, model: secret },
+        app: { app_name: secret },
+        expo_constants: { session_id: secret, eas_project_id: secret },
+        // The three allowed contexts, each with a field that is not in the list. The third one, `ota_updates`, comes
+        // from the expo-updates module.
+        os: { name: 'Android', version: '16', kernel_version: secret },
+        react_native_context: {
+          react_native_version: '0.88.2',
+          js_engine: 'hermes',
+          hermes_version: 'for RN 0.88.2',
+          component_stack: secret,
+        },
+        baska: { deger: secret },
       },
       exception: {
         values: [
           {
             type: 'Error',
-            value: SECRET,
-            module: SECRET,
-            mechanism: { type: 'generic', handled: true, data: { a: SECRET } },
+            value: secret,
+            module: secret,
+            mechanism: { type: 'generic', handled: true, data: { a: secret } },
             stacktrace: {
               frames: [
                 {
-                  filename: `app:///index.android.bundle?${SECRET}`,
+                  filename: `app:///index.android.bundle?${secret}`,
                   function: 'ciz',
                   lineno: 1,
                   colno: 2,
                   in_app: true,
-                  context_line: SECRET,
-                  pre_context: [SECRET],
-                  vars: { a: SECRET },
+                  context_line: secret,
+                  pre_context: [secret],
+                  vars: { a: secret },
                 },
               ],
             },
@@ -287,7 +327,7 @@ describe('data sending policy', () => {
             type: 'sourcemap',
             code_file: 'app:///index.android.bundle',
             debug_id: '11111111-2222-3333-4444-555555555555',
-            image_addr: SECRET,
+            image_addr: secret,
           } as never,
         ],
       },
@@ -299,24 +339,29 @@ describe('data sending policy', () => {
     ...['exception', 'breadcrumbs', 'sdk', 'debug_meta', 'tags', 'extra', 'contexts'],
   ];
 
-  it('lets no secret leave, whatever field or breadcrumb carries it', async () => {
+  it.each([
+    ['ASCII', SECRET],
+    ['Turkish', TURKISH_SECRET],
+    ['Arabic', ARABIC_SECRET],
+  ])('lets no %s secret leave, whatever field or breadcrumb carries it', async (_name, secret) => {
+    fakeExpoUpdates({ checkAutomatically: secret, emergencyLaunchReason: secret });
     start();
-    addEveryBreadcrumb();
-    Sentry.setUser({ id: SECRET });
-    Sentry.setContext('device', { name: SECRET });
-    Sentry.setExtra('not', SECRET);
-    Sentry.setTag('not', SECRET);
-    Sentry.captureEvent(leakingEvent());
-    Sentry.captureMessage(SECRET);
-    telemetry.captureError(new Error(SECRET), { errorKind: 'ekran' });
-    telemetry.captureError(new Error(`${SECRET}\n    at ${SECRET} (${SECRET}:1:2)`), {
+    addEveryBreadcrumb(secret);
+    Sentry.setUser({ id: secret });
+    Sentry.setContext('device', { name: secret });
+    Sentry.setExtra('not', secret);
+    Sentry.setTag('not', secret);
+    Sentry.captureEvent(leakingEvent(secret));
+    Sentry.captureMessage(secret);
+    telemetry.captureError(new Error(secret), { errorKind: 'ekran' });
+    telemetry.captureError(new Error(`${secret}\n    at ${secret} (${secret}:1:2)`), {
       errorKind: 'satirli',
     });
-    Sentry.captureFeedback({ message: SECRET, email: SECRET });
+    Sentry.captureFeedback({ message: secret, email: secret });
 
     const events = await flushed();
     expect(events).toHaveLength(4);
-    expect(JSON.stringify(envelopes)).not.toContain(SECRET);
+    expect(JSON.stringify(envelopes)).not.toContain(secret);
     for (const [header, items] of envelopes) {
       expect(Object.keys(header).every((key) => ['event_id', 'sent_at', 'sdk'].includes(key))).toBe(
         true,
@@ -330,6 +375,7 @@ describe('data sending policy', () => {
   });
 
   it('rebuilds the event from the allowed fields', async () => {
+    fakeExpoUpdates({ checkAutomatically: SECRET, emergencyLaunchReason: SECRET });
     start();
     Sentry.captureEvent(leakingEvent());
     const [event] = await flushed();
@@ -341,10 +387,25 @@ describe('data sending policy', () => {
     });
     expect(event!.tags).toEqual({ flavor: 'internal' });
     expect(event!.extra).toEqual({ errorKind: 'ekran', packId: 'core', packVersion: '3' });
-    expect(event!.contexts.os).toEqual({ name: 'Android', version: '16' });
-    expect(Object.keys(event!.contexts)).toEqual(
-      expect.not.arrayContaining(['device', 'app', 'expo_constants', 'baska', 'trace']),
-    );
+    // Exactly these keys: one more context, whatever its name, is a leak.
+    expect(Object.keys(event!.contexts).sort()).toEqual([
+      'os',
+      'ota_updates',
+      'react_native_context',
+    ]);
+    expect(event!.contexts).toEqual({
+      os: { name: 'Android', version: '16' },
+      ota_updates: {
+        channel: 'internal',
+        runtime_version: 'deneme-runtime-1',
+        update_id: '99999999-2222-3333-4444-555555555555',
+      },
+      react_native_context: {
+        react_native_version: '0.88.2',
+        js_engine: 'hermes',
+        hermes_version: 'for RN 0.88.2',
+      },
+    });
     expect(event!.exception.values).toEqual([
       {
         type: 'Error',
@@ -364,6 +425,70 @@ describe('data sending policy', () => {
         },
       },
     ]);
+  });
+
+  /** `value` in every allowed field that takes a string from the event. */
+  function freeTextEvent(value: string): Parameters<typeof Sentry.captureEvent>[0] {
+    const frame = { filename: value, abs_path: value, function: value, lineno: 1 };
+    return {
+      exception: { values: [{ type: 'Error', value: 'x', stacktrace: { frames: [frame] } }] },
+      contexts: {
+        os: { name: value, version: value },
+        ota_updates: { channel: value, runtime_version: value, update_id: value },
+        react_native_context: {
+          react_native_version: value,
+          js_engine: value,
+          hermes_version: value,
+        },
+      },
+      debug_meta: { images: [{ type: 'sourcemap', code_file: value } as never] },
+      sdk: { name: value, version: value },
+    };
+  }
+
+  const IDENTITY = { flavor: 'internal', release: 'deneme@1+1', dist: '1' };
+
+  /** The event as it comes out of the filter alone; the SDK would rewrite some fields on its way. */
+  function scrubbed(value: string) {
+    return scrubEvent(freeTextEvent(value) as Parameters<typeof scrubEvent>[0], IDENTITY);
+  }
+
+  it.each([
+    ['Turkish text', TURKISH_SECRET],
+    ['Arabic letters', ARABIC_SECRET],
+    ['a sentence', 'GIZLI DENEME METNI'],
+    ['two lines', 'GIZLI\nDENEME'],
+  ])('drops %s from every listed field that takes a string', async (_name, secret) => {
+    // As it would be written inside JSON.
+    const written = JSON.stringify(secret).slice(1, -1);
+    expect(JSON.stringify(scrubbed(secret))).not.toContain(written);
+
+    fakeExpoUpdates({ channel: secret, runtimeVersion: secret, updateId: secret });
+    start();
+    Sentry.captureEvent(freeTextEvent(secret));
+    expect(await flushed()).toHaveLength(1);
+    // The SDK writes the update fields in lower case.
+    expect(JSON.stringify(envelopes).toLowerCase()).not.toContain(written.toLowerCase());
+  });
+
+  it('lets identifiers, versions and bundle paths through the same fields', () => {
+    const value = 'app:///index.android.bundle';
+    // A colon never belongs to a function name, so the frame keeps everything but that.
+    const event = scrubbed(value);
+    expect(event.exception!.values![0]!.stacktrace!.frames).toEqual([
+      { filename: value, abs_path: value, lineno: 1 },
+    ]);
+    expect(event.contexts).toEqual(freeTextEvent(value).contexts);
+    expect(event.sdk).toEqual({ name: value, version: value });
+    expect(event.debug_meta).toEqual({ images: [{ type: 'sourcemap', code_file: value }] });
+
+    for (const name of ['ciz', 'new Ciz', 'async ciz', 'Object.ciz', '?anon_0_']) {
+      const frames = scrubbed(name).exception!.values![0]!.stacktrace!.frames!;
+      expect(frames[0]!.function).toBe(name);
+    }
+    expect(scrubbed('for RN 0.88.2').contexts).toEqual({
+      react_native_context: { hermes_version: 'for RN 0.88.2' },
+    });
   });
 
   it('drops the function names when a message has several lines', async () => {
