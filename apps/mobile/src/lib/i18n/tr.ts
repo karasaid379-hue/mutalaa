@@ -15,6 +15,10 @@ export const tr = {
   'bulunamadi.aradaDene': "Ara'da dene",
   'ayarlar.gelistirici': 'Geliştirici',
   'gelistirici.moduller': 'Yerel modül denetimi',
+  // Library names, shown as they are.
+  'gelistirici.modul.reanimated': 'Reanimated',
+  'gelistirici.modul.gesture': 'Gesture Handler',
+  'gelistirici.modul.nativewind': 'NativeWind',
   'gelistirici.durum.tamam': 'tamam',
   'gelistirici.durum.hata': 'hata',
   'gelistirici.durum.bekliyor': 'bekliyor',

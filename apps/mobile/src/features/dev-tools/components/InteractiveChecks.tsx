@@ -30,7 +30,7 @@ export function AnimationCheck() {
 
   return (
     <View>
-      <CheckRow id="reanimated" label="Reanimated" result={result} />
+      <CheckRow id="reanimated" label={t('gelistirici.modul.reanimated')} result={result} />
       <Animated.View style={style}>
         <View className="h-[24px] w-[24px] border-2" />
       </Animated.View>
@@ -63,7 +63,7 @@ export function DragCheck() {
 
   return (
     <View>
-      <CheckRow id="gesture" label="Gesture Handler" result={result} />
+      <CheckRow id="gesture" label={t('gelistirici.modul.gesture')} result={result} />
       <GestureDetector gesture={pan}>
         <Animated.View style={style}>
           <View
@@ -85,7 +85,7 @@ export function StyleCheck() {
   const [result, setResult] = useState<CheckResult>();
   return (
     <View>
-      <CheckRow id="nativewind" label="NativeWind" result={result} />
+      <CheckRow id="nativewind" label={t('gelistirici.modul.nativewind')} result={result} />
       <View
         testID="nativewind-kutusu"
         className="h-[40px] w-[40px] border-2"
