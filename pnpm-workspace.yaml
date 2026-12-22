@@ -22,6 +22,9 @@ minimumReleaseAgeExclude:
 # below only build or download a fallback binary; the prebuilt platform binary comes from an optional
 # dependency that is installed (@sentry/cli-<platform> for @sentry/cli 2.58.6 and 3.8.0 from
 # @sentry/react-native; @parcel/watcher-<platform> for @parcel/watcher from jest-haste-map). They stay denied.
+# A22: esbuild comes with tsx (packages/ui-tokens). Its script only replaces the launcher with the binary; the binary
+# itself is an optional dependency (@esbuild/<platform>), so it stays denied too.
 allowBuilds:
+  esbuild: false
   '@parcel/watcher': false
   '@sentry/cli': false
