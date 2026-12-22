@@ -1,0 +1,86 @@
+// Every text of the showcase sections against the ground drawn behind it, in the three themes (A22.3). The class
+// scan of design-rules.test.ts cannot see these: text colours are given by `ton`, grounds by other elements.
+import { describe, expect, it } from '@jest/globals';
+import { PortalHost } from '@rn-primitives/portal';
+import { themes, type ThemeName } from '@mutalaa/ui-tokens/tokens';
+import { screen } from '@testing-library/react-native';
+import { StyleSheet, View } from 'react-native';
+import type { TestInstance } from 'test-renderer';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+import './router-setup';
+
+import { ColorSection } from '../src/features/vitrin/components/ColorSection';
+import { ComponentSection } from '../src/features/vitrin/components/ComponentSection';
+import { MotifSection } from '../src/features/vitrin/components/MotifSection';
+import { ReaderSection } from '../src/features/vitrin/components/ReaderSection';
+import { TypeSection } from '../src/features/vitrin/components/TypeSection';
+import { ThemeProvider } from '../src/lib/theme';
+import { ThemedText } from '../src/lib/ui';
+import { renderWithCss } from './css';
+import { backgroundOf, contrast } from './readable';
+
+const metrics = {
+  frame: { x: 0, y: 0, width: 360, height: 800 },
+  insets: { top: 24, left: 0, right: 0, bottom: 16 },
+};
+
+const draw = (theme: ThemeName, children: React.ReactNode) =>
+  renderWithCss(
+    <SafeAreaProvider initialMetrics={metrics}>
+      <ThemeProvider preference={theme}>
+        <View testID="zemin" className="bg-background">
+          {children}
+        </View>
+        <PortalHost />
+      </ThemeProvider>
+    </SafeAreaProvider>,
+  );
+
+/** The texts below the 4.5 to 1 of WCAG, with their ratio. */
+function unreadable(): string[] {
+  const texts = screen.getByTestId('zemin').queryAll((node) => node.type === 'Text');
+  expect(texts.length).toBeGreaterThan(0);
+  return texts.flatMap((text) => {
+    let color: unknown;
+    // A text inside a text takes the colour of the outer one.
+    for (
+      let node: TestInstance | null = text;
+      node?.type === 'Text' && color === undefined;
+      node = node.parent
+    ) {
+      color = StyleSheet.flatten(node.props.style)?.color;
+    }
+    const ratio = contrast(color, backgroundOf(text));
+    const what = text.children.filter((child) => typeof child === 'string').join('');
+    return ratio < 4.5 ? [`${what}: ${ratio.toFixed(2)}`] : [];
+  });
+}
+
+describe.each(themes)('the sections in the %s theme', (theme) => {
+  it.each([
+    ['colours', <ColorSection key="colours" />],
+    ['types', <TypeSection key="types" step={undefined} />],
+    ['reader', <ReaderSection key="reader" direction="saga" targets={false} />],
+    ['components', <ComponentSection key="components" targets={false} />],
+    ['motifs', <MotifSection key="motifs" />],
+  ])('%s: every text is readable', async (_name, section) => {
+    await draw(theme, section);
+    expect(unreadable()).toEqual([]);
+  });
+
+  it('the check sees a forbidden pair given by tone', async () => {
+    await draw(
+      theme,
+      <View className="bg-accent">
+        {['1', '2', '3', '4', '5', '6'].map((n) => (
+          <ThemedText key={n} ton="metinSoluk">
+            {`Deneme ${n}`}
+          </ThemedText>
+        ))}
+      </View>,
+    );
+    // metin-soluk on secim is forbidden in Gece only.
+    expect(unreadable().length > 0).toBe(theme === 'gece');
+  });
+});

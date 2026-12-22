@@ -61,6 +61,7 @@ const ROUTES: readonly (readonly [string, string, string])[] = [
   ['(tabs)/ayarlar/kaynaklar.tsx', '/ayarlar/kaynaklar', 'ekran-ayarlar-kaynaklar'],
   ['(tabs)/ayarlar/hakkinda.tsx', '/ayarlar/hakkinda', 'ekran-ayarlar-hakkinda'],
   ['(tabs)/ayarlar/gelistirici/index.tsx', '/ayarlar/gelistirici', 'ekran-gelistirici'],
+  ['(tabs)/ayarlar/gelistirici/vitrin.tsx', '/ayarlar/gelistirici/vitrin', 'ekran-vitrin'],
   ['not/[id].tsx', '/not/yeni', 'ekran-not'],
   ['hatim/yeni.tsx', '/hatim/yeni', 'ekran-hatim-yeni'],
 ];
@@ -121,9 +122,36 @@ describe('tabs', () => {
     await renderRouter(APP_DIR, { initialUrl: '/oku' });
     const tabs = screen.getAllByTestId(/^sekme-/);
     expect(tabs.map((tab) => tab.props.testID)).toEqual(TABS.map(([testID]) => testID));
-    for (const [testID, label] of TABS) {
-      expect(screen.getByTestId(testID)).toHaveAccessibleName(label);
+    // Jest runs as iOS, which draws tabs as buttons: the name says the place of the tab.
+    for (const [index, [testID, label]] of TABS.entries()) {
+      expect(screen.getByTestId(testID)).toHaveAccessibleName(
+        `${label}, sekme ${index + 1}/${TABS.length}`,
+      );
     }
+  });
+
+  it('draws an icon next to every label', async () => {
+    await renderRouter(APP_DIR, { initialUrl: '/oku' });
+    for (const [testID] of TABS) {
+      const icons = screen.getByTestId(testID).queryAll((node) => node.type === 'RNSVGSvgView');
+      expect(icons.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('marks the chosen tab by shape, not by colour alone', async () => {
+    await renderRouter(APP_DIR, { initialUrl: '/ara' });
+    const shown = TABS.map(([testID]) => {
+      const [bar] = screen
+        .getByTestId(testID)
+        .queryAll((node) => node.props.testID === 'gosterge-sekme');
+      // The navigator draws the focused state on every tab and hides it on the ones not chosen.
+      let layer = bar!.parent;
+      while (layer && StyleSheet.flatten(layer.props.style)?.opacity === undefined) {
+        layer = layer.parent;
+      }
+      return [testID, StyleSheet.flatten(layer!.props.style).opacity];
+    });
+    expect(shown).toEqual(TABS.map(([testID]) => [testID, testID === 'sekme-ara' ? 1 : 0]));
   });
 
   it('switches between the tabs', async () => {
@@ -147,9 +175,9 @@ describe('tabs', () => {
   });
 
   it.each([
-    [1, 49],
-    [2, 52],
-  ])('makes room for the labels at a font scale of %d', async (fontScale, height) => {
+    [1, 66],
+    [2, 83],
+  ])('makes room for icons and labels at a font scale of %d', async (fontScale, height) => {
     const window = Dimensions.get('window');
     Dimensions.set({ window: { ...window, fontScale }, screen: { ...window, fontScale } });
     try {
@@ -191,6 +219,16 @@ describe('root modals', () => {
       expect(screen.getByTestId('ekran-oku')).toBeOnTheScreen();
     },
   );
+});
+
+describe('the close button of the root modals', () => {
+  it.each(['/not/yeni', '/hatim/yeni'])('closes %s', async (address) => {
+    const router = await renderRouter(APP_DIR, { initialUrl: address });
+    const close = screen.getByRole('button', { name: 'Kapat' });
+    expect(StyleSheet.flatten(close.props.style)).toMatchObject({ minWidth: 48, minHeight: 48 });
+    await fireEvent.press(close);
+    expect(router.getPathname()).toBe('/oku');
+  });
 });
 
 describe('developer route (ME-3)', () => {

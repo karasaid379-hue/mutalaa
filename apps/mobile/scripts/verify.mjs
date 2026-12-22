@@ -1,4 +1,5 @@
-// Full local verification of the mobile app (A21.2): builds the dev and public bundles, then runs the Node tests.
+// Full local verification of the mobile app (A21.2): builds the token package and the dev, internal and public
+// bundles, then runs the Node tests.
 //
 //   pnpm --filter @mutalaa/mobile run verify
 //
@@ -10,19 +11,24 @@ import { SpawnBinError, runBin } from './lib/spawn-bin.mjs';
 
 const projectDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
+/** Exports one bundle; --clear so that a stale Metro cache cannot answer for the current source. */
+const bundleStep = (flavor) => ({
+  title: `${flavor} bundle`,
+  tool: 'expo',
+  flavor,
+  args: ['export', '--clear', '--platform', 'android', '--output-dir', `dist/${flavor}`],
+});
+
 const steps = [
   {
-    title: 'dev bundle',
-    tool: 'expo',
+    title: 'token package',
+    tool: 'pnpm',
     flavor: 'dev',
-    args: ['export', '--platform', 'android', '--output-dir', 'dist/dev'],
+    args: ['--filter', '@mutalaa/ui-tokens', 'build'],
   },
-  {
-    title: 'public bundle',
-    tool: 'expo',
-    flavor: 'public',
-    args: ['export', '--platform', 'android', '--output-dir', 'dist/public'],
-  },
+  bundleStep('dev'),
+  bundleStep('internal'),
+  bundleStep('public'),
   {
     title: 'node tests',
     tool: 'node',

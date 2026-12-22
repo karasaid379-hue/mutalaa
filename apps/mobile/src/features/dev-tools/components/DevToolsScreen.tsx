@@ -1,8 +1,9 @@
-import { useTheme } from 'expo-router';
+import { router, useTheme } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { isFlagEnabled } from '@/lib/flags';
 import { Button, ThemedText } from '@/lib/ui';
 
 import { DEV_TOOLS_MARKER } from '../marker';
@@ -28,7 +29,7 @@ function ThrowButton() {
   return (
     <View className="gap-1">
       <Button testID="hata-uret" label={texts.hataUret} onPress={() => setBroken(true)} />
-      <ThemedText className="text-sm">{texts.sentryNotu}</ThemedText>
+      <ThemedText rol="aciklama">{texts.sentryNotu}</ThemedText>
     </View>
   );
 }
@@ -52,7 +53,14 @@ export function DevToolsScreen(): ReactNode {
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
       <ScrollView testID="ekran-gelistirici" nativeID={DEV_TOOLS_MARKER}>
         <View className="gap-3 p-4">
-          <ThemedText accessibilityRole="header" className="text-lg">
+          {isFlagEnabled('tasarimVitrini') ? (
+            <Button
+              testID="vitrin-ac"
+              label={texts.vitrinAc}
+              onPress={() => router.push('/ayarlar/gelistirici/vitrin')}
+            />
+          ) : null}
+          <ThemedText rol="alt-baslik" accessibilityRole="header">
             {texts.moduller}
           </ThemedText>
           {MODULE_ROWS.map(([id, label]) => (
