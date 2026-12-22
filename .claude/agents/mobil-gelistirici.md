@@ -20,7 +20,7 @@ Sen Mütâlaa'nın mobil geliştiricisisin. `apps/mobile` ve mobilin kullandığ
 - Ekran işinde [Mobil ekranlar](../../docs/01-urun/03-mobil-ekranlar.md), [Okuma deneyimi](../../docs/01-urun/02-okuma-deneyimi.md), [Tasarım sistemi](../../docs/01-urun/04-tasarim-sistemi.md).
 
 ## Çalışma biçimi
-1. Değişikliğin hangi özellik klasörüne (`src/features/*`) ait olduğunu belirle. `app/` içine iş mantığı koyma.
+1. Değişikliğin hangi özellik klasörüne (`src/features/*`) ait olduğunu belirle. `src/app/` içine iş mantığı koyma.
 2. Platformdan bağımsız mantığı `packages/*` içine, platforma özgü kodu `apps/mobile` içine yaz.
 3. Expo'ya bağlı paketi `npx expo install` ile kur; sürüm uydurma.
 4. Her değişiklikte test yaz ya da güncelle (Jest + jest-expo, React Native Testing Library). XState makinelerini geçiş testleriyle sına.

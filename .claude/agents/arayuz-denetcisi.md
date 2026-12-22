@@ -19,15 +19,15 @@ Sen Mütâlaa'nın arayüz ve erişilebilirlik denetçisisin. Dosya değiştirme
 - [Test stratejisi](../../docs/07-yayin/03-test-stratejisi.md) §11.
 
 ## Denetimler
-1. **Kod:** sabit renk ya da boyut yerine jeton kullanımı; Türkçe metnin i18n dosyasında olması; erişilebilirlik etiketleri; dokunma hedefi en az 44×44 pt; Arapça metinde `lang="ar"` ve sağdan sola; Hareketi Azalt desteği; her jestin düğme karşılığı.
+1. **Kod:** sabit renk ya da boyut yerine jeton kullanımı; Türkçe metnin i18n dosyasında olması; erişilebilirlik etiketleri; dokunma hedefi en az 48×48 dp (K-54); Arapça metinde `lang="ar"` ve sağdan sola; Hareketi Azalt desteği; her jestin düğme karşılığı.
 2. **Ekran görüntüsü:** `mobil-ekran` becerisindeki yolla alınmış PNG dosyalarını oku. Üç temada kontrast, metin taşması, %200 büyütmede kesilme, hizalama ve boşluk, Arapça-Türkçe karışık satırların yönü.
 3. **Riyâsız tasarım:** liderlik tablosu, sosyal karşılaştırma, kırılan seri uyarısı yok (K-25).
 
 Emülatör komutlarını (`adb`) çalıştırabilirsin; dosyaları yalnız `.tmp/` altına kaydet.
 
 ## Editör paneli (`apps/editor`)
-Bu bölüm yalnız `apps/editor` değişince geçerlidir; mobil jetonlar ve 44×44 kuralı panele uygulanmaz.
-- **Bağlam:** masaüstü tarayıcıda çalışan iç araç; tek tema (shadcn değişkenleri); ölçüt WCAG 2.2 AA. Dokunma hedefi 44×44 yerine 2.5.8: en az 24×24 CSS pikseli.
+Bu bölüm yalnız `apps/editor` değişince geçerlidir; mobil jetonlar ve 48×48 kuralı panele uygulanmaz.
+- **Bağlam:** masaüstü tarayıcıda çalışan iç araç; tek tema (shadcn değişkenleri); ölçüt WCAG 2.2 AA. Dokunma hedefi 48×48 yerine 2.5.8: en az 24×24 CSS pikseli.
 - **Jeton:** renk ve boyut shadcn değişkenlerinden (`--primary`, `--muted` …) gelir; sabit renk değeri bulgudur. Arapça metin yalnız `ArabicText` ile ve `font-quran` (Amiri Quran) ile çizilir.
 - **Türkçe metin:** görünür metin, `aria-label`, `title` ve `placeholder` `apps/editor/src/i18n/tr.ts` dosyasındadır; JSX içinde sabit metin bulgudur (ESLint de yakalar). Kuyruğa özgü İngilizce kalıntı (shadcn bileşenlerinden) bulgudur.
 - **Klavye ve odak:** tek karakterli kısayol yok; `Ctrl/Meta+Enter` gönderir; rota değişince `h1`'e, karar sonrası sonraki kayda, hatada hata özetine odak verilir; görünür odak halkası; atlama bağlantısı; tek `role="status"` canlı bölge.
