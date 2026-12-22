@@ -1,9 +1,11 @@
 # ruff: noqa: RUF001
 """A21.0 yazi tipi kaynak kayitlari testleri (K-42, K-54 madde 2).
 
-Kayitlar gercek depo kayitlaridir (`pipeline/sources/*.toml`). Dosya karsilastirmalari
-`data/gelen/` altindaki indirmeleri ister (git disi); klasor yoksa ilgili test atlanir.
-Yazi tipi baytlari ve bildirim metni testte yazilmaz; yalniz dosyalardan okunur.
+Kayitlar gercek depo kayitlaridir (`pipeline/sources/*.toml`). `notice_text`, uygulamaya
+konan depodaki bildirim dosyasiyla (`apps/mobile/assets/fonts/notices/`) bayt bayt ayni
+olmalidir; bu denetim atlanmaz. `data/gelen/` altindaki indirmeleri (git disi) isteyen testler
+klasor yoksa atlanir. Yazi tipi baytlari ve bildirim metni testte yazilmaz; yalniz dosyalardan
+okunur.
 """
 
 import hashlib
@@ -28,6 +30,11 @@ class Font:
     klasor: str  # data/gelen/ altinda
     bildirim: str
     ttf: tuple[str, ...]
+
+    @property
+    def depo_bildirimi(self) -> str:
+        """`apps/mobile/assets/fonts/notices/` altindaki ad (`<aile>-<bildirim>`)."""
+        return f"{self.ttf[0].split('-')[0]}-{self.bildirim}"
 
 
 def _ttf(onek: str, *agirliklar: str) -> tuple[str, ...]:
@@ -87,6 +94,10 @@ def _font(slug: str) -> Font:
     return next(f for f in FONTLAR if f.slug == slug)
 
 
+def _bildirim_dizini() -> Path:
+    return depo_koku() / "apps" / "mobile" / "assets" / "fonts" / "notices"
+
+
 @pytest.mark.parametrize("slug", SLUGLAR)
 def test_font_kaydi_gecerli_ve_sabit_adresli(slug: str) -> None:
     ham, kaynak = _kayit(slug)
@@ -110,16 +121,23 @@ def test_font_kaydi_gecerli_ve_sabit_adresli(slug: str) -> None:
 
 
 @pytest.mark.parametrize("slug", SLUGLAR)
-def test_notice_text_bildirim_dosyasiyla_bayt_bayt_ayni(slug: str) -> None:
-    font = _font(slug)
-    klasor = _klasor(font)
+def test_notice_text_depodaki_bildirimle_bayt_bayt_ayni(slug: str) -> None:
     _, kaynak = _kayit(slug)
-    bildirim = (klasor / font.bildirim).read_bytes()
-    if kaynak.notice_text is None:
-        # Yazilmayan bildirim yalniz CR tasidigi icin yazilmamis olabilir (kayit dosyasi LF).
-        assert b"\r" in bildirim
-        return
+    assert kaynak.notice_text is not None
+    bildirim = (_bildirim_dizini() / _font(slug).depo_bildirimi).read_bytes()
     assert kaynak.notice_text.encode("utf-8") == bildirim
+
+
+def test_her_bildirim_dosyasi_bir_font_kaydina_baglidir() -> None:
+    adlar = {p.name for p in _bildirim_dizini().glob("*.txt")}
+    assert adlar == {f.depo_bildirimi for f in FONTLAR}
+
+
+@pytest.mark.parametrize("slug", SLUGLAR)
+def test_depodaki_bildirim_indirmeyle_bayt_bayt_ayni(slug: str) -> None:
+    font = _font(slug)
+    indirilen = (_klasor(font) / font.bildirim).read_bytes()
+    assert (_bildirim_dizini() / font.depo_bildirimi).read_bytes() == indirilen
 
 
 @pytest.mark.parametrize("slug", SLUGLAR)

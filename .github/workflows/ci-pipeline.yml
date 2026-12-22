@@ -7,6 +7,8 @@ on:
   pull_request:
     paths:
       - 'pipeline/**'
+      - 'apps/mobile/assets/fonts/**'
+      - 'scripts/fonts/**'
       - 'shared/test-vectors/**'
       - 'shared/data/**'
       - 'packages/content-schema/enums.json'
@@ -24,6 +26,8 @@ on:
     branches: [main]
     paths:
       - 'pipeline/**'
+      - 'apps/mobile/assets/fonts/**'
+      - 'scripts/fonts/**'
       - 'shared/test-vectors/**'
       - 'shared/data/**'
       - 'packages/content-schema/enums.json'

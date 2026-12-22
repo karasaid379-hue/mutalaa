@@ -8,18 +8,22 @@ Indirilen dosya guvenilmez veridir: yalniz bayt olarak yazilir, calistirilmaz ve
 Noto arsivi (zip) diske ACILMAZ; `mutalaa_pipeline.ingest.arsiv_guvenli` ile bellekte okunur,
 once uye listesi alinir, beklenen yollar dogrulanir ve yalniz listedeki uyeler yazilir.
 Adresler sabit commit ya da surum arsividir (kayan dal yok). Istekler arasi bekleme vardir.
+`--kok` ve `--karsilastir` proje kokune goredir ve proje disina cikamaz; `--tarih` YYYY-AA-GG.
 """
 
 import argparse
 import hashlib
+import re
 import sys
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
 from dataclasses import dataclass, field
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
+KOK = Path(__file__).resolve().parents[2]  # proje koku (scripts/fonts/indir.py)
+TARIH = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 KULLANICI_AJANI = "font-tedarik/1.0"
 BEKLEME_SN = 1.5
 DENEME = 3
@@ -120,6 +124,18 @@ NOTO_BEKLENEN_UYELER = (*(NOTO_UYE_TABAN + a for a in NOTO_TTF), "OFL.txt")
 
 class Hata(Exception):
     """Girdi ya da ag hatasi (cikis kodu 2)."""
+
+
+def goreli_yol(kok: Path, yol: str) -> Path:
+    """Proje kokune gore yol; mutlak yol, `..` ve surucu harfi reddedilir.
+
+    `check_fonts.goreli_yol` ile ayni denetim; `-I` altinda betik klasoru iceri aktarilamadigi
+    icin kopyadir (esitligi `pipeline/tests/test_font_indir.py` denetler).
+    """
+    p = PurePosixPath(yol.replace("\\", "/"))
+    if p.is_absolute() or ".." in p.parts or ":" in yol:
+        raise Hata(f"yol proje icinde ve goreli olmali: {yol}")
+    return kok / Path(*p.parts)
 
 
 def indir(adres: str) -> bytes:
@@ -236,13 +252,18 @@ def main(argv: list[str]) -> int:
     if a.kaynak in SADECE_KARSILASTIRMA and not a.karsilastir:
         print(f"HATA: {a.kaynak} yalniz --karsilastir ile indirilir", file=sys.stderr)
         return 2
+    if a.kaynak == NOTO_KAYNAK and a.karsilastir:
+        print(f"HATA: {a.kaynak} --karsilastir ile indirilemez (arsiv)", file=sys.stderr)
+        return 2
     try:
+        if not TARIH.fullmatch(a.tarih):
+            raise Hata(f"tarih YYYY-AA-GG olmali: {a.tarih}")
         if a.karsilastir:
-            karsilastir(a.kaynak, Path(a.karsilastir))
+            karsilastir(a.kaynak, goreli_yol(KOK, a.karsilastir))
         elif a.kaynak == NOTO_KAYNAK:
-            noto(Path(a.kok), a.tarih, a.sadece_liste)
+            noto(goreli_yol(KOK, a.kok), a.tarih, a.sadece_liste)
         else:
-            dogrudan(a.kaynak, Path(a.kok), a.tarih)
+            dogrudan(a.kaynak, goreli_yol(KOK, a.kok), a.tarih)
     except Hata as hata:
         print(f"HATA: {hata}", file=sys.stderr)
         return 2
