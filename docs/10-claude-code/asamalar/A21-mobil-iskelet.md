@@ -602,24 +602,33 @@ Mobil komutlar `apps/mobile` bağlamında çalışır: `pnpm --filter @mutalaa/m
   - BÇ-91, insan adımları (İ-30), aşama haritası
 - İlerleme: teknik tamam olunca A21 `engelli` ("teknik tamam; İ-30 bekleniyor"), İ-30 bitince `tamam`. Kapanış raporunda cihaz kabulünün kullanıcıya bırakıldığı yazılır.
 - `/commit`, dal itilir, PR açılır. PR'ı kullanıcı birleştirir. Bir aşama bitince kullanıcıya `/clear` ile yeni oturum açması önerilir.
+- **A21.9 sonuçları** (22 Aralık 2026):
+  - İnceleme: `inceleyici`, `metin-denetcisi`, `arayuz-denetcisi`. Bir engelleyici bulgu çıktı: Android'de koyu temada metin okunmuyordu. Gezinme teması ve temalı metinle düzeltildi.
+  - Önemli bulgular da düzeltildi: CI `verify` çalıştırmıyordu; sekme etiketleri büyük yazıda kesiliyordu; telemetri bağlam testi boşa geçiyordu; depodaki yazı tipi bildirimleri `data/gelen` olmadan sınanmıyordu; belgeler koda eşit değildi.
+  - Küçük öneriler uygulandı: kaydırılabilir ekran, Arapça parçalar ayrı satırda ve çapasıyla, başlık rolleri, ayrışık I/i dönüşümü, `textTransform` yasağı, geliştirici metinlerinin `public` paketinden çıkarılması, indirme betiğinde yol sınırı.
+  - `expo-updates` açıldığında giden kalıcı `EAS-Client-ID` kararı A33'e bırakıldı (BÇ-97, kullanıcı kararı). BÇ-98 ve BÇ-99 açık.
+  - `metin-denetcisi` engelleyici bulmadı.
+  - Düzeltmeler yalnız JavaScript, test, betik ve CI dosyalarındadır. A21.7 derlemesinden sonra `app.config.ts`, `eas.json`, paketler ve varlıklar değişmedi; yeni derleme gerekmez, düzeltmeler Metro'dan yüklenir.
+  - Son denetimler: mobil `typecheck` ve `lint` 0; Jest 238/238; `verify` Git Bash'te ve PowerShell'de 0, 78/78; kök `pnpm lint`, `typecheck`, `test` 0; `install --frozen-lockfile` ve `expo install --check` 0; `expo-doctor` 1.21.9 ile 20/20 (Sentry `organization`/`project` uyarısı beklenir, İ-27); `test-renderer` tek sürüm (1.3.0); `prebuild:check` temiz; yazı tipi raporu temiz (IBM Plex'te üç dosyada bilinen PostScript adı farkı); `sources check` 67 kayıt 0 hata; actionlint ve şema temiz; `scripts/ci` 15/15; kit 68/68; bağlantı denetimi 120 dosya.
+  - Teknik tamam ölçütlerinin kanıtı A21.0–A21.9 sonuç satırlarındadır. Cihaz kabulü (İ-30) kullanıcıya bırakıldı.
 
 ## Kabul ölçütleri
 **Teknik tamam (Claude kanıtlar).** Her komut ayrı çalışır; komutlarda yalnız `pnpm`, `node` ve `uv` vardır (Git Bash'te ve PowerShell'de aynı çalışırlar).
-- [ ] A21.0: `## Tedarik` tablosundaki adresler açıldı (ya da yedeğe geçildi ve tablo güncellendi); tabloda "Son doğrulama" sütunu dolu; altı yazı tipi ailesinin dosyaları ve bildirimleri `data/gelen/<kaynak>/<YYYY-AA-GG>/` altında `SHA256SUMS` ile duruyor; altı font kaydı `uv --directory pipeline run mutalaa sources check`ten hatasız geçiyor; kitaplık sürümleri tabloyla aynı; yazı tipi denetim raporu temiz.
-- [ ] SDK 58 seçimi karar defterinde (K-09 ve K-54); `apps/mobile/package.json` `expo` ≥ 58.1.4 taşır.
-- [ ] `pnpm install --frozen-lockfile` ve `pnpm --filter @mutalaa/mobile exec expo install --check` hatasız; `expo-doctor` kritik bulgu vermiyor; `pnpm why test-renderer` tek sürüm gösteriyor.
-- [ ] `typecheck`, `lint` (onaltılık renk yasağı dahil) ve `test` (Jest) yeşil.
-- [ ] `verify` iki kabukta da 0 ile çıkıyor ve aynı sayıda test geçiyor: ME-3 paketi (`public` paketinde `DevToolsScreen` yok), üç derleme türünün yapılandırması (`app.mutalaa.internal` ve `mutalaa-internal`; `app.mutalaa` ve `mutalaa`), `RECORD_AUDIO` yok, yazı tipi SHA-256 değerleri `SHA256SUMS` ile aynı.
-- [ ] `eas.json` üç profili, kanalları, `APP_FLAVOR` değerlerini, `image`, `node` ve `pnpm` sabitlemelerini ve `requireCommit: true` değerini taşır (test).
-- [ ] `dev` derlemede Sentry başlatılmaz; sızıntı ve izin listesi testleri yeşil; `sentryOptions()` `enableNative: false` verir.
-- [ ] ESLint sınır testi: `src/lib` içinden `@/features/...` içe aktarımı ve özellik içine derin içe aktarım hata verir.
-- [ ] Rota ağacı Mobil ekranlar §2 ile aynıdır (A22, A25, A28, A32 ve MM-14 rotaları hariç); `public` bayrağıyla geliştirici rotası yönlenir; ekran ve kök hata sınırı testleri yeşil.
-- [ ] `apps/mobile/src` içinde (rotalar `src/app` dahil) onaltılık renk kodu yok (ESLint kuralı).
-- [ ] `apps/mobile/assets/fonts/` altı yazı tipi ailesini ve bildirimleri içerir; her dosyanın SHA-256 değeri A21.0 kaydıyla aynıdır.
-- [ ] `prebuild:check`: kopya ile ağaç aynı, manifest ve Gradle denetimi temiz; derlemeden önce `git status --porcelain -uall` boş.
-- [ ] Arşiv denetimi (`build:inspect` ve `check-eas-archive.mjs`) temiz: yasak yol yok ve dosya kümesi HEAD ile aynı.
-- [ ] EAS derleme kimliği kayıtlı; `gitCommitHash` ara commit'e eşit; durum `FINISHED`; APK ve SHA-256 var; günlükte Node 24.21.0 ve pnpm 12.14.0 (İ-15'e bağlı).
-- [ ] İnceleme bulgularında engelleyici yok; A21.9'daki belgeler eşitlendi ve eski rota yolu aramasının sonucu boş.
+- [x] A21.0: `## Tedarik` tablosundaki adresler açıldı (ya da yedeğe geçildi ve tablo güncellendi); tabloda "Son doğrulama" sütunu dolu; altı yazı tipi ailesinin dosyaları ve bildirimleri `data/gelen/<kaynak>/<YYYY-AA-GG>/` altında `SHA256SUMS` ile duruyor; altı font kaydı `uv --directory pipeline run mutalaa sources check`ten hatasız geçiyor; kitaplık sürümleri tabloyla aynı; yazı tipi denetim raporu temiz.
+- [x] SDK 58 seçimi karar defterinde (K-09 ve K-54); `apps/mobile/package.json` `expo` ≥ 58.1.4 taşır.
+- [x] `pnpm install --frozen-lockfile` ve `pnpm --filter @mutalaa/mobile exec expo install --check` hatasız; `expo-doctor` kritik bulgu vermiyor; `pnpm why test-renderer` tek sürüm gösteriyor.
+- [x] `typecheck`, `lint` (onaltılık renk yasağı dahil) ve `test` (Jest) yeşil.
+- [x] `verify` iki kabukta da 0 ile çıkıyor ve aynı sayıda test geçiyor: ME-3 paketi (`public` paketinde `DevToolsScreen` yok), üç derleme türünün yapılandırması (`app.mutalaa.internal` ve `mutalaa-internal`; `app.mutalaa` ve `mutalaa`), `RECORD_AUDIO` yok, yazı tipi SHA-256 değerleri `SHA256SUMS` ile aynı.
+- [x] `eas.json` üç profili, kanalları, `APP_FLAVOR` değerlerini, `image`, `node` ve `pnpm` sabitlemelerini ve `requireCommit: true` değerini taşır (test).
+- [x] `dev` derlemede Sentry başlatılmaz; sızıntı ve izin listesi testleri yeşil; `sentryOptions()` `enableNative: false` verir.
+- [x] ESLint sınır testi: `src/lib` içinden `@/features/...` içe aktarımı ve özellik içine derin içe aktarım hata verir.
+- [x] Rota ağacı Mobil ekranlar §2 ile aynıdır (A22, A25, A28, A32 ve MM-14 rotaları hariç); `public` bayrağıyla geliştirici rotası yönlenir; ekran ve kök hata sınırı testleri yeşil.
+- [x] `apps/mobile/src` içinde (rotalar `src/app` dahil) onaltılık renk kodu yok (ESLint kuralı).
+- [x] `apps/mobile/assets/fonts/` altı yazı tipi ailesini ve bildirimleri içerir; her dosyanın SHA-256 değeri A21.0 kaydıyla aynıdır.
+- [x] `prebuild:check`: kopya ile ağaç aynı, manifest ve Gradle denetimi temiz; derlemeden önce `git status --porcelain -uall` boş.
+- [x] Arşiv denetimi (`build:inspect` ve `check-eas-archive.mjs`) temiz: yasak yol yok ve dosya kümesi HEAD ile aynı.
+- [x] EAS derleme kimliği kayıtlı; `gitCommitHash` ara commit'e eşit; durum `FINISHED`; APK ve SHA-256 var; günlükte Node 24.21.0 ve pnpm 12.14.0 (İ-15'e bağlı).
+- [x] İnceleme bulgularında engelleyici yok; A21.9'daki belgeler eşitlendi ve eski rota yolu aramasının sonucu boş.
 
 **Cihaz kabulü (İ-30, kullanıcı).** A21.8 listesinin tamamı. A22 bunu bekler.
 - [ ] Uygulama API 24 emülatöründe, API 36 emülatöründe ve gerçek cihazda açılıyor; denetim listesindeki bütün satırlar geçti; İ-30 `tamam`.
