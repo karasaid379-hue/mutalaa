@@ -39,7 +39,7 @@ updates:
       - dependency-name: react-native-worklets
       - dependency-name: '@sentry/react-native'
       # Pinned exactly: `react` by the SDK, `test-renderer` by jest-expo. The editor shares react and react-dom,
-      # so they move by hand there too. Only version updates are ignored; security updates still open a PR.
+      # so they move by hand there too. `update-types` limits version updates only, not security updates.
       - dependency-name: react
         update-types: ['version-update:semver-minor', 'version-update:semver-patch']
       - dependency-name: react-dom
