@@ -39,7 +39,7 @@ jobs:
       - name: Require the mobile app
         run: |
           if [ ! -f apps/mobile/package.json ]; then
-            echo "::error::apps/mobile does not exist yet (A21). No EAS build was started."
+            echo "::error::apps/mobile/package.json is missing. No EAS build was started."
             exit 1
           fi
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1

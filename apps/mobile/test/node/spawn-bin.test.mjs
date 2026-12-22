@@ -70,6 +70,23 @@ test('pnpm is resolved from npm_execpath: a JS file runs with Node, a native exe
   assert.equal(exe.command, 'C:\\tools\\pnpm\\pnpm.exe');
   assert.deepEqual(exe.args, ['--version']);
   assert.equal(exe.options.shell, false);
+
+  // The standalone pnpm on Linux and macOS has no extension: Node cannot read it as JavaScript.
+  const elf = createSpawnSpec('pnpm', ['--version'], {
+    flavor: 'dev',
+    projectDir,
+    baseEnv: { npm_execpath: '/opt/pnpm/pnpm' },
+  });
+  assert.equal(elf.command, '/opt/pnpm/pnpm');
+  assert.deepEqual(elf.args, ['--version']);
+
+  const module = createSpawnSpec('pnpm', ['--version'], {
+    flavor: 'dev',
+    projectDir,
+    baseEnv: { npm_execpath: '/opt/pnpm/bin/pnpm.mjs' },
+  });
+  assert.equal(module.command, process.execPath);
+  assert.deepEqual(module.args, ['/opt/pnpm/bin/pnpm.mjs', '--version']);
 });
 
 test('pnpm without npm_execpath, or with a .cmd or .bat file, is a setup error', () => {

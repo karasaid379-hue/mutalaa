@@ -22,6 +22,8 @@ on:
       - '.nvmrc'
       - '.gitattributes'
       - '.github/workflows/ci-ts.yml'
+      # apps/mobile/test/node/eas-json.test.mjs reads its eas-version.
+      - '.github/workflows/eas-build.yml'
   push:
     branches: [main]
     paths:
@@ -42,6 +44,7 @@ on:
       - '.nvmrc'
       - '.gitattributes'
       - '.github/workflows/ci-ts.yml'
+      - '.github/workflows/eas-build.yml'
   workflow_dispatch:
 
 permissions:
@@ -61,7 +64,8 @@ env:
 jobs:
   ts:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    # The C.UTF-8 leg also exports two mobile bundles without a Metro cache.
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -106,6 +110,10 @@ jobs:
       - name: Expo packages match the SDK
         if: matrix.lang == 'C.UTF-8' && hashFiles('apps/mobile/package.json') != ''
         run: pnpm --filter @mutalaa/mobile exec expo install --check
+      # Exports the dev and public bundles and runs the Node tests of apps/mobile/test/node on them.
+      - name: Mobile bundles and Node tests
+        if: matrix.lang == 'C.UTF-8' && hashFiles('apps/mobile/package.json') != ''
+        run: pnpm --filter @mutalaa/mobile run verify
       - name: Editor API client is current
         if: matrix.lang == 'C.UTF-8' && hashFiles('apps/editor/package.json') != ''
         run: |

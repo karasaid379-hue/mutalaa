@@ -92,12 +92,14 @@ export function createSpawnSpec(name, args, { flavor, projectDir, baseEnv = proc
       prefix = [resolveExpoEntry(projectDir)];
       break;
     case 'pnpm': {
+      // A JavaScript entry point runs with Node. Anything else is the standalone build, a native executable:
+      // pnpm.exe on Windows, a file without an extension on Linux and macOS.
       const entry = resolvePnpmEntry(baseEnv);
-      if (extname(entry).toLowerCase() === '.exe') {
-        command = entry;
-      } else {
+      if (/\.[cm]?js$/i.test(entry)) {
         command = process.execPath;
         prefix = [entry];
+      } else {
+        command = entry;
       }
       break;
     }
