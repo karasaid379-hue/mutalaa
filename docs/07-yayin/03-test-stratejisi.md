@@ -1,7 +1,7 @@
 # Test stratejisi
 
-> **Sürüm:** 1.18 · **Tarih:** 16 Kasım 2026 · **Durum:** Taslak
-> **Bağlı kararlar:** [K-52](../00-ozet/02-karar-defteri.md#k-52--risale-altyapısı-kapsam-metin-baskı-sayfası-ve-onay-yolu) · [K-51](../00-ozet/02-karar-defteri.md#k-51--bağlantı-katmanı-ofsetli-tabloların-korunması-otomatik-türkçe--kök-onayı-değerlendirme-setleri-ve-yayın-kapısı) · [K-50](../00-ozet/02-karar-defteri.md#k-50--yapay-zekâ-işlerinin-proje-sonuna-ertelenmesi-hazır-anlam-adayları-qac-sözlüğü-ve-kelime-anlamı-görünürlüğü) · [K-41](../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme) · [K-37](../00-ozet/02-karar-defteri.md#k-37--editoryal-şema-ayrıntıları) · [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-17](../00-ozet/02-karar-defteri.md#k-17--arama-sqlite-fts5) · [K-18](../00-ozet/02-karar-defteri.md#k-18--depolama-yöneticisi-v1de) · [K-26](../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-35](../00-ozet/02-karar-defteri.md#k-35--çapa-api-ayrıntıları) · [K-36](../00-ozet/02-karar-defteri.md#k-36--arama-normalizasyonu-ayrıntıları) · [K-27](../00-ozet/02-karar-defteri.md#k-27--tek-bağlantı-tablosu) · [K-33](../00-ozet/02-karar-defteri.md#k-33--net-test-çalıştırıcısı-xunitv3--microsofttestingplatform) · [K-39](../00-ozet/02-karar-defteri.md#k-39--tanzil-alımı-simple-cleanin-yeri-kanonik-kaynakta-hat-yazma-kuralı-kilit)
+> **Sürüm:** 1.19 · **Tarih:** 22 Aralık 2026 · **Durum:** Taslak
+> **Bağlı kararlar:** [K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) · [K-52](../00-ozet/02-karar-defteri.md#k-52--risale-altyapısı-kapsam-metin-baskı-sayfası-ve-onay-yolu) · [K-51](../00-ozet/02-karar-defteri.md#k-51--bağlantı-katmanı-ofsetli-tabloların-korunması-otomatik-türkçe--kök-onayı-değerlendirme-setleri-ve-yayın-kapısı) · [K-50](../00-ozet/02-karar-defteri.md#k-50--yapay-zekâ-işlerinin-proje-sonuna-ertelenmesi-hazır-anlam-adayları-qac-sözlüğü-ve-kelime-anlamı-görünürlüğü) · [K-41](../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme) · [K-37](../00-ozet/02-karar-defteri.md#k-37--editoryal-şema-ayrıntıları) · [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-17](../00-ozet/02-karar-defteri.md#k-17--arama-sqlite-fts5) · [K-18](../00-ozet/02-karar-defteri.md#k-18--depolama-yöneticisi-v1de) · [K-26](../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-35](../00-ozet/02-karar-defteri.md#k-35--çapa-api-ayrıntıları) · [K-36](../00-ozet/02-karar-defteri.md#k-36--arama-normalizasyonu-ayrıntıları) · [K-27](../00-ozet/02-karar-defteri.md#k-27--tek-bağlantı-tablosu) · [K-33](../00-ozet/02-karar-defteri.md#k-33--net-test-çalıştırıcısı-xunitv3--microsofttestingplatform) · [K-39](../00-ozet/02-karar-defteri.md#k-39--tanzil-alımı-simple-cleanin-yeri-kanonik-kaynakta-hat-yazma-kuralı-kilit)
 
 Bu dosya neyin, hangi araçla, ne zaman test edildiğini tanımlar. Eşik değerlerinin çoğu bu dosyanın önerisidir; ilk ölçümden sonra kalibre edilir ve öyle işaretlidir.
 
@@ -253,7 +253,7 @@ Ayrıntı [Yayın süreci](./01-yayin-sureci.md) §5'tedir. Kapsam: görünürl�
 
 ## 8. Mobil bileşen testleri
 
-Jest (jest-expo) ve React Native Testing Library ile:
+Jest (jest-expo) ve React Native Testing Library ile birim ve bileşen testleri koşar. Ayrıca `pnpm --filter @mutalaa/mobile run verify` önce `dev` ve `public` paketlerini üretir, sonra Node testlerini (`apps/mobile/test/node/*.test.mjs`) koşar. Bu testler geliştirici kodunun `public` paketinde olmadığını (ME-3, gerçek paket testi), yazı tiplerini, `eas.json`'u, yapılandırmayı ve ESLint katman kurallarını denetler. Bileşen testlerinin kapsamı:
 
 - **Kelime kartı:** Arapça kelime, Türkçe anlam, kök, "Bu kök Kur'an'da N yerde geçer" satırı, eylemler.
 - **Bağlantılar alt sayfası:** esere göre gruplama, gerekçe etiketi, güven düzeyi, düşük güvenli ve denetlenmemiş bağlantıların "Daha fazla (otomatik)" altında katlanması.
@@ -327,7 +327,7 @@ Ekranlar her sürümde Android Erişilebilirlik Tarayıcısı ve Xcode Accessibi
 - [ ] VoiceOver ve TalkBack ile dört E2E akışı tamamlanır.
 - [ ] Mushaf A'da glif kelimeler ekran okuyucudan gizlidir; her âyet Arapça dil özelliği taşıyan Unicode metin ([Mobil mimari](../06-mobil/01-mobil-mimari.md#13-erişilebilirlik-uygulaması) §13) ve "Bakara Sûresi, 255. âyet" etiketiyle tek öğedir; ekran okuyucu açıkken "Erişilebilir metin modu" önerilir.
 - [ ] Metin %200 büyür; Arapça ve Türkçe boyutu ayrı ayarlanır.
-- [ ] Dokunma hedefleri 44×44 pt (en az 28×28).
+- [ ] Dokunma hedefleri iOS 44×44 pt, Android 48×48 dp; uygulamada 48 ([K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) madde 7).
 - [ ] Hareketi Azalt açıkken kayan geçiş yerine solma, otomatik kaydırma yerine atlama kullanılır.
 - [ ] Her kaydırma jestinin görünür düğme karşılığı vardır; alt sayfada görünür Kapat düğmesi bulunur.
 - [ ] Renk tek başına anlam taşımaz: ses vurgusunda âyette zemin, kelimede alt çizgi.

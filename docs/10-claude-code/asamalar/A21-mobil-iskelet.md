@@ -1,6 +1,6 @@
 # A21 · Mobil iskelet
 
-> **Sürüm:** 1.3 · **Tarih:** 21 Aralık 2026 · **Durum:** Taslak · **Bağlı kararlar:** [K-09](../../00-ozet/02-karar-defteri.md#k-09--mobil-teknoloji) · [K-29](../../00-ozet/02-karar-defteri.md#k-29--mobil-arayüz-kitaplıkları) · [K-54](../../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) · [K-42](../../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-24](../../00-ozet/02-karar-defteri.md#k-24--tasarım-dili) · [K-30](../../00-ozet/02-karar-defteri.md#k-30--eski-plandan-çıkarılanlar) · [K-31](../../00-ozet/02-karar-defteri.md#k-31--geliştirme-aracı-claude-code) · [K-32](../../00-ozet/02-karar-defteri.md#k-32--pnpm-kurulumu-sürüm-sabitleme-ve-düzen)
+> **Sürüm:** 1.4 · **Tarih:** 22 Aralık 2026 · **Durum:** Taslak · **Bağlı kararlar:** [K-09](../../00-ozet/02-karar-defteri.md#k-09--mobil-teknoloji) · [K-29](../../00-ozet/02-karar-defteri.md#k-29--mobil-arayüz-kitaplıkları) · [K-54](../../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) · [K-42](../../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-24](../../00-ozet/02-karar-defteri.md#k-24--tasarım-dili) · [K-30](../../00-ozet/02-karar-defteri.md#k-30--eski-plandan-çıkarılanlar) · [K-31](../../00-ozet/02-karar-defteri.md#k-31--geliştirme-aracı-claude-code) · [K-32](../../00-ozet/02-karar-defteri.md#k-32--pnpm-kurulumu-sürüm-sabitleme-ve-düzen)
 > **Faz:** 2 · Mobil v1 (iç test) · **Önkoşul:** [A02](./A02-tek-depo-iskeleti.md) · [A04](./A04-capa-ve-test-vektorleri.md) · **İnsan adımı:** [İ-15](../06-insan-adimlari.md) (Expo hesabı, `eas login`; yalnız `eas init` ve EAS derlemesini bekletir) · [İ-30](../06-insan-adimlari.md) (cihaz kabulü; A22'yi bekletir)
 > **Ajanlar:** `mobil-gelistirici` · `arastirmaci` · `test-yazari` · `metin-denetcisi` · `arayuz-denetcisi` · `inceleyici` · `belge-bekcisi` · **Beceriler:** `mobil-ekran` · `windows-sorun` · `karar` · **Tahmini oturum:** 3–4
 > **Başlat:** `/asama A21`
@@ -570,7 +570,7 @@ Mobil komutlar `apps/mobile` bağlamında çalışır: `pnpm --filter @mutalaa/m
   - beş sekme
   - yerel modül denetiminde bütün satırlar "tamam" (boş kanal beklenen sonuçtur)
   - yazı tiplerinde harf birleşmesi, hareke, şedde, med, sağdan sola akış, karışık paragraf ve ağırlıklar; API 24'te de
-  - sistem açık ve koyu tema; küçük ve büyük yazı ölçeği
+  - sistem açık ve koyu tema; küçük ve büyük yazı ölçeği. Koyu temada her ekranda metin ve düğme kenarı okunur; en büyük ölçekte sekme etiketleri kesilmez ve "Kütüphane" sözcük ortasından bölünmez
   - TalkBack etiketleri; 48 dp hedefler
   - uygulama zorla kapatılıp açılınca temanın korunması
   - izinler: `adb shell dumpsys package app.mutalaa.dev` çıktısında `RECORD_AUDIO` yok; `FOREGROUND_SERVICE_MEDIA_PLAYBACK` var. Bu, birleşik manifestin kanıtıdır; prebuild denetimi yalnız kaynak manifesti görür.
@@ -584,7 +584,7 @@ Mobil komutlar `apps/mobile` bağlamında çalışır: `pnpm --filter @mutalaa/m
   - `inceleyici`
   - `metin-denetcisi`: Türkçe harf dönüşümü, Arapça parçalar, yazı tipi denetimi.
   - `arayuz-denetcisi`: yalnız kod düzeyinde etiketler, 48 dp, i18n, renk yok.
-- Eski rota yolları elle sayılmaz, aranır. Claude'un arama aracıyla `docs/`, `.claude/` ve `CLAUDE.md` içinde şu düzenli ifade aranır: `apps/mobile/app\b|app/\(tabs\)|app/_layout`. Çıkan her yer `src/app`'e eşitlenir; arama tekrarlanınca sonuç boş olmalı.
+- Eski rota yolları elle sayılmaz, aranır. Claude'un arama aracıyla `docs/`, `.claude/` ve `CLAUDE.md` içinde şu düzenli ifade aranır: `apps/mobile/app([^.a-z]|$)|(^|[^/])app/\(tabs\)|(^|[^/])app/_layout` (ilk parça `app.config.ts` yolunu eşlemez). Bu aşama dosyasının kendisi aramadan çıkarılır. Önünde `/` olan `src/app/...` yolları eşleşmez. Çıkan her yer `src/app`'e eşitlenir; arama tekrarlanınca sonuç boş olmalı.
 - `belge-bekcisi` şu belgeleri eşitler:
   - Mobil mimari §2, §3, §4, §5, §10, §12, §13, §15. §10'da `expo-audio` cümlesi düzeltilir: `recordAudioAndroid: false` izni yalnız eklemez, silmez; silme `blockedPermissions` ile yapılır. Aynı bölüme `APP_FLAVOR`'ın yalnız `eas.json` `env` alanında durduğu yazılır ve `development` profilindeki `"channel": "development"` alanı kaldırılır (`developmentClient` profilinde etkisizdir). §12 yerel katman kararını ve izin listesini alır.
   - Mobil ekranlar §2 ve ME-3

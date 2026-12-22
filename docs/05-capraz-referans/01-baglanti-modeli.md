@@ -1,6 +1,6 @@
 # Bağlantı Modeli
 
-> **Sürüm:** 1.8 · **Tarih:** 16 Kasım 2026 · **Durum:** Taslak
+> **Sürüm:** 1.9 · **Tarih:** 22 Aralık 2026 · **Durum:** Taslak
 > **Bağlı kararlar:** [K-51](../00-ozet/02-karar-defteri.md#k-51--bağlantı-katmanı-ofsetli-tabloların-korunması-otomatik-türkçe--kök-onayı-değerlendirme-setleri-ve-yayın-kapısı) · [K-47](../00-ozet/02-karar-defteri.md#k-47--yayın-kapsamı-tutarlılığı-sarkan-bağlantı-ve-çapa-sürekliliği) · [K-46](../00-ozet/02-karar-defteri.md#k-46--yayın-kaydı-içerik-özetleri-ve-fikstürler) · [K-27](../00-ozet/02-karar-defteri.md#k-27--tek-bağlantı-tablosu) · [K-26](../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-35](../00-ozet/02-karar-defteri.md#k-35--çapa-api-ayrıntıları) · [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-15](../00-ozet/02-karar-defteri.md#k-15--hesap-ve-senkron-v1xte) · [K-25](../00-ozet/02-karar-defteri.md#k-25--i̇lkeler)
 
 Bu dosya bağlantıların veri modelini, puanlamasını, yayın kuralını, seçim çözümleme akışlarını, **Bağlantılar** panelinin sözleşmesini ve geri dönüş yığınını tanımlar. Ayrıntılar: [iktibas tespiti](./02-iktibas-tespiti.md), [kök ve lemma](./03-kok-ve-lemma.md), [anlamsal katman](./04-anlamsal-katman.md).
@@ -206,12 +206,12 @@ Normalizasyon ve FTS5: [arama](../03-veri/05-arama-fts5.md). Eski plandaki kök 
 
 ## 10. "Bağlantılar" paneli: arayüz sözleşmesi
 
-- **Kap.** Telefonda modal olmayan tek alt sayfa (@gorhom/bottom-sheet, K-29), %40 ve %90 tutunma noktası ([Mobil ekranlar §4](../01-urun/03-mobil-ekranlar.md#4-alt-sayfalar-ve-pencereler)), görünür "Kapat" düğmesi. Alt sayfalar üst üste açılmaz; yeni sorgu içeriği değiştirir ve yığına girer ([NN/g](https://www.nngroup.com/articles/bottom-sheet/)). Tablette (≥ 900 px) yan panel, masaüstünde üçüncü sütun (rapor).
+- **Kap.** Telefonda modal olmayan tek alt sayfa (kitaplık A24.0'da seçilir, K-29), %40 ve %90 tutunma noktası ([Mobil ekranlar §4](../01-urun/03-mobil-ekranlar.md#4-alt-sayfalar-ve-pencereler)), görünür "Kapat" düğmesi. Alt sayfalar üst üste açılmaz; yeni sorgu içeriği değiştirir ve yığına girer ([NN/g](https://www.nngroup.com/articles/bottom-sheet/)). Tablette (≥ 900 px) yan panel, masaüstünde üçüncü sütun (rapor).
 - **Başlık.** Seçim özeti (`صَبْر · kök ص ب ر` ya da "rahmet-i İlâhiye"), kırıntı satırı, "Kapat".
 - **Gruplar sabit sırayla:** Önerilen (v1.x, §7), Kur'an, Meal, Tefsir, Hadis, Risale-i Nur, Kitaplar. Grup adları [Okuma deneyimi §8](../01-urun/02-okuma-deneyimi.md#8-bağlantılar-paneli)'den gelir. Boş grup gizlenir. Başlıkta toplam sayı, ilk üç öğe açık, sonra "Tümünü göster (N)". Her grubun sonunda katlı "Daha fazla (otomatik) · N".
 - **Öğe.** Eser rozeti, okunur adres, en çok iki satır parça (eşleşen aralık vurgulu), en çok iki gerekçe çipi ve "+N", güven etiketi. Dokunma hedefe atlar ve aralığı vurgular. Uzun basma: "Aç", "Bağlantıyı kopyala", "Not ekle"; v1.x'te "Yararlı", "Yararsız", "Hata bildir".
 - **Durumlar.** Gruplar bağımsız yüklenir. Derlemede olup yüklü olmayan paket için "Risale-i Nur paketi yüklü değil · İndir" satırı Depolama ekranına götürür; derlemede olmayan içerik görünmez.
-- **Erişilebilirlik.** 44×44 pt hedef, metinli etiket, Arapça boyut ayarı. Ekran okuyucu "Sözler, 10. Söz, 3. Hakikat, 4. paragraf. Doğrudan iktibas yüzde 100. Kesin." okur.
+- **Erişilebilirlik.** 48×48 dokunma hedefi (K-54), metinli etiket, Arapça boyut ayarı. Ekran okuyucu "Sözler, 10. Söz, 3. Hakikat, 4. paragraf. Doğrudan iktibas yüzde 100. Kesin." okur.
 
 | Kaynak | Gerekçe çipi |
 |---|---|

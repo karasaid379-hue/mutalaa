@@ -1,7 +1,7 @@
 # Proje yapısı
 
-> **Sürüm:** 1.13 · **Tarih:** 13 Kasım 2026 · **Durum:** Taslak
-> **Bağlı kararlar:** [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-09](../00-ozet/02-karar-defteri.md#k-09--mobil-teknoloji) · [K-10](../00-ozet/02-karar-defteri.md#k-10--arka-uç) · [K-12](../00-ozet/02-karar-defteri.md#k-12--i̇çerik-hattı-python) · [K-13](../00-ozet/02-karar-defteri.md#k-13--editör-paneli) · [K-14](../00-ozet/02-karar-defteri.md#k-14--web) · [K-17](../00-ozet/02-karar-defteri.md#k-17--arama-sqlite-fts5) · [K-26](../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-35](../00-ozet/02-karar-defteri.md#k-35--çapa-api-ayrıntıları) · [K-36](../00-ozet/02-karar-defteri.md#k-36--arama-normalizasyonu-ayrıntıları) · [K-32](../00-ozet/02-karar-defteri.md#k-32--pnpm-kurulumu-sürüm-sabitleme-ve-düzen) · [K-33](../00-ozet/02-karar-defteri.md#k-33--net-test-çalıştırıcısı-xunitv3--microsofttestingplatform)
+> **Sürüm:** 1.14 · **Tarih:** 22 Aralık 2026 · **Durum:** Taslak
+> **Bağlı kararlar:** [K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) · [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-09](../00-ozet/02-karar-defteri.md#k-09--mobil-teknoloji) · [K-10](../00-ozet/02-karar-defteri.md#k-10--arka-uç) · [K-12](../00-ozet/02-karar-defteri.md#k-12--i̇çerik-hattı-python) · [K-13](../00-ozet/02-karar-defteri.md#k-13--editör-paneli) · [K-14](../00-ozet/02-karar-defteri.md#k-14--web) · [K-17](../00-ozet/02-karar-defteri.md#k-17--arama-sqlite-fts5) · [K-26](../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-35](../00-ozet/02-karar-defteri.md#k-35--çapa-api-ayrıntıları) · [K-36](../00-ozet/02-karar-defteri.md#k-36--arama-normalizasyonu-ayrıntıları) · [K-32](../00-ozet/02-karar-defteri.md#k-32--pnpm-kurulumu-sürüm-sabitleme-ve-düzen) · [K-33](../00-ozet/02-karar-defteri.md#k-33--net-test-çalıştırıcısı-xunitv3--microsofttestingplatform)
 
 Kod tek depoda durur: TypeScript uygulamaları ve paketleri pnpm + Turborepo ile, .NET projeleri `server/` altındaki çözümle, Python içerik hattı `pipeline/` altında uv ile yönetilir. Bu dosya klasörleri, bağımlılık kurallarını, araçları, kod biçimini, Git kurallarını ve CI iş akışlarını tanımlar.
 
@@ -13,16 +13,19 @@ Kod tek depoda durur: TypeScript uygulamaları ve paketleri pnpm + Turborepo ile
 mutalaa/
 ├─ apps/
 │  ├─ mobile/                    Expo uygulaması (ayrıntı: 06-mobil/01-mobil-mimari.md)
-│  │  ├─ app/                    Expo Router rotaları; iş mantığı tutmaz
-│  │  ├─ src/features/           reader, crossref, audio, search, library, notebook,
-│  │  │                          settings, storage, onboarding
-│  │  ├─ src/db/                 içerik bağlantısı, ATTACH, Drizzle bağlantıları ve göçler (user.db, device.db), device.db şeması
-│  │  ├─ src/packs/              manifest istemcisi, görünürlük, kurulum, doğrulama
-│  │  ├─ src/lib/                i18n, hata türleri, telemetri, kv, ağ, bayraklar
-│  │  ├─ assets/db/              gömülü core-<sürüm>.db (git dışı; fetch-core indirir)
-│  │  ├─ scripts/fetch-core.mjs  core paketini kanal manifestinden indirir, sha256 doğrular
+│  │  ├─ src/app/                Expo Router rotaları; iş mantığı tutmaz
+│  │  ├─ src/features/           reader, crossref (planlı), audio, search, library, notebook,
+│  │  │                          settings, storage, onboarding, errors, startup, dev-tools
+│  │  ├─ src/db/                 DbGate; içerik bağlantısı, ATTACH, Drizzle bağlantıları ve göçler (user.db, device.db), device.db şeması (A23)
+│  │  ├─ src/packs/              manifest istemcisi, görünürlük, kurulum, doğrulama (A23)
+│  │  ├─ src/lib/                env, flags, fonts, errors, kv, query, i18n/, telemetry/, theme/, ui/ (ağ A23)
+│  │  ├─ assets/fonts/           statik TTF yazı tipleri ve notices/ bildirimleri
+│  │  ├─ assets/db/              gömülü core-<sürüm>.db (A23; git dışı; fetch-core indirir)
+│  │  ├─ scripts/                verify, with-flavor, prebuild ve EAS arşivi denetimleri (fetch-core.mjs A23'te:
+│  │  │                          core paketini kanal manifestinden indirir, sha256 doğrular)
+│  │  ├─ test/                   Jest testleri ve test/node/ Node testleri
 │  │  ├─ e2e/                    Maestro akışları (*.yaml; Test stratejisi §9, A33)
-│  │  └─ app.config.ts · eas.json · metro.config.js
+│  │  └─ app.config.ts · eas.json · eslint.config.mjs · metro · babel · tailwind · jest yapılandırmaları
 │  ├─ editor/                    editör paneli (React + Vite; A15)
 │  │  ├─ src/app/                yönlendirme (routes.tsx, sekiz rota), oturum, kabuk, QueryClient
 │  │  ├─ src/screens/            rota ekranları: ocr/, lemma/, baglanti/, sure-adi/, catalog/ (kaynaklar,
@@ -176,7 +179,7 @@ Editörün bugünkü bağımlılıkları yalnız `@mutalaa/anchors` ve `@mutalaa
 
 Editör testleri Vitest, Testing Library ve axe-core ile yazılır (jsdom ortamı); ağ taklidi için MSW kullanılmaz: `test/fake-api.ts` tipli `ok` ve `problem` yardımcılarıyla sahte `fetch` kurar ve işlenmemiş istek testi düşürür. Fikstürler üretilmiş API tipleriyle `satisfies` edilir ve metinleri sentetiktir. `color-contrast` ve `target-size` kuralları jsdom'da ölçülemediği için axe'te kapalıdır; kontrast elle denetlenir ([A15](../10-claude-code/asamalar/A15-editor-paneli.md)).
 
-Denetim: TypeScript tarafında ESLint `no-restricted-imports` ve `import/no-restricted-paths` ([Mobil mimari](../06-mobil/01-mobil-mimari.md) aynı kuralı kullanır); .NET tarafında proje başvuruları ve Domain derlemesinin başvuru listesini sınayan bir mimari testi; Python tarafında içe aktarma testleri: `test_normalize_unit.py` (`normalize` paketi `export` ve `cli` içe aktarmaz), `test_export_vectors.py` (vektör üreteci `normalize` ve `anchor` içe aktarmaz) ve `test_tekil_tanimlar.py` (ortak sabitlerin tek tanımı, AST taraması).
+Denetim: TypeScript tarafında ESLint `no-restricted-imports` ve `no-restricted-syntax` ([Mobil mimari](../06-mobil/01-mobil-mimari.md) aynı kuralları kullanır; [K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) madde 9); .NET tarafında proje başvuruları ve Domain derlemesinin başvuru listesini sınayan bir mimari testi; Python tarafında içe aktarma testleri: `test_normalize_unit.py` (`normalize` paketi `export` ve `cli` içe aktarmaz), `test_export_vectors.py` (vektör üreteci `normalize` ve `anchor` içe aktarmaz) ve `test_tekil_tanimlar.py` (ortak sabitlerin tek tanımı, AST taraması).
 
 ## 3. Paylaşılan ve platforma özgü kod
 
@@ -274,7 +277,7 @@ pnpm npm ile kurulur, Corepack kullanılmaz. Sürüm kök `package.json` içinde
 
 | Dil | Seçim | Gerekçe | Reddedilen |
 |---|---|---|---|
-| TypeScript | ESLint (düz yapılandırma) + Prettier | Expo'nun resmî ESLint yapılandırması ve `npx expo lint` komutu var. React Hooks kuralları, `import/no-restricted-paths` ve Türkçe yerel ayar kuralı ESLint eklentileriyle yazılır | Biome: tek ve hızlı araç, ama Expo yapılandırmasının ve bu eklentilerin karşılığı yok. Faz 5'te yeniden değerlendirilir |
+| TypeScript | ESLint (düz yapılandırma) + Prettier | Depo ESLint 10 kullanır. React Hooks kuralları eklentiyle, katman, tek sahip ve Türkçe yerel ayar kuralları `no-restricted-imports` ile `no-restricted-syntax` seçicileriyle yazılır. Mobil uygulama kendi düz yapılandırmasını kullanır; `eslint-config-expo` eklentileri ESLint'in en çok 9'unu destekler ([K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) madde 9) | Biome: tek ve hızlı araç, ama bu eklentilerin karşılığı yok. Faz 5'te yeniden değerlendirilir |
 | C# | `dotnet format` + `.editorconfig` + .NET çözümleyicileri | SDK ile gelir. CA1304, CA1305, CA1307, CA1309, CA1310 ve CA1311 kültüre duyarlı çağrıları derlemede durdurur | StyleCop: ek kural seti gerekmiyor |
 | Python | `ruff check` + `ruff format`; tip denetimi `mypy` | Tek araç; Black, isort ve flake8'in işini görür | Black (eski plan) |
 
@@ -318,7 +321,7 @@ export default defineConfig([
 
 Windows'taki yol kayması yalnız `files` glob'larını değil, kökteki `ignores: ['**/dist/**', …]` kalıbını da etkiler (A15'te deneyle görüldü): `eslint .` derleme çıktısını da tarardı. Bu yüzden editörün `lint` betiği hedefleri açıkça verir (`eslint src test vite.config.ts vitest.config.ts eslint.config.mjs`). Kuralların kendisi `eslint --stdin --stdin-filename src/a.tsx` ile örnek kodlar üzerinde sınanabilir (A15'te 23 örnek vaka).
 
-Mobil uygulama bu yapılandırmaya Expo'nun ESLint yapılandırmasını ve React Hooks kurallarını ekler. Prettier ayarı: `{ "printWidth": 100, "singleQuote": true, "trailingComma": "all", "endOfLine": "lf" }`.
+Mobil uygulama (`apps/mobile/eslint.config.mjs`) bu yapılandırmanın `baseConfig` değerine React Hooks, katman ve tek sahip kurallarını, sabit renk ve sabit metin yasağını ekler; `eslint-config-expo` kullanılmaz ([K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) madde 9). Prettier ayarı: `{ "printWidth": 100, "singleQuote": true, "trailingComma": "all", "endOfLine": "lf" }`.
 
 ```ini
 # .editorconfig (özet)
@@ -429,13 +432,13 @@ Bağımlılık güncellemesi için [dependabot.yml](../../.github/dependabot.yml
 
 **eas-build**
 
-- Yalnız elle ya da `mobile-v*` etiketiyle başlar. Etiket itmek ücretli bir üretim derlemesi başlatır (profil girdisi yoksa `production`); CLAUDE.md kural 11 gereği bu kullanıcının kararıdır. `apps/mobile/package.json` yoksa iş, sırrı görecek adımdan önce durur. `eas-cli` 26.0.0 sabittir (`latest` yok); `EXPO_TOKEN` yalnız `secrets.EXPO_TOKEN` olarak geçer.
+- Yalnız elle ya da `mobile-v*` etiketiyle başlar. Etiket itmek ücretli bir üretim derlemesi başlatır (profil girdisi yoksa `production`); CLAUDE.md kural 11 gereği bu kullanıcının kararıdır. `apps/mobile/package.json` yoksa iş, sırrı görecek adımdan önce durur. `eas-cli` 28.5.0 sabittir (`latest` yok; `eas.json` `cli.version` ile aynı); `EXPO_TOKEN` yalnız `secrets.EXPO_TOKEN` olarak geçer.
 
-Gömülü `core` denetimi EAS'in derleme kancasında çalışır. `apps/mobile/package.json` içindeki `eas-build-post-install` betiği `node scripts/fetch-core.mjs` komutunu çağırır. Betik profilin `MANIFEST_URL` değerinden manifesti okur, imzasını derleme türünün açık anahtarıyla doğrular, `core` paketini indirir ve sha256'yı doğrular. İmzasız ya da imzası tutmayan manifestte derleme durur. `development` profilinde `MANIFEST_URL` yerel SeaweedFS'i gösterir ve EAS bulutu ona ulaşamaz; bu profilde kanca indirmeyi atlar, geliştirme derlemesinde `core` Metro üzerinden yerel `assets/db/` klasöründen gelir ([Yerel geliştirme](./04-yerel-gelistirme.md) §6 adım 7; öneri, A23'te doğrulanır ve `/karar` ile yazılır). CI aynı denetimi yapıt üzerinde `verify --flavor public --embedded-core …` ile yineler ([Yayın süreci](../07-yayin/01-yayin-sureci.md) §5). Mağazaya gönderim (`eas submit`) bu denetimler geçtikten sonra elle yapılır.
+Gömülü `core` denetimi EAS'in derleme kancasında çalışır (A23'te kurulur; A21'de `eas-build-post-install` ve `fetch-core.mjs` yoktur). `apps/mobile/package.json` içindeki `eas-build-post-install` betiği `node scripts/fetch-core.mjs` komutunu çağırır. Betik profilin `MANIFEST_URL` değerinden manifesti okur, imzasını derleme türünün açık anahtarıyla doğrular, `core` paketini indirir ve sha256'yı doğrular. İmzasız ya da imzası tutmayan manifestte derleme durur. `development` profilinde `MANIFEST_URL` yerel SeaweedFS'i gösterir ve EAS bulutu ona ulaşamaz; bu profilde kanca indirmeyi atlar, geliştirme derlemesinde `core` Metro üzerinden yerel `assets/db/` klasöründen gelir ([Yerel geliştirme](./04-yerel-gelistirme.md) §6 adım 7; öneri, A23'te doğrulanır ve `/karar` ile yazılır). CI aynı denetimi yapıt üzerinde `verify --flavor public --embedded-core …` ile yineler ([Yayın süreci](../07-yayin/01-yayin-sureci.md) §5). Mağazaya gönderim (`eas submit`) bu denetimler geçtikten sonra elle yapılır.
 
 ## 8. Açık sorular
 
-1. ~~pnpm `node-linker=hoisted` yerine izole kurulum Expo SDK 57'de çalışıyor mu?~~ Çözüldü (21 Ekim 2026, [K-32](../00-ozet/02-karar-defteri.md#k-32--pnpm-kurulumu-sürüm-sabitleme-ve-düzen)): izole düzen varsayılandır ([Expo monorepo kılavuzu](https://docs.expo.dev/guides/monorepos/)); SDK 58'e özel tablo yok, A21'de yeniden sınanır.
+1. ~~pnpm `node-linker=hoisted` yerine izole kurulum Expo SDK 57'de çalışıyor mu?~~ Çözüldü (21 Ekim 2026, [K-32](../00-ozet/02-karar-defteri.md#k-32--pnpm-kurulumu-sürüm-sabitleme-ve-düzen)): izole düzen varsayılandır ([Expo monorepo kılavuzu](https://docs.expo.dev/guides/monorepos/)); SDK 58'e özel tablo yok. Çözüldü (22 Aralık 2026, A21): izole düzen SDK 58'de çalıştı, `nodeLinker: hoisted` gerekmedi ([A21](../10-claude-code/asamalar/A21-mobil-iskelet.md)).
 2. `Mutalaa.slnx` kullanılan IDE'de ve `dotnet format`'ta sorunsuz mu? Çözüldü (21 Ekim 2026, [K-33](../00-ozet/02-karar-defteri.md#k-33--net-test-çalıştırıcısı-xunitv3--microsofttestingplatform)): `dotnet format` ve komut satırı araçları `.slnx` ile çalışıyor (10.0.402). IDE kısmı Doğrulanacak: kaynaklar çelişkili, kullanıcının IDE'sinde ilk açılışta denenir (VS Code C# Dev Kit için `dotnet.defaultSolution` ayarı gerekebilir).
 3. EAS'in ücretsiz planındaki aylık derleme sınırı Faz 2 temposuna yetiyor mu? Sınır doğrulandı (27 Ekim 2026, A08.1): ücretsiz planda ayda 15 Android ve 15 iOS derleme; kota aşılınca ücret çıkmaz, derleme durur ([expo.dev/pricing](https://expo.dev/pricing), [Planlar ve faturalama](https://docs.expo.dev/billing/plans)). Faz 2 temposuna yetip yetmediği A21 ve A33 planında değerlendirilir (iki aşama dosyasına not düşüldü).
 

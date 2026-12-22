@@ -1,7 +1,7 @@
 # Yerel geliştirme
 
-> **Sürüm:** 1.10 · **Tarih:** 11 Kasım 2026 · **Durum:** Taslak
-> **Bağlı kararlar:** [K-48](../00-ozet/02-karar-defteri.md#k-48--editör-api-kuralları-inceleme-kararı-ikinci-onay-eşzamanlılık-yayın-talebi-ve-sayfa-görseli) · [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-37](../00-ozet/02-karar-defteri.md#k-37--editoryal-şema-ayrıntıları) · [K-09](../00-ozet/02-karar-defteri.md#k-09--mobil-teknoloji) · [K-10](../00-ozet/02-karar-defteri.md#k-10--arka-uç) · [K-11](../00-ozet/02-karar-defteri.md#k-11--veritabanı-postgresql-18) · [K-12](../00-ozet/02-karar-defteri.md#k-12--i̇çerik-hattı-python) · [K-20](../00-ozet/02-karar-defteri.md#k-20--barındırma) · [K-21](../00-ozet/02-karar-defteri.md#k-21--i̇çerik-dağıtımı) · [K-32](../00-ozet/02-karar-defteri.md#k-32--pnpm-kurulumu-sürüm-sabitleme-ve-düzen) · [K-35](../00-ozet/02-karar-defteri.md#k-35--çapa-api-ayrıntıları) · [K-49](../00-ozet/02-karar-defteri.md#k-49--elmalılı-mealleri-hazır-metin-yolu-ve-ocrın-proje-sonuna-ertelenmesi)
+> **Sürüm:** 1.11 · **Tarih:** 22 Aralık 2026 · **Durum:** Taslak
+> **Bağlı kararlar:** [K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) · [K-48](../00-ozet/02-karar-defteri.md#k-48--editör-api-kuralları-inceleme-kararı-ikinci-onay-eşzamanlılık-yayın-talebi-ve-sayfa-görseli) · [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-37](../00-ozet/02-karar-defteri.md#k-37--editoryal-şema-ayrıntıları) · [K-09](../00-ozet/02-karar-defteri.md#k-09--mobil-teknoloji) · [K-10](../00-ozet/02-karar-defteri.md#k-10--arka-uç) · [K-11](../00-ozet/02-karar-defteri.md#k-11--veritabanı-postgresql-18) · [K-12](../00-ozet/02-karar-defteri.md#k-12--i̇çerik-hattı-python) · [K-20](../00-ozet/02-karar-defteri.md#k-20--barındırma) · [K-21](../00-ozet/02-karar-defteri.md#k-21--i̇çerik-dağıtımı) · [K-32](../00-ozet/02-karar-defteri.md#k-32--pnpm-kurulumu-sürüm-sabitleme-ve-düzen) · [K-35](../00-ozet/02-karar-defteri.md#k-35--çapa-api-ayrıntıları) · [K-49](../00-ozet/02-karar-defteri.md#k-49--elmalılı-mealleri-hazır-metin-yolu-ve-ocrın-proje-sonuna-ertelenmesi)
 
 Geliştirme ekibin kendi Windows bilgisayarında yapılır ([K-20](../00-ozet/02-karar-defteri.md#k-20--barındırma)). PostgreSQL ve S3 deposu Docker'da çalışır. API, editör ve Yayınlayıcı isteğe bağlı olarak Docker'da ya da doğrudan ana makinede çalışır. Node, .NET ve Python araçları ana makinededir. Uygulama telefonda ya da Android emülatöründe geliştirme derlemesiyle açılır.
 
@@ -38,18 +38,18 @@ flowchart LR
 | WSL2 | Güncel (`wsl --install`, `wsl --update`) | Docker Desktop |
 | Docker Desktop | Güncel; Compose v2 | PostgreSQL ve S3 deposu |
 | Git | Güncel | — |
-| Node.js | 24 LTS (24.15 ya da üstü) | Editör testleri `jsdom` 31.0.0 ile koşar; paketin `engines` alanı `^22.22.2 \|\| ^24.15.0 \|\| >=26.0.0` (kilit dosyasından okundu, 11 Kasım 2026, A15), bu yüzden 24 hattında alt sınır 24.15'tir (yerel Node 24.21.0). Öteki alt sınırlar bunun altındadır: Vite 8.3.7 `^20.19.0 \|\| >=22.12.0`, Vitest 5.0.5 `^22.12.0 \|\| ^24.0.0 \|\| >=26.0.0`, `react-router` 8.5.1 `>=22.22.0`. Expo SDK 58 araçları Node 22.13+, 24.3+ ya da 26+ ister; tek sayılı 23 ve 25 desteklenmez ([SDK 58](https://expo.dev/changelog/sdk-58)). Çözüldü (19 Ekim 2026): SDK 58 kararlı sürümü 15 Ekim 2026'da çıktı ve aralık beta notuyla aynıdır (`expo@58` `engines`: `^22.13.0 \|\| ^24.3.0 \|\| ^26.0.0 \|\| >=27.0.0`) |
+| Node.js | 24 LTS (24.15 ya da üstü) | Editör testleri `jsdom` 31.0.0 ile koşar; paketin `engines` alanı `^22.22.2 \|\| ^24.15.0 \|\| >=26.0.0` (kilit dosyasından okundu, 11 Kasım 2026, A15), bu yüzden 24 hattında alt sınır 24.15'tir (yerel Node 24.21.0; A21'den beri depo `.nvmrc` dosyası da 24.21.0'dır). Öteki alt sınırlar bunun altındadır: Vite 8.3.7 `^20.19.0 \|\| >=22.12.0`, Vitest 5.0.5 `^22.12.0 \|\| ^24.0.0 \|\| >=26.0.0`, `react-router` 8.5.1 `>=22.22.0`. Expo SDK 58 araçları Node 22.13+, 24.3+ ya da 26+ ister; tek sayılı 23 ve 25 desteklenmez ([SDK 58](https://expo.dev/changelog/sdk-58)). Çözüldü (19 Ekim 2026): SDK 58 kararlı sürümü 15 Ekim 2026'da çıktı ve aralık beta notuyla aynıdır (`expo@58` `engines`: `^22.13.0 \|\| ^24.3.0 \|\| ^26.0.0 \|\| >=27.0.0`) |
 | pnpm | A02'de kurulu sürüm (12.14.0); kök `package.json` içinde yalnız `devEngines.packageManager` ile sabitlenir ([K-32](../00-ozet/02-karar-defteri.md#k-32--pnpm-kurulumu-sürüm-sabitleme-ve-düzen)) | npm ile kurulur: `npm install -g pnpm` ya da `npx get-pnpm`; pnpm'in kurulum belgesi Windows için npm yolunu önerir ([pnpm kurulumu](https://pnpm.io/installation)). Corepack kullanılmaz (K-32). Çözüldü (19 Ekim 2026): Corepack Node 25.0.0'dan itibaren dağıtılmıyor ([TSC oylaması](https://github.com/nodejs/TSC/pull/1697), [Node 25.0.0 sürüm notu](https://nodejs.org/en/blog/release/v25.0.0)). Corepack ile pnpm 12 uyumuna dair resmî ifade bulunamadı |
 | .NET SDK | 10.0 (`global.json`) | API ve Yayınlayıcı |
 | uv | Güncel | Python 3.13'ü de kurar: `uv python install 3.13` |
 | Android Studio | Güncel | Emülatör, Android SDK ve yerel Android derlemesi için JDK |
-| EAS CLI | Güncel (`npm install -g eas-cli`) | Bulutta derleme |
+| EAS CLI | 28.5.0 (sabit; `eas.json` `cli.version`). Genel kurulum gerekmez: `pnpm --filter @mutalaa/mobile exec pnpm dlx eas-cli@28.5.0 <komut>` | Bulutta derleme |
 | Claude Code | Güncel ([Kurulum](../10-claude-code/01-kurulum.md)) | Geliştirme aracı ([K-31](../00-ozet/02-karar-defteri.md#k-31--geliştirme-aracı-claude-code)) |
 | Hesaplar | Expo hesabı (EAS). iOS cihaz derlemesi için Apple Developer Program (yıllık 99 $). Mağaza için Google Play geliştirici hesabı (tek sefer 25 $) | Ücretler araştırma notu 05'ten ([Kaynakça](../09-kaynakca.md)) |
 
 Kurulum `winget` ile yapılabilir (paket adları Doğrulanacak).
 
-**iOS.** Windows'ta iOS derlemesi yapılmaz. Geliştirme derlemesi EAS Build ile bulutta üretilir; cihaz önce `eas device:create` ile kaydedilir. iOS simülatörü için Mac gerekir.
+**iOS.** Windows'ta iOS derlemesi yapılmaz. Geliştirme derlemesi EAS Build ile bulutta üretilir; cihaz önce `eas device:create` ile kaydedilir (bölüm 6 adım 8). iOS simülatörü için Mac gerekir.
 
 ## 2. Windows hazırlığı (bir kez)
 
@@ -329,6 +329,8 @@ PYTHONUTF8=1
 
 `.env`, `.env.local`, `pipeline/.env` ve `infra/local/s3.json` dosyaları `.gitignore` içindedir. `MANIFEST_URL` ve `SENTRY_DSN` uygulama paketine girer; bu dosyaya gizli değer yazılmaz.
 
+EAS derlemeleri `.env.local` okumaz. Değişkenler EAS ortamında tutulur: `MANIFEST_URL` (A23), `SENTRY_DSN`, `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_URL` ve gizli `SENTRY_AUTH_TOKEN`. `APP_FLAVOR` yalnız `eas.json` `env` alanındadır ([A21](../10-claude-code/asamalar/A21-mobil-iskelet.md)).
+
 ## 6. İlk çalıştırma
 
 1. **Altyapıyı başlatın.**
@@ -367,33 +369,36 @@ PYTHONUTF8=1
    pnpm dev:editor                                   # http://127.0.0.1:5173 (ayrı terminal; önce anchors ve search derlenir)
    ```
    `launchSettings.json` `http` profili API'yi `http://127.0.0.1:5080` ve `Development` ortamıyla açar; `Development` dışında Scalar ve OpenAPI uçları eşlenmez. `Mutalaa:Auth:DevAutoLogin` açıksa (bölüm 3) `Development`'ta geri döngü adresinden gelen istekler seed yöneticisiyle oturum açar; sağlık denetimi: `curl.exe http://127.0.0.1:5080/health/ready`.
-6. **İmza anahtarı üretip paketleri yayımlayın.** Anahtar bir kez üretilir; özel anahtar kullanıcı sırlarına yazılır, açık anahtar `apps/mobile/src/packs/keys.ts` içindeki `dev` listesine eklenir (öneri; anahtar yönetimi Doğrulanacak).
+6. **İmza anahtarı üretip paketleri yayımlayın.** Anahtar bir kez üretilir; özel anahtar kullanıcı sırlarına yazılır, açık anahtar `apps/mobile/src/packs/keys.ts` içindeki `dev` listesine eklenir (A23'te yazılır; öneri, anahtar yönetimi Doğrulanacak).
    ```powershell
    dotnet run --project server/Mutalaa.Publisher -- keys generate --flavor dev
    dotnet run --project server/Mutalaa.Publisher -- publish --flavor dev
    curl.exe http://localhost:8333/mutalaa/dev/manifest.json
    ```
-7. **Gömülü `core` paketini alın.** Betik manifest imzasını ve paketin sha256 değerini doğrular, paketi `apps/mobile/assets/db/` klasörüne yazar.
+7. **Gömülü `core` paketini alın** (A23'ten sonra; A21'de `fetch-core.mjs` yoktur). Betik manifest imzasını ve paketin sha256 değerini doğrular, paketi `apps/mobile/assets/db/` klasörüne yazar.
    ```powershell
    $env:MANIFEST_URL = "http://localhost:8333/mutalaa/dev/manifest.json"
    pnpm --filter @mutalaa/mobile exec node scripts/fetch-core.mjs
    ```
-8. **Geliştirme derlemesini kurun.**
-   - Android, bulutta: `cd apps/mobile; eas build --profile development --platform android`; çıkan APK telefona kurulur.
+8. **Geliştirme derlemesini kurun.** Bulut derlemesi ücretli olabilir; başlatmadan önce onay alınır (CLAUDE.md kural 11).
+   - Android, bulutta: `pnpm --filter @mutalaa/mobile exec pnpm dlx eas-cli@28.5.0 build --profile development --platform android`; çıkan APK telefona ya da emülatöre `adb install -r <apk>` ile kurulur.
    - Android, yerelde (isteğe bağlı): `pnpm --filter @mutalaa/mobile exec expo run:android`.
-   - iOS: `eas device:create`, ardından `eas build --profile development --platform ios`.
+   - iOS: aynı önekle `device:create`, ardından `build --profile development --platform ios`.
 9. **Metro'yu başlatın ve bağlanın.**
    ```powershell
    powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/lan-ip.ps1
    $env:REACT_NATIVE_PACKAGER_HOSTNAME = "192.168.1.50"   # birden çok ağ bağdaştırıcısı varsa
-   pnpm --filter @mutalaa/mobile start
+   pnpm dev:mobile                                        # expo start --dev-client; açılınca "a" emülatörü açar
    ```
+   Bağlanamazsa `adb reverse tcp:8081 tcp:8081` çalıştırılır ve `exp+mutalaa://?__expo_url=http%3A%2F%2F127.0.0.1%3A8081` bağlantısı açılır.
    `lan-ip.ps1` bilgisayarın IPv4 adresini yazar. `-InterfaceAlias` parametresi bağdaştırıcı adını verir; varsayılanı `"Wi-Fi"`'dir (ör. `-InterfaceAlias "Ethernet"`). `169.254.*` (otomatik özel) adresleri atlanır. Bağdaştırıcıda adres bulunamazsa betik 1 koduyla çıkar ve IPv4 adresi olan bağdaştırıcıları listeler.
    Telefondaki geliştirme derlemesi QR kodla Metro'ya bağlanır. Emülatör bilgisayarın LAN IP adresine de ulaşır; manifestteki paket adresleri bu IP'yi taşıdığı için emülatörde de LAN IP kullanılır. Metro'ya emülatörden `10.0.2.2:8081`, USB ile bağlı Android cihazdan `adb reverse tcp:8081 tcp:8081` sonrası `localhost:8081` ile de bağlanılır.
-10. **Doğrulayın.** Ayarlar › Depolama ekranı `dev` manifestindeki paketleri listeler. Derin bağlantı Oku sekmesinde 2:255'i açar:
+10. **Doğrulayın.** Ayarlar › Depolama ekranı `dev` manifestindeki paketleri listeler (A23'ten sonra). Derin bağlantı Oku sekmesinde 2:255'i açar (A25'ten sonra):
     ```powershell
     adb shell am start -W -a android.intent.action.VIEW -d "mutalaa-dev://q/2/255"
     ```
+
+    O zamana kadar, uygulama açıkken `mutalaa-dev://bilinmeyen-yol` açılır ve "bulunamadı" ekranı görünür. Özel bağlantıyla soğuk açılış desteklenmez.
 
 `dev` geliştirme derlemesi yerel ağdaki düz HTTP adresine bağlanır. `internal` ve `public` derlemeler yalnız HTTPS kullanır.
 
