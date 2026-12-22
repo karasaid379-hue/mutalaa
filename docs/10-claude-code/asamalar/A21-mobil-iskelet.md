@@ -609,7 +609,7 @@ Mobil komutlar `apps/mobile` bağlamında çalışır: `pnpm --filter @mutalaa/m
   - `expo-updates` açıldığında giden kalıcı `EAS-Client-ID` kararı A33'e bırakıldı (BÇ-97, kullanıcı kararı). BÇ-98 ve BÇ-99 açık.
   - `metin-denetcisi` engelleyici bulmadı.
   - Düzeltmeler yalnız JavaScript, test, betik ve CI dosyalarındadır. A21.7 derlemesinden sonra `app.config.ts`, `eas.json`, paketler ve varlıklar değişmedi; yeni derleme gerekmez, düzeltmeler Metro'dan yüklenir.
-  - Son denetimler: mobil `typecheck` ve `lint` 0; Jest 238/238; `verify` Git Bash'te ve PowerShell'de 0, 78/78; kök `pnpm lint`, `typecheck`, `test` 0; `install --frozen-lockfile` ve `expo install --check` 0; `expo-doctor` 1.21.9 ile 20/20 (Sentry `organization`/`project` uyarısı beklenir, İ-27); `test-renderer` tek sürüm (1.3.0); `prebuild:check` temiz; yazı tipi raporu temiz (IBM Plex'te üç dosyada bilinen PostScript adı farkı); `sources check` 67 kayıt 0 hata; actionlint ve şema temiz; `scripts/ci` 15/15; kit 68/68; bağlantı denetimi 120 dosya.
+  - Son denetimler: mobil `typecheck` ve `lint` 0; Jest 238/238; `verify` Git Bash'te ve PowerShell'de 0, 78/78; kök `pnpm lint`, `typecheck`, `test` 0; `install --frozen-lockfile` ve `expo install --check` 0; `expo-doctor` 1.21.9 ile 20/20 (Sentry `organization`/`project` uyarısı beklenir, İ-27); `test-renderer` tek sürüm (1.3.0); `prebuild:check` temiz; yazı tipi raporu temiz (IBM Plex'te üç dosyada bilinen PostScript adı farkı); `sources check` 67 kayıt 0 hata; içerik hattında `mypy` 0 ve tam `pytest` 5589 geçti, 4 atlandı; actionlint ve şema temiz; `scripts/ci` 15/15; kit 68/68; bağlantı denetimi 120 dosya.
   - Teknik tamam ölçütlerinin kanıtı A21.0–A21.9 sonuç satırlarındadır. Cihaz kabulü (İ-30) kullanıcıya bırakıldı.
 
 ## Kabul ölçütleri
