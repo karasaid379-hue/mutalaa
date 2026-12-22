@@ -1,6 +1,6 @@
 # Kullanıcı Verisi ve Senkron
 
-> **Sürüm:** 1.2 · **Tarih:** 1 Kasım 2026 · **Durum:** Taslak
+> **Sürüm:** 1.3 · **Tarih:** 22 Aralık 2026 · **Durum:** Taslak
 > **Bağlı kararlar:** [K-15](../00-ozet/02-karar-defteri.md#k-15--hesap-ve-senkron-v1xte) · [K-16](../00-ozet/02-karar-defteri.md#k-16--senkron-çakışma-çözümü) · [K-26](../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-25](../00-ozet/02-karar-defteri.md#k-25--i̇lkeler) · [K-10](../00-ozet/02-karar-defteri.md#k-10--arka-uç)
 
 v1 hesapsız ve çevrimdışı tam çalışır; notlar, vurgular ve ilerleme cihazda kalır. Hesap ve cihazlar arası senkron v1.x'te gelir. Yerel veritabanı v1'den itibaren senkrona hazır şemayla kurulur; v1.x'te göç gerekmez (K-15). Rapor, tek kullanıcılı ve çakışması az bu veri için yerel giden kutusu, "imleçten bu yana değişiklikler" sorgusu ve yumuşak silmeyle basit bir senkronu yeterli görür ([React Native Relay](https://reactnativerelay.com/article/building-offline-first-react-native-apps-2026-expo-sqlite-drizzle-orm-sync-strategies)).
@@ -188,7 +188,7 @@ Ek kurallar:
 - Karşılaştırma ekranı telefonda iki kartı alt alta, tablette yan yana gösterir: "Bu cihaz" ve "Diğer cihaz", her birinde cihaz adı ve değişiklik zamanı. Farklar kelime düzeyinde altı çizili ve üstü çizili gösterilir (fark kitaplığı Doğrulanacak).
 - Eylemler: "Bunu tut", "Diğerini tut", "İkisini ayrı not olarak tut", "Elle birleştir". Elle birleştirme düzenleyiciyi iki metinle açar.
 - Çözüm tek işlemdir. "Tut" seçenekleri asıl notu seçilen metinle yeni HLC ile yazar ve kopyayı siler. "İkisini ayrı tut" kopyanın `conflict_of` alanını boşaltır.
-- Ekran okuyucu şeridi "Çakışma: bu not iki cihazda değiştirildi" diye okur; düğmeler 44×44 pt hedeftir.
+- Ekran okuyucu şeridi "Çakışma: bu not iki cihazda değiştirildi" diye okur; düğmeler 48×48 dokunma hedefi taşır ([K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) madde 7).
 
 ## 6. v1 · Yedekle ve Geri yükle
 

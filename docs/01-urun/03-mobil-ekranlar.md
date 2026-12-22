@@ -1,7 +1,7 @@
 # Mobil Ekranlar
 
-> **Sürüm:** 1.5 · **Tarih:** 14 Aralık 2026 · **Durum:** Taslak
-> **Bağlı kararlar:** [K-53](../00-ozet/02-karar-defteri.md#k-53--hadis-hatları-metin-değişmezliği-kalıcı-hadis-kimliği-ve-arapça--türkçe-eşleme) · [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-07](../00-ozet/02-karar-defteri.md#k-07--mushaf-görünümü-üç-seçenek) · [K-09](../00-ozet/02-karar-defteri.md#k-09--mobil-teknoloji) · [K-15](../00-ozet/02-karar-defteri.md#k-15--hesap-ve-senkron-v1xte) · [K-18](../00-ozet/02-karar-defteri.md#k-18--depolama-yöneticisi-v1de) · [K-26](../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-35](../00-ozet/02-karar-defteri.md#k-35--çapa-api-ayrıntıları) · [K-29](../00-ozet/02-karar-defteri.md#k-29--mobil-arayüz-kitaplıkları) · [K-41](../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme)
+> **Sürüm:** 1.6 · **Tarih:** 22 Aralık 2026 · **Durum:** Taslak
+> **Bağlı kararlar:** [K-53](../00-ozet/02-karar-defteri.md#k-53--hadis-hatları-metin-değişmezliği-kalıcı-hadis-kimliği-ve-arapça--türkçe-eşleme) · [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-07](../00-ozet/02-karar-defteri.md#k-07--mushaf-görünümü-üç-seçenek) · [K-09](../00-ozet/02-karar-defteri.md#k-09--mobil-teknoloji) · [K-15](../00-ozet/02-karar-defteri.md#k-15--hesap-ve-senkron-v1xte) · [K-18](../00-ozet/02-karar-defteri.md#k-18--depolama-yöneticisi-v1de) · [K-26](../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-35](../00-ozet/02-karar-defteri.md#k-35--çapa-api-ayrıntıları) · [K-29](../00-ozet/02-karar-defteri.md#k-29--mobil-arayüz-kitaplıkları) · [K-41](../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme) · [K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21)
 
 Bu dosya mobil uygulamanın sekmelerini, rotalarını, ekranlarını, alt sayfalarını, ilk açılışını, ayarlarını, derin bağlantılarını ve gezinme kurallarını tanımlar. Rota ağacının temeli [Mobil mimari §4](../06-mobil/01-mobil-mimari.md#4-rotalar-expo-router) dosyasıdır; bu dosya o ağaca yalnız ekleme yapar ve eklemeleri işaretler. Okuma davranışı [Okuma deneyimi](./02-okuma-deneyimi.md), görünüş [Tasarım sistemi](./04-tasarim-sistemi.md) dosyasındadır.
 
@@ -25,8 +25,9 @@ Bu dosya mobil uygulamanın sekmelerini, rotalarını, ekranlarını, alt sayfal
 `+` ile işaretli satırlar bu dosyanın mobil mimari ağacına eklediği rotalardır. Rota dosyası yalnız bir özellik bileşenini çağırır; iş mantığı `src/features/*` içindedir.
 
 ```
-apps/mobile/app/
+apps/mobile/src/app/
 ├─ _layout.tsx                              kök Stack: sağlayıcılar, açılış kapısı, hata sınırı
+├─ index.tsx                             +  `/` → `/oku`
 ├─ +not-found.tsx                           çözülemeyen rota ya da derin bağlantı
 ├─ onboarding/index.tsx                     ilk açılış; dört adım tek ekranda (bölüm 5)
 ├─ (tabs)/
@@ -71,6 +72,8 @@ apps/mobile/app/
 ├─ [...capa].tsx                            derin bağlantı: bütün çapa türleri için tek yakalayıcı rota (bölüm 7)
 └─ sayfa/[no].tsx                        +  mushaf sayfası; çapa değildir (bölüm 7)
 ```
+
+Ağaç hedef ağaçtır. A21'de şu rotalar henüz yoktur: `ayarlar/gelistirici/vitrin` (A22), `[...capa]` (A25), `ayarlar/gelistirici/arama-olcumu` (A28), `ayarlar/gelistirici/oz-test` (A32) ve `sayfa/[no]` (MM-14). Kök yığında `unstable_settings.anchor` `(tabs)`'tir; iç yığınlarda `anchor` yoktur. `not/[id]` tam ekran modal, `hatim/yeni` modaldır.
 
 Hizalama notları:
 - **Çözüldü (19 Ekim 2026):** not düzenleyici kök düzeyinde modal `not/[id].tsx`'tir ([Mobil mimari §4](../06-mobil/01-mobil-mimari.md#4-rotalar-expo-router)). Not okuyucudan açıldığında sekme değişmez; uzun yazı alt sayfaya konmaz ([NN/g](https://www.nngroup.com/articles/bottom-sheet/)).
@@ -182,7 +185,7 @@ Ayarlar
 ├─ İlerleme ve gizlilik (ayarlar/ilerleme)
 │  ├─ Hatim sayfalarını otomatik işaretle: Açık · Seri gösterimi: Kapalı
 │  ├─ Okuma geçmişi: Açık · Gizli mod: Kapalı
-│  ├─ Hata raporları (Sentry, kişisel veri yok): varsayılan Açık soru
+│  ├─ Hata raporları (Sentry, kişisel veri yok): varsayılan Açık (K-54)
 │  ├─ Verilerimi dışa aktar · İçe aktar (dosya)
 │  └─ Verilerimi sil: kullanıcı veritabanı, ayarlar ve son aramalar; paketlere dokunmaz (Gizlilik §2.7)
 ├─ Erişilebilirlik (ayarlar/erisilebilirlik)
@@ -196,7 +199,7 @@ Ayarlar
 Hizalama notları:
 - **Çözüldü (19 Ekim 2026):** `theme` tipi `sistem` değerini taşır ([Mobil mimari §5](../06-mobil/01-mobil-mimari.md#5-durum-yönetimi)).
 - **Çözüldü (19 Ekim 2026):** yazı boyutu deposu çarpan tutar (`arabicScale`, `turkishScale`); kaydırıcı kademeleri bu çarpanlara eşlenir ([Tasarım sistemi §3.2](./04-tasarim-sistemi.md#32-roller-ve-boyutlar), Mobil mimari §5).
-- Hata raporlarının varsayılan değeri ve gizlilik metnindeki ifadesi Açık sorudur (ME-4; [Gizlilik](../07-yayin/02-gizlilik.md)).
+- **Çözüldü (21 Aralık 2026):** hata raporu varsayılan açıktır ve çalışma anında kapatılabilir; kullanıcı bilgilendirmesi şarttır (ME-4; [K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) madde 4; metin [Gizlilik](../07-yayin/02-gizlilik.md), ekran A32).
 
 ## 7. Derin bağlantılar
 
@@ -261,9 +264,9 @@ sequenceDiagram
 | No | Soru | Sahibi |
 |---|---|---|
 | ME-1 | Diğer çapa türlerinin derin bağlantı biçimi (öneri: Çapa şeması §11 `toRoute`; bölüm 7 ona uyar; MM-14) | [Çapa şeması](../03-veri/01-capa-semasi.md#11-packagesanchors-api) |
-| ME-2 | Mini oynatıcının Expo Router sekmeleriyle yerleşimi (SDK 57 ve 58) | [Mobil mimari](../06-mobil/01-mobil-mimari.md) (MM-9) |
-| ME-3 | `public` derlemede geliştirici rotalarının pakete hiç girmemesi | Mobil mimari, bayraklar |
-| ME-4 | Hata raporlarının varsayılanı ve gizlilik metnindeki ifadesi | [Gizlilik](../07-yayin/02-gizlilik.md) |
+| ME-2 | Çözüldü (22 Aralık 2026): mini oynatıcı `expo-router/js-tabs` `tabBar` yuvasındadır; cihaz denemesi İ-30 | [Mobil mimari §4](../06-mobil/01-mobil-mimari.md#4-rotalar-expo-router) (MM-9) |
+| ME-3 | Çözüldü (22 Aralık 2026): rota yönlendirilir, Metro çözücüsü kodu `public` paketinden çıkarır; gerçek paket testiyle kanıtlanır | [Mobil mimari §10](../06-mobil/01-mobil-mimari.md#10-derleme-türleri-ve-özellik-bayrakları), [K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) |
+| ME-4 | Çözüldü (21 Aralık 2026): hata raporu varsayılan açık, kapatılabilir | [K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21), [Gizlilik](../07-yayin/02-gizlilik.md) |
 | ME-5 | İlk açılışı derin bağlantıyla yapan okurun tanıtımı | Okur testi |
 
 ## İlgili dosyalar

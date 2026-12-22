@@ -1,7 +1,7 @@
 # Gizlilik
 
-> **Sürüm:** 1.3 · **Tarih:** 1 Kasım 2026 · **Durum:** Taslak
-> **Bağlı kararlar:** [K-15](../00-ozet/02-karar-defteri.md#k-15--hesap-ve-senkron-v1xte) · [K-16](../00-ozet/02-karar-defteri.md#k-16--senkron-çakışma-çözümü) · [K-20](../00-ozet/02-karar-defteri.md#k-20--barındırma) · [K-25](../00-ozet/02-karar-defteri.md#k-25--i̇lkeler) · [K-41](../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme)
+> **Sürüm:** 1.4 · **Tarih:** 22 Aralık 2026 · **Durum:** Taslak
+> **Bağlı kararlar:** [K-15](../00-ozet/02-karar-defteri.md#k-15--hesap-ve-senkron-v1xte) · [K-16](../00-ozet/02-karar-defteri.md#k-16--senkron-çakışma-çözümü) · [K-20](../00-ozet/02-karar-defteri.md#k-20--barındırma) · [K-25](../00-ozet/02-karar-defteri.md#k-25--i̇lkeler) · [K-41](../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme) · [K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21)
 
 Bu dosya Mütâlaa'nın gizlilik tasarımını tanımlar: hangi veri nerede durur, hata raporu neyi taşımaz, mağaza beyanları neyi söyler ve hesaplı sürümde (v1.x) ne değişir. Mağazaların teknik yayın şartları olan gizlilik metni ve beyan formları da burada tutulur ([Yayın süreci](./01-yayin-sureci.md) §7.2).
 
@@ -30,22 +30,26 @@ En ucuz önlem veriyi en aza indirmektir: hesapsız yerel kullanım varsayıland
 | Son aramalar | Cihazda | Hayır; sunucuya gönderilmez. v1 özelliğidir ([Kapsam §4.7](../01-urun/01-kapsam-ve-fazlar.md#47-arama)). "Verilerimi sil" ve uygulamayı silmek onları da siler (§2.7); Ara ekranındaki ayrı silme düğmesinin yeri Mobil ekranlar'da henüz tanımlı değil (A28) |
 | İndirilen paketler ve ses | Uygulama dizini | Hayır; Ayarlar › Depolama'dan silinir ([K-18](../00-ozet/02-karar-defteri.md#k-18--depolama-yöneticisi-v1de)) |
 | Paket ve ses indirme istekleri | İçerik deposu ve CDN | İstek IP adresini ve cihaz bilgisini sağlayıcıya ulaştırır (§2.4) |
-| Çökme raporu | Hata raporlama servisi (Sentry) | Evet, kişisel veri ayıklanmış olarak (§2.2) |
+| Hata raporu | Hata raporlama servisi (Sentry) | Evet, ayar açıksa, kişisel veri ayıklanmış olarak (§2.2) |
 
 Kullanıcı veritabanı v1'den itibaren senkrona hazır şemayla kurulur ([K-15](../00-ozet/02-karar-defteri.md#k-15--hesap-ve-senkron-v1xte)). Bu, v1'de hiçbir kaydın cihazdan çıkmasını gerektirmez. Öneri: kullanıcının notları kaybolmasın diye kullanıcı veritabanı işletim sisteminin cihaz yedeğine açık kalır, paketler ve ses boyut nedeniyle yedekten hariç tutulur. Expo yapılandırma ayrıntısı Doğrulanacak.
 
 ### 2.2 Kişisel veri içermeyen hata raporu
 
-1. Kullanıcı kimliği, e-posta ya da kalıcı cihaz kimliği gönderilmez.
+Hata raporu varsayılan olarak açıktır ve kullanıcı kapatabilir ([K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) madde 4). Kullanıcı bilgilendirilmeden gönderilmez: ilk açılışta bir bilgi satırı (A32.7) ve Ayarlar'da bir anahtar (A32) bulunur. İkisi de A32'nin işidir. Ayarlar okunamazsa hata raporu kapalı kalır.
+
+1. Kullanıcı kimliği, e-posta, kalıcı cihaz kimliği ve cihaz bilgisi gönderilmez.
 2. Not metni, vurgulanan metin, arama sorgusu ve okunan yer olaya ve iz kayıtlarına (breadcrumb) girmez.
-3. Servis tarafında IP adresi saklama kapatılır. Proje ayarındaki seçeneğin adı Doğrulanacak.
-4. Olayın ortam etiketi derleme türüdür (`internal`, `public`); ekip içi `dev` derlemede hata raporlama başlatılmaz.
-5. Ayarlar › İlerleme ve gizlilik'te "Hata raporlarını gönder" anahtarı bulunur ([Mobil ekranlar §6](../01-urun/03-mobil-ekranlar.md#6-ayarlar-ağacı)). Varsayılan değeri Açık soru; öneri açık, gizlilik metninde yazılı ve tek dokunuşla kapanabilir.
-6. Servisin veri bölgesi Doğrulanacak.
+3. Gönderilen olay bir izin listesinden yeniden kurulur; listede olmayan alan gitmez. Hata iletisi yalnız uygulamanın kendi hata koduysa gider. Liste [A21 veri gönderim politikasındadır](../10-claude-code/asamalar/A21-mobil-iskelet.md#veri-gönderim-politikası).
+4. Yalnız JavaScript katmanı gönderir. Yerel çökme, ANR ve oturum raporlanmaz ([K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) madde 10). Yerel katman A33'te yeniden değerlendirilir.
+5. Uygulama, adresten IP çıkarılmasını kapatan bayrağı gönderir. Servis tarafında IP adresi saklama ayrıca kapatılır (proje ayarındaki seçeneğin adı Doğrulanacak).
+6. Olayın ortam etiketi derleme türüdür (`internal`, `public`); ekip içi `dev` derlemede hata raporlama başlatılmaz.
+7. Raporlar servisin planına göre saklanır: Developer 30 gün, Team 90 gün ([insan adımları](../10-claude-code/06-insan-adimlari.md) İ-27). Servisin veri bölgesi Doğrulanacak (İ-27).
+8. Kapatma yolu: Ayarlar › İlerleme ve gizlilik › "Hata raporlarını gönder" ([Mobil ekranlar §6](../01-urun/03-mobil-ekranlar.md#6-ayarlar-ağacı); ekran A32). Kapatılınca hata raporlama hemen durur.
 
-Uygulama kodu [Mobil mimari §12](../06-mobil/01-mobil-mimari.md#12-hata-izleme-sentry-ve-gizlilik) dosyasındadır (`src/lib/telemetry.ts`); bu belge ilkeyi tutar. `sendDefaultPii` kapalıdır; ekran görüntüsü, görünüm hiyerarşisi ve oturum tekrarı eklenmez. `beforeSend` kullanıcı, sunucu adı ve cihaz adı alanlarını siler; `extra` içinde yalnız teknik alanlar (`errorKind`, `packId`, `packVersion`) kalır, serbest metin taşıyabilecek her alan düşer. Girdi, konsol ve dokunuş kırıntıları atılır; gezinme ve ağ kırıntılarından parametreler çıkarılır. Bu teknik alanlar kişisel veri değildir; kullanıcıyı tanımlayan hiçbir alan gönderilmez.
+Uygulama kodu [Mobil mimari §12](../06-mobil/01-mobil-mimari.md#12-hata-izleme-sentry-ve-gizlilik) dosyasındadır (`src/lib/telemetry/`); bu belge ilkeyi tutar. Ekran görüntüsü, görünüm hiyerarşisi, başarım izi ve oturum tekrarı eklenmez. `extra` içinde yalnız teknik alanlar (`errorKind`, `packId`, `packVersion`) kalır. Girdi, konsol ve dokunuş kırıntıları atılır; gezinme ve ağ kırıntılarından parametreler çıkarılır. Bu teknik alanlar kişisel veri değildir; kullanıcıyı tanımlayan hiçbir alan gönderilmez.
 
-Ayıklama kuralları birim testiyle kilitlenir: fikstür bir olay içine not metni konur, `beforeSend` sonrasında bulunmamalıdır ([Test stratejisi](./03-test-stratejisi.md)).
+Ayıklama kuralları birim testiyle kilitlenir: fikstür bir olayın içine not metni konur, gönderilen zarfta bulunmamalıdır ([Test stratejisi](./03-test-stratejisi.md)).
 
 ### 2.3 Reklam, izleme ve analitik
 
@@ -55,6 +59,8 @@ Ayıklama kuralları birim testiyle kilitlenir: fikstür bir olay içine not met
 - CI'da bilinen reklam ve izleme SDK'ları bir yasak listesiyle yakalanır (öneri).
 
 ### 2.4 İçerik indirme ve CDN kayıtları
+
+**Açık soru (BÇ-97, A33):** otomatik güncelleme denetimi (expo-updates) açık olan `internal` ve `public` derlemeler her istekte cihaza özgü, kalıcı ve rastgele bir `EAS-Client-ID` gönderir. Bu, hata raporu kapalı olsa da olur. Bu belge ne kimliği ne de Expo'yu veri işleyen olarak sayıyor ([belge çelişkileri](../10-claude-code/07-belge-celiskileri.md) BÇ-97). İlk `internal` derlemeden önce karar verilir.
 
 Paket ve ses indirme isteği, her internet isteği gibi cihazın IP adresini içerik deposuna ve CDN'e ulaştırır. Önerilen depo Cloudflare R2'dir ([K-21](../00-ozet/02-karar-defteri.md#k-21--i̇çerik-dağıtımı)); rapordaki bütün aday sağlayıcılar veriyi yurt dışında tutuyor. Sağlayıcı erişim kayıtlarını tutabilir; sağlayıcı seçildiğinde adı ve ülkesi gizlilik metnine eklenir. Tasarım kuralları: indirme adresine kullanıcıya özgü parametre eklenmez, kendi erişim günlüğümüz açılmaz (öneri).
 
@@ -66,11 +72,11 @@ Ses de aynı yoldan gelir: çevrimiçi dinleme ve indirme yalnız kendi içerik 
 > Mütâlaa hesap istemez. Yer imleriniz, vurgularınız, notlarınız ve okuma ilerlemeniz yalnız bu cihazda saklanır; biz bunları göremeyiz.
 > Uygulamada reklam ve izleme yoktur.
 > İçerik paketlerini ve sesleri indirirken cihazınız içerik sunucusuna bir istek gönderir. Bu istek, her internet isteği gibi IP adresinizi içerir. İsteğe size özgü bir bilgi eklemeyiz.
-> Uygulama çökerse kişisel veri içermeyen teknik bir hata raporu gönderilir. Bunu Ayarlar › İlerleme ve gizlilik'ten kapatabilirsiniz.
+> Uygulamada bir hata olursa hata raporlama servisine teknik bir rapor gönderilir. Raporda adınız, kimliğiniz, cihaz bilginiz, notlarınız ve okuduğunuz yer yoktur. Rapor servis tarafında <30 ya da 90> gün saklanır. Bu ayar açık gelir; Ayarlar › İlerleme ve gizlilik'ten kapatabilirsiniz.
 > Ayarlar › İlerleme ve gizlilik › Verilerimi sil ile ya da uygulamayı silerek cihazdaki bütün verinizi silebilirsiniz.
 > Yayıncı: <ad ya da unvan>. İletişim: <e-posta adresi>.
 
-Yayıncı adı ve iletişim adresi mağaza hesabı açılırken belli olur (İ-15). Mağazalar bir gizlilik politikası bağlantısı ister (güncel kural Doğrulanacak); sayfa alan adı seçimine bağlıdır ([Sonra yapılacaklar](../08-yol-haritasi/02-sonra-yapilacaklar.md) S-08, İ-18).
+Saklama süresi İ-27'de seçilen plana göre yazılır. Yayıncı adı ve iletişim adresi mağaza hesabı açılırken belli olur (İ-15). Mağazalar bir gizlilik politikası bağlantısı ister (güncel kural Doğrulanacak); sayfa alan adı seçimine bağlıdır ([Sonra yapılacaklar](../08-yol-haritasi/02-sonra-yapilacaklar.md) S-08, İ-18).
 
 ### 2.6 Mağaza gizlilik beyanları (v1)
 
@@ -191,9 +197,10 @@ Hetzner fiyatı 15 Haziran 2026 zammından sonra CX23 için ayda 5,49 € ([Priv
 
 ## 5. Açık sorular
 
-1. Hata raporu anahtarının varsayılan değeri.
+1. ~~Hata raporu anahtarının varsayılan değeri.~~ **Çözüldü (21 Aralık 2026):** varsayılan açıktır, kullanıcı kapatabilir ([K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) madde 4).
 2. Saklama süreleri: güvenlik günlükleri, silme bekleme süresi, yedekler.
 3. ~~Arama geçmişi tutulacak mı?~~ **Çözüldü (19 Ekim 2026):** son aramalar v1 özelliğidir ve yalnız cihazda tutulur ([Kapsam §4.7](../01-urun/01-kapsam-ve-fazlar.md#47-arama)); sunucuya gönderim yoktur (§2.1).
+4. Güncelleme denetiminin gönderdiği `EAS-Client-ID` ve Expo'nun veri işleyen sayılması (§2.4; BÇ-97, A33).
 
 ## İlgili dosyalar
 

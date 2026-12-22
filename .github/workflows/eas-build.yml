@@ -35,11 +35,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # Placed before any step that sees the Expo secret; the app does not exist until A21.
+      # Placed before any step that sees the Expo secret.
       - name: Require the mobile app
         run: |
           if [ ! -f apps/mobile/package.json ]; then
-            echo "::error::apps/mobile does not exist yet (A21). No EAS build was started."
+            echo "::error::apps/mobile/package.json is missing. No EAS build was started."
             exit 1
           fi
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -50,7 +50,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - uses: expo/expo-github-action@5273c2136bd09c2a341fe3340d3e767ce5a13015 # 9.0.2
         with:
-          eas-version: 26.0.0
+          eas-version: 28.5.0
           packager: npm
           token: ${{ secrets.EXPO_TOKEN }}
       - name: EAS Build

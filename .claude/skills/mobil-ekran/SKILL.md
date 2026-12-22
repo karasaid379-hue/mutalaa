@@ -3,7 +3,7 @@ name: mobil-ekran
 description: >-
   Mütâlaa mobil ekranı ya da bileşeni yazma ve denetleme kontrol listesi; tasarım jetonları, Türkçe
   metin, erişilebilirlik, Arapça sağdan sola, durum ekranları, test kimlikleri, performans bütçesi ve
-  Android emülatöründen ekran görüntüsü alarak görsel doğrulama. apps/mobile içinde ekran, bileşen ya
+  kullanıcının emülatörde yapacağı görsel doğrulamanın adımları. apps/mobile içinde ekran, bileşen ya
   da etkileşim yazarken veya incelerken kullan.
 ---
 
@@ -13,12 +13,12 @@ Kaynaklar: [Mobil ekranlar](../../../docs/01-urun/03-mobil-ekranlar.md), [Okuma 
 
 ## Yazarken
 
-- **Yer:** rota dosyası `app/` altında yalnız bir özellik bileşenini çağırır; bileşen `src/features/<özellik>/components/` altındadır; dışa açık API `index.ts`.
+- **Yer:** rota dosyası `src/app/` altında yalnız bir özellik bileşenini çağırır; bileşen `src/features/<özellik>/components/` altındadır; dışa açık API `index.ts`.
 - **Jeton:** renk, boşluk, köşe, yazı ölçeği yalnız `packages/ui-tokens` üzerinden (NativeWind sınıfları jetonlara bağlı). Sabit renk kodu yok. Altın rengi metin rengi olarak kullanılmaz.
 - **Tema:** Kâğıt, Âhar, Gece ve Sistem; her ekran üç temada okunur.
-- **Metin:** Türkçe metin i18n dosyasından; arayüzde sabit Türkçe dize yok. Arapça metin `lang="ar"`, sağdan sola; Arapça ve Türkçe yazı boyutu ayrı ayarlanır.
+- **Metin:** Türkçe metin i18n dosyasından; arayüzde sabit Türkçe dize yok. Arapça metin sağdan sola ve `accessibilityLanguage="ar"`; Arapça ve Türkçe yazı boyutu ayrı ayarlanır.
 - **Durumlar:** yükleniyor, boş, hata ve çevrimdışı durumları [Mobil ekranlar](../../../docs/01-urun/03-mobil-ekranlar.md) §3.1 kurallarına göre.
-- **Erişilebilirlik:** dokunma hedefi en az 44×44 pt; Türkçe `accessibilityLabel`; her kaydırma jestinin görünür düğme karşılığı; alt sayfada görünür Kapat düğmesi; Hareketi Azalt açıkken solma; renk tek başına anlam taşımaz; metin %200 büyür ve kesilmez.
+- **Erişilebilirlik:** dokunma hedefi en az 48×48 dp (K-54); Türkçe `accessibilityLabel`; her kaydırma jestinin görünür düğme karşılığı; alt sayfada görünür Kapat düğmesi; Hareketi Azalt açıkken solma; renk tek başına anlam taşımaz; metin %200 büyür ve kesilmez.
 - **Mushaf A:** glif kelimeler ekran okuyucudan gizlidir; her âyet Unicode metin ve "Bakara Sûresi, 255. âyet" gibi etiketle tek öğedir.
 - **Test kimliği:** çapa grameriyle: `ayet-q:2:255`, `kelime-q:2:255:3`, `kelime-karti`, `geri-don-cipi`.
 - **Sure adı:** her etiket (başlık, konum, çip, duyuru, erişilebilirlik etiketi) adı `core`'daki `sure` tablosundan alır. Tablo boşsa (sure adları İ-23 onayını bekliyor) sayısal biçim kullanılır: "2:255", "2. sûre". Ad elle yazılmaz; ad gerektiren testler `shared/data/sure-adlari.json` yokken atlanır ve ilerleme notuna yazılır.
@@ -32,6 +32,8 @@ Kaynaklar: [Mobil ekranlar](../../../docs/01-urun/03-mobil-ekranlar.md), [Okuma 
 - Performans bütçesine dokunan ekranlarda (sayfa çevirme, kelime kartı, arama) [Mobil mimari](../../../docs/06-mobil/01-mobil-mimari.md) §9 ölçümünü yap.
 
 ## Görsel doğrulama (Android emülatörü)
+
+Bu bölümü kullanıcı uygular. Claude emülatörü çalıştırmaz ve ekran görüntüsü almaz (CLAUDE.md, "Çalışma düzeni" 3).
 
 Komutları Git Bash'te çalıştır (PowerShell 5.1'de `>` ikili dosyayı bozar). Görüntüler yalnız `.tmp/` altına yazılır.
 

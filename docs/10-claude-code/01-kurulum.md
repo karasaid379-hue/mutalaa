@@ -60,21 +60,21 @@ Kit, Claude Code'un kendi komutları için `PYTHONUTF8=1` değerini zaten verir 
 
 ## 4. Proje klasörü ve OneDrive
 
-Proje klasörü `C:\Users\MEHMET SAİD\OneDrive\Masaüstü\mutalaa-kit` yolundadır. Bu yolun üç özelliği sorun çıkarabilir:
+Proje klasörü `C:\mutalaa-kit` yolundadır; yol ASCII, boşluksuz ve OneDrive dışıdır (K-31). Başka bir bilgisayarda klonlarken de bu özellikler aranır, çünkü şu üçü sorun çıkarabilir:
 
 | Özellik | Etkisi | Kitteki önlem |
 |---|---|---|
-| Boşluk ve Türkçe karakter (`MEHMET SAİD`, `Masaüstü`) | Android Gradle'ın yerel derlemesi bu yollarda kırılabilir | Geliştirme derlemesi varsayılan olarak EAS bulutunda yapılır; hook'lar kabuk kullanmadan, doğrudan `node` ile çalışır |
-| OneDrive eşitlemesi | `node_modules`, derleme çıktıları ve `data/` binlerce dosya ve gigabaytlarca veri demektir; eşitleme dosyaları kilitleyebilir (EPERM) ve kotayı doldurabilir | A00'da yol kararı verilir |
+| Boşluk ve Türkçe karakter | Android Gradle'ın yerel derlemesi bu yollarda kırılabilir | Mevcut yolda yok. Geliştirme derlemesi yine varsayılan olarak EAS bulutunda yapılır; hook'lar kabuk kullanmadan, doğrudan `node` ile çalışır |
+| OneDrive eşitlemesi | `node_modules`, derleme çıktıları ve `data/` binlerce dosya ve gigabaytlarca veri demektir; eşitleme dosyaları kilitleyebilir (EPERM) ve kotayı doldurabilir | Mevcut yol OneDrive dışındadır; klasörü OneDrive içine almayın |
 | Uzun yol | Derin `node_modules` yolları sınırı aşabilir | `LongPathsEnabled` ve `core.longpaths` (bölüm 3) |
 
-A00 aşamasında Claude Code yolu ölçer ve size üç seçenek sunar: (1) klasör yerinde kalır, OneDrive eşitlemesi yoğun işlerde duraklatılır ve klasör "Her zaman bu cihazda tut" yapılır; (2) klasörün tamamını OneDrive dışında kısa bir yola (ör. `C:\dev\mutalaa`) taşırsınız, kit taşınabilir olduğu için hiçbir şey bozulmaz; (3) yerel Android derlemesi gerekirse kısa bir sürücü harfi tanımlanır (`subst`, Doğrulanacak). Karar sizindir; taşımayı Claude Code değil siz yaparsınız.
+A00 aşamasında yol kararı "yerinde kal" olarak verilmişti (OneDrive altında). 21 Aralık 2026'da klasör OneDrive dışına, `C:\mutalaa-kit` yoluna taşındı. Taşımayı Claude Code değil kullanıcı yapar (klasör sınırı). Taşımadan sonra `git worktree repair` ile ek çalışma ağaçları onarılır ve veri bütünlüğü taşıma öncesi ve sonrası manifestlerin karşılaştırmasıyla doğrulanır.
 
 ## 5. İlk açılış
 
 1. Proje klasöründe terminal açın: Dosya Gezgini'nde klasöre sağ tıklayıp "Terminalde aç", ya da:
    ```powershell
-   cd "C:\Users\MEHMET SAİD\OneDrive\Masaüstü\mutalaa-kit"
+   cd C:\mutalaa-kit
    claude
    ```
    **Claude Code'u her zaman proje kökünde başlatın.** Alt klasörde (ör. `docs`, `apps\mobile`) başlatılırsa projenin `.claude/settings.json` dosyası, izin kuralları ve hook'ları yüklenmez; yalnız `CLAUDE.md` okunur ve klasör korumaları çalışmaz.

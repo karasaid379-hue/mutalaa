@@ -1,7 +1,7 @@
 # Okuma Deneyimi
 
-> **Sürüm:** 1.4 · **Tarih:** 14 Aralık 2026 · **Durum:** Taslak
-> **Bağlı kararlar:** [K-53](../00-ozet/02-karar-defteri.md#k-53--hadis-hatları-metin-değişmezliği-kalıcı-hadis-kimliği-ve-arapça--türkçe-eşleme) · [K-03](../00-ozet/02-karar-defteri.md#k-03--tefsir-önce-elmalılı-meali) · [K-04](../00-ozet/02-karar-defteri.md#k-04--hadis-kaynakları) · [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-07](../00-ozet/02-karar-defteri.md#k-07--mushaf-görünümü-üç-seçenek) · [K-16](../00-ozet/02-karar-defteri.md#k-16--senkron-çakışma-çözümü) · [K-25](../00-ozet/02-karar-defteri.md#k-25--i̇lkeler) · [K-26](../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-27](../00-ozet/02-karar-defteri.md#k-27--tek-bağlantı-tablosu) · [K-28](../00-ozet/02-karar-defteri.md#k-28--ses) · [K-41](../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme)
+> **Sürüm:** 1.5 · **Tarih:** 22 Aralık 2026 · **Durum:** Taslak
+> **Bağlı kararlar:** [K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) · [K-53](../00-ozet/02-karar-defteri.md#k-53--hadis-hatları-metin-değişmezliği-kalıcı-hadis-kimliği-ve-arapça--türkçe-eşleme) · [K-03](../00-ozet/02-karar-defteri.md#k-03--tefsir-önce-elmalılı-meali) · [K-04](../00-ozet/02-karar-defteri.md#k-04--hadis-kaynakları) · [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-07](../00-ozet/02-karar-defteri.md#k-07--mushaf-görünümü-üç-seçenek) · [K-16](../00-ozet/02-karar-defteri.md#k-16--senkron-çakışma-çözümü) · [K-25](../00-ozet/02-karar-defteri.md#k-25--i̇lkeler) · [K-26](../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-27](../00-ozet/02-karar-defteri.md#k-27--tek-bağlantı-tablosu) · [K-28](../00-ozet/02-karar-defteri.md#k-28--ses) · [K-41](../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme)
 
 Bu dosya okurun gördüğünü ve yaptığını tanımlar. Uygulama ayrıntısı [Mobil mimari](../06-mobil/01-mobil-mimari.md), rota ve ekran listesi [Mobil ekranlar](./03-mobil-ekranlar.md), görsel kurallar [Tasarım sistemi](./04-tasarim-sistemi.md) dosyasındadır.
 
@@ -52,7 +52,7 @@ Kur'an vurguları kelime aralığıyla saklanır; aynı vurgu A'da ve C'de aynı
 2. Son kelimeye dokunulur ya da parmak sürüklenir. Aralık okuma yönünde (sağdan sola, yukarıdan aşağı) uzar.
 3. Eylem çubuğu açılır.
 
-Jest gerektirmeyen yol üst çubuktaki **"Seç"** düğmesidir: "Başlangıç kelimesine dokun" → "Bitiş kelimesine dokun". Her adımda "Vazgeç" görünür. Glif isabet alanı satır yüksekliğine ve en az 44 pt genişliğe büyütülür.
+Jest gerektirmeyen yol üst çubuktaki **"Seç"** düğmesidir: "Başlangıç kelimesine dokun" → "Bitiş kelimesine dokun". Her adımda "Vazgeç" görünür. Glif isabet alanı satır yüksekliğine ve en az 48 genişliğe büyütülür.
 
 **Mod B: yalnız âyet.** Âyet kutusuna dokunmak âyeti seçer, kutuları tonlar ve eylem çubuğunu açar. "Seç" âyet aralığı kurar. Kelime kartı yoktur; "Kelimeler" düğmesi âyeti Âyet âyet biçiminde açar.
 
@@ -234,7 +234,7 @@ Kurallar [Tasarım sistemi §9](./04-tasarim-sistemi.md#9-erişilebilirlik-kontr
 - **Unicode katmanı.** A'da glif katmanı, B'de görsel ekran okuyucudan gizlenir. Her âyet tek erişilebilir öğedir: Türkçe etiket ("Bakara Sûresi, 255. âyet") ve Arapça Unicode metin. Öğe eylemleri: Dinle, Meali oku, Tefsir, Vurgula, Bağlantılar; Tefsir yalnız tefsir paketi kuruluyken görünür.
 - **Erişilebilir metin modu** (Âyet âyet + Unicode) ekran okuyucu açıkken bir kez önerilir. Kıraat sesi Arapçayı duymanın birincil yoludur.
 - **Yazı boyutu.** Arapça ve Türkçe ayrı ayarlanır ([Quran.com styles.ts](https://github.com/quran/quran.com-frontend-next/blob/production/src/redux/slices/QuranReader/styles.ts)); okuma metni en az %200 büyür. A'nın glif sayfası yakınlaştırılır; Arapça boyut üst kademelere çıkınca C ya da Âyet âyet önerilir.
-- **Hareket, hedef, renk.** Hareketi Azalt açıkken geçişler animasyonsuzdur. Dokunma hedefi 44×44 pt'dir ve her jestin düğmesi vardır. Yakınlaştırma hiçbir ekranda kapatılmaz ([eRisale](https://www.erisale.com/) kapatır). Renk tek başına anlam taşımaz.
+- **Hareket, hedef, renk.** Hareketi Azalt açıkken geçişler animasyonsuzdur. Dokunma hedefi iOS'ta 44×44 pt, Android'de 48×48 dp'dir; uygulamada 48 kullanılır ([K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) madde 7). Her jestin düğmesi vardır. Yakınlaştırma hiçbir ekranda kapatılmaz ([eRisale](https://www.erisale.com/) kapatır). Renk tek başına anlam taşımaz.
 
 ## 14. Riyâsız ilerleme
 

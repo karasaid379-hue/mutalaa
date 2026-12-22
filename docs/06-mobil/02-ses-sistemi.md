@@ -1,6 +1,6 @@
 # Ses sistemi
 
-> **Sürüm:** 2.1 · **Tarih:** 1 Kasım 2026 · **Durum:** Taslak
+> **Sürüm:** 2.2 · **Tarih:** 22 Aralık 2026 · **Durum:** Taslak
 > **Bağlı kararlar:** [K-41](../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme) · [K-40](../00-ozet/02-karar-defteri.md#k-40--ses-kaynağı-hazır-dijital-tilavet-kaynakları) · [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-28](../00-ozet/02-karar-defteri.md#k-28--ses) · [K-18](../00-ozet/02-karar-defteri.md#k-18--depolama-yöneticisi-v1de) · [K-21](../00-ozet/02-karar-defteri.md#k-21--i̇çerik-dağıtımı) · [K-30](../00-ozet/02-karar-defteri.md#k-30--eski-plandan-çıkarılanlar)
 
 Bu dosya tilavetin nereden geldiğini, nasıl çalındığını ve cihazda nasıl saklandığını tanımlar. Kaynak, okuyucu ve teknoloji seçiminin dayanağı [Ses kaynağı araştırması](./04-ses-kaynak-arastirmasi.md) dosyasındadır; karar [K-41](../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme). [K-28](../00-ozet/02-karar-defteri.md#k-28--ses) expo-audio ile XState'i seçer; react-native-track-player v5 ticari kullanım için ücretli, expo-av ve react-native-fs kullanılmaz ([K-30](../00-ozet/02-karar-defteri.md#k-30--eski-plandan-çıkarılanlar)). Mini oynatıcı ve Dinleme sayfasının görünüşü [Mobil ekranlar](../01-urun/03-mobil-ekranlar.md) dosyasındadır.
@@ -20,7 +20,7 @@ Bu dosya tilavetin nereden geldiğini, nasıl çalındığını ve cihazda nası
 
 ## 2. expo-audio (SDK 58): verdikleri ve sınırları
 
-Sürüm `expo-audio` ~58.0.10 ([bundledNativeModules sdk-58](https://github.com/expo/expo/blob/sdk-58/packages/expo/bundledNativeModules.json); [expo-audio v58](https://docs.expo.dev/versions/v58.0.0/sdk/audio/); [CHANGELOG](https://github.com/expo/expo/blob/sdk-58/packages/expo-audio/CHANGELOG.md)). Okuma 30 Ekim 2026.
+Sürüm `expo-audio` ~58.0.10 ([bundledNativeModules sdk-58](https://github.com/expo/expo/blob/sdk-58/packages/expo/bundledNativeModules.json); [expo-audio v58](https://docs.expo.dev/versions/v58.0.0/sdk/audio/); [CHANGELOG](https://github.com/expo/expo/blob/sdk-58/packages/expo-audio/CHANGELOG.md)). Okuma 30 Ekim 2026. A21 `expo-audio` 58.0.12 kurdu (22 Aralık 2026).
 
 | Konu | Belgedeki durum | Kullanım |
 |---|---|---|

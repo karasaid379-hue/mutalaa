@@ -17,3 +17,11 @@ peerDependencyRules:
 # pnpm 12 holds back versions younger than minimumReleaseAge; user-event 14.6.9 (A15 supply table) was added by pnpm itself.
 minimumReleaseAgeExclude:
   - '@testing-library/user-event@14.6.9'
+
+# A21.2: pnpm 12 stops on dependency install scripts nobody reviewed (ERR_PNPM_IGNORED_BUILDS). Both scripts
+# below only build or download a fallback binary; the prebuilt platform binary comes from an optional
+# dependency that is installed (@sentry/cli-<platform> for @sentry/cli 2.58.6 and 3.8.0 from
+# @sentry/react-native; @parcel/watcher-<platform> for @parcel/watcher from jest-haste-map). They stay denied.
+allowBuilds:
+  '@parcel/watcher': false
+  '@sentry/cli': false

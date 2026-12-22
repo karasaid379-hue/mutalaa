@@ -1,6 +1,6 @@
 # Depolama yöneticisi
 
-> **Sürüm:** 1.3 · **Tarih:** 1 Kasım 2026 · **Durum:** Taslak
+> **Sürüm:** 1.4 · **Tarih:** 22 Aralık 2026 · **Durum:** Taslak
 > **Bağlı kararlar:** [K-18](../00-ozet/02-karar-defteri.md#k-18--depolama-yöneticisi-v1de) · [K-21](../00-ozet/02-karar-defteri.md#k-21--i̇çerik-dağıtımı) · [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-26](../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-15](../00-ozet/02-karar-defteri.md#k-15--hesap-ve-senkron-v1xte) · [K-28](../00-ozet/02-karar-defteri.md#k-28--ses) · [K-41](../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme) · [K-49](../00-ozet/02-karar-defteri.md#k-49--elmalılı-mealleri-hazır-metin-yolu-ve-ocrın-proje-sonuna-ertelenmesi)
 
 [K-18](../00-ozet/02-karar-defteri.md#k-18--depolama-yöneticisi-v1de) proje sahibinin önerisidir (18 Ekim 2026): Ayarlar › Depolama ekranı v1'de bulunur; paket listesi, boyut, sürüm, tek dokunuşla silme, okuyucu başına ses silme, yalnız Wi-Fi ile indirme ve duraklatılabilir indirme kuyruğu içerir. Bu dosya ekranı, yerel tabloları, kuyruğu, eşikleri, otomatik temizliği, manifest güncellemelerini ve kenar durumları tanımlar. Kod `src/features/storage` ve `src/packs` içindedir ([Mobil mimari](./01-mobil-mimari.md)). Paket biçimleri [İçerik paketleri](../03-veri/03-icerik-paketleri.md) dosyasında kesinleşir.
@@ -351,7 +351,7 @@ Ayrıntı [Test stratejisi](../07-yayin/03-test-stratejisi.md) dosyasındadır.
 | DY-5 | iCloud yedeğinden dışlama | Açık soru: Expo'da API yok (SDK 58); seçim A27.6'da (küçük yerel modül ya da yedeğe girmeyi kabul) |
 | DY-6 | Eşik değerleri; iOS'ta `availableDiskSpace` doğruluğu | Doğrulanacak |
 | DY-7 | Kullanıcı kaydında okunur etiket ve `content_hash` saklanması | Açık soru |
-| DY-8 | Ölçülü Wi-Fi algılama | `@react-native-community/netinfo` 12.0.1 `details.isConnectionExpensive` verir; `expo-network`'te ölçülü alanı yok. Seçim A21'de |
+| DY-8 | Ölçülü Wi-Fi algılama | `@react-native-community/netinfo` 12.0.1 `details.isConnectionExpensive` verir; `expo-network`'te ölçülü alanı yok. İki modül de A21'de kuruldu (`expo-network` 58.0.6, netinfo 12.0.1); seçim A23.1'de |
 | DY-9 | `createDownloadTask` ve `digest` varlığı; aralık isteğiyle sürdürme | Kapandı (30 Ekim 2026): `createDownloadTask` SDK 56.0.0'dan, `file.digest` SDK 58.0.0'dan beri var; Android'de `If-Range` yok, değişmez adres şart |
 
 ## İlgili dosyalar

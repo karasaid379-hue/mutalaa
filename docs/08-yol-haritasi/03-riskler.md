@@ -1,6 +1,6 @@
 # Riskler
 
-> **Sürüm:** 1.5 · **Tarih:** 11 Kasım 2026 · **Durum:** Taslak
+> **Sürüm:** 1.6 · **Tarih:** 22 Aralık 2026 · **Durum:** Taslak
 > **Bağlı kararlar:** [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-49](../00-ozet/02-karar-defteri.md#k-49--elmalılı-mealleri-hazır-metin-yolu-ve-ocrın-proje-sonuna-ertelenmesi) · [K-25](../00-ozet/02-karar-defteri.md#k-25--i̇lkeler) · [K-28](../00-ozet/02-karar-defteri.md#k-28--ses) · [K-30](../00-ozet/02-karar-defteri.md#k-30--eski-plandan-çıkarılanlar) · [K-38](../00-ozet/02-karar-defteri.md#k-38--kaynak-edinimi-dijital-öncelikli-kanıtla-yükseltme) · [K-41](../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme)
 
 Bu dosya risk kaydıdır. Olasılık ve etki 1–5 arası puanlanır; skor ikisinin çarpımıdır. Puanlar değerlendirmedir (tahmin) ve gözden geçirmede değişebilir.
@@ -99,9 +99,9 @@ Tek geliştiricili dönemde bir kişi birden çok rolü taşır.
 - **Tetik.** Kamuoyunda bağlılık iddiası.
 
 ### R-18 · SDK geçişi ve kitaplık ön sürümleri (ek)
-- **Açıklama.** Expo SDK 58 beta React Native 0.88 RC üzerinde ([SDK 58 beta](https://expo.dev/changelog/sdk-58-beta)); NativeWind v5 "üretim için değil" ([NativeWind v5](https://www.nativewind.dev/v5/getting-started/installation)); react-native-track-player v5 ticari kullanımda ücretli ([RNTP](https://github.com/doublesymmetry/react-native-track-player)).
-- **Önlem.** SDK 57 ile başlanır, 58 kararlı olunca geçilir ([K-09](../00-ozet/02-karar-defteri.md#k-09--mobil-teknoloji)); NativeWind v4 ([K-29](../00-ozet/02-karar-defteri.md#k-29--mobil-arayüz-kitaplıkları)); expo-audio ([K-28](../00-ozet/02-karar-defteri.md#k-28--ses)); bağımlılıklar CI'da listelenir ([K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) madde 6) ve ücretli kitaplıkta tahmini maliyet kullanıcıya gösterilir.
-- **Tetik.** SDK 58 kararlı sürümü; bir bağımlılığın ücretli hâle gelmesi ya da bakımının durması.
+- **Açıklama.** Yeni Expo SDK sürümleri önce beta olarak çıkar; NativeWind v5 "üretim için değil" ([NativeWind v5](https://www.nativewind.dev/v5/getting-started/installation)); react-native-track-player v5 ticari kullanımda ücretli ([RNTP](https://github.com/doublesymmetry/react-native-track-player)).
+- **Önlem.** Mobil uygulama kararlı Expo SDK 58 ile kuruldu (A21); SDK 59 betası kullanılmaz, kararlı çıkınca geçiş ayrı bir karardır ([K-09](../00-ozet/02-karar-defteri.md#k-09--mobil-teknoloji)); NativeWind v4 ([K-29](../00-ozet/02-karar-defteri.md#k-29--mobil-arayüz-kitaplıkları)); expo-audio ([K-28](../00-ozet/02-karar-defteri.md#k-28--ses)); bağımlılıklar CI'da listelenir ([K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) madde 6) ve ücretli kitaplıkta tahmini maliyet kullanıcıya gösterilir.
+- **Tetik.** SDK 59 kararlı sürümü; bir bağımlılığın ücretli hâle gelmesi ya da bakımının durması.
 
 ### R-19 · v1'de cihazdaki kullanıcı verisinin kaybı (ek)
 - **Açıklama.** v1 hesapsızdır; telefon kaybı ya da uygulamanın silinmesi notları götürür.

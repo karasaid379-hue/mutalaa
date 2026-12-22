@@ -1,6 +1,6 @@
 # A33 · Uçtan uca testler, performans, iç dağıtım
 
-> **Sürüm:** 1.1 · **Tarih:** 1 Kasım 2026 · **Durum:** Taslak · **Bağlı kararlar:** [K-42](../../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-17](../../00-ozet/02-karar-defteri.md#k-17--arama-sqlite-fts5) · [K-15](../../00-ozet/02-karar-defteri.md#k-15--hesap-ve-senkron-v1xte) · [K-09](../../00-ozet/02-karar-defteri.md#k-09--mobil-teknoloji)
+> **Sürüm:** 1.2 · **Tarih:** 22 Aralık 2026 · **Durum:** Taslak · **Bağlı kararlar:** [K-54](../../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) · [K-42](../../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-17](../../00-ozet/02-karar-defteri.md#k-17--arama-sqlite-fts5) · [K-15](../../00-ozet/02-karar-defteri.md#k-15--hesap-ve-senkron-v1xte) · [K-09](../../00-ozet/02-karar-defteri.md#k-09--mobil-teknoloji)
 > **Faz:** 2 · **Önkoşul:** [A24](./A24-okuyucu-mushaf-c.md) · [A25](./A25-secim-kelime-karti-baglantilar.md) · [A26](./A26-mushaf-a.md) · [A27](./A27-ses-sistemi.md) · [A28](./A28-arama-ekrani.md) · [A29](./A29-kutuphane-ve-depolama.md) · [A30](./A30-defterim-ve-ilerleme.md) · [A31](./A31-hadis-ve-risale-okuyuculari.md) · [A32](./A32-ayarlar-erisilebilirlik-oz-test.md) · **İnsan adımı:** İ-21
 > **Ajanlar:** `test-yazari` · `arayuz-denetcisi` · `arastirmaci` · `mobil-gelistirici` · `inceleyici` · `belge-bekcisi` · **Beceriler:** `mobil-ekran` · `paket-yayini` · `windows-sorun` · **Tahmini oturum:** 3–5
 > **Başlat:** `/asama A33`
@@ -42,7 +42,7 @@ Bu bölüm A33.0'da doğrulanır; ölçülmeyen hücreler "A33.0'da ölçülür"
 | Uçtan uca test aracı | Maestro CLI: [mobile-dev-inc/maestro](https://github.com/mobile-dev-inc/maestro), [Windows kurulumu](https://docs.maestro.dev/getting-started/installing-maestro/windows); sürüm ve commit A33.0'da ölçülür; `maestro.zip` | GitHub sürüm dosyası, doğrudan indirme | Sürüm etiketi, dosya boyutu, SHA-256 ve `maestro --version`: A33.0'da ölçülür | Detox (wix/Detox); Appium |
 | Maestro için Java çalışma ortamı | JDK 17 ya da üstü (sürüm A33.0'da ölçülür) | Paket yöneticisi ya da Android Studio ile gelen JBR | A33.0'da ölçülür | Eclipse Temurin |
 | Android performans ölçümü | Flashlight: [bamlab/flashlight](https://github.com/bamlab/flashlight), [belgeler](https://docs.flashlight.dev); sürüm A33.0'da ölçülür | A33.0'da ölçülür | A33.0'da ölçülür | `adb shell dumpsys gfxinfo` ve `am start -W` (yerleşik) |
-| EAS CLI ve iç dağıtım | `eas-cli` 27.2.0 (npm; A21 ile aynı), [iç dağıtım](https://docs.expo.dev/build/internal-distribution/); hesap: altyapı (İ-15) | `pnpm dlx eas-cli@27.2.0` ya da kurulu `eas` | A33.0'da ölçülür | Firebase App Distribution |
+| EAS CLI ve iç dağıtım | `eas-cli` 28.5.0 (npm; A21 ile aynı, `eas.json` `cli.version`), [iç dağıtım](https://docs.expo.dev/build/internal-distribution/); hesap: altyapı (İ-15) | `pnpm --filter @mutalaa/mobile exec pnpm dlx eas-cli@28.5.0 <komut>` | A33.0'da ölçülür | Firebase App Distribution |
 | iOS'ta Maestro koşusu | EAS Workflows Maestro işi; adres ve koşul A33.0'da ölçülür | Expo hesabı (altyapı) | A33.0'da ölçülür | Maestro Cloud; kullanıcının Mac'i |
 | Dış test dağıtımı | EAS iç dağıtım bağlantısı (Android); iOS için kayıtlı cihaz ya da TestFlight; Google Play iç test. Hesaplar: altyapı | `eas device:create`; mağaza yükleme `eas submit` ile yapılmaz, kullanıcı elle yükler | A33.0'da ölçülür | Firebase App Distribution |
 | Erişilebilirlik tarayıcıları | Google Erişilebilirlik Tarayıcısı (Android), Xcode Accessibility Inspector (Mac); TalkBack ve VoiceOver sistemde yerleşik | Mağaza uygulaması; sistem aracı | A33.0'da ölçülür | Elle kontrol listesi |
@@ -61,6 +61,7 @@ Kendimiz yapacağımız işler: dokuz Maestro akışı ve göç akışı, eksik 
 - `/durum` ile A24–A32'nin durumunu oku. Kısmi kalan aşamaya dayanan akışlar planda atlanır ve raporda gerekçesiyle yazılır.
 - Planın ilk maddesi BÇ-15'in kararıdır (iOS'ta Maestro): Windows'ta iOS simülatörü yoktur (Yerel geliştirme §1). Seçenekler Tedarik tablosundadır; öneri bulut koşusudur (ücretli iştir, tahmini maliyet söylenir). Karar `/belge-esitle` ile Test stratejisi §14 madde 7'ye ve BÇ-15'e işlenir. iOS akışları yazılır; iOS koşumu ve Instruments ölçümü kullanıcıya bırakıldı ve aşamayı bekletmez.
 - `arastirmaci` resmî kaynaktan doğrular: `maestro test` ortam değişkeni bayrağı, Android'de ASCII dışı karakter girişi (Test stratejisi §14 madde 4), uçak modu ve ekran döndürme komutları, B-01 için ağ isteği izleme yöntemi, bellek ve soğuk açılış ölçüm yöntemleri (B-13).
+- BÇ-97 planın maddesidir (EAS-Client-ID; [Gizlilik §2.4](../../07-yayin/02-gizlilik.md)): ilk `internal` derlemeden önce `/karar` ile çözülür. Kullanıcı bu kararı 22 Aralık 2026'da A33'e bıraktı.
 - BÇ-14 ve A28.1 kararı uygulanır: ölçüm `internal` profil derlemesiyle (sürüm kipi) yapılır; `dev` verisiyle ölçmek gerekirse `developmentClient: false` ve `APP_FLAVOR=dev` taşıyan ayrı bir EAS ölçüm profili eklenir.
 - Derleme görünürlüğü Yayın süreci §3'tedir: `internal` derleme onaylı birimleri, onaysız birimleri "doğrulanmamış" rozetiyle, insan onayı isteyen türdeki aday bağlantıları ve yalnız `test-kucuk` ile `test-ses` fikstürlerini taşır. `dev`'e özgü akışlar (öz test) yalnız `dev` derlemede koşar.
 - **Bitti sayılır:** Araç doğrulamaları, BÇ-14 ve BÇ-15 kararları yazılı.
@@ -92,19 +93,27 @@ Kendimiz yapacağımız işler: dokuz Maestro akışı ve göç akışı, eksik 
 ### A33.4 · Erişilebilirlik ölçümü
 - Otomatik: `ui-tokens` kontrast testi (4,5:1 eşiği; altın yalnız süs).
 - Android Erişilebilirlik Tarayıcısı ve Xcode Accessibility Inspector taramalarını kullanıcı yapar; bulgular rapora girer.
-- Elle kontrol listesi (Test stratejisi §11, Tasarım sistemi §9): TalkBack ve VoiceOver ile dört E2E akışı (1–4); Mod A'da glif katmanı gizli ve her âyet tek öğe; metin %200; 44×44 pt; Hareketi Azalt; her jestin düğmesi; renk tek başına anlam taşımaz; Fâtiha ve Bakara 255 üç çizim yolunda okunur (B-10). Claude Code listeyi `.tmp/a33/erisilebilirlik.md` olarak hazırlar, kullanıcı cihazda doldurur; `arayuz-denetcisi` kaynak kodda erişilebilirlik etiketlerini, rolleri ve dokunma hedeflerini denetler.
+- Elle kontrol listesi (Test stratejisi §11, Tasarım sistemi §9): TalkBack ve VoiceOver ile dört E2E akışı (1–4); Mod A'da glif katmanı gizli ve her âyet tek öğe; metin %200; dokunma hedefi 48 (K-54); Hareketi Azalt; her jestin düğmesi; renk tek başına anlam taşımaz; Fâtiha ve Bakara 255 üç çizim yolunda okunur (B-10). Claude Code listeyi `.tmp/a33/erisilebilirlik.md` olarak hazırlar, kullanıcı cihazda doldurur; `arayuz-denetcisi` kaynak kodda erişilebilirlik etiketlerini, rolleri ve dokunma hedeflerini denetler.
 - **Bitti sayılır:** Liste hazır; dolu kısmı rapora bağlı; açık bulgular iş olarak yazılı.
 
 ### A33.5 · İç dağıtım ve dış test
 - Yayınlayıcı kalite kapısı: `internal` manifesti Yayın süreci §3'teki görünürlüğe uyuyor; `test-` önekli kaynaklar `public`'e girmiyor, `internal`'a yalnız `test-kucuk` ve `test-ses` giriyor; `verify --flavor internal` temiz (Yayın süreci §5).
 - `internal` derleme yalnız HTTPS kullanır (Yerel geliştirme §6). Profilin `MANIFEST_URL` değeri EAS bulutundan ve cihazdan erişilebilen HTTPS adres olmalıdır; canlı depo (İ-18) yoksa paket indiremeyen derlemenin yalnız gömülü `core` ile çıktığı rapora yazılır.
-- `eas build` ücretli iştir: tahmini maliyet söylenir, kullanıcı onayıyla başlatılır ve beklenmez: `pnpm --dir apps/mobile exec eas build --profile internal --platform android --non-interactive --no-wait`; durum ve indirme A21.7'deki gibi `eas build:list … --json` ile izlenir. iOS için Apple hesabı ve kayıtlı cihaz gerekir (İ-15).
+- `eas build` ücretli iştir: tahmini maliyet söylenir, kullanıcı onayıyla başlatılır ve beklenmez: `pnpm --silent --filter @mutalaa/mobile exec pnpm --silent dlx eas-cli@28.5.0 build --profile internal --platform android --non-interactive --no-wait --json`; derleme kimliği kaydedilir, durum ve indirme A21.7'deki gibi yalnız bu kimlikle `build:view <id> --json` ile izlenir. iOS için Apple hesabı ve kayıtlı cihaz gerekir (İ-15).
+- A21'den devreden denetimler (`internal` ilk küçültülmüş derlemedir):
+  - A21 cihaz kabulünde API 24 ve API 36 emülatörleri kullanıcı kararıyla atlandı. Asgari sürüm Android 7'de (minSdk 24) açılış ve Arapça yazı tipleri burada sınanır.
+  - BÇ-97 kararı derlemeden önce yazılmış olur.
+  - Manifestte A21 tablosunda olmayan izinler var: `SYSTEM_ALERT_WINDOW`, `READ_EXTERNAL_STORAGE` ve `WRITE_EXTERNAL_STORAGE` (son ikisi `maxSdkVersion` 32), `ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE`, `CHANGE_WIFI_MULTICAST_STATE`, `ACCESS_LOCAL_NETWORK`, `WAKE_LOCK`, `com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE` (`expo-application` içindeki `installreferrer` 2.2; uygulama çağırmaz). Engellenip engellenmeyecekleri mağaza derlemesinden önce belirlenir (A33 ya da A34).
+  - Google ML Kit ve `datatransport` yalnız `expo-dev-launcher`'ın `debugOnly` bağımlılığıdır; `internal` manifestinde olmadıkları doğrulanır.
+  - `eas update` `APP_FLAVOR` verilmeden çalışırsa geliştirici kodu pakete girer (ME-3 bu değişkene bağlıdır).
+  - Sentry: `release` ve `dist` kaynak eşlemesiyle tutuyor mu, fonksiyon adları geri geliyor mu; ProGuard/R8 ile yerel kitaplıklar açılıyor mu.
+  - Sentry yerel katmanı yeniden değerlendirilir (K-54 madde 10; `/karar`).
 - Dış test: davetli kullanıcılar aynı `internal` derlemeyi kullanır. Android'de EAS iç dağıtım bağlantısı verilir; iOS'ta cihaz `eas device:create` ile kaydedilir ya da kullanıcı derlemeyi TestFlight'a elle yükler. Davet listesi ve geri bildirim kanalı kullanıcının işidir.
 - **Bitti sayılır:** `internal` derleme ekip cihazında açılıyor; kalite kapısı temiz; dış test durumu ilerleme dosyasında yazılı.
 
 ### A33.6 · B tablosu ve rapor
 - Rapor (öneri ad) `docs/07-yayin/04-faz-2-olcum-raporu.md`: cihazlar, derlemeler, paket sürümleri, akış sonuçları, ölçümler, erişilebilirlik listesi ve B tablosu.
-- B tablosunda her ölçütün hedefi, yöntemi, sonucu ve durumu (Geçti · Kaldı · İzleniyor · Faz 3'te) yazılır. B-03 ve B-04: A18 raporları (`data/reports/{data_version}.json`); altın set etiketlenmediyse (İ-13) "Ölçülemedi". B-07: A32 kontrol listesi. B-11: Faz 2'nin son dört haftasındaki Sentry verisi, izleniyor. B-12: A32 testleri ve bağımlılık denetimi. "Öneri" hedefleri (B-03, B-04, B-11, B-13) İ-22 ile onaylanır.
+- B tablosunda her ölçütün hedefi, yöntemi, sonucu ve durumu (Geçti · Kaldı · İzleniyor · Faz 3'te) yazılır. B-03 ve B-04: A18 raporları (`data/reports/{data_version}.json`); altın set etiketlenmediyse (İ-13) "Ölçülemedi". B-07: A32 kontrol listesi. B-11: Faz 2'nin son dört haftasındaki Sentry verisi, izleniyor (BÇ-98: K-54 ile oturum ve yerel çökme raporlanmaz; bu ölçüt için karar gerekir). B-12: A32 testleri ve bağımlılık denetimi. "Öneri" hedefleri (B-03, B-04, B-11, B-13) İ-22 ile onaylanır.
 - `belge-bekcisi` raporu Test stratejisi ve ilerleme dosyasından bağlar.
 - **Bitti sayılır:** Rapor yazılı; Faz 2 çıkış ölçütlerinin her biri için durum ve kanıt var.
 
@@ -124,7 +133,7 @@ pnpm lint && pnpm typecheck && pnpm test
 pnpm --filter @mutalaa/ui-tokens test
 mkdir -p .tmp/a33
 dotnet run --project server/Mutalaa.Publisher -- verify --flavor internal
-pnpm --dir apps/mobile exec eas build:list --platform android --build-profile internal --limit 1 --json --non-interactive   # iç derlemenin durumu
+pnpm --silent --filter @mutalaa/mobile exec pnpm --silent dlx eas-cli@28.5.0 build:view <id> --json   # iç derlemenin durumu (kayıtlı kimlik)
 ```
 Kullanıcı çalıştırır (emülatör ya da İ-21 cihazı; kullanıcıya bırakıldı):
 ```bash

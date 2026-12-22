@@ -1,7 +1,7 @@
 # Tasarım Sistemi: Sade Osmanlı
 
-> **Sürüm:** 1.3 · **Tarih:** 1 Kasım 2026 · **Durum:** Taslak
-> **Bağlı kararlar:** [K-13](../00-ozet/02-karar-defteri.md#k-13--editör-paneli) · [K-14](../00-ozet/02-karar-defteri.md#k-14--web) · [K-24](../00-ozet/02-karar-defteri.md#k-24--tasarım-dili) · [K-25](../00-ozet/02-karar-defteri.md#k-25--i̇lkeler) · [K-29](../00-ozet/02-karar-defteri.md#k-29--mobil-arayüz-kitaplıkları) · [K-41](../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme) · [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük)
+> **Sürüm:** 1.4 · **Tarih:** 22 Aralık 2026 · **Durum:** Taslak
+> **Bağlı kararlar:** [K-13](../00-ozet/02-karar-defteri.md#k-13--editör-paneli) · [K-14](../00-ozet/02-karar-defteri.md#k-14--web) · [K-24](../00-ozet/02-karar-defteri.md#k-24--tasarım-dili) · [K-25](../00-ozet/02-karar-defteri.md#k-25--i̇lkeler) · [K-29](../00-ozet/02-karar-defteri.md#k-29--mobil-arayüz-kitaplıkları) · [K-41](../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme) · [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21)
 
 Bu dosya "Sade Osmanlı" tasarım dilinin jetonlarını, tipografisini, ölçeklerini, hareket kurallarını, bileşenlerini, motif ve simge kurallarını, erişilebilirlik kontrol listesini ve jetonların koda nasıl aktığını tanımlar. Brifteki ve rapordaki değerler aynen kullanılır; bu dosyanın eklediği değerler "öneri" diye işaretlidir. Kontrast oranları WCAG formülüyle hesaplandı; rapordaki değerler yeniden hesaplanınca aynı çıktı.
 
@@ -86,14 +86,16 @@ Hesaplanan değerler: metnin zemine karşı kontrastı Kâğıt'ta en az 13,0:1,
 
 | Rol | Yazı tipi | Not |
 |---|---|---|
-| Türkçe gövde (meal, tefsir, Risale, hadis çevirisi) | Literata, optik boyut eksenli değişken ([googlefonts/literata](https://github.com/googlefonts/literata)) | Türkçe harfler ve â î û tam; TRK dil sistemi var ([google/fonts](https://github.com/google/fonts/tree/main/ofl/literata)) |
-| Arayüz | IBM Plex Sans | Brifin seçimi. Rapor Inter önermişti (Açık soru). Türkçe kapsamı Doğrulanacak. |
+| Türkçe gövde (meal, tefsir, Risale, hadis çevirisi) | Literata, statik TTF (metin optik boyutu, opsz 12; 400, 500, 600, 700 ve italikler) ([googlefonts/literata](https://github.com/googlefonts/literata)) | Türkçe harfler ve â î û tam; TRK dil sistemi var ([google/fonts](https://github.com/google/fonts/tree/main/ofl/literata)) |
+| Arayüz | IBM Plex Sans, statik TTF | Brifin seçimi. Rapor Inter önermişti (Açık soru). Çözüldü (21 Aralık 2026, A21.0): Türkçe harf kapsamı %100 (`scripts/fonts/check_fonts.py`) |
 | Kur'an Unicode metni | Amiri Quran ([google/fonts](https://github.com/google/fonts/tree/main/ofl/amiriquran)) ya da KFGQPC Hafs; seçim görsel kaliteye dayanır | 65 Kur'an kod noktasının 53'ü; Türkçe Latin harfi yok, yalnız Arapça dizide kullanılır |
-| Metin içi Arapça | Amiri ya da Noto Naskh Arabic ([Amiri](https://github.com/google/fonts/tree/main/ofl/amiri), [Noto Naskh](https://github.com/google/fonts/tree/main/ofl/notonaskharabic)) | İkisi de 65 kod noktasının tamamını içerir |
+| Metin içi Arapça | Amiri ya da Noto Naskh Arabic; hadis Arapçasında Noto Naskh Arabic ([K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) madde 6) ([Amiri](https://github.com/google/fonts/tree/main/ofl/amiri), [Noto Arabic](https://github.com/notofonts/arabic)) | İkisi de 65 kod noktasının tamamını içerir |
 | Mushaf A | QPC V2 sayfa yazı tipleri (tecvid V4) | Sayfa başına, cüz paketiyle; kaynağı A26'da tedarikle sabitlenir |
 | Sure adı hattı | Açık soru | Quran.com ayrı bir sure adları yazı tipi taşır; kaynağı tedarikle araştırılır |
 
 Scheherazade New ve IBM Plex Sans Arabic Türkçe metinde kullanılmaz; ikisinde de ğ, ş ve İ eksik ([google/fonts](https://github.com/google/fonts/tree/main/ofl/scheherazadenew)). Latin IBM Plex Sans ayrı bir ailedir ve ayrıca ölçülür.
+
+A21 altı aileyi (Literata, IBM Plex Sans, Amiri Quran, Amiri, Noto Naskh Arabic, Scheherazade New) statik TTF olarak uygulamaya gömer; dosya adı PostScript adıdır ([K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) madde 3 ve 6). Scheherazade New'in dört ağırlığı da gömülür. Bildirim dosyaları uygulamayla dağıtılır (A32'de Kaynaklar ekranı). Ayrıntı: [Kaynaklar §3.1](../04-icerik/01-kaynaklar.md#31-kuran-metni-fontlar-ve-mushaf-düzeni).
 
 ### 3.2 Roller ve boyutlar
 
@@ -138,7 +140,7 @@ Okuma metni kademe × sistem ölçeğiyle çizilir. Arayüz metni sistem ölçe�
 | Boşluk (pt) | `0.5`=2 · `1`=4 · `2`=8 · `3`=12 · `4`=16 · `5`=20 · `6`=24 · `8`=32 · `10`=40 · `12`=48 · `16`=64 |
 | Kenar boşluğu | Telefon 16, tablet 24; okuma sütunu satır başına 60–75 karakter (tablette en çok 640 pt, öneri) |
 | Köşe | `yok` 0 · `xs` 2 · `sm` 4 · `md` 8 (kart, düğme) · `lg` 12 · `xl` 16 (alt sayfanın üst köşeleri) · `tam` 999 (çip) |
-| Dokunma hedefi | 44×44 pt; en az 28×28 ([Apple HIG Erişilebilirlik](https://developer.apple.com/design/human-interface-guidelines/accessibility)); küçük simgelerde `hitSlop` |
+| Dokunma hedefi | iOS 44×44 pt, Android 48×48 dp; uygulamada tek değer 48 ([K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) madde 7). Apple en az 28×28 der ([Apple HIG Erişilebilirlik](https://developer.apple.com/design/human-interface-guidelines/accessibility)); küçük simgelerde `hitSlop` |
 
 | Yükselti | Kullanım | Görünüm |
 |---|---|---|
@@ -168,7 +170,7 @@ Kurallar:
 
 ## 6. Bileşen envanteri
 
-Genel bileşenler React Native Reusables'tan gelir (düğme, iletişim kutusu, sekmeler, geçiş grubu, seçim kutusu, anahtar, ilerleme, açılır pencere). Kitaplıkta alt sayfa olmadığı için alt sayfalar @gorhom/bottom-sheet ile yapılır ([RN Reusables](https://github.com/founded-labs/react-native-reusables)). Aşağıdakiler alana özgü bileşenlerdir.
+Genel bileşenler React Native Reusables'tan gelir (düğme, iletişim kutusu, sekmeler, geçiş grubu, seçim kutusu, anahtar, ilerleme, açılır pencere); Reusables elle kurulur. Kitaplıkta alt sayfa olmadığı için alt sayfalar ayrı bir kitaplıkla yapılır ([RN Reusables](https://github.com/founded-labs/react-native-reusables)); kitaplık A24.0'da cihaz denemesiyle seçilir ([K-29](../00-ozet/02-karar-defteri.md#k-29--mobil-arayüz-kitaplıkları)). Aşağıdakiler alana özgü bileşenlerdir.
 
 | Bileşen | Amaç | Durumlar | Erişilebilirlik ve not |
 |---|---|---|---|
@@ -183,7 +185,7 @@ Genel bileşenler React Native Reusables'tan gelir (düğme, iletişim kutusu, s
 | `ReasonChip`, `ConfidenceBadge` | Gerekçe; güven etiketi | kesin (dolu) · yüksek (çerçeveli) · orta (ince çerçeve) · düşük (kesik çizgi) | Etiket yazıyla |
 | `Breadcrumb` | Kırıntı izi | tek satır; taşarsa baştan "…" | Her öğe düğme |
 | `ChipSlot` | Okuyucunun altındaki tek çip yuvası | geri dönüş · okunan âyet · etkin âyet · boş | Zincir açıkken `BackChip`, yoksa `FollowChip`; iki çip birlikte görünmez ([Okuma deneyimi §9](./02-okuma-deneyimi.md#9-atla-ve-dön)) |
-| `BackChip`, `FollowChip` | "↩ Okuduğun yere dön" ve "Burada kal"; "Okunan âyete dön", "Etkin âyete git" | `ChipSlot` içinde | `BackChip` iki ayrı 44 pt hedef taşır |
+| `BackChip`, `FollowChip` | "↩ Okuduğun yere dön" ve "Burada kal"; "Okunan âyete dön", "Etkin âyete git" | `ChipSlot` içinde | `BackChip` iki ayrı 48 hedef taşır |
 | `MiniPlayer`, `PlayerSheet`, `ReciterRow` | Sekme üstü oynatıcı; Dinleme sayfası (ana, okuyucu listesi, aralık seçici iç görünümleri); okuyucu kaydı satırı, ön dinleme ve "Cihazda" rozeti | çalıyor · duraklatıldı · yükleniyor · hata · indirilmiş | İlerleme yazıyla da okunur |
 | `SegmentedControl`, `FontSizeSlider` | "Sayfa · Meal", "Meal · Tefsir", biçim seçimleri; kademeli boyut ve canlı önizleme | seçili · devre dışı | Radyo grubu rolü; kaydırıcının artı ve eksi düğmeleri de var |
 | `StorageRow` | Paket satırı: ad, boyut, sürüm | indirilmedi · kuyrukta · iniyor % · duraklatıldı · indirildi · güncelleme var · hata | Yüzde yazıyla |
@@ -234,7 +236,7 @@ Her ekran yayından önce bu listeden geçer. Kaynaklar: [Apple HIG Erişilebili
 - [ ] Türkçe paragraftaki Arapça diziler ayrı yönle işaretlidir.
 
 **Etkileşim**
-- [ ] Dokunma hedefleri en az 44×44 pt.
+- [ ] Dokunma hedefleri en az iOS 44×44 pt, Android 48×48 dp; uygulamada 48.
 - [ ] Her kaydırma jestinin görünür bir düğmesi var: sayfa çevirme, alt sayfa kapatma, silme.
 - [ ] Mod A'da kelime seçiminin "Seç" düğmeli yolu çalışır.
 - [ ] Alt sayfalar üst üste binmez; "Kapat" görünür; Android geri tuşu alt sayfayı kapatır.
@@ -311,7 +313,7 @@ packages/ui-tokens/
 
 Ekranlardan önce kurulan, yalnız geliştirici derlemelerinde görünen bir ekrandır; rapor görsel kararların ekranlar yazılmadan gözden geçirilmesi için önerir ([araştırma raporu](../09-kaynakca.md)).
 
-- **Rota:** `app/(tabs)/ayarlar/gelistirici/vitrin.tsx`. `tasarimVitrini` bayrağı `dev` ve `internal` derlemede açık, `public` derlemede kapalıdır; orada rota Ayarlar'a yönlendirilir ([Mobil mimari §10](../06-mobil/01-mobil-mimari.md#10-derleme-türleri-ve-özellik-bayrakları)).
+- **Rota:** `src/app/(tabs)/ayarlar/gelistirici/vitrin.tsx`. `tasarimVitrini` bayrağı `dev` ve `internal` derlemede açık, `public` derlemede kapalıdır; orada rota Ayarlar'a yönlendirilir ([Mobil mimari §10](../06-mobil/01-mobil-mimari.md#10-derleme-türleri-ve-özellik-bayrakları)).
 - **Denetimler:** tema, yazı boyutu (varsayılan, kademe 8, %200), Hareketi Azalt, sayfa çevirme yönü, dokunma alanlarını gösteren katman.
 - **Bölümler:** renkler (değer ve çalışma anında hesaplanan kontrast; eşik altı çift `isaret` çerçevesiyle işaretlenir) · tipografi (bütün roller, â î û içeren Türkçe örnek, Fâtiha'nın ilk âyeti, karışık yönlü meal paragrafı) · okuyucu parçaları (Fâtiha sayfası C ile, `AyahMarker` durumları, `WordCard`, bütün güven etiketleriyle `LinkResult`, `ChipSlot`, `MiniPlayer`, `PlayerSheet`) · genel bileşenler · motifler.
 - **Örnek metin:** Kur'an örnekleri Tanzil metninden, meal örnekleri kaynak dosyasından alınmış parçalardan gelir; Risale katmanları açıkça sentetik metinle gösterilir ("Deneme paragrafı 1 …"). Metin hafızadan yazılmaz.
@@ -321,7 +323,7 @@ Ekranlardan önce kurulan, yalnız geliştirici derlemelerinde görünen bir ekr
 
 | No | Soru | Sahibi |
 |---|---|---|
-| TS-1 | Arayüz yazı tipi: brif IBM Plex Sans der, rapor Inter önerir. Seçim karar defterine işlenmeli; IBM Plex Sans'ın Türkçe ve â î û kapsamı ölçülmeli. | Proje sahibi |
+| TS-1 | Arayüz yazı tipi: brif IBM Plex Sans der, rapor Inter önerir. Seçim karar defterine işlenmeli. Kapsam ölçümü çözüldü (21 Aralık 2026, A21.0): IBM Plex Sans'ta Türkçe harf kapsamı %100. | Proje sahibi |
 | TS-2 | Sure adı hattı için yazı tipi | [Kaynaklar](../04-icerik/01-kaynaklar.md) |
 | TS-3 | Simge takımı | Bu dosya, sonraki sürüm |
 | TS-4 | Ek rol jetonlarının, vurgu renklerinin ve `bolum-risale` zümrüdünün onayı | Proje sahibi |

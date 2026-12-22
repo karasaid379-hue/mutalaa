@@ -16,9 +16,9 @@ Kaynak: [Yerel geliştirme](../../../docs/02-mimari/04-yerel-gelistirme.md) §2 
 
 | Belirti | Neden | Çözüm |
 |---|---|---|
-| Android Gradle yerel derlemesi yol hatası veriyor ("non-ASCII characters", boşluk, uzun yol) | Proje yolu `MEHMET SAİD` ve `Masaüstü` içeriyor | Varsayılan yol EAS bulut derlemesidir. Yerel derleme gerekiyorsa kullanıcı kısa sürücü harfi tanımlar: `subst M: "<proje klasörü>"` ve Claude Code'u `M:\` içinde açar (A00 yol kararı) |
+| Android Gradle yerel derlemesi yol hatası veriyor ("non-ASCII characters", boşluk, uzun yol) | Proje yolu boşluk ya da ASCII dışı karakter içeriyor (mevcut `C:\mutalaa-kit` yolunda yok; başka bir klonda olabilir) | Varsayılan yol EAS bulut derlemesidir. Yerel derleme gerekiyorsa yol kısa ve ASCII olmalıdır; değilse kullanıcı kısa sürücü harfi tanımlar: `subst M: "<proje klasörü>"` ve Claude Code'u `M:\` içinde açar |
 | `EPERM`, `EBUSY`, "operation not permitted, rename" (pnpm, Metro, dotnet) | OneDrive dosyayı eşitlerken kilitliyor | OneDrive eşitlemesini geliştirme sırasında duraklatma; klasörü "Her zaman bu cihazda tut" yapma; işlemi yeniden deneme |
-| OneDrive kotası doluyor, eşitleme yavaş | `node_modules`, `bin/obj`, `data/` binlerce dosya ya da GB'larca veri | A00'daki karar: klasörü OneDrive dışına (ör. `C:\dev\mutalaa`) bütünüyle taşımak kiti bozmaz; kullanıcı karar verir |
+| OneDrive kotası doluyor, eşitleme yavaş | `node_modules`, `bin/obj`, `data/` binlerce dosya ya da GB'larca veri | Mevcut proje klasörü OneDrive dışındadır (`C:\mutalaa-kit`, K-31). OneDrive içinde bir klon varsa onu bütünüyle dışarı taşımak kiti bozmaz; kullanıcı karar verir |
 | `filename too long` | Uzun yol | Yönetici PowerShell: `LongPathsEnabled` kaydı ve `git config --global core.longpaths true` (kullanıcı çalıştırır) |
 | Proje dışındaki dosya için onay ya da ret | Klasör sınırı (hook ve `blockReadsOutsideWorkingDirectories`) | Beklenen davranış; işi proje içinde yap |
 | Ayarlar, izin kuralları ya da hook'lar çalışmıyor; `/hooks` boş | Claude Code proje kökünde değil, alt klasörde başlatılmış | Oturumu kapatıp proje kökünde `claude` ile yeniden başlatın |

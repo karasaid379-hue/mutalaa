@@ -1,7 +1,7 @@
 # Mobil mimari
 
-> **Sürüm:** 1.4 · **Tarih:** 1 Kasım 2026 · **Durum:** Taslak
-> **Bağlı kararlar:** [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-07](../00-ozet/02-karar-defteri.md#k-07--mushaf-görünümü-üç-seçenek) · [K-09](../00-ozet/02-karar-defteri.md#k-09--mobil-teknoloji) · [K-15](../00-ozet/02-karar-defteri.md#k-15--hesap-ve-senkron-v1xte) · [K-17](../00-ozet/02-karar-defteri.md#k-17--arama-sqlite-fts5) · [K-21](../00-ozet/02-karar-defteri.md#k-21--i̇çerik-dağıtımı) · [K-26](../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-35](../00-ozet/02-karar-defteri.md#k-35--çapa-api-ayrıntıları) · [K-28](../00-ozet/02-karar-defteri.md#k-28--ses) · [K-29](../00-ozet/02-karar-defteri.md#k-29--mobil-arayüz-kitaplıkları) · [K-30](../00-ozet/02-karar-defteri.md#k-30--eski-plandan-çıkarılanlar) · [K-41](../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme) · [K-49](../00-ozet/02-karar-defteri.md#k-49--elmalılı-mealleri-hazır-metin-yolu-ve-ocrın-proje-sonuna-ertelenmesi)
+> **Sürüm:** 1.5 · **Tarih:** 22 Aralık 2026 · **Durum:** Taslak
+> **Bağlı kararlar:** [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-07](../00-ozet/02-karar-defteri.md#k-07--mushaf-görünümü-üç-seçenek) · [K-09](../00-ozet/02-karar-defteri.md#k-09--mobil-teknoloji) · [K-15](../00-ozet/02-karar-defteri.md#k-15--hesap-ve-senkron-v1xte) · [K-17](../00-ozet/02-karar-defteri.md#k-17--arama-sqlite-fts5) · [K-21](../00-ozet/02-karar-defteri.md#k-21--i̇çerik-dağıtımı) · [K-26](../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-35](../00-ozet/02-karar-defteri.md#k-35--çapa-api-ayrıntıları) · [K-28](../00-ozet/02-karar-defteri.md#k-28--ses) · [K-29](../00-ozet/02-karar-defteri.md#k-29--mobil-arayüz-kitaplıkları) · [K-30](../00-ozet/02-karar-defteri.md#k-30--eski-plandan-çıkarılanlar) · [K-41](../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme) · [K-49](../00-ozet/02-karar-defteri.md#k-49--elmalılı-mealleri-hazır-metin-yolu-ve-ocrın-proje-sonuna-ertelenmesi) · [K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21)
 
 Bu dosya Expo uygulamasının iç yapısını tanımlar: klasörler, rotalar, durum yönetimi, veri erişimi, üç mushaf modunun çizimi, sağdan sola sayfalayıcı, performans bütçeleri, derleme türleri, hata yönetimi, hata izleme, erişilebilirlik ve dil. Ses ayrıntısı [Ses sistemi](./02-ses-sistemi.md), paket indirme ve silme ayrıntısı [Depolama yöneticisi](./03-depolama-yoneticisi.md) dosyasındadır. Ekranların görünüşü [Mobil ekranlar](../01-urun/03-mobil-ekranlar.md), okuma akışı [Okuma deneyimi](../01-urun/02-okuma-deneyimi.md) dosyasında anlatılır.
 
@@ -22,16 +22,14 @@ Kod örnekleri yön gösterir. Kitaplık API adları ilgili belgelerden alındı
 
 | Konu | Değer | Kaynak |
 |---|---|---|
-| Başlangıç SDK | Expo SDK 57 (30 Haziran 2026; React Native 0.86, React 19.2) | [Expo SDK 57](https://expo.dev/changelog/sdk-57) |
-| Hedef SDK | SDK 58 kararlı çıkınca (beta 15 Eylül 2026; React Native 0.88 RC) | [Expo SDK 58 beta](https://expo.dev/changelog/sdk-58-beta) |
+| SDK | Expo SDK 58 (`expo` 58.1.4; React Native 0.88.2, React 19.3.0). Alt sınır `expo` ≥ 58.1.4; SDK 59 betası kullanılmaz | [K-09](../00-ozet/02-karar-defteri.md#k-09--mobil-teknoloji), [Expo SDK 58](https://expo.dev/changelog/sdk-58) |
 | Mimari | Yalnız Yeni Mimari (React Native 0.82'den beri) | [RN 0.82](https://reactnative.dev/blog/2025/10/08/react-native-0.82) |
 | JS motoru | Hermes V1 (SDK 56'dan beri varsayılan) | [Expo SDK 56](https://expo.dev/changelog/sdk-56) |
 | Asgari iOS | 16.4; iPhone 7, 6s ve ilk SE desteklenmez | [Expo SDK 56](https://expo.dev/changelog/sdk-56) |
-| Asgari Android | Doğrulanacak (araştırmada bulunamadı) | — |
-| Yama alt sınırı | `expo@57.0.17` ve üstü. 57.0.9 Hermes V1 bellek gerilemesini, 57.0.17 geliştirme açılış süresi gerilemesini düzeltti | [Expo SDK 57](https://expo.dev/changelog/sdk-57) |
+| Asgari Android | Android 7 (minSdk 24). Çözüldü (21 Aralık 2026): `expo-build-properties` ile ayarlanır | [K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) madde 3 |
 | Çalıştırma | Geliştirme derlemesi (dev client); Expo Go kullanılmaz | [K-09](../00-ozet/02-karar-defteri.md#k-09--mobil-teknoloji) |
 
-Arayüz kitaplıkları [K-29](../00-ozet/02-karar-defteri.md#k-29--mobil-arayüz-kitaplıkları) ile sabittir: NativeWind v4 (v5 hâlâ ön sürüm ve "üretim için değil", [NativeWind v5](https://www.nativewind.dev/v5/getting-started/installation)), React Native Reusables (alt sayfa bileşeni yok, [RN Reusables](https://github.com/founded-labs/react-native-reusables)), @gorhom/bottom-sheet 5.2.x (Reanimated 4 ve Gesture Handler ≥ 2.16.1 ister, [package.json](https://github.com/gorhom/react-native-bottom-sheet/blob/master/package.json)), Reanimated 4. Eski plandaki expo-av, WatermelonDB, react-native-track-player ve react-native-fs kullanılmaz ([K-30](../00-ozet/02-karar-defteri.md#k-30--eski-plandan-çıkarılanlar)).
+Arayüz kitaplıkları [K-29](../00-ozet/02-karar-defteri.md#k-29--mobil-arayüz-kitaplıkları) ile sabittir: NativeWind v4 (v5 hâlâ ön sürüm ve "üretim için değil", [NativeWind v5](https://www.nativewind.dev/v5/getting-started/installation)), React Native Reusables (elle kurulur; alt sayfa bileşeni yok, [RN Reusables](https://github.com/founded-labs/react-native-reusables)), Reanimated 4, Gesture Handler. Alt sayfa kitaplığı A24.0'da cihaz denemesiyle seçilir. Adaylar @gorhom/bottom-sheet 5.2.14 (JavaScript) ve TrueSheet 4.2.3 (yerel). TrueSheet A21 derlemesinde aday olarak kurulu durur ve kullanılmaz; gorhom kurulu değildir. Eski plandaki expo-av, WatermelonDB, react-native-track-player ve react-native-fs kullanılmaz ([K-30](../00-ozet/02-karar-defteri.md#k-30--eski-plandan-çıkarılanlar)).
 
 ### 2.1 SDK 58 geçişinde bizi etkileyen değişiklikler
 
@@ -42,7 +40,7 @@ Kaynak: [Expo SDK 58 beta](https://expo.dev/changelog/sdk-58-beta).
 | expo-audio kilit ekranında oynatma listesi (SDK 58.0.0) | `PlaylistEngine` varsayılan motor; kilit ekranında sonraki/önceki sure | [Ses sistemi](./02-ses-sistemi.md), bölüm 2 ve 4 ([K-41](../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme)) |
 | expo-sqlite libSQL desteği kaldırıldı | Kullanmıyoruz | — |
 | expo-sqlite `NativeArrayBuffer` yerine `ArrayBuffer` | Mushaf A font BLOB okuma kodu etkilenir | Font önbelleği testleri yeniden koşulur |
-| Expo Router yerel sekmeler kararlı | Mini oynatıcı yerleşimi yeniden denenir | Doğrulanacak |
+| Expo Router yerel sekmeler kararlı | Mini oynatıcı yuvasına uymaz; `expo-router/js-tabs` kullanılır | Çözüldü (22 Aralık 2026, bölüm 4) |
 | Geliştirme araçları Node.js 22.13+, 24.3+ ya da 26+ ister (kararlı sürüm 15 Ekim 2026; [SDK 58](https://expo.dev/changelog/sdk-58)) | Geliştirme ortamı | [Yerel geliştirme](../02-mimari/04-yerel-gelistirme.md) |
 | expo-sqlite için ajan becerisi (`npx @expo/agent-cli skills:sync`) | Yapay zekâ destekli geliştirmede kullanılır | İsteğe bağlı |
 
@@ -54,26 +52,32 @@ Uygulama tek depodaki `apps/mobile` klasöründedir ([Proje yapısı](../02-mima
 apps/mobile/
 ├─ app.config.ts            derleme türüne göre ad, kimlik, eklentiler (bölüm 10)
 ├─ eas.json                 derleme ve güncelleme profilleri
-├─ metro.config.js          .db varlık uzantısı, Sentry
+├─ metro.config.js          Sentry, NativeWind, `public`'te geliştirici kodunu çıkaran çözücü (`.db` uzantısı A23'te)
+├─ eslint.config.mjs        katman kuralları (aşağıda)
 ├─ assets/
-│  ├─ db/core-<sürüm>.db    gömülü çekirdek paket (git dışı; `scripts/fetch-core.mjs` kanal manifestinden indirir)
-│  ├─ fonts/                Literata, IBM Plex Sans, Amiri Quran ya da KFGQPC Hafs, Amiri, Noto Naskh Arabic
+│  ├─ db/core-<sürüm>.db    gömülü çekirdek paket (A23; git dışı; `scripts/fetch-core.mjs` kanal manifestinden indirir)
+│  ├─ fonts/                altı aile, 23 statik TTF (dosya adı PostScript adı) ve `notices/` bildirimleri
 │  └─ images/
-├─ app/                     Expo Router rotaları; yalnız ekran ve yönlendirme
+├─ scripts/                 `verify.mjs`, `with-flavor.mjs`, prebuild ve EAS arşivi denetimleri
+├─ test/                    Jest testleri ve `test/node/` Node testleri
 └─ src/
+   ├─ app/                  Expo Router rotaları; yalnız ekran ve yönlendirme
    ├─ features/
    │  ├─ reader/            Oku: Mushaf A/B/C, sayfalayıcı, seçim, kelime kartı, takip
-   │  ├─ crossref/          Bağlantılar paneli, geri dönüş yığını
+   │  ├─ crossref/          Bağlantılar paneli, geri dönüş yığını (henüz yok)
    │  ├─ audio/             expo-audio motoru, mini oynatıcı, Dinleme sayfası
    │  ├─ search/            Ara sekmesi
    │  ├─ library/           Kütüphane: tefsir, hadis, Risale gezinmesi
    │  ├─ notebook/          Defterim: yer imi, vurgu, not, hatim
    │  ├─ settings/          Ayarlar ekranları ve tercih deposu
    │  ├─ storage/           Depolama ekranı, indirme kuyruğu
-   │  └─ onboarding/        İlk açılış
-   ├─ db/                   bağlantılar, ATTACH yöneticisi, device.db Drizzle şeması, göçler (user.db şeması packages/content-schema'da)
-   ├─ packs/                manifest istemcisi, görünürlük kuralı, kurulum, doğrulama, uzlaştırma
-   └─ lib/                  i18n, hata türleri, telemetri, kv (MMKV), ağ, biçimlendirme, bayraklar
+   │  ├─ onboarding/        İlk açılış
+   │  ├─ errors/            bulunamadı ve hata sınırı ekranları
+   │  ├─ startup/           açılış sırası: MMKV, ayarlar, telemetri
+   │  └─ dev-tools/         geliştirici ekranı (`public` paketine girmez)
+   ├─ db/                   `DbGate`; A23'te bağlantılar, ATTACH yöneticisi, device.db Drizzle şeması, göçler (user.db şeması packages/content-schema'da)
+   ├─ packs/                manifest istemcisi, görünürlük kuralı, kurulum, doğrulama, uzlaştırma (A23)
+   └─ lib/                  `env`, `flags`, `fonts`, `errors`, `kv`, `query`, `i18n/`, `telemetry/`, `theme/`, `ui/` (ağ modülü A23'te)
 ```
 
 Her özellik klasörü aynı iç düzeni izler:
@@ -92,9 +96,10 @@ src/features/reader/
 ```
 
 Kurallar:
-- `app/` iş mantığı tutmaz. Rota dosyası bir özellik bileşenini çağırır.
+- `src/app/` iş mantığı tutmaz. Rota dosyası bir özellik bileşenini çağırır.
 - Özellikler birbirini yalnız `index.ts` üzerinden kullanır.
-- Bağımlılık yönü `app → features → (db, packs, lib) → packages/*` şeklindedir. Ters yön ESLint `import/no-restricted-paths` kuralıyla engellenir.
+- Bağımlılık yönü `src/app → features → (db, packs, lib) → packages/*` şeklindedir. Ters yön ESLint `no-restricted-imports` ve `no-restricted-syntax` kurallarıyla engellenir ([K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) madde 9).
+- Bazı kitaplıkların tek sahibi vardır: `react-native-mmkv` yalnız `src/lib/kv.ts`, `@sentry/*` yalnız `src/lib/telemetry/` içinden kullanılır. `process.env` ve `extra` yalnız `src/lib/env.ts` içinden okunur. Sabit renk kodu ve ekrana sabit yazılmış metin de ESLint ile yakalanır.
 - Platformdan bağımsız mantık `packages/*` içinde durur; web sonra aynı kodu kullanır.
 
 | Paylaşılan paket | Mobildeki görevi |
@@ -108,7 +113,7 @@ Kurallar:
 
 ```mermaid
 flowchart TD
-  R[app rotaları] --> F[src/features]
+  R[src/app rotaları] --> F[src/features]
   F --> Z[Zustand depoları]
   F --> Q[TanStack Query]
   F --> X[XState oynatıcı aktörü]
@@ -128,8 +133,9 @@ flowchart TD
 ## 4. Rotalar (Expo Router)
 
 ```
-app/
+src/app/
 ├─ _layout.tsx                         kök: sağlayıcılar, açılış kapısı, hata sınırı
+├─ index.tsx                           `/` → `/oku`
 ├─ +not-found.tsx
 ├─ (tabs)/
 │  ├─ _layout.tsx                      beş sekme + mini oynatıcı
@@ -154,11 +160,13 @@ app/
 
 Ağacın tamamı ve eklemeleri (Fihrist, Oku içindeki tefsir, hatim modalı, diğer çapa türlerinin derin bağlantıları) [Mobil ekranlar §2](../01-urun/03-mobil-ekranlar.md#2-rota-ağacı) dosyasındadır. Not düzenleyici kök düzeyinde modal olduğu için okuyucudan açılınca sekme değişmez.
 
-- **Kök sağlayıcı sırası:** `GestureHandlerRootView` → `SafeAreaProvider` → tema (NativeWind değişkenleri) → `QueryClientProvider` → `DbGate` (veritabanları ve göçler hazır olmadan ekran çizilmez) → `BottomSheetModalProvider` → `Stack`.
+- **Kök sağlayıcı sırası:** `GestureHandlerRootView` → `SafeAreaProvider` → `ThemeProvider` (NativeWind değişkenleri) → `QueryClientProvider` → `DbGate` → `Stack`. `PortalHost` `Stack`'ten sonradır. `DbGate` A23'te veritabanları ve göçler hazır olmadan ekran çizdirmez; bugün geçirgendir. `BottomSheetModalProvider` yoktur; alt sayfa sağlayıcısı A24'te, seçilen kitaplıkla eklenir.
+- **Açılış sırası:** `src/features/startup` modülü kök düzenin ilk içe aktarmasıdır. MMKV açılır, ayarlar okunur, ayarlar okunabildiyse ve hata raporu açıksa telemetri başlar (bölüm 12), sonra ayar değişikliği dinlenir. Sağlayıcılar bundan sonra çizilir.
+- **Kök yığın:** `unstable_settings.anchor` değeri `(tabs)`'tir. `not/[id]` tam ekran modal, `hatim/yeni` modaldır. İç yığınlarda `anchor` yoktur.
 - **Derin bağlantı:** Kök düzeyindeki tek yakalayıcı rota `[...capa].tsx` yolu `fromRoute` ile çapaya çevirir (`q/2/255/3-7` → `q:2:255:3-7`) ve `packages/anchors` ile doğrular; karakter aralığı `?aralik=` sorgusundadır ([Çapa şeması §11](../03-veri/01-capa-semasi.md#11-packagesanchors-api)). Derin bağlantı bir atlamadır: bulunulan konum önce geri dönüş yığınına başlangıç olarak yazılır, sonra hedef okuyucu deposuna yazılır ve `router.replace('/oku')` çağrılır. Geçersiz ya da aralık dışı adres en yakın âyete yuvarlanmaz; Oku sekmesi açılır ve "Bağlantı geçersiz" uyarısı görünür. Diğer çapa türlerinin (`tf/…`, `rn/…`, `h/…`) çözümü aynı rotaya, hedef ekranlarıyla eklenir; biçim Çapa şemasının önerisidir ve MM-14 kapanınca kesinleşir ([Mobil ekranlar §7](../01-urun/03-mobil-ekranlar.md#7-derin-bağlantılar)). `fromRoute` bugün yalnız üç yerel şemayı (`mutalaa`, `mutalaa-internal`, `mutalaa-dev`) çözer ([K-35](../00-ozet/02-karar-defteri.md#k-35--çapa-api-ayrıntıları)). Web gelince `/kuran/2/255` biçiminin bu çözücüye nasıl bağlanacağı web rotalarıyla birlikte A38'de kesinleşir ([belge çelişkileri](../10-claude-code/07-belge-celiskileri.md) BÇ-36).
-- **Hata sınırı:** Her sekme grubu Expo Router'ın `ErrorBoundary` dışa aktarımını kullanır. Ekranda "Yeniden dene" ve "Okumaya dön" düğmeleri bulunur.
-- **Mini oynatıcı** sekme çubuğunun üstünde durur. SDK 56'da Expo Router react-navigation bağımlılığını bıraktı ([Expo SDK 56](https://expo.dev/changelog/sdk-56)); `Tabs` için özel sekme çubuğu yöntemi Doğrulanacak. SDK 58'deki yerel sekmelerle yerleşim yeniden denenir.
-- **Alt sayfalar:** Tek bir `SheetHost` aynı anda tek alt sayfa açar. Yeni sayfa eskisinin yerini alır, üst üste yığılmaz ve her sayfada görünür bir "Kapat" düğmesi bulunur ([NN/g](https://www.nngroup.com/articles/bottom-sheet/)). Bağlantılar panelinin kendi iç geri yığını vardır.
+- **Hata sınırı:** Kök düzen Expo Router'ın `ErrorBoundary` dışa aktarımını verir ("Yeniden dene", "Okumaya dön", "Uygulamayı yeniden yükle"). Ekran düzeyindeki sınır `(tabs)/_layout` ve `oku/_layout` içinde `unstable_settings.screenErrorBoundary` ile kurulur; Oku'daki ikinci düğme "Kütüphane'ye git"tir. Ekranlar kendi `ErrorBoundary`'sini vermez. "Yeniden dene" yalnız hata durumunu temizler. API `unstable` olduğu için davranış testle kilitlidir.
+- **Mini oynatıcı** sekme çubuğunun üstünde durur. Çözüldü (22 Aralık 2026, MM-9): `expo-router/js-tabs` `Tabs` bileşeninin `tabBar` özelliğinde `MiniPlayerSlot` ile `BottomTabBar` alt alta çizilir ([A21](../10-claude-code/asamalar/A21-mobil-iskelet.md)). `MiniPlayerSlot` bugün boştur. `expo-router/native-tabs` bu yuvaya uygun değildir. Cihazda görünüm İ-30'da sınanır. Sekmeler A22'ye kadar yalnız metinlidir.
+- **Alt sayfalar** (`SheetHost` A24'te kurulur; kitaplık A24.0'da seçilir): Tek bir `SheetHost` aynı anda tek alt sayfa açar. Yeni sayfa eskisinin yerini alır, üst üste yığılmaz ve her sayfada görünür bir "Kapat" düğmesi bulunur ([NN/g](https://www.nngroup.com/articles/bottom-sheet/)). Bağlantılar panelinin kendi iç geri yığını vardır.
 - **Çip yuvası:** Okuyucu ekranının altında, mini oynatıcının hemen üstünde tek bir `ChipSlot` bulunur. Atlama zinciri açıkken (`useReader` geri dönüş yığını boş değilken) yuvayı "↩ Okuduğun yere dön" ve "Burada kal" tutar. Zincir yokken, takip kapalıysa ve çalan âyet ekranda değilse "Okunan âyete dön" çıkar ([Ses sistemi](./02-ses-sistemi.md), bölüm 7). İki çip hiçbir zaman birlikte görünmez ([Okuma deneyimi §9](../01-urun/02-okuma-deneyimi.md#9-atla-ve-dön)).
 - **Kaynaklar ekranı.** Ayarlar › Kaynaklar çevrimdışı açılır ve iki bölüm gösterir. İçerik kaynakları bölümü her kaynağın adını, sürümünü, atıf satırını, kaynak bağlantısını ve varsa kaynağın kendi bildirimini listeler. Veri koddan gelmez: `core` ile kurulu paketlerin `attribution` tablolarındaki `title`, `version`, `required_credit`, `source_url` ve `notice_text` alanları birleştirilir; Yayınlayıcı atıf alanlarını kaynak kaydından aynen yazar (`atif_metni` → `required_credit`, `atif_url` → `source_url`; `notice_text` aynı adla; P-11 ve [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) madde 4). Açık kaynak yazılım bölümü, derlemede `scripts/ci/list-licenses.mjs --json` çıktısından üretilen bağımlılık listesini (paket adı, sürüm, paketin bildirdiği lisans) gösterir; liste yalnız gösterilir. Ayrıntı [Yayın süreci](../07-yayin/01-yayin-sureci.md) §6 ve [İçerik paketleri](../03-veri/03-icerik-paketleri.md) §3.1'dedir.
 
@@ -180,48 +188,33 @@ Ağacın tamamı ve eklemeleri (Fihrist, Oku içindeki tefsir, hatim modalı, di
 
 Hangi ayarların senkrona girdiği [Kullanıcı verisi ve senkron](../03-veri/04-kullanici-verisi-ve-senkron.md) dosyasında belirlenir. Cihaza özgü ayarlar (Yalnız Wi-Fi, otomatik temizlik) yalnız MMKV'de durur.
 
-```ts
-// src/features/settings/store.ts
-import { create } from 'zustand';
-import { persist, createJSONStorage } from 'zustand/middleware';
-import { kvStorage } from '@/lib/kv'; // MMKV üzerinde getItem/setItem/removeItem sarmalayıcısı
+Tercihler `src/features/settings/schema.ts` içindeki alanlardır. Depo `store.ts` dosyasındadır.
 
-export type MushafRender = 'A' | 'B' | 'C';
-export type ReadingLayout = 'mushaf' | 'mushaf_meal' | 'ayet_ayet';
-export type TurnDirection = 'rtl' | 'ltr';
+| Alan | Değer | Varsayılan |
+|---|---|---|
+| `theme` | `sistem`, `kagit`, `ahar`, `gece` (`sistem`: açıkta Kâğıt, koyuda Gece) | `sistem` |
+| `mushafRender` | `A`, `B`, `C` | `C` (indirme gerektirmez, bölüm 7.4) |
+| `readingLayout` | `mushaf`, `mushaf_meal`, `ayet_ayet` | `mushaf_meal` ([Okuma deneyimi §2](../01-urun/02-okuma-deneyimi.md)) |
+| `turnDirection` | `rtl`, `ltr` (sayfa çevirme yönü; arayüz yönü değil) | `rtl` |
+| `arabicScale`, `turkishScale` | sayı; 1 = varsayılan, iki ayar ayrıdır | 1 |
+| `reciterId` | metin ya da boş | boş |
+| `hataRaporlari` | açık ya da kapalı ([K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) madde 4) | açık |
 
-type Settings = {
-  theme: 'sistem' | 'kagit' | 'ahar' | 'gece';   // sistem: açıkta Kâğıt, koyuda Gece
-  mushafRender: MushafRender;
-  readingLayout: ReadingLayout;
-  turnDirection: TurnDirection;
-  arabicScale: number;   // 1 = varsayılan; Türkçeden ayrı ayar
-  turkishScale: number;
-  reciterId: string | null;
-  update: (patch: Partial<Omit<Settings, 'update'>>) => void;
-};
+Zustand `persist` kendi depolama sarmalayıcısıyla kullanılır (`createJSONStorage` değil). Kayıt anahtarı `ayarlar.tercihler`, sürüm 1'dir. Eski kayıtta `hataRaporlari` yoksa göç ekler. Okuma sonucu `yuklemeDurumu` (`yeni`, `yuklendi`, `okunamadi`) alanında tutulur. Okunamayınca varsayılanlar geçerli olur ve hata raporu kapalı kalır:
 
-export const useSettings = create<Settings>()(
-  persist(
-    (set) => ({
-      theme: 'sistem',
-      mushafRender: 'C',            // indirme gerektirmez (bölüm 7.4)
-      readingLayout: 'mushaf_meal', // varsayılan biçim Mushaf + Meal (Okuma deneyimi §2)
-      turnDirection: 'rtl',
-      arabicScale: 1,
-      turkishScale: 1,
-      reciterId: null,
-      update: (patch) => set(patch),
-    }),
-    { name: 'ayarlar', version: 1, storage: createJSONStorage(() => kvStorage) },
-  ),
-);
-```
+| `okunamadiNedeni` | Davranış |
+|---|---|
+| `bozuk` | Sonraki yazma varsayılanları ve `hataRaporlari: false` değerini yazar |
+| `ileri_surum` | Daha yeni sürümün kaydı; oturum salt okunur |
+| `goc_hatasi` | Göç başarısız; oturum salt okunur |
+| `kv_hata` | MMKV açılamadı; bellek yedeği kullanılır |
 
-MMKV örneğini oluşturma API'si kitaplık sürümüne göre değişebilir (Doğrulanacak). Bu yüzden MMKV yalnız `src/lib/kv.ts` içinden kullanılır.
+MMKV yalnız `src/lib/kv.ts` içinden kullanılır. Çözüldü (22 Aralık 2026): örnek `createMMKV({ id: 'mmkv.default', recoveryStrategy: 'recover-on-error' })` ile oluşturulur ([react-native-mmkv](https://github.com/mrousavy/react-native-mmkv)). Kitaplığın varsayılanı bozuk dosyayı atar; bu, kapatılmış hata raporunu yeniden açardı. Kalan risk: dosya 4 bayttan küçükse ya da kurtarma başarısız olursa veri kaybolur ve `hataRaporlari` yeniden açık olabilir.
+
+A21'deki `query.ts` yalnız odak yöneticisini ve varsayılanları kurar. `onlineManager` A23'te ağ modülüyle bağlanır. `contentQuery` ve `qk` A23'ün tasarımıdır.
 
 ```ts
-// src/lib/query.ts
+// src/lib/query.ts (A23 ile tamamlanmış hali)
 import { QueryClient, onlineManager, focusManager } from '@tanstack/react-query';
 import { AppState } from 'react-native';
 import { network } from '@/lib/network';
@@ -433,7 +426,8 @@ CREATE TABLE glyph_word (
 
 ```ts
 // src/features/reader/mushaf-a/fontCache.ts
-// expo-file-system adları "latest" belgesinden; SDK 57'de varlıkları Doğrulanacak.
+// Çözüldü (22 Aralık 2026): `File.write()` SDK 58'de asenkrondur (`Promise<void>`), eşzamanlısı `writeSync`
+// (expo-file-system 58.0.18 kaynağı: src/internal/NativeFileSystem.types.ts).
 import * as Font from 'expo-font';
 import { File, Directory, Paths } from 'expo-file-system';
 import { resolveCuzPack, openPackDb } from '@/db/packs';
@@ -460,7 +454,7 @@ export async function ensurePageFont(page: number): Promise<string> {
       'SELECT data FROM page_font WHERE page = ?', page);
     if (!row) throw new PackMissingError(pack.packId);
     fontDir.create({ intermediates: true, idempotent: true });
-    file.write(row.data);
+    await file.write(row.data);
   }
   await Font.loadAsync({ [family]: file.uri }); // file:// kaynağı Doğrulanacak
   active.set(family, Date.now());
@@ -489,12 +483,12 @@ expo-font belgesi üç şeyi açık bırakır ([expo-font](https://docs.expo.dev
 
 **Satır düzeni.** Her satır bir `View` içinde ayrı `Text` kelimelerinden oluşur. Kelimeler mantıksal sırayla verilir ve satır `flexDirection: 'row-reverse'` ile sağdan sola dizilir; uygulama arayüzü soldan sağa kaldığı için `I18nManager` çevrilmez. Glif metni `allowFontScaling={false}` ile çizilir; büyütme sayfa yakınlaştırmasıyla yapılır. Tam satırların iki yana yaslanması (`space-between`) ile ortalanmış satırların davranışı prototipte QPC V2 ile ölçülür (Doğrulanacak).
 
-**Kelime isabet testi.** İç içe olmayan her `Text` `onLayout` ile kendi dikdörtgenini bildirir. Dikdörtgenler sayfa koordinatına çevrilip paylaşılan bir değerde tutulur. Dokunma arayüz iş parçacığında çözülür. İsabet alanı satır yüksekliğinin tamamına ve en az 44 pt genişliğe büyütülür ([Apple HIG Erişilebilirlik](https://developer.apple.com/design/human-interface-guidelines/accessibility)).
+**Kelime isabet testi.** İç içe olmayan her `Text` `onLayout` ile kendi dikdörtgenini bildirir. Dikdörtgenler sayfa koordinatına çevrilip paylaşılan bir değerde tutulur. Dokunma arayüz iş parçacığında çözülür. İsabet alanı satır yüksekliğinin tamamına ve en az 48 genişliğe büyütülür (uygulamanın tek dokunma hedefi değeri, [K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) madde 7; [Apple HIG Erişilebilirlik](https://developer.apple.com/design/human-interface-guidelines/accessibility)).
 
 ```ts
 // src/features/reader/mushaf-a/hitTest.ts
 export type WordBox = { anchor: string; x: number; w: number; lineTop: number; lineBottom: number };
-const MIN_TARGET = 44;
+const MIN_TARGET = 48;
 
 export function hitTest(boxes: WordBox[], px: number, py: number): string | null {
   'worklet';
@@ -600,7 +594,7 @@ Mod C sayfa sınırlarını korur ve satırları akıtır. Sayfa, Medine sayfas�
 // styles.activeAyah: zemin tonu; styles.activeWord: zemin + alt çizgi. Renk tek başına anlam taşımaz.
 ```
 
-- **Font.** Arapça yazı tipi Amiri Quran ya da KFGQPC Hafs'tır; ikisi görsel kaliteye göre seçilir. Seçilen font expo-font yapılandırma eklentisiyle derleme anında gömülür; belge bunu çalışma anında yüklemekten daha verimli bulur ([expo-font](https://docs.expo.dev/versions/latest/sdk/font/)). Amiri Quran test edilen 65 Kur'an kod noktasının 53'ünü içerir; eksikler saygı işaretleri ve Hafs dışı hareke işaretleridir. Türkçe Latin harfi içermez, bu yüzden Türkçe metinde kullanılmaz ([google/fonts: Amiri Quran](https://github.com/google/fonts/tree/main/ofl/amiriquran)).
+- **Font.** Arapça yazı tipi Amiri Quran ya da KFGQPC Hafs'tır; ikisi görsel kaliteye göre seçilir. Amiri Quran A21'de expo-font yapılandırma eklentisiyle gömülür; belge gömmeyi çalışma anında yüklemekten daha verimli bulur ([expo-font](https://docs.expo.dev/versions/latest/sdk/font/)). KFGQPC Hafs (A24) seçilirse eklentiyle gömülmez, çalışma anında `Font.loadAsync` ile yüklenir ([A21 tedarik](../10-claude-code/asamalar/A21-mobil-iskelet.md#tedarik), 21 Aralık 2026). Amiri Quran test edilen 65 Kur'an kod noktasının 53'ünü içerir; eksikler saygı işaretleri ve Hafs dışı hareke işaretleridir. Türkçe Latin harfi içermez, bu yüzden Türkçe metinde kullanılmaz ([google/fonts: Amiri Quran](https://github.com/google/fonts/tree/main/ofl/amiriquran)).
 - **Seçim.** Uzun basış uygulama seçimi başlatmaz; işletim sisteminin seçim tutamaçlarını açar (`selectable`) ve sistemin "Kopyala" menüsü her durumda çalışır. React Native `Text` seçilen aralığın ofsetini bildirmez (Doğrulanacak, MM-15); eylem çubuğu için yerel bir seçim köprüsü ya da salt okunur metin alanı gerekir. Köprü hazır olana kadar aralık üst çubuktaki "Seç" düğmesiyle kurulur: başlangıç kelimesine, sonra bitiş kelimesine dokunulur. Kısa dokunuş kelime kartını açar; `selectable` paragraf içinde `onPress` parçalarının sorunsuz çalışması Doğrulanacak. Aynı kural meal, tefsir ve Risale metinlerinde geçerlidir ([Okuma deneyimi §3](../01-urun/02-okuma-deneyimi.md#3-seçim)).
 - **Ekran okuyucu.** Paragraf tek öğe olarak okunur. Ekran okuyucu kullanıcılarına her âyetin ayrı öğe olduğu "Âyet âyet" düzeni önerilir (bölüm 13).
 - **Âyet sonu işareti.** U+06DD fontun kapsamındadır. Rakamla birleşik çizimi Doğrulanacak.
@@ -690,8 +684,8 @@ Uygulama kuralları:
 | Paket deposu | Yerel SeaweedFS, S3 arayüzü (K-21; Doğrulanacak) | Canlı S3 uyumlu depo | Canlı S3 uyumlu depo (öneri Cloudflare R2) |
 | Uygulama kimliği | `….dev` | `….internal` | Ana kimlik |
 | Derin bağlantı şeması | `mutalaa-dev` | `mutalaa-internal` | `mutalaa` |
-| EAS Update kanalı | `development` | `internal` | `production` |
-| Sentry | Kapalı | Açık | Açık |
+| EAS Update kanalı | yok (`developmentClient`) | `internal` | `production` |
+| Sentry | Kapalı | Ayar açıksa (bölüm 12) | Ayar açıksa (bölüm 12) |
 | Geliştirici menüsü | Var | Var | Yok |
 
 İçerik görünürlüğü editoryal kaliteye bağlıdır ([K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) madde 5):
@@ -708,43 +702,64 @@ Süzme kaynak ve birim düzeyinde, paket üretilirken yapılır; aynı paket kim
 
 ```ts
 // app.config.ts (özet)
-import type { ExpoConfig, ConfigContext } from 'expo/config';
-
-type Flavor = 'dev' | 'internal' | 'public';
-const flavor = (process.env.APP_FLAVOR ?? 'dev') as Flavor;
-const APP_ID = { dev: 'app.mutalaa.dev', internal: 'app.mutalaa.internal', public: 'app.mutalaa' }[flavor];
-const SCHEME = { dev: 'mutalaa-dev', internal: 'mutalaa-internal', public: 'mutalaa' }[flavor];
+const flavor = readFlavor(process.env.APP_FLAVOR); // yoksa 'dev'; bilinmeyen değerde hata verir
+const APP_ID = { dev: 'app.mutalaa.dev', internal: 'app.mutalaa.internal', public: 'app.mutalaa' };
+const SCHEME = { dev: 'mutalaa-dev', internal: 'mutalaa-internal', public: 'mutalaa' };
+const FONT_FILES = ['Literata-Regular', /* … 23 ad */ 'ScheherazadeNew-Bold']
+  .map((name) => `./assets/fonts/${name}.ttf`);
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: flavor === 'public' ? 'Mütâlaa' : `Mütâlaa ${flavor}`,
   slug: 'mutalaa',
-  scheme: SCHEME,
-  ios: { bundleIdentifier: APP_ID, supportsTablet: true },
-  android: { package: APP_ID },
+  scheme: SCHEME[flavor],
+  ios: { bundleIdentifier: APP_ID[flavor], supportsTablet: true },
+  android: { package: APP_ID[flavor], blockedPermissions: ['android.permission.RECORD_AUDIO'] },
   runtimeVersion: { policy: 'fingerprint' },
+  updates: { url: `https://u.expo.dev/${EAS_PROJECT_ID}` },
   plugins: [
-    'expo-router',
-    ['expo-audio', { enableBackgroundPlayback: true, microphonePermission: false, recordAudioAndroid: false }],
+    ['expo-router', { sitemap: false }],
+    ['expo-audio', { microphonePermission: false, recordAudioAndroid: false,
+      enableBackgroundRecording: false, enableBackgroundPlayback: true }],
     ['expo-sqlite', { enableFTS: true }],
-    ['expo-font', { fonts: ['./assets/fonts/AmiriQuran-Regular.ttf' /* , Literata, IBM Plex Sans, Amiri, Noto Naskh Arabic */] }],
+    ['expo-font', { fonts: FONT_FILES }],
+    ['expo-splash-screen', { image: './assets/images/splash-icon.png', imageWidth: 76 }],
+    ['expo-build-properties', { android: { minSdkVersion: 24 } }],
     '@sentry/react-native/expo',
   ],
-  extra: { flavor, manifestUrl: process.env.MANIFEST_URL, sentryDsn: process.env.SENTRY_DSN },
+  extra: {
+    flavor,
+    manifestUrl: process.env.MANIFEST_URL ?? null,
+    sentryDsn: process.env.SENTRY_DSN ?? null,
+    eas: { projectId: EAS_PROJECT_ID },
+  },
 });
 ```
 
-expo-audio eklentisinde mikrofon izni kapatılır; uygulama ses kaydetmez. `false` değeri izni ve kaydı devre dışı bırakır ([expo-audio](https://docs.expo.dev/versions/latest/sdk/audio/)).
+Uygulama ses kaydetmez. `recordAudioAndroid: false` yalnız izni eklemez; başka bir kitaplığın eklediği izni `android.blockedPermissions` siler ([expo-audio](https://docs.expo.dev/versions/latest/sdk/audio/)). Arka plan çalma (`enableBackgroundPlayback`) dinleme (A27) için şimdiden açıktır; sonradan açmak yeni yerel derleme ister. İzin tablosu [A21](../10-claude-code/asamalar/A21-mobil-iskelet.md) aşama dosyasındadır.
+
+`extra` yalnız `src/lib/env.ts` içinden okunur. Boş değer `{}` olarak gelebildiği için dizge olmayan ya da boş değer yok sayılır.
 
 ```json
 {
+  "cli": { "version": "28.5.0", "appVersionSource": "remote", "requireCommit": true },
   "build": {
-    "development": { "developmentClient": true, "distribution": "internal", "channel": "development", "env": { "APP_FLAVOR": "dev" } },
-    "internal": { "distribution": "internal", "channel": "internal", "env": { "APP_FLAVOR": "internal" } },
-    "production": { "channel": "production", "autoIncrement": true, "env": { "APP_FLAVOR": "public" } }
+    "development": { "developmentClient": true, "distribution": "internal", "environment": "development",
+      "pnpm": "12.14.0", "node": "24.21.0", "android": { "image": "sdk-58" },
+      "env": { "APP_FLAVOR": "dev", "SENTRY_DISABLE_AUTO_UPLOAD": "true" } },
+    "internal": { "distribution": "internal", "environment": "preview", "channel": "internal",
+      "pnpm": "12.14.0", "node": "24.21.0", "android": { "image": "sdk-58" },
+      "env": { "APP_FLAVOR": "internal" } },
+    "production": { "environment": "production", "channel": "production", "autoIncrement": true,
+      "pnpm": "12.14.0", "node": "24.21.0", "android": { "image": "sdk-58" },
+      "env": { "APP_FLAVOR": "public" } }
   }
 }
 ```
+
+`APP_FLAVOR` yalnız `eas.json` `env` alanında tanımlanır; yerelde varsayılan `dev`'dir ve yerel betikler `scripts/with-flavor.mjs` ile ayarlar. EAS ortam değişkenleri `MANIFEST_URL` (A23), `SENTRY_DSN`, `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_URL` ve `SENTRY_AUTH_TOKEN` olarak adlandırılır; aynı ad iki yerde tanımlanmaz.
+
+**Geliştirici kodu `public`'te yoktur** ([K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) madde 5). `ayarlar/gelistirici` rotası bayrak kapalıysa `/ayarlar`'a yönlendirir. `metro.config.js` de `APP_FLAVOR=public` iken `src/features/dev-tools` içindeki her modülü boş bir modülle değiştirir. Kanıt gerçek paket testidir (`verify`). Dikkat: bu, ortam değişkenine bağlıdır; `eas update` `APP_FLAVOR` verilmeden çalışırsa geliştirici kodu pakete girer (A33 ve A34).
 
 ```ts
 // src/packs/visibility.ts
@@ -767,6 +782,8 @@ export function isPackVisible(
 ```
 
 Manifest paket satırı kaynak bilgisi taşımaz (alanlar [İçerik paketleri](../03-veri/03-icerik-paketleri.md) §5'tedir). Bu yüzden kontrol paket doğrulamasının bir adımıdır ve indirilen dosyanın `pack_meta` ile `pack_source` tablolarından okunur ([İçerik paketleri](../03-veri/03-icerik-paketleri.md) §8). Ölçüt yalnız derleme türü ve kaynak önekidir; birimin onay durumu paket üretilirken Yayınlayıcıda uygulanır (P-08, P-10). Manifest her derleme türünde imzalıdır. Uygulama imzayı gömülü açık anahtarla doğrular; imzasız ya da imzası tutmayan manifesti her derleme türünde reddeder ve son geçerli manifestle sürer. Bu kesin kuraldır ([Depolama yöneticisi](./03-depolama-yoneticisi.md), bölüm 5).
+
+`src/packs/visibility.ts` A23'te yazılır (yukarıdaki örnek tasarımdır). O zamana kadar `flags.ts` içindeki `isFlagPackVisible` hep `false` döner; `'paket'` kurallı bayraklar kapalıdır.
 
 ```ts
 // src/lib/flags.ts
@@ -791,8 +808,10 @@ Kurallar:
 
 ## 11. Hata ve çevrimdışı davranış
 
+A21'de `src/lib/errors.ts` en küçük biçimindedir: `class AppError extends Error` ve `code` alanı (`settings_future_version`, `settings_invalid`). Hata raporuna bu koddan başka metin girmez. Aşağıdaki türler A23'ün tasarımıdır.
+
 ```ts
-// src/lib/errors.ts
+// src/lib/errors.ts (A23 tasarımı)
 export type AppError =
   | { kind: 'offline' }
   | { kind: 'http'; status: number; url: string }
@@ -830,48 +849,22 @@ export type AppError =
 | Ses | İndirilen sure ve cüzlerde tam; akış yok |
 | Manifest ve güncelleme | Son bilinen katalog gösterilir; kontrol bağlantı gelince |
 
-Ağ durumu tek bir `src/lib/network.ts` modülünden okunur. Bağlantı türü (Wi-Fi, hücresel) ve ölçülü bağlantı bilgisi için `expo-network` ya da `@react-native-community/netinfo` kullanılır; seçim Doğrulanacak.
+Ağ durumu tek bir `src/lib/network.ts` modülünden okunur (A23). Bağlantı türü (Wi-Fi, hücresel) ve ölçülü bağlantı bilgisi için `expo-network` ya da `@react-native-community/netinfo` kullanılır. İkisi de A21'de kuruludur; seçim A23.1'de yapılır ([A23](../10-claude-code/asamalar/A23-cihaz-veri-katmani.md)).
 
 ## 12. Hata izleme (Sentry) ve gizlilik
 
-Sentry yalnız çökme ve hata kaydı için kullanılır. Kullanıcı tanımlayıcısı, cihaz adı, IP, okunan âyet, arama sorgusu, not metni ve ekran görüntüsü gönderilmez. Rapor analitikte kişisel veri bulunmamasını önerir ([araştırma raporu](../09-kaynakca.md)). Okuma alışkanlığı kişinin dinî tercihini gösterebileceği için okunan içerik ve konum hata kaydına hiç girmez. Gizlilik tasarımının bütünü [Gizlilik](../07-yayin/02-gizlilik.md) dosyasındadır.
+Sentry yalnız çökme ve hata kaydı için kullanılır ([K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) madde 4 ve 10). Kullanıcı tanımlayıcısı, cihaz bilgisi, IP, okunan âyet, arama sorgusu, not metni ve ekran görüntüsü gönderilmez. Rapor analitikte kişisel veri bulunmamasını önerir ([araştırma raporu](../09-kaynakca.md)). Okuma alışkanlığı kişinin dinî tercihini gösterebileceği için okunan içerik ve konum hata kaydına hiç girmez. Gizlilik tasarımının bütünü [Gizlilik](../07-yayin/02-gizlilik.md) dosyasındadır.
 
-```ts
-// src/lib/telemetry.ts
-import * as Sentry from '@sentry/react-native';
-import { flavor, sentryDsn } from '@/lib/env';
+Kod `src/lib/telemetry/` altındadır: `index.ts` (Sentry'yi içe aktaran tek modül) ve `scrub.ts` (veri politikası). Uygulama hata bildirmek için yalnız `captureError(error, { errorKind })` kullanır.
 
-const DROP = new Set(['console', 'ui.input', 'touch']);
-
-if (flavor !== 'dev') {
-  Sentry.init({
-    dsn: sentryDsn,
-    environment: flavor,
-    sendDefaultPii: false,
-    attachScreenshot: false,
-    attachViewHierarchy: false,
-    tracesSampleRate: flavor === 'public' ? 0 : 0.2,  // mağazada başarım izi yok
-    beforeBreadcrumb(b) {
-      if (DROP.has(b.category ?? '')) return null;
-      if (b.category === 'navigation') return { ...b, data: { to: routeTemplate(b.data?.to) } }; // parametre atılır
-      if (b.category === 'http' || b.category === 'fetch') return { ...b, data: { url: stripQuery(b.data?.url) } };
-      return b;
-    },
-    beforeSend(event) {
-      delete event.user;
-      delete event.server_name;
-      if (event.contexts?.device) delete event.contexts.device.name;
-      event.extra = pick(event.extra, ['errorKind', 'packId', 'packVersion']);
-      return event;
-    },
-  });
-}
-// Kırıntı veri alanlarının adları Sentry React Native sürümüne göre Doğrulanacak.
-```
-
-- Oturum tekrarı (session replay) eklenmez. v1'de analitik ya da izleme SDK'sı yoktur; Sentry tek dış telemetri hizmetidir.
-- Sentry'nin proje ayarında IP saklama kapatılır (Doğrulanacak).
-- Sentry barındırılan bir hizmettir; bu yüzden olaydaki her alan yukarıdaki süzgeçlerden geçer ve `extra` içinde yalnız `errorKind`, `packId` ve `packVersion` kalır. Servisin veri bölgesi Doğrulanacak ([Gizlilik](../07-yayin/02-gizlilik.md)).
+- **Yalnız JavaScript katmanı gönderir** (`enableNative: false`). Yerel Sentry SDK'sı yerel olaylara kurulum kimliğini (`user.id`) yazar ve JavaScript süzgeçleri yerel olayları görmez. Yerel çökme, ANR ve oturum raporlanmaz. Çevrimdışıyken gönderilemeyen olaylar kaybolabilir; bu, kabul edilen bedeldir. Yerel katman A33'te yeniden değerlendirilir.
+- **Başlama koşulu.** Derleme `dev` değilse, `SENTRY_DSN` varsa, ayarlar okunabildiyse ve `hataRaporlari` açıksa başlar. Varsayılan açıktır. Ayar kapatılınca Sentry kapanır ve kırıntılar silinir; açılınca yeniden başlar.
+- **İzin listesi.** Gönderilen olay yeniden kurulur; listede olmayan alan gitmez. Tablo [A21 veri gönderim politikasındadır](../10-claude-code/asamalar/A21-mobil-iskelet.md#veri-gönderim-politikası). Hata iletisi yalnız `AppError` koduysa gider, değilse `[ayıklandı]` yazılır. Kırıntılardan yalnız gezinme (parametresiz rota şablonu) ve ağ (sorgusuz adres) kalır. `extra` içinde yalnız `errorKind`, `packId` ve `packVersion` vardır.
+- **`release` ve `dist`:** `release` = `<uygulama kimliği>@<sürüm>+<derleme no>`, `dist` = derleme no.
+- Oturum izleme, ekran görüntüsü, görünüm ağacı, oturum tekrarı (session replay) ve başarım izi kapalıdır; hiçbir örnekleme oranı verilmez. v1'de analitik ya da izleme SDK'sı yoktur; Sentry tek dış telemetri hizmetidir.
+- Zarfa `infer_ip: never` yazılır. Sentry'nin proje ayarında IP saklama ayrıca kapatılır (Doğrulanacak).
+- Saklama süresi plana bağlıdır: Developer 30 gün, Team 90 gün ([insan adımları](../10-claude-code/06-insan-adimlari.md) İ-27). Servisin veri bölgesi Doğrulanacak (İ-27).
+- Açık soru (A27): ağ kırıntısı adres yolunu tutar; âyet başına ses adresi okuma konumunu gösterebilir.
 
 ## 13. Erişilebilirlik uygulaması
 
@@ -883,7 +876,7 @@ Kurallar [Tasarım sistemi](../01-urun/04-tasarim-sistemi.md) dosyasından ve Ap
 | Dil | Arayüz Türkçe. Arapça öğelerde iOS `accessibilityLanguage="ar"`; Android karşılığı Doğrulanacak |
 | Okuma sırası | Âyet öğeleri görsel sırayla değil âyet sırasıyla dizilir |
 | Özel eylemler | Âyet öğesinde `accessibilityActions`: "Dinle", "Meali oku", "Tefsir", "Vurgula", "Bağlantılar". "Tefsir" yalnız tefsir paketi kuruluyken görünür (tefsir v1.x) ([Okuma deneyimi §13](../01-urun/02-okuma-deneyimi.md#13-erişilebilirlik)) |
-| Dokunma hedefi | 44×44 pt. Glif kelimelerinde isabet alanı genişletilir; "Âyet seç" modu büyük hedef verir |
+| Dokunma hedefi | iOS 44×44 pt, Android 48×48 dp; uygulamada tek değer 48 ([K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) madde 7). Glif kelimelerinde isabet alanı genişletilir; "Âyet seç" modu büyük hedef verir |
 | Her jestin düğmesi | Sayfa çevirme için ‹ › düğmeleri, alt sayfalarda "Kapat", listelerde kaydırarak silmenin yanında "Sil" düğmesi |
 | Yazı boyutu | Arayüz metni işletim sistemi ölçeğini izler (`maxFontSizeMultiplier` ile sınırlı). Okuma metni uygulama ayarı × sistem ölçeği ile en az %200'e çıkar. Arapça ve Türkçe ayrı ayarlanır. Glif sayfası `allowFontScaling={false}` ile yakınlaştırmayla büyür |
 | Büyük yazıda düzen | Sistem erişilebilirlik boyutlarında çok sütunlu düzen tek sütuna iner |
@@ -899,18 +892,16 @@ VoiceOver ve TalkBack ile elle denetim listesi [Test stratejisi](../07-yayin/03-
 v1 arayüzü yalnız Türkçedir. Bütün metinler anahtarla çağrılır, böylece ikinci dil eklemek kod değiştirmez.
 
 ```ts
-// src/lib/i18n/tr.ts
+// src/lib/i18n/tr.ts (anahtar örnekleri; bölümler genel.*, tab.*, hata.*, bulunamadi.*, ayarlar.*)
 export const tr = {
+  'genel.okumayaDon': 'Okumaya dön',
   'tab.oku': 'Oku',
   'tab.kutuphane': 'Kütüphane',
   'tab.ara': 'Ara',
   'tab.defterim': 'Defterim',
   'tab.ayarlar': 'Ayarlar',
-  'reader.nextPage': 'Sonraki sayfa',
-  'reader.prevPage': 'Önceki sayfa',
-  'reader.cuzMissing': 'Bu cüzün Medine düzeni indirilmedi',
-  'audio.returnToCurrent': 'Okunan âyete dön',
-  'error.offline': 'İnternet bağlantısı yok. İndirilen içerik okunabilir.',
+  'hata.baslik': 'Bir sorun oluştu',
+  'hata.yenidenDene': 'Yeniden dene',
 } as const;
 export type MessageKey = keyof typeof tr;
 
@@ -922,16 +913,22 @@ export function t(key: MessageKey, params?: Record<string, string | number>): st
 }
 ```
 
+- Okura "sen" diye seslenilir.
+- Geliştirici ekranının metinleri bu sözlükte değildir. `src/features/dev-tools/texts.ts` dosyasında durur; `public` paketine girmedikleri `verify` ile sınanır.
 - Türkçede sayıdan sonra çoğul eki gelmez ("3 sure"). v1 için çoğul kuralı gerekmez. İkinci dil eklenirken `i18next` gibi bir kitaplığa aynı anahtarlarla geçilir. Ortak paket (`packages/i18n`) web geldiğinde açılır.
-- Büyük-küçük harf dönüşümü Türkçe kurala göre yapılır. Hermes'te `toLocaleLowerCase('tr')` davranışı Doğrulanacak. Güvenli yol açık eşlemedir; arama normalleştirmesi de aynı yolu izlemeli ve `shared/test-vectors` Hermes üzerinde koşulmalıdır ([Arama](../03-veri/05-arama-fts5.md)).
+- Büyük-küçük harf dönüşümü Türkçe kurala göre yapılır. A21'de açık eşleme yazıldı (`src/lib/i18n/case.ts`): cihazın yerel ayarına bakmaz, ayrışmış İ'yi (I + U+0307) de `i` yapar. `toLocaleLowerCase('tr')` kullanılmaz. Arama normalleştirmesi de aynı yolu izlemeli ve `shared/test-vectors` Hermes üzerinde koşulmalıdır ([Arama](../03-veri/05-arama-fts5.md)). Hermes'te düzenli ifade özellikleri (`\p{Mn}`, adlandırılmış grup, ileri bakış) A32 öz testinde denetlenir.
 
 ```ts
-export const trLower = (s: string) => s.replace(/İ/g, 'i').replace(/I/g, 'ı').toLowerCase();
-export const trUpper = (s: string) => s.replace(/i/g, 'İ').replace(/ı/g, 'I').toUpperCase();
+export function trLower(text: string): string {
+  return text.replace(/I\u0307/g, 'i').replace(/İ/g, 'i').replace(/I/g, 'ı').toLowerCase();
+}
+export function trUpper(text: string): string {
+  return text.replace(/i/g, 'İ').replace(/ı/g, 'I').toUpperCase();
+}
 ```
 
 - Sayı ve boyutlar Türkçe biçimdedir: "12,4 MB", "1.204 âyet". Hermes'te `Intl` kapsamı Doğrulanacak; boyut ve göreli tarih ("dün", "3 gün önce") için küçük yerel biçimlendiriciler yazılır.
-- Arayüz fontu IBM Plex Sans, Türkçe gövde Literata, metin içi Arapça Amiri ya da Noto Naskh Arabic ([Tasarım sistemi](../01-urun/04-tasarim-sistemi.md)).
+- Arayüz fontu IBM Plex Sans, Türkçe gövde Literata. Metin içi hadis Arapçası Noto Naskh Arabic'tir; Scheherazade New'in dört ağırlığı da gömülür ([K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) madde 6, [Tasarım sistemi](../01-urun/04-tasarim-sistemi.md)).
 
 ## 15. Açık sorular ve doğrulanacaklar
 
@@ -942,10 +939,10 @@ export const trUpper = (s: string) => s.replace(/i/g, 'İ').replace(/ı/g, 'I').
 | MM-5 | ATTACH sınırı ve Risale kitap paketleriyle arama | Doğrulanacak | [Arama](../03-veri/05-arama-fts5.md) |
 | MM-6 | `PRAGMA query_only` ile ATTACH; URI dosya adı desteği | Doğrulanacak | Prototip |
 | MM-7 | Mod B görsel biçimi (maske ve `tintColor` ya da ters çevirme filtresi) | Açık soru | A40: kaynak seçimi ve prototip |
-| MM-9 | Mini oynatıcının Expo Router sekmeleriyle yerleşimi (SDK 57 ve 58) | Doğrulanacak | Prototip |
+| MM-9 | Mini oynatıcının Expo Router sekmeleriyle yerleşimi | Çözüldü (22 Aralık 2026): `js-tabs` `tabBar` yuvası (bölüm 4) | [A21](../10-claude-code/asamalar/A21-mobil-iskelet.md); cihaz denemesi İ-30 |
 | MM-10 | Sayfalayıcı kitaplığı (FlatList, pager-view, FlashList) | Doğrulanacak | Prototip ölçümü |
-| MM-11 | Hermes'te Türkçe büyük-küçük harf ve `Intl` | Doğrulanacak | Birim testi |
-| MM-12 | Asgari Android sürümü; referans orta seviye cihaz | Açık soru | [Test stratejisi](../07-yayin/03-test-stratejisi.md) |
+| MM-11 | Hermes'te Türkçe büyük-küçük harf ve `Intl` | Büyük-küçük harf açık eşlemeyle çözüldü (22 Aralık 2026, bölüm 14); `Intl` Doğrulanacak | Birim testi, A32 öz testi |
+| MM-12 | Asgari Android sürümü | Kapandı (21 Aralık 2026): Android 7, minSdk 24. Referans orta seviye cihaz [Test stratejisinde](../07-yayin/03-test-stratejisi.md) açık kalır | [K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) madde 3 |
 | MM-13 | İlk açılıştaki varsayılan mod | Kapandı: C ve Mushaf + Meal | [Okuma deneyimi §2](../01-urun/02-okuma-deneyimi.md#2-okuma-biçimleri) |
 | MM-14 | Çapa türlerinin derin bağlantı biçimi (öneri: [Çapa şeması §11](../03-veri/01-capa-semasi.md#11-packagesanchors-api) `toRoute` ve tek yakalayıcı rota; [Mobil ekranlar §7](../01-urun/03-mobil-ekranlar.md#7-derin-bağlantılar) ona uyar) | Açık soru | [Çapa şeması](../03-veri/01-capa-semasi.md) |
 | MM-15 | Mod C ve Türkçe metinde yerel seçimin ofsetini almak (seçim köprüsü ya da salt okunur metin alanı) | Doğrulanacak | Prototip; [Okuma deneyimi](../01-urun/02-okuma-deneyimi.md) OD-2 |
