@@ -572,12 +572,13 @@ Mobil komutlar `apps/mobile` bağlamında çalışır: `pnpm --filter @mutalaa/m
   - yazı tiplerinde harf birleşmesi, hareke, şedde, med, sağdan sola akış, karışık paragraf ve ağırlıklar; API 24'te de
   - sistem açık ve koyu tema; küçük ve büyük yazı ölçeği. Koyu temada her ekranda metin ve düğme kenarı okunur; en büyük ölçekte sekme etiketleri kesilmez ve "Kütüphane" sözcük ortasından bölünmez
   - TalkBack etiketleri; 48 dp hedefler
-  - uygulama zorla kapatılıp açılınca temanın korunması
+  - uygulama zorla kapatılıp açılınca temanın korunması (A32'ye kaldı: bu aşamada uygulamada tema seçimi yoktur)
   - izinler: `adb shell dumpsys package app.mutalaa.dev` çıktısında `RECORD_AUDIO` yok; `FOREGROUND_SERVICE_MEDIA_PLAYBACK` var. Bu, birleşik manifestin kanıtıdır; prebuild denetimi yalnız kaynak manifesti görür.
   - "Hata üret" sonrası sekme çubuğunun kalması ve kurtarma
   - NativeWind ve React Native Reusables'ın SDK 58 ile çalışması (resmî sınama yok; doğrulama burada)
 - Bildirilen hata düzeltilir ve ilgili satır yeniden denenir (yeni yerel derleme gerekirse EAS kotasından düşer ve kullanıcı onayı ister). Bütün satırlar geçince İ-30 `tamam`, A21 `tamam` olur. BÇ-91'in mobil kısmı A21.0 yazı tipi denetimi ve bu adımın sonucuyla `çözüldü` yapılır.
 - **Bitti sayılır:** yukarıdaki listenin tamamı kullanıcı tarafından bildirildi ve [İnsan adımları](../06-insan-adimlari.md) dosyasında İ-30 `tamam`.
+- **Sonuç** (22 Aralık 2026, kullanıcı bildirimi): uygulama kullanıcının kendi telefonunda açıldı; bütün ekranlar gezildi; hata sınamasından sonra "Yeniden dene" ekranı geldi; koyu tema ve büyük yazı için sorun bildirilmedi. İzin satırı APK manifestinden doğrulandı. API 24 ve API 36 emülatörleri, TalkBack satırı ve öteki bildirilmeyen satırlar kullanıcı kararıyla atlandı. Android 7 denenmedi; A33'te sınanır.
 
 ### A21.9 · İnceleme, belgeler, kapanış
 - İnceleme:
@@ -631,7 +632,7 @@ Mobil komutlar `apps/mobile` bağlamında çalışır: `pnpm --filter @mutalaa/m
 - [x] İnceleme bulgularında engelleyici yok; A21.9'daki belgeler eşitlendi ve eski rota yolu aramasının sonucu boş.
 
 **Cihaz kabulü (İ-30, kullanıcı).** A21.8 listesinin tamamı. A22 bunu bekler.
-- [ ] Uygulama API 24 emülatöründe, API 36 emülatöründe ve gerçek cihazda açılıyor; denetim listesindeki bütün satırlar geçti; İ-30 `tamam`.
+- [x] Uygulama gerçek cihazda açılıyor ve kullanıcı sorun bildirmedi; İ-30 `tamam`. API 24 ve API 36 emülatörleri ile bildirilmeyen denetim satırları kullanıcı kararıyla atlandı (22 Aralık 2026; A21.8 sonucu).
 
 ## Doğrulama
 ```text
