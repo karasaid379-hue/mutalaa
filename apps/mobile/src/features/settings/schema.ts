@@ -55,7 +55,9 @@ export function isRecord(value: unknown): value is Record<string, unknown> {
 
 /** Copies the settings fields and nothing else (no load status, no actions). */
 export function pickSettings(source: SettingsData): SettingsData {
-  return Object.fromEntries(FIELDS.map((field) => [field, source[field]])) as unknown as SettingsData;
+  return Object.fromEntries(
+    FIELDS.map((field) => [field, source[field]]),
+  ) as unknown as SettingsData;
 }
 
 /** Every field must be present and valid; unknown fields are dropped. */

@@ -93,6 +93,7 @@ for (const flavor of FLAVORS) {
     assert.deepEqual(config.plugins.map(pluginName), EXPECTED_PLUGINS);
 
     // minSdk 24 (K-54 item 3).
+    assert.deepEqual(pluginOptions(config, 'expo-router'), { sitemap: false });
     assert.equal(pluginOptions(config, 'expo-build-properties').android.minSdkVersion, 24);
     assert.deepEqual(pluginOptions(config, 'expo-sqlite'), { enableFTS: true });
     // All four options are written out: without them expo-audio adds RECORD_AUDIO on Android.

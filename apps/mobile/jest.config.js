@@ -4,10 +4,12 @@ const expoPreset = require('jest-expo/jest-preset');
 
 module.exports = {
   preset: 'jest-expo',
+  resolver: '<rootDir>/test/jest-resolver.js',
+  moduleNameMapper: { '\\.css$': '<rootDir>/test/style-mock.js' },
   testPathIgnorePatterns: ['/node_modules/', '<rootDir>/test/node/', '<rootDir>/dist/'],
   // The preset transforms only @sentry/react-native. Its ESM dependencies (@sentry/core, @sentry/browser,
-  // @sentry/react, @sentry-internal/*) need the transform too.
+  // @sentry/react, @sentry-internal/*) need the transform too, and @rn-primitives ships JSX.
   transformIgnorePatterns: expoPreset.transformIgnorePatterns.map((pattern) =>
-    pattern.replace('@sentry/react-native', '@sentry'),
+    pattern.replace('@sentry/react-native', '@sentry|@rn-primitives'),
   ),
 };

@@ -91,7 +91,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   runtimeVersion: { policy: 'fingerprint' },
   ...(EAS_PROJECT_ID === null ? {} : { updates: { url: `https://u.expo.dev/${EAS_PROJECT_ID}` } }),
   plugins: [
-    'expo-router',
+    // No generated /_sitemap route: it would list the route names, the developer screen included.
+    ['expo-router', { sitemap: false }],
     [
       'expo-audio',
       {

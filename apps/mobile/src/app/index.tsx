@@ -1,6 +1,6 @@
-import { View } from 'react-native';
+// The app starts at "/", which is the reader (Mobil ekranlar 1).
+import { Redirect } from 'expo-router';
 
-// Placeholder route (A21.2). The screens come from src/features/* in A21.3; no text yet, so no string to translate.
-export default function Index() {
-  return <View className="flex-1" />;
+export default function Route() {
+  return <Redirect href="/oku" />;
 }

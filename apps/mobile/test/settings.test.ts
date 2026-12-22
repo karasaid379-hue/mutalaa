@@ -24,7 +24,7 @@ jest.mock('react-native-mmkv', () => ({
   },
 }));
 
-type SettingsModule = typeof import('../src/features/settings');
+type SettingsModule = typeof import('../src/features/settings/store');
 type KvModule = typeof import('../src/lib/kv');
 
 const KEY = KV_KEYS.settings;
@@ -40,7 +40,7 @@ const DEFAULTS = {
   hataRaporlari: true,
 };
 
-/** Imports the feature the way an app start does. */
+/** Loads the store the way an app start does; not through the feature index, which also draws the screens. */
 function load(migrationsMock?: () => unknown) {
   let settings: SettingsModule | undefined;
   let kv: KvModule | undefined;
@@ -50,7 +50,7 @@ function load(migrationsMock?: () => unknown) {
     } else {
       jest.dontMock('../src/features/settings/migrations');
     }
-    settings = jest.requireActual<SettingsModule>('../src/features/settings');
+    settings = jest.requireActual<SettingsModule>('../src/features/settings/store');
     // The same instance the store imports: both use the module registry of this isolated load.
     kv = jest.requireActual<KvModule>('../src/lib/kv');
   });
@@ -132,7 +132,10 @@ describe('settings store: unreadable record (bozuk)', () => {
     ['broken JSON', '{"state":{"theme":'],
     ['a value out of range', `{"state":${valid.replace('"sistem"', '"mor"')},"version":1}`],
     ['a missing field', '{"state":{"theme":"gece"},"version":1}'],
-    ['a wrong type', `{"state":${valid.replace('"arabicScale":1', '"arabicScale":"1"')},"version":1}`],
+    [
+      'a wrong type',
+      `{"state":${valid.replace('"arabicScale":1', '"arabicScale":"1"')},"version":1}`,
+    ],
     ['no version', `{"state":${valid}}`],
     ['no state', '{"version":1}'],
     ['not an object', 'null'],

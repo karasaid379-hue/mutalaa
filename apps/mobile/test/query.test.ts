@@ -6,8 +6,7 @@ import { AppState, type AppStateStatus } from 'react-native';
 describe('query.ts', () => {
   const addListener = jest.spyOn(AppState, 'addEventListener');
   const bindOnline = jest.spyOn(onlineManager, 'setEventListener');
-  const { queryClient } =
-    jest.requireActual<typeof import('../src/lib/query')>('../src/lib/query');
+  const { queryClient } = jest.requireActual<typeof import('../src/lib/query')>('../src/lib/query');
 
   it('retries twice and keeps data fresh for five minutes', () => {
     expect(queryClient.getDefaultOptions().queries).toEqual({ retry: 2, staleTime: 300_000 });

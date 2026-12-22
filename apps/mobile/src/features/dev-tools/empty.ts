@@ -1,0 +1,7 @@
+// What a public bundle gets instead of this folder (ME-3, metro.config.js). Only type imports are allowed here:
+// a value import of this folder would resolve to this file again.
+const empty = {
+  DeveloperScreen: () => null,
+} satisfies typeof import('./index');
+
+export const { DeveloperScreen } = empty;

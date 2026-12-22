@@ -56,6 +56,9 @@ const FACES = {
   ],
 } as const satisfies Record<FontFamily, readonly FontFace[]>;
 
+/** The faces of every family. */
+export const FONT_FACES: Record<FontFamily, readonly FontFace[]> = FACES;
+
 /** Every embedded font name; each one is a file in assets/fonts and an entry of the expo-font list. */
 export const FONT_NAMES: readonly string[] = Object.values(FACES).flatMap((faces) =>
   faces.map((face) => face.name),
