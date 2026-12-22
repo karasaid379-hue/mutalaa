@@ -18,10 +18,10 @@ updates:
         applies-to: version-updates
         patterns: ['*']
         update-types: [minor, patch]
-    # Packages tied to the Expo SDK (apps/mobile, A21): the SDK pins exact versions (bundledNativeModules.json of
-    # expo@58.1.4 and the React Native version), so they move only with a hand-made SDK upgrade (Teknoloji yigini
-    # 4.2), never one by one. `expo install --check` in ci-ts.yml flags any drift. `react` is not listed: the editor
-    # shares it, so Dependabot keeps updating it there, and the same check rejects a mobile-only bump.
+    # Packages tied to the Expo SDK (apps/mobile, A21): the SDK pins their versions (bundledNativeModules.json of
+    # expo@58.1.4, the React Native version and the SDK's related packages), so they move only with a hand-made SDK
+    # upgrade (Teknoloji yigini 4.2), never one by one. `expo install --check` in ci-ts.yml flags any drift.
+    # A bump of any of them would turn the whole group PR red, so they are left out of the group.
     ignore:
       - dependency-name: expo
       - dependency-name: 'expo-*'
@@ -38,6 +38,21 @@ updates:
       - dependency-name: react-native-svg
       - dependency-name: react-native-worklets
       - dependency-name: '@sentry/react-native'
+      # Pinned exactly: `react` by the SDK, `test-renderer` by jest-expo. The editor shares react and react-dom,
+      # so they move by hand there too. `update-types` limits version updates only, not security updates.
+      - dependency-name: react
+        update-types: ['version-update:semver-minor', 'version-update:semver-patch']
+      - dependency-name: react-dom
+        update-types: ['version-update:semver-minor', 'version-update:semver-patch']
+      - dependency-name: test-renderer
+        update-types: ['version-update:semver-minor', 'version-update:semver-patch']
+      # The SDK allows patch releases only (tilde ranges).
+      - dependency-name: typescript
+        update-types: ['version-update:semver-minor']
+      - dependency-name: jest
+        update-types: ['version-update:semver-minor']
+      - dependency-name: '@types/react'
+        update-types: ['version-update:semver-minor']
 
   - package-ecosystem: github-actions
     directory: /

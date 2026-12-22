@@ -6,8 +6,8 @@
 Bu dosya aşamaların durumunu tutar. Aşağıdaki durum bloğu her oturumun başında Claude Code'a otomatik verilir (`.claude/hooks/oturum-baslangici.mjs`). Bloğun işaret satırlarını (`<!-- durum:baslangic -->`, `<!-- durum:bitis -->`) silmeyin.
 
 <!-- durum:baslangic -->
-- Aktif aşama: yok (A21 tamam, PR birleşmeyi bekliyor); A20 · Risale altyapısı ayrı ağaçta sürüyor, kalan: A20.5b yayın
-- Son tamamlanan: A21 · Mobil iskelet (2026-12-22; dal feat/a21-mobil-iskelet, PR birleşmeyi bekliyor); ondan önce A19 · Hadis hatları (PR #39, merge commit dc1ab6f)
+- Aktif aşama: yok; A20 · Risale altyapısı ayrı ağaçta sürüyor, kalan: A20.5b yayın
+- Son tamamlanan: A21 · Mobil iskelet (2026-12-22; PR #47, merge commit 407ae1b); ondan önce A19 · Hadis hatları (PR #39, merge commit dc1ab6f)
 - Sıradaki: A23 · Cihaz veri katmanı ya da A22 · Tasarım vitrini (İ-30 tamam); A11 onay ve dışa aktarma kalanı İ-23 sonrası /asama A11
 - Bekleyen insan adımları: İ-27 (Sentry, durdurmaz); A19 için kullanıcıda: panelin tarayıcıda gözle denetimi, İ-14 (künye ve mütercim), İ-11 hadis turu ve hadis birimlerinin onayı (kullanıcı yavaş yavaş yapacak, aşamaları bekletmez); ayrıca İ-11 meal turları, İ-12, İ-13, İ-16, İ-23, İ-24, İ-28 (ayrıntı İnsan adımları dosyasında; hiçbiri aşamayı bekletmez)
 - Son güncelleme: 2026-12-22
