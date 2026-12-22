@@ -41,18 +41,31 @@ updates:
       # Pinned exactly: `react` by the SDK, `test-renderer` by jest-expo. The editor shares react and react-dom,
       # so they move by hand there too. `update-types` limits version updates only, not security updates.
       - dependency-name: react
-        update-types: ['version-update:semver-minor', 'version-update:semver-patch']
+        update-types: ['version-update:semver-major', 'version-update:semver-minor', 'version-update:semver-patch']
       - dependency-name: react-dom
-        update-types: ['version-update:semver-minor', 'version-update:semver-patch']
+        update-types: ['version-update:semver-major', 'version-update:semver-minor', 'version-update:semver-patch']
       - dependency-name: test-renderer
-        update-types: ['version-update:semver-minor', 'version-update:semver-patch']
-      # The SDK allows patch releases only (tilde ranges).
+        update-types: ['version-update:semver-major', 'version-update:semver-minor', 'version-update:semver-patch']
+      # The SDK allows patch releases only (tilde ranges). @jest/globals moves with jest.
       - dependency-name: typescript
-        update-types: ['version-update:semver-minor']
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
       - dependency-name: jest
-        update-types: ['version-update:semver-minor']
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
+      - dependency-name: '@jest/globals'
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
       - dependency-name: '@types/react'
-        update-types: ['version-update:semver-minor']
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
+      # NativeWind and its runtime move together, by hand: apps/mobile is on NativeWind 4.
+      - dependency-name: nativewind
+        update-types: ['version-update:semver-major', 'version-update:semver-minor', 'version-update:semver-patch']
+      - dependency-name: react-native-css-interop
+        update-types: ['version-update:semver-major', 'version-update:semver-minor', 'version-update:semver-patch']
+      # Major releases apps/mobile cannot take: NativeWind 4 runs on Tailwind 3 only (the editor is already on 4),
+      # and the Expo preset runs on Babel 7.
+      - dependency-name: tailwindcss
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@babel/plugin-transform-react-jsx'
+        update-types: ['version-update:semver-major']
 
   - package-ecosystem: github-actions
     directory: /
