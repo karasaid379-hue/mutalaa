@@ -420,7 +420,9 @@ describe('paketler.json', () => {
   });
 });
 
-describe('DDL', () => {
+// Several tests here build a pack on disk for every pack type; on a loaded CI runner that takes longer than the
+// default 5 s.
+describe('DDL', { timeout: 30_000 }, () => {
   for (const tur of TURLER) {
     describe(tur, () => {
       it('installs on an empty file, user_version 1', () => {
