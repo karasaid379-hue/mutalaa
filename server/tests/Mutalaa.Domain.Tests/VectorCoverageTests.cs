@@ -34,6 +34,8 @@ public class VectorCoverageTests
         ["extract/meal.jsonl"] = "yalniz Python kosar (cikarim yalniz hatta)",
         // Risale cumle ayirici (K-52 madde 8) yalniz hatta yazilir; vektoru yalniz Python kosar.
         ["extract/risale-cumle.jsonl"] = "yalniz Python kosar (cumle sinirlari yalniz hatta hesaplanir)",
+        // Manifest bicimi baska bir C# test projesinde kosar: Publisher.Tests ManifestVectorTests.
+        ["manifest/schema.jsonl"] = "Mutalaa.Publisher.Tests kosar",
         // Hibrit mantiksal saat (K-56 madde 6): C# uygulamasi senkron ucuyla gelir ve vektoru o zaman kosar.
         ["hlc/hlc.jsonl"] = "C# uygulamasi henuz yok (A35)",
     };

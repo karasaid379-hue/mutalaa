@@ -15,6 +15,7 @@
     "export:public": "pnpm run tokens && node scripts/with-flavor.mjs public expo export --platform android --output-dir dist/public",
     "verify": "node scripts/verify.mjs",
     "prebuild:check": "node scripts/prebuild-check.mjs",
+    "gen:manifest-validator": "node scripts/gen-manifest-validator.mjs",
     "db:generate": "pnpm --filter @mutalaa/content-schema build && drizzle-kit generate --config drizzle.user.config.ts && drizzle-kit generate --config drizzle.device.config.ts"
   },
   "dependencies": {
