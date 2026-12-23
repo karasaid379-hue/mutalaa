@@ -69,6 +69,10 @@ describe.each(themes)('the showcase in the %s theme', (theme) => {
     expect(screen.queryByTestId(`vitrin-hazir-${theme}-varsayilan`)).toBeNull();
     await layOut();
     expect(screen.getByTestId(`vitrin-hazir-${theme}-varsayilan`)).toBeOnTheScreen();
+    // The mark the screenshot script scrolls to: under the last section, with the same names.
+    expect(screen.getByTestId(`vitrin-son-${theme}-varsayilan`)).toBeOnTheScreen();
+    const ids = screen.getByTestId('ekran-vitrin').queryAll((node) => Boolean(node.props.testID));
+    expect(ids.at(-1)?.props.testID).toBe(`vitrin-son-${theme}-varsayilan`);
     expect(styleOf('rol-govde').color).toBe(colors[theme].metin);
   });
 });

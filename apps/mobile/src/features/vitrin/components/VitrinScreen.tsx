@@ -130,6 +130,8 @@ export function VitrinScreen({ params }: { params: RouteParams }): ReactNode {
   const show = (section: SectionId) => initial.section === null || initial.section === section;
   // The screenshot script waits for this mark: the screen is laid out and the faces are there.
   const ready = `vitrin-hazir-${theme}-${size}`;
+  // It scrolls until it sees this one, which is under the last section.
+  const end = `vitrin-son-${theme}-${size}`;
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: tokens.yuzey }}>
@@ -187,6 +189,7 @@ export function VitrinScreen({ params }: { params: RouteParams }): ReactNode {
           {show('okuyucu') ? <ReaderSection direction={direction} targets={targets} /> : null}
           {show('bilesenler') ? <ComponentSection targets={targets} /> : null}
           {show('motifler') ? <MotifSection /> : null}
+          <View testID={end} accessible accessibilityLabel={end} className="h-0.5 w-0.5" />
         </View>
       </ScrollView>
     </SafeAreaView>

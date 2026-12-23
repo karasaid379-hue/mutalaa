@@ -3,9 +3,11 @@
 //
 //   node scripts/vitrin-screenshots.mjs [--flavor dev|internal] [--bolum tipografi] [--timeout 30000] [--adb adb]
 //
-// Nine pictures (three themes × three sizes) go to .tmp/vitrin/<tema>-<boyut>.png; with another --bolum than
-// tipografi the name starts with the section. A picture shows the top of the section, without the controls. It is
-// taken only after the ready mark of the showcase is in the accessibility tree; without it the script stops with exit code 1.
+// Nine views (three themes × three sizes) go to .tmp/vitrin/<tema>-<boyut>.png, without the controls; a section
+// longer than the screen is scrolled to its end and the further screens are <tema>-<boyut>-2.png, -3.png, …
+// With another --bolum than tipografi the name starts with the section. A view is taken only after the ready mark
+// of the showcase is in the accessibility tree, and is complete only when its end mark is; otherwise the script
+// stops with exit code 1.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 import { resolve } from 'node:path';
@@ -21,8 +23,14 @@ const BUILDS = {
 };
 const DUMP = '/sdcard/mutalaa-vitrin.xml';
 const POLL_MS = 500;
+/** Time for a scrolled screen to come to rest. */
+const SETTLE_MS = 1000;
+/** A section is not expected to be longer than this many screens. */
+const MAX_PAGES = 40;
 
 export const readyMark = (theme, size) => `vitrin-hazir-${theme}-${size}`;
+/** At the end of the scrolled content, so it is in the tree only once it has been scrolled to. */
+export const endMark = (theme, size) => `vitrin-son-${theme}-${size}`;
 
 export function parseArgs(args) {
   const options = { flavor: 'dev', bolum: 'tipografi', timeout: 30_000, adb: 'adb' };
@@ -44,11 +52,14 @@ export function parseArgs(args) {
   return options;
 }
 
-/** The arguments of `adb shell` that open the showcase. The device shell reads them, so the address is quoted. */
-export function openArgs({ flavor, bolum }, theme, size) {
+/**
+ * The arguments of `adb shell` that open the showcase. The device shell reads them, so the address is quoted.
+ * `run` differs between two calls, so that the screen starts again (at its top) even with the same choices.
+ */
+export function openArgs({ flavor, bolum }, theme, size, run) {
   const { id, scheme } = BUILDS[flavor];
   // Motion off: a running animation can keep uiautomator waiting for the screen to settle.
-  const address = `${scheme}://ayarlar/gelistirici/vitrin?tema=${theme}&boyut=${size}&bolum=${bolum}&hareket=azalt&denetim=gizli`;
+  const address = `${scheme}://ayarlar/gelistirici/vitrin?tema=${theme}&boyut=${size}&bolum=${bolum}&hareket=azalt&denetim=gizli&tur=${run}`;
   return [
     'shell',
     'am',
@@ -65,6 +76,16 @@ export function openArgs({ flavor, bolum }, theme, size) {
 /** True when a node of the dumped tree carries the mark (as resource id or description). */
 export function hasMark(xml, mark) {
   return xml.includes(`"${mark}"`) || xml.includes(`:id/${mark}"`);
+}
+
+/** The swipe that scrolls down by less than a screen, from the output of `wm size`. */
+export function swipeArgs(wmSize) {
+  // A size set by hand is what is on the screen; it is listed after the physical one.
+  const [, width, height] = [...wmSize.matchAll(/size: ([0-9]+)x([0-9]+)/g)].at(-1) ?? [];
+  if (!width) throw new Error(`Ekran boyutu okunamadi: ${wmSize.trim()}`);
+  const [x, from, to] = [width / 2, height * 0.75, height * 0.3].map(Math.round);
+  // Slow, so that the screen does not fling past a part of the section.
+  return ['shell', 'input', 'swipe', `${x}`, `${from}`, `${x}`, `${to}`, '800'];
 }
 
 /** Runs adb without a shell; the output stays binary. */
@@ -91,37 +112,86 @@ async function must(run, args) {
   return result.stdout;
 }
 
-/** Polls the accessibility tree until the mark is there; throws after `timeout` milliseconds. */
-export async function waitForMark({ run, wait, now }, mark, timeout) {
+/** Polls the accessibility tree until `wanted` accepts it; returns it, or null after `timeout` milliseconds. */
+async function pollTree({ run, wait, now }, wanted, timeout) {
   const end = now() + timeout;
   for (;;) {
+    // An old dump must not answer for this screen.
+    await run(['shell', 'rm', '-f', DUMP]);
     // A dump fails while the screen is changing; that is another reason to try again.
     const dumped = await run(['shell', 'uiautomator', 'dump', DUMP]);
     if (dumped.code === 0) {
       const tree = await run(['exec-out', 'cat', DUMP]);
-      if (tree.code === 0 && hasMark(tree.stdout.toString('utf8'), mark)) return;
+      const xml = tree.stdout.toString('utf8');
+      if (tree.code === 0 && wanted(xml)) return xml;
     }
-    if (now() >= end) throw new Error(`Hazir isareti ${timeout} ms icinde gorunmedi: ${mark}`);
+    if (now() >= end) return null;
     await wait(POLL_MS);
   }
 }
 
-/** Takes the nine pictures and returns their names. */
+/** Waits until the mark is in the accessibility tree; throws after `timeout` milliseconds. */
+export async function waitForMark(device, mark, timeout) {
+  const tree = await pollTree(device, (xml) => hasMark(xml, mark), timeout);
+  if (tree === null) throw new Error(`Hazir isareti ${timeout} ms icinde gorunmedi: ${mark}`);
+  return tree;
+}
+
+/** `am start` reports most failures in its output and still ends with 0. */
+async function open(run, args) {
+  const result = await run(args);
+  const output = `${result.stdout.toString('utf8')}\n${result.stderr}`;
+  if (result.code !== 0 || /^Error/m.test(output)) {
+    throw new Error(`Vitrin acilamadi (${result.code}): ${output.trim()}`);
+  }
+}
+
+const capture = (run) => must(run, ['exec-out', 'screencap', '-p']);
+
+/** Saves the screen shown and every further one down to the end mark; returns the file names. */
+async function captureView(device, { base, tree, end, swipe, timeout, save }) {
+  const { run, wait } = device;
+  let picture = await capture(run);
+  save(`${base}.png`, picture);
+  const saved = [`${base}.png`];
+  for (let page = 2; !hasMark(tree, end); page += 1) {
+    if (page > MAX_PAGES)
+      throw new Error(`Bolumun sonuna ${MAX_PAGES} ekranda ulasilamadi: ${end}`);
+    await must(run, swipe);
+    await wait(SETTLE_MS);
+    tree = await pollTree(device, () => true, timeout);
+    if (tree === null) throw new Error(`Erisilebilirlik agaci ${timeout} ms icinde okunamadi.`);
+    const next = await capture(run);
+    if (next.equals(picture)) throw new Error(`Ekran kaymiyor, bolum sonu gorunmedi: ${end}`);
+    picture = next;
+    save(`${base}-${page}.png`, picture);
+    saved.push(`${base}-${page}.png`);
+  }
+  return saved;
+}
+
+/** Takes the nine views and returns the names of their pictures. */
 export async function captureAll(options, { run, wait, now, save }) {
+  const device = { run, wait, now };
+  const swipe = swipeArgs((await must(run, ['shell', 'wm', 'size'])).toString('utf8'));
+  const stamp = now();
   const saved = [];
   for (const theme of THEMES) {
     for (const size of SIZES) {
-      const mark = readyMark(theme, size);
-      // An old dump must not answer for this screen.
-      await run(['shell', 'rm', '-f', DUMP]);
-      await must(run, openArgs(options, theme, size));
-      await waitForMark({ run, wait, now }, mark, options.timeout);
-      const picture = await must(run, ['exec-out', 'screencap', '-p']);
-      // The nine pictures of the type section keep the short name (A22.6).
+      await open(run, openArgs(options, theme, size, `${stamp}-${theme}-${size}`));
+      const tree = await waitForMark(device, readyMark(theme, size), options.timeout);
+      // The nine views of the type section keep the short name (A22.6).
       const section = options.bolum === 'tipografi' ? '' : `${options.bolum}-`;
-      const name = `${section}${theme}-${size}.png`;
-      save(name, picture);
-      saved.push(name);
+      saved.push(
+        ...(await captureView(device, {
+          base: `${section}${theme}-${size}`,
+          tree,
+          end: endMark(theme, size),
+          swipe,
+          timeout: options.timeout,
+          save,
+        })),
+      );
     }
   }
   await run(['shell', 'rm', '-f', DUMP]);
