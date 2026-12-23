@@ -2,6 +2,7 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { colors, themes, type ColorName } from '@mutalaa/ui-tokens/tokens';
 import { wcagContrast } from 'culori';
+import { router } from 'expo-router';
 import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 import { StyleSheet } from 'react-native';
 
@@ -45,7 +46,9 @@ describe('parameters', () => {
       section: 'motifler',
       reduceMotion: true,
       controls: true,
+      targets: false,
     });
+    expect(parseParams({ hedefler: 'acik' }).targets).toBe(true);
   });
 
   it('leaves out what it does not know', () => {
@@ -55,6 +58,7 @@ describe('parameters', () => {
       section: null,
       reduceMotion: false,
       controls: true,
+      targets: false,
     });
     expect(parseParams({ tema: ['gece', 'ahar'] }).theme).toBeNull();
   });
@@ -75,6 +79,15 @@ describe.each(themes)('the showcase in the %s theme', (theme) => {
     expect(ids.at(-1)?.props.testID).toBe(`vitrin-son-${theme}-varsayilan`);
     expect(styleOf('rol-govde').color).toBe(colors[theme].metin);
   });
+});
+
+// The screenshot script opens the route again and again: each link must start the screen anew.
+it('starts again when the link is opened with other parameters', async () => {
+  await renderRouter(APP_DIR, { initialUrl: `${ROUTE}?tema=gece&tur=1` });
+  await fireEvent.press(screen.getByTestId('tema-kagit'));
+  expect(screen.getByTestId('tema-kagit')).toBeChecked();
+  await act(async () => router.navigate(`${ROUTE}?tema=gece&tur=2`));
+  expect(screen.getByTestId('tema-gece')).toBeChecked();
 });
 
 it('draws only the section of the parameter', async () => {

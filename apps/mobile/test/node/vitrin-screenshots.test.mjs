@@ -5,6 +5,7 @@ import {
   captureAll,
   endMark,
   hasMark,
+  isPictureOf,
   openArgs,
   parseArgs,
   readyMark,
@@ -32,6 +33,7 @@ function device({
   screens = () => 1,
   stuck = false,
   opening = 'Status: ok',
+  brokenDumps = [],
 } = {}) {
   const calls = [];
   let shown = { theme: '', size: '', page: 1 };
@@ -48,6 +50,9 @@ function device({
     if (args.includes('swipe') && !stuck) shown.page += 1;
     if (args.includes('uiautomator')) dumps += 1;
     if (args.includes('cat')) {
+      // A dump that failed with exit code 0: what `cat` finds is not a tree.
+      if (brokenDumps.includes(dumps))
+        return ok('cat: mutalaa-vitrin.xml: No such file or directory');
       const ready = !silent && dumps > delay ? readyMark(shown.theme, shown.size) : 'baska';
       const end = shown.page >= screens(shown.size) ? endMark(shown.theme, shown.size) : '';
       return ok(`<node content-desc="${ready}" /><node content-desc="${end}" />`);
@@ -75,6 +80,7 @@ test('the options have defaults and are checked', () => {
   assert.deepEqual(parseArgs([]), {
     flavor: 'dev',
     bolum: 'tipografi',
+    hedefler: 'kapali',
     timeout: 30000,
     adb: 'adb',
   });
@@ -82,6 +88,7 @@ test('the options have defaults and are checked', () => {
   for (const args of [
     ['--flavor', 'public'],
     ['--bolum', 'yok'],
+    ['--hedefler', 'evet'],
     ['--timeout', '-1'],
     ['--bilinmeyen', '1'],
     ['--adb'],
@@ -158,6 +165,41 @@ test('every view is opened anew, also when the choices repeat', async () => {
   await capture(fake);
   const runs = fake.calls.flatMap((call) => /&tur=([^']+)/.exec(call)?.[1] ?? []);
   assert.equal(new Set(runs).size, 9);
+});
+
+test('a dump that gives no tree is read again, without scrolling past the end', async () => {
+  // The second dump of each view, the first after the swipe, finds no file.
+  const fake = device({ screens: () => 2, brokenDumps: [2] });
+  const { names } = await capture(fake);
+  assert.equal(names.length, 18);
+  assert.equal(swipes(fake.calls).length, 9);
+});
+
+test('the frames of the targets can be drawn, under their own names', async () => {
+  const fake = device();
+  const { names } = await capture(fake, ['--hedefler', 'acik', '--bolum', 'bilesenler']);
+  assert.ok(names.includes('bilesenler-hedef-kagit-varsayilan.png'));
+  assert.ok(fake.calls.some((call) => call.includes('&hedefler=acik&tur=')));
+});
+
+test('old pictures of a view are removed before it is taken again', async () => {
+  const order = [];
+  await captureAll(parseArgs([]), {
+    run: device().run,
+    ...clock(),
+    save: (name) => order.push(name),
+    clear: (base) => order.push(`sil ${base}`),
+  });
+  assert.deepEqual(order.slice(0, 4), [
+    'sil kagit-varsayilan',
+    'kagit-varsayilan.png',
+    'sil kagit-8',
+    'kagit-8.png',
+  ]);
+  assert.ok(isPictureOf('kagit-8', 'kagit-8.png'));
+  assert.ok(isPictureOf('kagit-8', 'kagit-8-12.png'));
+  assert.ok(!isPictureOf('kagit-8', 'kagit-80.png'));
+  assert.ok(!isPictureOf('kagit-8', 'renkler-kagit-8.png'));
 });
 
 test('a screen that does not scroll fails instead of repeating its picture', async () => {

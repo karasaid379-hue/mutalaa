@@ -17,7 +17,7 @@ const buttonVariants = cva(
         outline: 'border border-input bg-background active:bg-accent',
         secondary: 'bg-secondary active:bg-secondary/80',
         ghost: 'active:bg-accent',
-        link: '',
+        link: 'active:bg-accent',
       },
       size: {
         default: 'px-4 py-2',

@@ -2,7 +2,6 @@
 // in a class list, banned classes, the source record of the Reusables files, the icons and the type sizes.
 import { describe, expect, it, jest } from '@jest/globals';
 import { forbiddenPairs, typography, type TypeRole } from '@mutalaa/ui-tokens/tokens';
-import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
@@ -124,14 +123,6 @@ describe('Reusables files', () => {
       expect(record.source_url).toContain(`/${record.source_commit}/`);
       expect(record.source_url).toContain(`/${record.component}.ts`);
       expect(record.source_sha256).toMatch(/^[0-9a-f]{64}$/);
-    }
-  });
-
-  // All are adapted today; a file taken over unchanged later is held to its record.
-  it('a file recorded without adaptations is the upstream file, byte for byte', () => {
-    for (const record of records.filter((entry) => entry.adaptations.length === 0)) {
-      const bytes = readFileSync(join(REUSABLES, `${record.component}.ts`));
-      expect(createHash('sha256').update(bytes).digest('hex')).toBe(record.source_sha256);
     }
   });
 

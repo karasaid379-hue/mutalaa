@@ -23,7 +23,9 @@ import {
   TabIcon,
   SearchIcon,
 } from '../src/lib/ui';
+import { Dialog, DialogContent, DialogTrigger } from '../src/lib/ui/reusables/dialog';
 import { Progress } from '../src/lib/ui/reusables/progress';
+import { Select, SelectContent, SelectItem, SelectTrigger } from '../src/lib/ui/reusables/select';
 import { renderWithCss } from './css';
 
 jest.mock('react-native-reanimated', () => {
@@ -168,16 +170,61 @@ describe('content taller than the screen', () => {
   });
 
   it.each([
-    ['kagit', `0px 2px 12px ${colors.kagit.metin}14`],
-    ['gece', undefined],
-  ] as const)('the shadow of a popover in %s', async (theme, shadow) => {
+    ['kagit', 'bilgi-ac', 'bilgi', `0px 2px 12px ${colors.kagit.metin}14`],
+    ['kagit', 'duzen-ac', 'duzen-listesi', `0px 2px 12px ${colors.kagit.metin}14`],
+    ['gece', 'bilgi-ac', 'bilgi', undefined],
+    ['gece', 'duzen-ac', 'duzen-listesi', undefined],
+  ] as const)('in %s, the shadow behind %s', async (theme, trigger, id, shadow) => {
     await renderWithCss(
       <App theme={theme}>
         <ComponentSection targets={false} />
       </App>,
     );
+    await act(async () => fireEvent.press(screen.getByTestId(trigger)));
+    expect(styleOf(screen.getByTestId(id)).boxShadow).toBe(shadow);
+  });
+});
+
+describe('a popover', () => {
+  it('has a close button of 48 dp that closes it', async () => {
+    await draw();
     await act(async () => fireEvent.press(screen.getByTestId('bilgi-ac')));
-    expect(styleOf(screen.getByTestId('bilgi')).boxShadow).toBe(shadow);
+    const close = screen.getByRole('button', { name: 'Kapat' });
+    expect(styleOf(close)).toMatchObject({ minHeight: 48, minWidth: 48 });
+    await fireEvent.press(close);
+    expect(screen.queryByTestId('bilgi')).toBeNull();
+  });
+});
+
+describe('a list opened inside a dialog', () => {
+  const nested = (
+    <Dialog>
+      <DialogTrigger testID="dis">
+        <Text>Deneme</Text>
+      </DialogTrigger>
+      <DialogContent testID="kutu">
+        <Select>
+          <SelectTrigger testID="ic" accessibilityLabel="Deneme listesi" placeholder="Seçin" />
+          <SelectContent>
+            <SelectItem testID="secenek" value="a" label="Deneme 1" />
+          </SelectContent>
+        </Select>
+      </DialogContent>
+    </Dialog>
+  );
+
+  it('hides what the dialog holds from the screen reader while the list is open', async () => {
+    await renderWithCss(<App>{nested}</App>);
+    await act(async () => fireEvent.press(screen.getByTestId('dis')));
+    const access = () => {
+      const close = screen.getByRole('button', { name: 'Kapat', includeHiddenElements: true });
+      return close.props.importantForAccessibility;
+    };
+    expect(access()).toBe('auto');
+    await act(async () => fireEvent.press(screen.getByTestId('ic')));
+    expect(access()).toBe('no-hide-descendants');
+    await act(async () => fireEvent.press(screen.getByTestId('secenek')));
+    expect(access()).toBe('auto');
   });
 });
 
@@ -259,6 +306,18 @@ describe('states a screen reader hears', () => {
     expect(Number(styleOf(disabled).opacity)).toBeCloseTo(0.5);
     await fireEvent.press(disabled);
     expect(press).not.toHaveBeenCalled();
+  });
+
+  it('button: a link gets a fill while pressed', async () => {
+    await renderWithCss(
+      <App>
+        <Button testID="bag" label="Deneme" variant="link" onPress={() => {}} />
+      </App>,
+    );
+    const link = () => screen.getByTestId('bag');
+    const idle = styleOf(link()).backgroundColor;
+    await act(async () => fireEvent(link(), 'pressIn'));
+    expect(styleOf(link()).backgroundColor).not.toBe(idle);
   });
 
   it('button: pressed changes its fill', async () => {
@@ -397,14 +456,19 @@ describe('what a screen reader hears', () => {
     expect(trigger()).toHaveAccessibleName('Okuma düzeni');
   });
 
-  it('the undo bar is announced', async () => {
-    const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
-    await renderWithCss(
+  it('the undo bar is announced, again for the same message of a new event', async () => {
+    const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibilityWithOptions');
+    const bar = (eventId: number) => (
       <App>
-        <Snackbar message="Deneme öğesi silindi" onUndo={() => {}} />
-      </App>,
+        <Snackbar message="Deneme öğesi silindi" eventId={eventId} onUndo={() => {}} />
+      </App>
     );
-    expect(announce).toHaveBeenCalledWith('Deneme öğesi silindi. Geri al');
+    const view = await renderWithCss(bar(1));
+    expect(announce).toHaveBeenCalledWith('Deneme öğesi silindi. Geri al', { queue: true });
+    await view.rerender(bar(1));
+    expect(announce).toHaveBeenCalledTimes(1);
+    await view.rerender(bar(2));
+    expect(announce).toHaveBeenCalledTimes(2);
     announce.mockRestore();
   });
 

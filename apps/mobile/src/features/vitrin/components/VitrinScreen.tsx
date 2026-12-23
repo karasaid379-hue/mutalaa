@@ -113,7 +113,7 @@ export function VitrinScreen({ params }: { params: RouteParams }): ReactNode {
   const [size, setSize] = useState<Size>(initial.size);
   const [reduceMotion, setReduceMotion] = useState(initial.reduceMotion);
   const [direction, setDirection] = useState<Direction>('saga');
-  const [targets, setTargets] = useState(false);
+  const [targets, setTargets] = useState(initial.targets);
   const [laidOut, setLaidOut] = useState(false);
 
   // The preview holds only while the showcase is the screen in front.

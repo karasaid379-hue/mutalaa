@@ -7,17 +7,22 @@ import { ThemedText } from './ThemedText';
 
 interface SnackbarProps {
   message: string;
+  /** Differs from one event to the next, so that the same message is said again. */
+  eventId: string | number;
   /** Undoes what the message reports. */
   onUndo: () => void;
   testID?: string;
 }
 
 /** A message with an undo button. It has no timer of its own: the caller takes it away (Tasarım sistemi 9). */
-export function Snackbar({ message, onUndo, testID }: SnackbarProps) {
+export function Snackbar({ message, eventId, onUndo, testID }: SnackbarProps) {
   // A live region says nothing on iOS and seldom on Android when it is new on the screen.
   useEffect(() => {
-    AccessibilityInfo.announceForAccessibility(`${message}. ${t('genel.geriAl')}`);
-  }, [message]);
+    // queue: on iOS the announcement waits for what is being read instead of being lost.
+    AccessibilityInfo.announceForAccessibilityWithOptions(`${message}. ${t('genel.geriAl')}`, {
+      queue: true,
+    });
+  }, [message, eventId]);
   return (
     <View
       testID={testID}

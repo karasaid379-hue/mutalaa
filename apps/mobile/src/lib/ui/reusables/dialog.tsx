@@ -55,22 +55,29 @@ function DialogContent({
               style={[{ maxWidth: MAX_WIDTH, maxHeight: '100%' }, style]}
               {...props}
             >
-              <ModalLayer />
-              <ScrollView
-                style={{ flexGrow: 0 }}
-                contentContainerClassName="gap-4"
-                keyboardShouldPersistTaps="handled"
-              >
-                {children}
-              </ScrollView>
-              <DialogPrimitive.Close
-                accessibilityRole="button"
-                accessibilityLabel={t('genel.kapat')}
-                // Its own fill: scrolled text passes under it.
-                className="absolute right-1 top-1 min-h-12 min-w-12 items-center justify-center rounded-md bg-popover active:bg-accent"
-              >
-                <Icon icon={CloseIcon} size={20} />
-              </DialogPrimitive.Close>
+              <ModalLayer>
+                {(access) => (
+                  <>
+                    <ScrollView
+                      style={{ flexGrow: 0 }}
+                      contentContainerClassName="gap-4"
+                      keyboardShouldPersistTaps="handled"
+                      importantForAccessibility={access}
+                    >
+                      {children}
+                    </ScrollView>
+                    <DialogPrimitive.Close
+                      accessibilityRole="button"
+                      accessibilityLabel={t('genel.kapat')}
+                      importantForAccessibility={access}
+                      // Its own fill: scrolled text passes under it.
+                      className="absolute right-1 top-1 min-h-12 min-w-12 items-center justify-center rounded-md bg-popover active:bg-accent"
+                    >
+                      <Icon icon={CloseIcon} size={20} />
+                    </DialogPrimitive.Close>
+                  </>
+                )}
+              </ModalLayer>
             </DialogPrimitive.Content>
           </NativeOnlyAnimatedView>
         </DialogPrimitive.Overlay>

@@ -94,10 +94,15 @@ function SelectContent({
               }}
               {...props}
             >
-              <ModalLayer />
-              <SelectPrimitive.Viewport>
-                <ScrollView style={{ flexGrow: 0 }}>{children}</ScrollView>
-              </SelectPrimitive.Viewport>
+              <ModalLayer>
+                {(access) => (
+                  <SelectPrimitive.Viewport>
+                    <ScrollView style={{ flexGrow: 0 }} importantForAccessibility={access}>
+                      {children}
+                    </ScrollView>
+                  </SelectPrimitive.Viewport>
+                )}
+              </ModalLayer>
             </SelectPrimitive.Content>
           </NativeOnlyAnimatedView>
         </SelectPrimitive.Overlay>

@@ -1,14 +1,17 @@
 // Screenshots of the design showcase for the visual acceptance (A22.6, İ-31). The user runs it: an emulator or a
 // phone is connected and the dev build is open and connected to Metro.
 //
-//   node scripts/vitrin-screenshots.mjs [--flavor dev|internal] [--bolum tipografi] [--timeout 30000] [--adb adb]
+//   node scripts/vitrin-screenshots.mjs [--flavor dev|internal] [--bolum tipografi] [--hedefler acik]
+//     [--timeout 30000] [--adb adb]
 //
 // Nine views (three themes × three sizes) go to .tmp/vitrin/<tema>-<boyut>.png, without the controls; a section
 // longer than the screen is scrolled to its end and the further screens are <tema>-<boyut>-2.png, -3.png, …
-// With another --bolum than tipografi the name starts with the section. A view is taken only after the ready mark
+// With another --bolum than tipografi the name starts with the section; --hedefler acik draws the frames of the
+// 48 dp targets and adds "hedef-". Pictures an earlier run left under the same name are removed. Dialogs, lists and
+// popovers are not opened: they are looked at by hand. A view is taken only after the ready mark
 // of the showcase is in the accessibility tree, and is complete only when its end mark is; otherwise the script
 // stops with exit code 1.
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 import { resolve } from 'node:path';
 import { isMain, repoRoot, runCli, UsageError } from './lib/repo.mjs';
@@ -33,7 +36,13 @@ export const readyMark = (theme, size) => `vitrin-hazir-${theme}-${size}`;
 export const endMark = (theme, size) => `vitrin-son-${theme}-${size}`;
 
 export function parseArgs(args) {
-  const options = { flavor: 'dev', bolum: 'tipografi', timeout: 30_000, adb: 'adb' };
+  const options = {
+    flavor: 'dev',
+    bolum: 'tipografi',
+    hedefler: 'kapali',
+    timeout: 30_000,
+    adb: 'adb',
+  };
   for (let index = 0; index < args.length; index += 2) {
     const [name, value] = [args[index], args[index + 1]];
     const key = name.replace(/^--/, '');
@@ -43,6 +52,9 @@ export function parseArgs(args) {
     options[key] = key === 'timeout' ? Number(value) : value;
   }
   if (!(options.flavor in BUILDS)) throw new UsageError('--flavor dev ya da internal olmali.');
+  if (!['acik', 'kapali'].includes(options.hedefler)) {
+    throw new UsageError('--hedefler acik ya da kapali olmali.');
+  }
   if (!SECTIONS.includes(options.bolum)) {
     throw new UsageError(`--bolum sunlardan biri olmali: ${SECTIONS.join(', ')}`);
   }
@@ -56,10 +68,10 @@ export function parseArgs(args) {
  * The arguments of `adb shell` that open the showcase. The device shell reads them, so the address is quoted.
  * `run` differs between two calls, so that the screen starts again (at its top) even with the same choices.
  */
-export function openArgs({ flavor, bolum }, theme, size, run) {
+export function openArgs({ flavor, bolum, hedefler }, theme, size, run) {
   const { id, scheme } = BUILDS[flavor];
   // Motion off: a running animation can keep uiautomator waiting for the screen to settle.
-  const address = `${scheme}://ayarlar/gelistirici/vitrin?tema=${theme}&boyut=${size}&bolum=${bolum}&hareket=azalt&denetim=gizli&tur=${run}`;
+  const address = `${scheme}://ayarlar/gelistirici/vitrin?tema=${theme}&boyut=${size}&bolum=${bolum}&hareket=azalt&denetim=gizli${hedefler === 'acik' ? '&hedefler=acik' : ''}&tur=${run}`;
   return [
     'shell',
     'am',
@@ -148,8 +160,11 @@ async function open(run, args) {
 
 const capture = (run) => must(run, ['exec-out', 'screencap', '-p']);
 
+/** True for the pictures of one view: `<base>.png` and `<base>-<page>.png`. */
+export const isPictureOf = (base, name) => new RegExp(`^${base}(-[0-9]+)?[.]png$`).test(name);
+
 /** Saves the screen shown and every further one down to the end mark; returns the file names. */
-async function captureView(device, { base, tree, end, swipe, timeout, save }) {
+async function captureView(device, { base, tree, ready, end, swipe, timeout, save }) {
   const { run, wait } = device;
   let picture = await capture(run);
   save(`${base}.png`, picture);
@@ -159,8 +174,8 @@ async function captureView(device, { base, tree, end, swipe, timeout, save }) {
       throw new Error(`Bolumun sonuna ${MAX_PAGES} ekranda ulasilamadi: ${end}`);
     await must(run, swipe);
     await wait(SETTLE_MS);
-    tree = await pollTree(device, () => true, timeout);
-    if (tree === null) throw new Error(`Erisilebilirlik agaci ${timeout} ms icinde okunamadi.`);
+    // The ready mark is outside the scrolled content: a tree without it is not this screen (or not a tree).
+    tree = await waitForMark(device, ready, timeout);
     const next = await capture(run);
     if (next.equals(picture)) throw new Error(`Ekran kaymiyor, bolum sonu gorunmedi: ${end}`);
     picture = next;
@@ -171,7 +186,7 @@ async function captureView(device, { base, tree, end, swipe, timeout, save }) {
 }
 
 /** Takes the nine views and returns the names of their pictures. */
-export async function captureAll(options, { run, wait, now, save }) {
+export async function captureAll(options, { run, wait, now, save, clear = () => {} }) {
   const device = { run, wait, now };
   const swipe = swipeArgs((await must(run, ['shell', 'wm', 'size'])).toString('utf8'));
   const stamp = now();
@@ -179,13 +194,19 @@ export async function captureAll(options, { run, wait, now, save }) {
   for (const theme of THEMES) {
     for (const size of SIZES) {
       await open(run, openArgs(options, theme, size, `${stamp}-${theme}-${size}`));
-      const tree = await waitForMark(device, readyMark(theme, size), options.timeout);
+      const ready = readyMark(theme, size);
+      const tree = await waitForMark(device, ready, options.timeout);
       // The nine views of the type section keep the short name (A22.6).
       const section = options.bolum === 'tipografi' ? '' : `${options.bolum}-`;
+      const targets = options.hedefler === 'acik' ? 'hedef-' : '';
+      const base = `${section}${targets}${theme}-${size}`;
+      // A shorter section than last time must not leave its old further screens behind.
+      clear(base);
       saved.push(
         ...(await captureView(device, {
-          base: `${section}${theme}-${size}`,
+          base,
           tree,
+          ready,
           end: endMark(theme, size),
           swipe,
           timeout: options.timeout,
@@ -209,6 +230,11 @@ async function main(args) {
     save: (name, bytes) => {
       writeFileSync(resolve(directory, name), bytes);
       console.log(`kaydedildi: .tmp/vitrin/${name}`);
+    },
+    clear: (base) => {
+      for (const name of readdirSync(directory).filter((file) => isPictureOf(base, file))) {
+        rmSync(resolve(directory, name));
+      }
     },
   });
   console.log(`${saved.length} goruntu alindi.`);

@@ -161,22 +161,25 @@ describe('tabs', () => {
     expect(screen.getByTestId('ekran-ara')).toBeOnTheScreen();
   });
 
-  it('draws labels of at least 12 sp that grow with the font size and wrap', async () => {
+  it('draws labels of at least 12 sp that grow with the font size and are never split', async () => {
     await renderRouter(APP_DIR, { initialUrl: '/oku' });
     expect(TAB_LABEL_MAX_SCALE).toBeGreaterThan(1);
     expect(TAB_LABEL_MAX_SCALE).toBeLessThanOrEqual(2);
     for (const [testID, label] of TABS) {
       const text = within(screen.getByTestId(testID)).getByText(label);
       expect(StyleSheet.flatten(text.props.style).fontSize).toBeGreaterThanOrEqual(12);
-      expect(text.props.numberOfLines).toBe(2);
+      // Every label is one word: on one line and drawn smaller where it does not fit, not broken in two.
+      expect(text.props.numberOfLines).toBe(1);
+      expect(text.props.adjustsFontSizeToFit).toBe(true);
+      expect(text.props.minimumFontScale).toBeLessThan(0.75);
       expect(text.props.maxFontSizeMultiplier).toBe(TAB_LABEL_MAX_SCALE);
       expect(text.props.allowFontScaling).not.toBe(false);
     }
   });
 
   it.each([
-    [1, 66],
-    [2, 83],
+    [1, 50],
+    [2, 62],
   ])('makes room for icons and labels at a font scale of %d', async (fontScale, height) => {
     const window = Dimensions.get('window');
     Dimensions.set({ window: { ...window, fontScale }, screen: { ...window, fontScale } });

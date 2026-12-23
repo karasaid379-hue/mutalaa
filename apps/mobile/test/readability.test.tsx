@@ -1,9 +1,9 @@
 // Every text of the showcase sections against the ground drawn behind it, in the three themes (A22.3). The class
 // scan of design-rules.test.ts cannot see these: text colours are given by `ton`, grounds by other elements.
-import { describe, expect, it } from '@jest/globals';
+import { describe, expect, it, jest } from '@jest/globals';
 import { PortalHost } from '@rn-primitives/portal';
 import { themes, type ThemeName } from '@mutalaa/ui-tokens/tokens';
-import { screen } from '@testing-library/react-native';
+import { act, fireEvent, screen } from '@testing-library/react-native';
 import { StyleSheet, View } from 'react-native';
 import type { TestInstance } from 'test-renderer';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -16,7 +16,7 @@ import { MotifSection } from '../src/features/vitrin/components/MotifSection';
 import { ReaderSection } from '../src/features/vitrin/components/ReaderSection';
 import { TypeSection } from '../src/features/vitrin/components/TypeSection';
 import { ThemeProvider } from '../src/lib/theme';
-import { ThemedText } from '../src/lib/ui';
+import { Snackbar, ThemedText } from '../src/lib/ui';
 import { renderWithCss } from './css';
 import { backgroundOf, contrast } from './readable';
 
@@ -29,10 +29,11 @@ const draw = (theme: ThemeName, children: React.ReactNode) =>
   renderWithCss(
     <SafeAreaProvider initialMetrics={metrics}>
       <ThemeProvider preference={theme}>
+        {/* The portal is inside, so that what opens over the section is checked too. */}
         <View testID="zemin" className="bg-background">
           {children}
+          <PortalHost />
         </View>
-        <PortalHost />
       </ThemeProvider>
     </SafeAreaProvider>,
   );
@@ -66,6 +67,30 @@ describe.each(themes)('the sections in the %s theme', (theme) => {
     ['motifs', <MotifSection key="motifs" />],
   ])('%s: every text is readable', async (_name, section) => {
     await draw(theme, section);
+    expect(unreadable()).toEqual([]);
+  });
+
+  it.each([
+    ['dialog', 'pencere-ac', 'pencere'],
+    ['popover', 'bilgi-ac', 'bilgi'],
+    ['list', 'duzen-ac', 'duzen-listesi'],
+  ])('the open %s: every text is readable', async (_name, trigger, content) => {
+    // Select and popover open where their trigger is. React Native's Jest mock of measure never answers.
+    jest
+      .requireActual<{ default: { measure: jest.Mock } }>(
+        '@react-native/jest-preset/jest/MockNativeMethods',
+      )
+      .default.measure.mockImplementation((...args: unknown[]) => {
+        (args[0] as (...box: number[]) => void)(0, 0, 200, 48, 16, 200);
+      });
+    await draw(theme, <ComponentSection targets={false} />);
+    await act(async () => fireEvent.press(screen.getByTestId(trigger)));
+    expect(screen.getByTestId(content)).toBeOnTheScreen();
+    expect(unreadable()).toEqual([]);
+  });
+
+  it('the undo bar: every text is readable', async () => {
+    await draw(theme, <Snackbar message="Deneme öğesi silindi" eventId={1} onUndo={() => {}} />);
     expect(unreadable()).toEqual([]);
   });
 

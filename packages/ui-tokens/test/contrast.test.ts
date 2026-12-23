@@ -53,6 +53,7 @@ describe('the real tokens', () => {
       'button.normal',
       'button.pressed',
       'button.disabled',
+      'button.link.pressed',
       'button.icon.pressed',
       'button.icon.disabled',
       'dialog.title',

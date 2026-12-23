@@ -17,6 +17,8 @@ export interface ShowcaseSettings {
   reduceMotion: boolean;
   /** The screenshot script hides them, so that the picture shows the section. */
   controls: boolean;
+  /** The frames around the 48 dp targets, as the switch of the controls shows them. */
+  targets: boolean;
 }
 
 /** A value outside the list, or a repeated parameter, is left out. */
@@ -31,6 +33,7 @@ export function parseParams(params: RouteParams): ShowcaseSettings {
     section: pick(params.bolum, SECTIONS),
     reduceMotion: params.hareket === 'azalt',
     controls: params.denetim !== 'gizli',
+    targets: params.hedefler === 'acik',
   };
 }
 

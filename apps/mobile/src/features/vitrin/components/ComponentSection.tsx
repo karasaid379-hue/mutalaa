@@ -47,6 +47,7 @@ export function ComponentSection({ targets }: { targets: boolean }) {
   const [checked, setChecked] = useState(false);
   const [progress, setProgress] = useState(40);
   const [deleted, setDeleted] = useState(false);
+  const [deletions, setDeletions] = useState(0);
 
   return (
     <Section title={texts.bolum.bilesenler}>
@@ -55,7 +56,14 @@ export function ComponentSection({ targets }: { targets: boolean }) {
           <Button label={t.varsayilan} variant="default" onPress={() => {}} />
         </Target>
         <Target show={targets}>
-          <Button label={t.yikici} variant="destructive" onPress={() => setDeleted(true)} />
+          <Button
+            label={t.yikici}
+            variant="destructive"
+            onPress={() => {
+              setDeleted(true);
+              setDeletions((count) => count + 1);
+            }}
+          />
         </Target>
         <Target show={targets}>
           <Button label={t.cerceveli} onPress={() => {}} />
@@ -188,7 +196,12 @@ export function ComponentSection({ targets }: { targets: boolean }) {
       </View>
 
       {deleted ? (
-        <Snackbar testID="bildirim" message={t.silindi} onUndo={() => setDeleted(false)} />
+        <Snackbar
+          testID="bildirim"
+          message={t.silindi}
+          eventId={deletions}
+          onUndo={() => setDeleted(false)}
+        />
       ) : null}
     </Section>
   );

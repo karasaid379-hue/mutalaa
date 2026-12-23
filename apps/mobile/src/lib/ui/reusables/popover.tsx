@@ -6,7 +6,10 @@ import { Platform, ScrollView, StyleSheet, useWindowDimensions } from 'react-nat
 import { FadeIn, FadeOut, ReduceMotion } from 'react-native-reanimated';
 import { FullWindowOverlay as RNFullWindowOverlay } from 'react-native-screens';
 
+import { t } from '../../i18n';
 import { useReduceMotion } from '../../motion';
+import { Icon } from '../Icon';
+import { CloseIcon } from '../icons';
 import { ModalLayer } from '../modal-layer';
 import { useOverlayInsets, useRaisedShadow } from '../overlay';
 import { NativeOnlyAnimatedView } from './native-only-animated-view';
@@ -55,10 +58,30 @@ function PopoverContent({
               }}
               {...props}
             >
-              <ModalLayer />
-              <ScrollView style={{ flexGrow: 0 }} keyboardShouldPersistTaps="handled">
-                {children}
-              </ScrollView>
+              <ModalLayer>
+                {(access) => (
+                  <>
+                    <ScrollView
+                      style={{ flexGrow: 0 }}
+                      // Room for the close button.
+                      contentContainerClassName="pr-9"
+                      keyboardShouldPersistTaps="handled"
+                      importantForAccessibility={access}
+                    >
+                      {children}
+                    </ScrollView>
+                    {/* A screen reader cannot reach the trigger behind the popover, so the way out is here. */}
+                    <PopoverPrimitive.Close
+                      accessibilityRole="button"
+                      accessibilityLabel={t('genel.kapat')}
+                      importantForAccessibility={access}
+                      className="absolute right-0.5 top-0.5 min-h-12 min-w-12 items-center justify-center rounded-md bg-popover active:bg-accent"
+                    >
+                      <Icon icon={CloseIcon} size={20} />
+                    </PopoverPrimitive.Close>
+                  </>
+                )}
+              </ModalLayer>
             </PopoverPrimitive.Content>
           </NativeOnlyAnimatedView>
         </PopoverPrimitive.Overlay>
