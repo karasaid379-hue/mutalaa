@@ -1,7 +1,7 @@
 # Kullanıcı Verisi ve Senkron
 
-> **Sürüm:** 1.3 · **Tarih:** 22 Aralık 2026 · **Durum:** Taslak
-> **Bağlı kararlar:** [K-15](../00-ozet/02-karar-defteri.md#k-15--hesap-ve-senkron-v1xte) · [K-16](../00-ozet/02-karar-defteri.md#k-16--senkron-çakışma-çözümü) · [K-26](../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-25](../00-ozet/02-karar-defteri.md#k-25--i̇lkeler) · [K-10](../00-ozet/02-karar-defteri.md#k-10--arka-uç)
+> **Sürüm:** 1.4 · **Tarih:** 23 Aralık 2026 · **Durum:** Taslak
+> **Bağlı kararlar:** [K-56](../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) · [K-15](../00-ozet/02-karar-defteri.md#k-15--hesap-ve-senkron-v1xte) · [K-16](../00-ozet/02-karar-defteri.md#k-16--senkron-çakışma-çözümü) · [K-26](../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-25](../00-ozet/02-karar-defteri.md#k-25--i̇lkeler) · [K-10](../00-ozet/02-karar-defteri.md#k-10--arka-uç)
 
 v1 hesapsız ve çevrimdışı tam çalışır; notlar, vurgular ve ilerleme cihazda kalır. Hesap ve cihazlar arası senkron v1.x'te gelir. Yerel veritabanı v1'den itibaren senkrona hazır şemayla kurulur; v1.x'te göç gerekmez (K-15). Rapor, tek kullanıcılı ve çakışması az bu veri için yerel giden kutusu, "imleçten bu yana değişiklikler" sorgusu ve yumuşak silmeyle basit bir senkronu yeterli görür ([React Native Relay](https://reactnativerelay.com/article/building-offline-first-react-native-apps-2026-expo-sqlite-drizzle-orm-sync-strategies)).
 
@@ -24,9 +24,9 @@ Her senkron tablosu şu ortak sütunları taşır:
 |---|---|---|
 | `id` | TEXT | UUIDv7 ([RFC 9562](https://www.rfc-editor.org/rfc/rfc9562)); zaman sıralı, cihazda üretilir |
 | `hlc` | TEXT | Son değişikliğin hibrit mantıksal saati (bölüm 3) |
-| `updated_at` | INTEGER | Epoch milisaniye; yalnız gösterim için, birleştirmede kullanılmaz |
+| `updated_at` | INTEGER | Epoch milisaniye; HLC'nin fiziksel kısmıdır (cihaz saati geri alınsa da HLC ile aynı yönde kalır). Yalnız gösterim için, birleştirmede kullanılmaz |
 | `deleted_at` | INTEGER | Yumuşak silme; NULL değilse kayıt silinmiştir |
-| `base_version` | INTEGER | Kaydın dayandığı sunucu sürümü (`server_seq`); 0 = hiç eşitlenmedi |
+| `base_version` | INTEGER | Kaydın dayandığı sunucu sürümü (`server_seq`); 0 = hiç eşitlenmedi. Yalnız eklemede 0 yazılır; yerel güncelleme ve yumuşak silme değere dokunmaz |
 | `device_id` | TEXT | Son değiştiren cihaz (UUIDv4, ilk açılışta üretilir) |
 
 ```ts
@@ -125,7 +125,7 @@ CREATE TABLE anchor_resolution (record_tbl TEXT NOT NULL, record_id TEXT NOT NUL
 - **Paket silinince.** `label`, `excerpt` ve `content_hash` kayıtla birlikte saklandığı için paketi silinmiş içerikteki yer imi, vurgu ve not Defterim'de okunur kalır ([İçerik paketleri](./03-icerik-paketleri.md)).
 - **Birden çok birim.** Paragraf sınırını aşan seçim ve âyet aralığı vurgusu birim başına satıra bölünür; satırlar `group_id` ile bağlanır.
 - **Renkler.** `color` 1–5 arası yuvadır. Renk değeri ve ad tasarım sistemindedir; renk tek başına anlam taşımaz ([Tasarım sistemi](../01-urun/04-tasarim-sistemi.md)).
-- **Yazma.** Her kullanıcı değişikliği tek işlemdir: satır yeni `hlc`, `updated_at` ve `device_id` ile yazılır. Hesap bağlıysa aynı işlemde `outbox` satırı eklenir. v1'de `outbox` yazılmaz; hesap bağlanınca bütün satırlar bir kez kuyruğa alınır (bölüm 8).
+- **Yazma.** Her kullanıcı değişikliği tek işlemdir: `sync_state.hlc_last` okunur, yeni HLC hesaplanır, `hlc_last` ve satır (`hlc`, `updated_at`, `device_id`) birlikte yazılır; hata ikisini de geri alır ([K-56](../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) madde 6). Hesap bağlıysa aynı işlemde `outbox` satırı eklenir. v1'de `outbox` yazılmaz; hesap bağlanınca bütün satırlar bir kez kuyruğa alınır (bölüm 8).
 
 ## 3. Hibrit mantıksal saat (HLC)
 
@@ -139,22 +139,25 @@ Biçim sabit genişlikli küçük harf onaltılıktır; bu yüzden dizgi karşı
 Düğüm, `device_id` değerinin tiresiz ilk 16 onaltılık hanesidir; iki cihazın saati eşit olsa da sıra belirlenir.
 
 ```ts
-// packages/reader-core/src/sync/hlc.ts
-let l = 0, c = 0;                                   // sync_state.hlc_last ile kalıcı
-export function tick(now = Date.now()): string {    // yerel olay
-  if (now > l) { l = now; c = 0; } else { c += 1; }
-  if (c > 0xffff) { l += 1; c = 0; }                // sayaç taşarsa mantıksal zaman ilerler
-  return fmt(l, c);
+// packages/reader-core/src/sync/hlc.ts (saf işlevler; modül durumu yok)
+// last: sync_state.hlc_last ya da null; node: 16 onaltılık hane
+export function tick(last: string | null, now: number, node: string): string {   // yerel olay
+  const [l, c] = last ? parse(last) : [0, 0];
+  return now > l ? format(now, 0, node) : bump(l, c + 1, node);
 }
-export function recv(remote: string, now = Date.now()): void {   // sunucudan HLC gelince
+export function recv(last: string | null, remote: string, now: number, node: string): string { // sunucudan HLC gelince
+  const [l, c] = last ? parse(last) : [0, 0];
   const [lm, cm] = parse(remote);
   const nl = Math.max(l, lm, now);
-  c = nl === l && nl === lm ? Math.max(c, cm) + 1 : nl === l ? c + 1 : nl === lm ? cm + 1 : 0;
-  l = nl;
+  const nc = nl === l && nl === lm ? Math.max(c, cm) + 1 : nl === l ? c + 1 : nl === lm ? cm + 1 : 0;
+  return bump(nl, nc, node);
+}
+function bump(l: number, c: number, node: string): string {   // sayaç taşarsa mantıksal zaman ilerler
+  return c > 0xffff ? format(l + 1, 0, node) : format(l, c, node);
 }
 ```
 
-- Son değer `sync_state` içinde saklanır; cihaz saati geri alınsa da yeni HLC eskisinden küçük olmaz.
+- HLC durumu yalnız `sync_state` içindedir; bellekte ayrı kopya tutulmaz. Değer satırla aynı işlemde yazılır. Cihaz saati geri alınsa da yeni HLC eskisinden küçük olmaz.
 - Sunucu fiziksel kısmı kendi saatinden 10 dakikadan fazla ileride olan işlemi `saat_ileri` koduyla reddeder (öneri); uygulama "Cihaz saatini kontrol edin" uyarısı gösterir.
 
 ## 4. Birleştirme kuralları
@@ -313,7 +316,7 @@ sequenceDiagram
 | KV-1 | Silinmiş satır saklama süreleri (sunucu 180, cihaz 365 gün) | Öneri |
 | KV-2 | Saat kayması eşiği (10 dakika) | Öneri |
 | KV-3 | Parolalı yedek; işletim sistemi yedeklerinin kapsamı | Açık soru / Doğrulanacak |
-| KV-4 | UUIDv7 üretimi için kitaplık ve güvenli rastgele sayı kaynağı | Doğrulanacak |
+| KV-4 | UUIDv7 üretimi için kitaplık ve güvenli rastgele sayı kaynağı | Çözüldü (23 Aralık 2026): `uuid` 14.0.3 `v7({ random })`, kaynak `expo-crypto` `getRandomValues`; `getRandomBytes` kullanılmaz ([K-56](../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) madde 6; [A23 Tedarik](../10-claude-code/asamalar/A23-cihaz-veri-katmani.md#tedarik)) |
 | KV-5 | `anchor_resolution` tablosunun `device.db` şemasına eklenmesi | Öneri ([Depolama yöneticisi](../06-mobil/03-depolama-yoneticisi.md)) |
 | KV-6 | Not karşılaştırması için fark kitaplığı | Doğrulanacak |
 | KV-7 | Yinelenen yer imi kuralının kullanıcıya görünümü | Öneri |

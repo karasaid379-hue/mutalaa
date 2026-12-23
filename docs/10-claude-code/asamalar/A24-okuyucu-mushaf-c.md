@@ -1,7 +1,7 @@
 # A24 · Okuyucu: Mushaf C, okuma biçimleri, sayfalayıcı
 
-> **Sürüm:** 1.3 · **Tarih:** 22 Aralık 2026 · **Durum:** Taslak · **Bağlı kararlar:** [K-54](../../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) · [K-55](../../00-ozet/02-karar-defteri.md#k-55--tasarım-jetonları-ve-tasarım-vitrini-a22) · [K-07](../../00-ozet/02-karar-defteri.md#k-07--mushaf-görünümü-üç-seçenek) · [K-26](../../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-03](../../00-ozet/02-karar-defteri.md#k-03--tefsir-önce-elmalılı-meali) · [K-29](../../00-ozet/02-karar-defteri.md#k-29--mobil-arayüz-kitaplıkları) · [K-42](../../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-49](../../00-ozet/02-karar-defteri.md#k-49--elmalılı-mealleri-hazır-metin-yolu-ve-ocrın-proje-sonuna-ertelenmesi)
-> **Faz:** 2 · Mobil v1 (iç test) · **Önkoşul:** [A23](./A23-cihaz-veri-katmani.md) · [A11](./A11-kuran-yapisi-ve-sayfa-eslemesi.md) (A11.2, A11.4–A11.6) · [İ-31](../06-insan-adimlari.md) (A22 görsel kabulü) · **İnsan adımı:** İ-31 (önkoşul)
+> **Sürüm:** 1.4 · **Tarih:** 23 Aralık 2026 · **Durum:** Taslak · **Bağlı kararlar:** [K-56](../../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) · [K-54](../../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) · [K-55](../../00-ozet/02-karar-defteri.md#k-55--tasarım-jetonları-ve-tasarım-vitrini-a22) · [K-07](../../00-ozet/02-karar-defteri.md#k-07--mushaf-görünümü-üç-seçenek) · [K-26](../../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-03](../../00-ozet/02-karar-defteri.md#k-03--tefsir-önce-elmalılı-meali) · [K-29](../../00-ozet/02-karar-defteri.md#k-29--mobil-arayüz-kitaplıkları) · [K-42](../../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-49](../../00-ozet/02-karar-defteri.md#k-49--elmalılı-mealleri-hazır-metin-yolu-ve-ocrın-proje-sonuna-ertelenmesi)
+> **Faz:** 2 · Mobil v1 (iç test) · **Önkoşul:** [A23](./A23-cihaz-veri-katmani.md) · [A11](./A11-kuran-yapisi-ve-sayfa-eslemesi.md) (A11.2, A11.4–A11.6) · [İ-31](../06-insan-adimlari.md) (A22 görsel kabulü) · [İ-32](../06-insan-adimlari.md) (A23 Android cihaz kabulü) · **İnsan adımı:** İ-31 ve İ-32 (önkoşul)
 > **Ajanlar:** `mobil-gelistirici` · `arayuz-denetcisi` · `test-yazari` · `arastirmaci` · `inceleyici` · **Beceriler:** `mobil-ekran` · `capa-gramer` · `metin-butunlugu` · **Tahmini oturum:** 3–4
 > **Başlat:** `/asama A24`
 
@@ -157,6 +157,7 @@ Fihrist'teki giriş alanına odak gerekirse `mobil-ekran` becerisindeki dokunma 
 
 ## İnsan adımları
 - İ-31 · A22 görsel kabulü bu aşamanın önkoşuludur ([K-55](../../00-ozet/02-karar-defteri.md#k-55--tasarım-jetonları-ve-tasarım-vitrini-a22) madde 8); A24 İ-31 bitmeden başlamaz.
+- İ-32 · A23 Android cihaz kabulü bu aşamanın önkoşuludur ([K-56](../../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) madde 1); A24 İ-32 bitmeden başlamaz. iOS listesi A24'ü bekletmez, ama iOS'ta okuyucu desteği ilan edilmeden önce şarttır.
 - Bu aşamanın cihaz denetimleri kullanıcıya bırakılır ve aşamayı bekletmez. Ayrıntı: [İnsan adımları](../06-insan-adimlari.md).
 
 ## Çıktılar

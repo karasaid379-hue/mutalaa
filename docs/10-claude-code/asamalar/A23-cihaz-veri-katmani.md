@@ -1,12 +1,12 @@
 # A23 · Cihaz veri katmanı
 
-> **Sürüm:** 1.2 · **Tarih:** 22 Aralık 2026 · **Durum:** Taslak · **Bağlı kararlar:** [K-41](../../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme) · [K-42](../../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-15](../../00-ozet/02-karar-defteri.md#k-15--hesap-ve-senkron-v1xte) · [K-16](../../00-ozet/02-karar-defteri.md#k-16--senkron-çakışma-çözümü) · [K-21](../../00-ozet/02-karar-defteri.md#k-21--i̇çerik-dağıtımı) · [K-26](../../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-54](../../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21)
-> **Faz:** 2 · Mobil v1 (iç test) · **Önkoşul:** [A13](./A13-yayinlayici-ve-kalite-kapisi.md) · [A21](./A21-mobil-iskelet.md) · **İnsan adımı:** —
+> **Sürüm:** 1.3 · **Tarih:** 23 Aralık 2026 · **Durum:** Taslak · **Bağlı kararlar:** [K-56](../../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) · [K-45](../../00-ozet/02-karar-defteri.md#k-45--manifest-imzası-ve-kanonik-json) · [K-46](../../00-ozet/02-karar-defteri.md#k-46--yayın-kaydı-içerik-özetleri-ve-fikstürler) · [K-55](../../00-ozet/02-karar-defteri.md#k-55--tasarım-jetonları-ve-tasarım-vitrini-a22) · [K-41](../../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme) · [K-42](../../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-15](../../00-ozet/02-karar-defteri.md#k-15--hesap-ve-senkron-v1xte) · [K-16](../../00-ozet/02-karar-defteri.md#k-16--senkron-çakışma-çözümü) · [K-21](../../00-ozet/02-karar-defteri.md#k-21--i̇çerik-dağıtımı) · [K-26](../../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-54](../../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21)
+> **Faz:** 2 · Mobil v1 (iç test) · **Önkoşul:** [A13](./A13-yayinlayici-ve-kalite-kapisi.md) · [A21](./A21-mobil-iskelet.md) · **İnsan adımı:** [İ-32](../06-insan-adimlari.md) (cihaz kabulü; A23'ü bekletmez, A24'ü bekletir)
 > **Ajanlar:** `mobil-gelistirici` · `test-yazari` · `arastirmaci` · `inceleyici` · **Beceriler:** `paket-yayini` · `windows-sorun` · **Tahmini oturum:** 3–4
 > **Başlat:** `/asama A23`
 
 ## Amaç
-Cihazdaki üç veri katmanı kurulur: gömülü `core` ve ATTACH edilen metin paketlerinden oluşan salt okunur içerik bağlantısı, senkrona hazır `user.db` ve cihaza özgü `device.db`. Aşama tedarikle başlar: kitaplıkların sürümleri doğrulanır ve sabitlenir (A23.0). Manifest istemcisi imzayı doğrular ve `isPackVisible` ile kalite kapısının ikinci kontrolünü uygular (derleme türü ve `test-` önekli kaynak kuralı). `scripts/fetch-core.mjs` gömülü `core`'u imzalı manifestten alır ve özetini doğrular. Okuyucu, Defterim, Depolama ve ses bu katmanın üstüne kurulur.
+Cihazdaki üç veri katmanı kurulur: gömülü `core` ve ATTACH edilen metin paketlerinden oluşan, yazması kapalı içerik bağlantısı, senkrona hazır `user.db` ve cihaza özgü `device.db`. Aşama tedarikle başlar: kitaplıkların sürümleri doğrulanır ve sabitlenir (A23.0). Manifest istemcisi imzayı ve güncelliği doğrular; `isPackVisible` paket görünürlüğünü ve derleme türünü denetler (`test-` önekli kaynak kuralı dahil). `scripts/fetch-core.mjs` gömülü `core`'u imzalı manifestten alır ve özetini doğrular. Okuyucu, Defterim, Depolama ve ses bu katmanın üstüne kurulur. Kararların tamamı [K-56](../../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) içindedir.
 
 ## Okunacak belgeler
 - [Mobil mimari](../../06-mobil/01-mobil-mimari.md): §6 Veri erişimi, §10 (`isPackVisible`, manifest imzası), §11 Hata ve çevrimdışı davranış
@@ -19,11 +19,12 @@ Cihazdaki üç veri katmanı kurulur: gömülü `core` ve ATTACH edilen metin pa
 
 ## Kapsam
 **Yapılır**
-- `packages/content-schema`: `user.db` Drizzle şeması ve ortak senkron sütunları. `packages/reader-core` iskeleti: SQL yürütücü arayüzü ve HLC.
-- `apps/mobile/src/db`: yollar, `user.db`, `device.db`, göçler, `ContentDb` (ATTACH, en çok 8 şema), mushaf ve ses paketleri için ayrı salt okunur bağlantılar, `DbGate`, açılış sırası, gömülü `core` içe aktarımı, `validatePack`.
-- `apps/mobile/src/packs`: manifest istemcisi, imza doğrulama, açık anahtarlar, `isPackVisible`, `pack_source` denetimi.
-- `src/lib/errors.ts` (`AppError`), `src/lib/network.ts`; `scripts/fetch-core.mjs` ve `eas-build-post-install`; göç fikstürü testleri.
-- Kitaplıkların kurulumu ve sürümlerinin sabitlenmesi (A23.0; `expo-network` ve `expo-crypto` A21'de kuruldu): `expo-network`, `expo-crypto`, `drizzle-orm`, `drizzle-kit`, `zod`, `@noble/ed25519`, `@noble/hashes`, `canonicalize`, `uuid`.
+- `packages/content-schema`: `user.db` Drizzle şeması ve ortak senkron sütunları. `packages/reader-core` iskeleti: SQL yürütücü arayüzü ve HLC. Ortak vektörler: `shared/test-vectors/hlc/`, `shared/test-vectors/manifest/`.
+- `apps/mobile/src/db`: yollar, `user.db`, `device.db`, göçler, yazma yardımcısı, `ContentDb` (`core` `main`, ona ek en çok 8 paket), mushaf ve ses paketleri için ayrı bağlantılar, `DbGate`, açılış sırası, gömülü `core` içe aktarımı, `validatePack`.
+- `apps/mobile/src/packs`: manifest istemcisi, manifest doğrulama modülü, üretilmiş biçim doğrulayıcısı, açık anahtarlar, geri oynatma denetimi, `isPackVisible`, `pack_source` denetimi.
+- `src/lib/errors.ts` (`AppErrorCode`, `AppError`), `src/lib/network.ts`; `scripts/fetch-core.mjs`, yer tutucu `core` ve `eas-build-post-install`; göç fikstürü testleri.
+- Geliştirici › Veri katmanı ekranı ve "Cihaz sınaması" eylemi; İ-32 kontrol listesi.
+- Kitaplıkların kurulumu ve sürümlerinin sabitlenmesi (A23.0): `drizzle-orm`, `drizzle-kit`, `babel-plugin-inline-import`, `ajv`, `@noble/ed25519`, `@noble/hashes`, `canonicalize`, `uuid`. `expo-network` ve `expo-crypto` A21'de kuruldu.
 
 **Yapılmaz**
 - İndirme kuyruğu, uzlaştırmanın kuyruk ve sesle ilgili maddeleri, Depolama ekranı ve manifest güncelleme akışı: [A29](./A29-kutuphane-ve-depolama.md).
@@ -31,148 +32,233 @@ Cihazdaki üç veri katmanı kurulur: gömülü `core` ve ATTACH edilen metin pa
 - Yayınlayıcının imza ve paket kodu (A13'te). Değişiklik gerekirse `sunucu-gelistirici` ile ayrı iş açılır.
 
 ## Tedarik
-Bu aşama dışarıdan metin ya da veri almaz; kitaplık ve araç alır. Sürümler npm kaydından, API adları Expo SDK 58 ve Drizzle belgelerinden, SQLite özellikleri paket arşivinin incelenmesinden ve Node ölçümünden okundu (2 Kasım 2026). Expo paketlerinin sürümleri `expo@58.0.22` içindeki `bundledNativeModules.json` ile aynıdır (`expo-sqlite` ~58.0.15, `expo-file-system` ~58.0.13, `expo-network` ~58.0.4, `expo-asset` ~58.0.19, `expo-crypto` ~58.0.7; dosyanın SHA-256 değeri `3b2c9d80113acb8ff74b6203c884196f70299bce4da7bb4b46a7faa41d41300d`, A21 ile aynı). A23.0 bu ölçümleri yineler.
+Bu aşama dışarıdan metin ya da veri almaz; kitaplık ve araç alır. Tablo 23 Aralık 2026 durumudur: Expo paketleri `pnpm-lock.yaml` içindeki kurulu sürümlerdir. Paket kaynağına dayanan eski ölçümlerin tarihi hücrede yazılıdır (2 Kasım 2026). A23.0 ölçümleri yineler ve sayıları buraya yazar. Yeni yerel modül yoktur: eklenen kitaplıklar yalnız JavaScript'tir; gereken yerel modüller `ce5af4aa` geliştirme derlemesindedir.
 
-**A21'de kurulanlar (22 Aralık 2026):** `expo-sqlite` 58.0.19, `expo-file-system` 58.0.18, `expo-asset` 58.0.21, `expo-network` 58.0.6, `@react-native-community/netinfo` 12.0.1, `expo-crypto` 58.0.9, `react-native-mmkv` 4.3.2, `@tanstack/react-query` 5.108.9. İki ağ modülü de kuruludur; seçim A23.1'dedir. `expo-network` ve `expo-crypto` için yeni yerel derleme gerekmez. Tablodaki sürümler 2 Kasım ölçümüdür; A23.0 tabloyu kilit dosyasıyla eşitler.
-
-| Gerekli yapı | Seçilen kaynak (ad, adres, sürüm ya da commit, biçim) | Alma yolu | Eksiksizlik kanıtı | Yedek aday |
+| Gerekli yapı | Seçilen kaynak (ad, adres, sürüm) | Alma yolu | Kanıt | Yedek aday |
 |---|---|---|---|---|
-| Cihazda SQLite (ATTACH, FTS5, değişiklik dinleyici, gömülü varlık) | `expo-sqlite` 58.0.15 (npm, 31 Ekim 2026; Expo SDK 58 hattı, `expo` 58.0.22; npm arşivi, 10.769.785 bayt; [belge](https://docs.expo.dev/versions/v58.0.0/sdk/sqlite/)) | A21'de `expo install` ile kurulur (sürümü `expo` belirler); A23.0 sürümü `pnpm-lock.yaml` ile doğrular | Ölçüldü (paket kaynağı, 2 Kasım 2026): paketlenen SQLite 3.53.3; `enableFTS` (varsayılan açık) FTS5 bayraklarını açar (`android/build.gradle`, `ios/ExpoSQLite.podspec`); `SQLITE_MAX_ATTACHED` bayrağı yok, derleme varsayılanı 10 (uygulama sınırı 8 kalır); yerel kodda `SQLITE_OPEN_URI` ve `SQLITE_USE_URI` yok (yalnız web'de), yani `mode=ro` URI dosya adı kullanılmaz, salt okunurluk `PRAGMA query_only` ile sağlanır; `customBuildFlags` eklenti seçeneği derleme bayrağı ekleyebilir (yeni geliştirme derlemesi ister); belgede `openDatabaseAsync`, `enableChangeListener`, `SQLiteProvider` `assetSource`, `defaultDatabaseDirectory` var. Cihaz ölçümü (ATTACH sayısı, `query_only` ile ATTACH, şema nitelemeli `MATCH`) kullanıcıya bırakılır | `@op-engineering/op-sqlite` 19.0.3 (npm, 29 Ekim 2026; Drizzle sürücüsü var; yalnız `expo-sqlite` sınırı aşılmazsa) |
-| Cihaz veritabanları için ORM ve göç üretimi | `drizzle-orm` 0.45.4 (npm, 8 Ekim 2026; arşiv 1.234.631 bayt) ve `drizzle-kit` 0.31.11 (npm, 21 Eylül 2026); `.sql` göçleri için `babel-plugin-inline-import` 3.0.0 (npm, 5 Haziran 2018); [Drizzle Expo belgesi](https://orm.drizzle.team/docs/get-started/expo-new) | `pnpm add` (`drizzle-orm` `apps/mobile` ve `packages/content-schema`; `drizzle-kit` ve eklenti geliştirme bağımlılığı); `pnpm-lock.yaml` | Ölçüldü: arşivde `drizzle-orm/expo-sqlite` altında `driver`, `migrator` (`useMigrations`, `migrate`), `query` (`useLiveQuery`) ve `session` var; `peerDependencies` `expo-sqlite >=14.0.0`; belge `drizzle.config.ts` için `driver: 'expo'`, Metro için `sourceExts.push('sql')`, Babel için `inline-import` (`.sql`) ve canlı sorgu için `enableChangeListener: true` ister | Göç dosyalarını TypeScript modülüne çeviren küçük betik ve `PRAGMA user_version` ile ham SQL göçleri (kendimiz; eklenti çalışmazsa) |
-| Manifest biçim doğrulaması | `zod` 4.6.7 (npm, 12 Ekim 2026; bağımlılığı yok) | `pnpm add` (`apps/mobile`; `packages/*` dış bağımlılık almaz); `pnpm-lock.yaml` | npm kaydı (2 Kasım 2026); A23.4 testi A13'ün imzalı fikstür manifestinin geçtiğini, `manifest.schema.json` kurallarını bozan manifestlerin reddedildiğini doğrular | Elle yazılmış tip denetleyici (kendimiz; manifest düz bir yapıdır) |
-| Manifest imzası (Ed25519) ve kanonik JSON (RFC 8785), JS tarafı | `@noble/ed25519` 3.2.0 (npm, 27 Ağustos 2026; [paulmillr/noble-ed25519](https://github.com/paulmillr/noble-ed25519) etiket 3.2.0 @f3790a0), `@noble/hashes` 2.4.0 (npm, 27 Ağustos 2026; `sha512`) ve `canonicalize` 5.1.0 (npm, 18 Eylül 2026; [erdtman/canonicalize](https://github.com/erdtman/canonicalize) etiket v5.1.0 @31fb117; yalnız ESM, Node 22+) | `pnpm add` (`apps/mobile`; `fetch-core.mjs` aynı paketleri kullanır); A13 aynı seçimi not etti | Ölçüldü (Node 24.21.0, 2 Kasım 2026): Node `crypto` ile üretilen 64 baytlık imza `verifyAsync` ve `verify` ile geçerli; `globalThis.crypto` kaldırılmış ortamda (WebCrypto ve `getRandomValues` yok, Hermes benzeri) de geçerli; değiştirilmiş mesaj ve değiştirilmiş imza reddedildi; Türkçe harfli örnek manifest 127 bayt kanonik çıktı verdi. README, React Native için `ed.hashes.sha512` ve `sha512Async` atamasını ister. Altı RFC çifti ve A13 fikstürü A23.4'te sınanır (çiftleri A13.0 indirir) | `@noble/curves` 2.4.0 (npm, 27 Ağustos 2026; `ed25519`); betikte Node'un yerleşik `node:crypto` Ed25519 doğrulaması; JCS için RFC yazarının `cyberphone/json-canonicalization` deposundaki `node-es6` uygulaması (@32a4819) |
-| Ağ durumu | `expo-network` 58.0.4 (npm, 21 Ekim 2026; [belge](https://docs.expo.dev/versions/v58.0.0/sdk/network/)) | A21'de `expo install` ile kuruldu (58.0.6); yeni derleme gerekmez | Belgede `addNetworkStateListener`, `getNetworkStateAsync`, `useNetworkState` ve `isInternetReachable` var (2 Kasım 2026) | `@react-native-community/netinfo` 12.0.1 (npm, 14 Şubat 2026) |
-| Dosya yolları, kopyalama ve SHA-256 özeti | `expo-file-system` 58.0.13 (npm, 28 Ekim 2026; [belge](https://docs.expo.dev/versions/v58.0.0/sdk/filesystem/)) | A21'de `expo install` ile kurulur | Belgede `Paths.document`, `downloadFileAsync` ve `digest(algorithm)` (küçük harf onaltılık çıktı, `SHA-256` değeri) var; Depolama yöneticisi DY-9 aynı sonuca varır | `expo-crypto` 58.0.7 `digest` (bellekte çalışır; büyük dosyada kullanılmaz) |
-| Gömülü `core` varlığının cihaza kopyalanması | `expo-asset` 58.0.19 (npm, 28 Ekim 2026; [belge](https://docs.expo.dev/versions/v58.0.0/sdk/asset/)) | `expo` ile gelir; ayrı kurulum gerekmez | Belgede `Asset.fromModule`, `downloadAsync` ve `localUri` var; `.db` uzantısı Metro varlık listesine eklenir | `SQLiteProvider` `assetSource` (expo-sqlite kendi kopyasını yapar; sürümlü ad vermediği için ikinci tercih) |
-| Satır kimliği UUIDv7 ve güvenli rastgele bayt (KV-4) | `uuid` 14.0.3 (npm, 10 Ekim 2026; `v7()` ve `rng` seçeneği; arşiv 14.991 bayt) ve `expo-crypto` 58.0.7 (npm, 16 Ekim 2026; `getRandomBytes`, `getRandomValues`, `randomUUID`) | `pnpm add uuid`; `expo-crypto` A21'de kuruldu (58.0.9) | Ölçüldü (Node 24.21.0, 2 Kasım 2026): `v7({ rng })` ile 2000 kimlik tekil, sürüm hanesi 7; `rng` verilince kitaplık aynı milisaniyedeki sırayı korumaz, satır sırası `hlc` ile belirlenir. README: React Native'de `crypto.getRandomValues` yoksa `react-native-get-random-values` içe aktarılır ya da `rng` verilir; `device_id` (UUIDv4) `randomUUID()` ile üretilir | `react-native-get-random-values` ile `uuid`'in varsayılan rastgele kaynağı |
-| Son geçerli manifest önbelleği ve sorgu durumu (A21'den) | `react-native-mmkv` 4.3.2 (npm, 22 Haziran 2026) ve `@tanstack/react-query` 5.105.1 (npm, 1 Kasım 2026; `onlineManager`) | A21'de kurulur; bu aşama yeni kitaplık eklemez | npm kaydı (2 Kasım 2026) | `expo-sqlite/kv-store` (`expo-sqlite` ile gelir) |
-| Node'da göç testi için SQLite sürücüsü | `node:sqlite` (Node 24.21.0'da yerleşik; SQLite 3.53.4, `DatabaseSync`) | Kurulum yok | Ölçüldü (2 Kasım 2026): FTS5 (`unicode61`, `trigram`) açık, `MAX_ATTACHED=10`, ondan sonraki ATTACH "too many attached databases" ile durur; `query_only=ON` iken ATTACH çalışır, `INSERT` reddedilir; şema nitelemeli `MATCH` çalışır. Jest içinde içe aktarım A23.1'de sınanır | `better-sqlite3` 13.0.3 (npm, 5 Ağustos 2026; Node 22+; yerel eklenti, hazır ikili yoksa derleme ister) |
-| Derleme ortamı ve `eas-build-post-install` kancası | EAS Build (hesap: altyapı); [kanca belgesi](https://docs.expo.dev/build-reference/npm-hooks/); [yükleme kuralı](https://docs.expo.dev/build-reference/easignore/) | `eas build` (ücretli iş: tahmini maliyet söylenir, kullanıcı onayı alınır); yerel derleme A00 yol kararına bağlıdır | Belgede `eas-build-post-install` kancası var; yükleme `.gitignore`'u izler, git dışı `core.db` yüklenmez ve kanca onu indirir; profil ayrımı `eas.json` `env` içindeki `APP_FLAVOR` ile yapılır (Mobil mimari §10; `EAS_BUILD_PROFILE` ilgili belge sayfalarında bulunamadı); belgedeki güncel imajlar Node 22.x taşır ve `eas.json` `node` alanı sürümü sabitler (`canonicalize` Node 22+ ister) | Yerel derleme |
+| Cihazda SQLite (ATTACH, FTS5, değişiklik dinleyici) | `expo-sqlite` 58.0.20 (`expo` 58.1.5; [belge](https://docs.expo.dev/versions/v58.0.0/sdk/sqlite/)) | Kurulu (A21) | Paket kaynağı, 58.0.15 arşivi (2 Kasım 2026): SQLite 3.53.3; `enableFTS` varsayılan açık; `SQLITE_MAX_ATTACHED` bayrağı yok, derleme varsayılanı 10; yerel kodda `SQLITE_OPEN_URI` ve `SQLITE_USE_URI` yok, yani `mode=ro` kullanılamaz. Yazma `PRAGMA query_only` ile kapatılır; bu gerçek salt okunurluk değildir ([SQLite](https://www.sqlite.org/pragma.html#pragma_query_only); K-56 madde 2). Cihaz ölçümü İ-32'dedir | Yok |
+| Cihaz veritabanları için ORM ve göç üretimi | `drizzle-orm` 0.45.4, `drizzle-kit` 0.31.11, `babel-plugin-inline-import` 3.0.0 ([Drizzle Expo belgesi](https://orm.drizzle.team/docs/get-started/expo-new)) | `pnpm --filter … add` (A23.0) | Arşivde `drizzle-orm/expo-sqlite` altında `driver`, `migrator`, `query` ve `session` var (2 Kasım 2026). Drizzle belgesi 1.0 RC'yi anlatır; ön sürüm alınmaz | Ham SQL göçleri ve `PRAGMA user_version` |
+| Manifest biçim doğrulaması | `ajv` 8.20.0 (Ajv2020): `manifest.schema.json` dosyasından derleme anında üretilen bağımsız doğrulayıcı (K-56 madde 5) | `pnpm --filter @mutalaa/mobile add` (A23.0) | Plan ölçümü (23 Aralık 2026): üretilen kod 23.030 bayt; `new Function` yok; çalışma zamanı bağımlılığı yalnız `ajv/dist/runtime/equal` ve `ucs2length`; A13 fikstürü geçti, `signature` içinde ek alan ve bozuk `sha256` reddedildi. `format: date-time` denetlenmez; `generated_at` ayrıca katı ayrıştırılır | Elle yazılmış denetleyici (aynı korpusla) |
+| Sıkı JSON ayrıştırma (yinelenen anahtar reddi) | `JSON.parse` ve kendi küçük sözcük tarayıcımız (yinelenen anahtar, güvenli aralık dışı tamsayı, sonlu olmayan sayı) | Kurulum yok | Ölçüldü (23 Aralık 2026): aday `lossless-json` 4.3.4 altı RFC 8785 çiftini geçti ama değeri aynı olan yinelenen anahtarı kabul etti (`{"a":1,"a":1}`); RFC 8785 bunu da yasaklar. Kitaplık bu yüzden alınmadı | Tam JSON ayrıştırıcısı (kendimiz) |
+| Manifest imzası (Ed25519) ve kanonik JSON (RFC 8785) | `@noble/ed25519` 3.3.0 ve `@noble/hashes` 2.5.1 ([paulmillr/noble-ed25519](https://github.com/paulmillr/noble-ed25519)), `canonicalize` 5.1.0 ([erdtman/canonicalize](https://github.com/erdtman/canonicalize)) | `pnpm --filter @mutalaa/mobile add` (A23.0); `fetch-core.mjs` aynı paketleri kullanır | Ölçüldü (Node 24.21.0, 23 Aralık 2026): A13 fikstürü WebCrypto olmadan doğrulandı; değiştirilmiş mesaj, değiştirilmiş imza ve 63 baytlık imza reddedildi; altı RFC çifti bayt bayt aynı. `ed.hashes.sha512` atanır | `@noble/curves`; betikte `node:crypto` |
+| Ağ durumu | `expo-network` 58.0.6 ([belge](https://docs.expo.dev/versions/v58.0.0/sdk/network/)) (K-56 madde 9) | Kurulu (A21) | Belgede `addNetworkStateListener`, `getNetworkStateAsync`, `useNetworkState` ve `isInternetReachable` var (2 Kasım 2026) | `@react-native-community/netinfo` 12.0.1 (kurulu; içe aktarımı ESLint ile kapatılır, paketten çıkarılması yerel derleme alan sonraki aşamaya not edilir) |
+| Dosya yolları, kopyalama ve SHA-256 özeti | `expo-file-system` 58.0.18 ([belge](https://docs.expo.dev/versions/v58.0.0/sdk/filesystem/)) | Kurulu (A21) | Belgede `Paths.document`, `downloadFileAsync` ve `digest(algorithm)` (küçük harf onaltılık çıktı) var; DY-9 aynı sonuca varır | Yok |
+| Gömülü `core` varlığının cihaza kopyalanması | `expo-asset` 58.0.21 ([belge](https://docs.expo.dev/versions/v58.0.0/sdk/asset/)) | Kurulu (A21) | Belgede `Asset.fromModule`, `downloadAsync` ve `localUri` var. `SQLiteProvider` `assetSource` sürümlü yol ve özet denetimi vermediği için kullanılmaz (K-56) | Yok |
+| Satır kimliği UUIDv7 ve güvenli rastgele kaynak (KV-4) | `uuid` 14.0.3 `v7({ random })` ve `expo-crypto` 58.0.9 `getRandomValues(new Uint8Array(16))` (K-56 madde 6) | `uuid` A23.0'da eklenir; `expo-crypto` kurulu (A21) | `expo-crypto` 58.0.9 kaynağına göre `getRandomBytes` geliştirme paketinde `Math.random`'a düşebilir; bu yüzden kullanılmaz (cihaz davranışı İ-32'de görülür). `getRandomValues` eşzamanlıdır ve işlemin içinde çağrılabilir. Aynı milisaniyedeki sıra kimlikten değil `hlc` değerinden okunur | `react-native-get-random-values` |
+| Son geçerli manifest önbelleği ve sorgu durumu | `react-native-mmkv` 4.3.2 ve `@tanstack/react-query` 5.108.9 (`onlineManager`) | Kurulu (A21) | `pnpm-lock.yaml` | `expo-sqlite/kv-store` |
+| Node testlerinde SQLite sürücüsü | `node:sqlite` (Node 24.21.0'da yerleşik; SQLite 3.53.4; sürüm adayı düzeyinde) (K-56 madde 9) | Kurulum yok | Ölçüldü (2 Kasım 2026): FTS5 (`unicode61`, `trigram`) açık; `MAX_ATTACHED=10`; `query_only=ON` iken ATTACH çalışır, `INSERT` reddedilir; şema nitelemeli `MATCH` çalışır. Cihazdaki derlemeyle aynı değildir ve İ-32'nin yerine geçmez | `better-sqlite3` |
+| Derleme ortamı ve `eas-build-post-install` kancası | EAS Build; [kanca belgesi](https://docs.expo.dev/build-reference/npm-hooks/); [yükleme kuralı](https://docs.expo.dev/build-reference/easignore/) | `eas build` (ücretli iş: tahmini maliyet söylenir, onay alınır); bu aşama yeni derleme istemez | Kanca `expo prebuild`'den sonra çalışır; `app.config.ts` kancanın yazdığı dosyayı göremez. `EAS_BUILD_PROFILE` değişkeni EAS kanca belgesinde vardır; profil ayrımı yine `eas.json` `env` içindeki `APP_FLAVOR` ile yapılır. `requireCommit: true` iken arşiv yalnız commit edilmiş içeriktir; `.easignore` git dışı dosyayı arşive ekleyemez ve kullanılmaz (K-56 madde 8) | Yerel derleme |
 
-Kendimiz yapacağımız işler: `ContentDb` (ATTACH yönetimi, LRU) ve `Mutex` (`src/lib/mutex.ts`; Mobil mimari §6.3'teki `run` ve `shared`), `DbGate` açılış sırası, `validatePack`, HLC (`tick`, `recv`) ve yazma yardımcısı, `user.db` ve `device.db` şemaları, manifest istemcisi (ETag, son geçerli kopya), `isPackVisible`, `scripts/fetch-core.mjs`, `AppError`, göç fikstürleri. HLC biçimi (`{12 hane}-{4 hane}-{16 hane}`) sunucuyla ortak sözleşmedir; npm'deki hazır saatler uymaz (`@sozai/hlc` 0.1.0: `<ISO zaman>:<sayaç>:<düğüm>`; `liepoch` 1.0.3: 16 haneli onaltılık, düğüm kısmı yok; 2 Kasım 2026). Öteki işlerin hazır karşılığı yoktur; hepsi uygulamaya özgüdür. `core` paketi, `dev` manifesti ve imzalı fikstür manifesti A13'ün çıktısıdır.
+Kendimiz yapacağımız işler: `ContentDb` (ATTACH yönetimi, kiralama, LRU) ve `Mutex` (`src/lib/mutex.ts`), `DbGate` açılış sırası, `validatePack`, HLC (`tick`, `recv`) ve yazma yardımcısı, `user.db` ve `device.db` şemaları, manifest doğrulama modülü ve istemcisi, katı UTF-8 çözücü ve vekil taraması, geri oynatma denetimi, `isPackVisible`, `scripts/fetch-core.mjs`, yer tutucu `core`, `AppError`, göç fikstürleri. HLC biçimi (`{12 hane}-{4 hane}-{16 hane}`) sunucuyla ortak sözleşmedir; npm'deki hazır saatler uymaz (`@sozai/hlc` 0.1.0: `<ISO zaman>:<sayaç>:<düğüm>`; `liepoch` 1.0.3: 16 haneli onaltılık, düğüm kısmı yok; 2 Kasım 2026). `core` paketi, `dev` manifesti ve imzalı fikstür manifesti A13'ün çıktısıdır.
 
 ## Adımlar
-### A23.0 · Tedarik doğrulaması ve indirme
-- `arastirmaci` ile `## Tedarik` tablosundaki adreslerin açıldığını ve sürümlerin güncel olduğunu doğrula: npm kaydı (`expo`, `expo-sqlite`, `expo-file-system`, `expo-network`, `expo-asset`, `expo-crypto`, `drizzle-orm`, `drizzle-kit`, `babel-plugin-inline-import`, `zod`, `@noble/ed25519`, `@noble/hashes`, `canonicalize`, `uuid`), Expo SDK 58 belge sayfaları, Drizzle Expo belgesi, GitHub için `git ls-remote` (GitHub API'si kullanılmaz). Açılmayan adresin ya da yayından kalkan sürümün yerine tablodaki yedek aday kullanılır ve tablo güncellenir.
-- Kitaplıklarda sürüm paket kaydından doğrulanır: Expo paketleri `expo install` ile SDK'ya uygun sürümde, öteki paketler `pnpm add` ile kurulur; tam sürümler `package.json` ve `pnpm-lock.yaml` içinde durur ve `pnpm list` çıktısı tablodakiyle karşılaştırılır. Ön sürüm alınmaz.
-- Tablodaki ölçümler yinelenir ve sayılarıyla rapora yazılır: `node:sqlite` ile `PRAGMA compile_options` (`ENABLE_FTS5`, `MAX_ATTACHED`), `query_only` ile ATTACH ve şema nitelemeli `MATCH`; `@noble/ed25519` ile Node `crypto` imzasının gidiş-dönüşü (WebCrypto yokken de); `expo-sqlite` arşivinde SQLite sürümü, FTS5 bayrağı, `SQLITE_MAX_ATTACHED` ve URI bayrakları. İncelenen arşivler yalnız okunur: `.tmp/` altında yeni ve boş klasöre iner, kurulum betikleri çalıştırılmaz, ölçüm betikleri ayrı klasörde durur.
-- Bu aşama içerik kaynağı almaz: `data/gelen/` altına dosya inmez, `pipeline/sources/` altına kayıt yazılmaz. Test verisi kodla üretilen sentetik satırlardır; `core` paketi ve imzalı manifest A13'ün çıktısıdır. `expo-network` ve `expo-crypto` A21'de kuruldu; bunlar için yeni geliştirme derlemesi gerekmez.
-- **Bitti sayılır:** tablodaki her adres açıldı; kitaplık sürümleri `pnpm-lock.yaml` içinde sabit ve tablodakiyle aynı (ya da yeni sürüm gerekçesiyle tabloya yazıldı); ölçülecek hücrelerin hepsi sayıyla dolu ve sonuçlar A23.1'e girdi olarak raporlu.
+### A23.0 · Tedarik ve ölçümler
+- Kurulum `pnpm --filter … add` ile tam sürümle yapılır (`saveExact`); Expo paketleri yalnız `expo install` ile eklenir. Ön sürüm alınmaz. `expo install --check` temiz olmalıdır.
+- Ölçümler `.tmp/a23/olcum/` altında çalışır ve sayılarıyla rapora ve Tedarik tablosuna yazılır:
+  - `node:sqlite`: `compile_options` ve ATTACH sınırı; 10. ve 11. ATTACH; `query_only` altında değerin 1 okunması, ATTACH, DETACH ve INSERT hata kodu; şema nitelemeli `MATCH`; olmayan dosyayı ATTACH; bozuk dizinde `quick_check`; FTS5 `integrity-check`.
+  - İmza: A13 fikstürü, altı RFC 8785 çifti, WebCrypto olmayan ortam, değiştirilmiş mesaj ve imza; sonuç [K-45](../../00-ozet/02-karar-defteri.md#k-45--manifest-imzası-ve-kanonik-json) madde 2'dedir.
+  - Sıkı JSON ayrıştırma: yinelenen anahtar (değeri aynı olan dahil); altı RFC çifti; güvenli aralık dışı tamsayı ve sonsuz değer.
+  - Ajv doğrulayıcısı: üretim belirlenimci mi (iki koşu aynı bayt), Jest ve Metro altında yükleniyor mu.
+  - Node tip silmesiyle `.mjs` içinden `.ts` içe aktarımı; Jest içinde `node:sqlite`.
+- **Sonuç (23 Aralık 2026).** `node:sqlite` (SQLite 3.53.4): FTS5 açık, `MAX_ATTACHED=10`, `limits.attach` 10, 10. ATTACH geçti, 11. "too many attached databases" verdi. `query_only` 1 okundu; altında ATTACH ve DETACH çalıştı, INSERT ve FTS5 `integrity-check` hata 8 (`SQLITE_READONLY`) verdi; şema nitelemeli `MATCH` yalnız kendi paketinin satırını buldu. Açık sorgu varken DETACH "database is locked" verdi: kiralama bu yüzden zorunludur. Olmayan dosyayı ATTACH ve açma dosyayı oluşturdu. Bozulmuş UNIQUE dizininde `quick_check` "ok", `integrity_check` hata verdi: bozulmaya karşı asıl denetim sha256'dır. Ajv üretimi belirlenimci (23.033 bayt, CommonJS). Drizzle'ın isteğe bağlı `expo-sqlite` eş bağımlılığı `content-schema` üzerinden ikinci bir `expo` ve `react-native` kopyası çektiği için `pnpm-workspace.yaml` içinde kaldırıldı (`overrides`).
+- Bu aşama içerik kaynağı almaz: `data/gelen/` altına dosya inmez, `pipeline/sources/` altına kayıt yazılmaz. Test verisi kodla üretilen sentetik satırlardır.
+- **Bitti sayılır:** kitaplık sürümleri `pnpm-lock.yaml` içinde sabit ve tablodakiyle aynı; ölçümlerin hepsi sayıyla yazılı; noble çifti seçildi.
 
-### A23.1 · Doğrulamalar ve ölçümler
-- Tedarik'in (A23.0) ölçtükleri ve `arastirmaci`nın seçilen SDK için resmî belgeden doğruladıkları `/belge-esitle` ile işlenir (MM-5, MM-6, AR-6, IP-7, IP-8, KV-4):
-  - expo-sqlite: `openDatabaseAsync(ad, seçenekler, klasör)`, `enableChangeListener`; gömülü `core` için `SQLiteProvider` `assetSource` ile `expo-asset` kopyalaması arasındaki seçim (Mobil mimari §6.2). URI dosya adı (`mode=ro`, `immutable=1`): paket kaynağında yerel `SQLITE_OPEN_URI` ve `SQLITE_USE_URI` yoktur (Tedarik); salt okunurluk `PRAGMA query_only` ile sağlanır, URI gerekmez.
-  - Drizzle: `drizzle-orm/expo-sqlite`, `useMigrations`, `useLiveQuery`; `.sql` göçleri için Babel (`inline-import`) ve Metro (`sourceExts`) ayarı; drizzle-kit ayarı (`driver: 'expo'`).
-  - expo-file-system: `Paths`, `File`, `Directory` adları ve `File.digest('SHA-256')` (DY-9).
-  - Ağ durumu için `expo-network` ya da `@react-native-community/netinfo` (Mobil mimari §11); UUIDv7 üretimi ve güvenli rastgele sayı kaynağı (KV-4): `uuid` `v7({ rng })` ve `expo-crypto`.
-  - EAS derlemesinde `eas.json` `env` içindeki `APP_FLAVOR`'ın `eas-build-post-install` kancasında görünmesi; git dışı dosyaların EAS'e yüklenmediği (yükleme `.gitignore`'u izler; A23.5 için).
-  - Metro'nun sürümlü varlık adını sabit `require()` olmadan paketleyip paketleyemediği (`require.context`; BÇ-25'teki seçenek).
-- İmza: A13'te Yayınlayıcının kullandığı algoritma (Ed25519), kanonik JSON yöntemi (RFC 8785) ve `kid` biçimi koddan ve karar defterinden okunur. Uygulama tarafı kitaplık Tedarik'teki seçimdir: `@noble/ed25519`, `@noble/hashes` ve `canonicalize` (IP-7). Node'da göç testi için SQLite sürücüsü `node:sqlite`'tır (Tedarik); Jest içinde `node:sqlite` içe aktarımı sınanır, olmazsa göç testi kökteki Vitest ile ya da `node --test` ile ayrı dosyada çalışır. İki seçim `/karar` ile yazılır.
-- Cihazda ölçülecekler kullanıcıya bırakılır (CLAUDE.md, çalışma düzeni 3) ve aşamayı bekletmez: `SQLITE_MAX_ATTACHED` değeri (MM-5, AR-6, IP-8; kaynakta bayrak yok, varsayılan 10), `PRAGMA query_only = ON` iken `ATTACH` (MM-6) ve şema nitelemeli FTS5 `MATCH`. Ölçüm kodu geliştirici menüsündeki "Veri katmanı" ekranına sınama eylemi olarak yazılır (öneri); çalıştırmak kullanıcıya aittir ve sonuç ilerleme notunda "kullanıcıya bırakıldı" diye durur.
-- **Bitti sayılır:** doğrulama ve ölçüm sonuçları dokümanda (cihaz ölçümleri "kullanıcıya bırakıldı" notuyla); imza kitaplığı ve Node sürücüsü karar defterinde.
+### A23.1 · Doğrulamalar
+- Kurulu paket kaynağından doğrulandı (23 Aralık 2026): EAS `development` derlemesinde JavaScript paketleme adımı; `expo-file-system` `File`, `Directory`, `Paths`, `copy` ve `digest` adları; NetInfo'nun varsayılan erişilebilirlik isteği. Sonuç: React Native Gradle eklentisi `debug` türünü `debuggableVariants` içinde sayar ve JavaScript paketlemez (`core` Metro'dan gelir); NetInfo varsayılan olarak `https://clients3.google.com/generate_204` adresine istek atar, `expo-network` atmaz.
+- Ağ modülü seçimi `expo-network`'tür (K-56 madde 9). Ölçütler: üçüncü tarafa istek atmaz, bağlantı türünü verir, bilinmeyen durumu ayırt eder, yeni yerel derleme istemez. Doğrulama ölçütlerden birini çürütürse durulur ve `/karar` önerilir.
+- Gömülü `core` `expo-asset` ile elle kopyalanır; `SQLiteProvider` `assetSource` kullanılmaz.
+- Cihazda ölçülecekler (ATTACH sayısı, `query_only` altında ATTACH ve DETACH, şema nitelemeli `MATCH`) İ-32'dedir (MM-5, MM-6, IP-8) ve A23'ü bekletmez.
+- **Bitti sayılır:** doğrulama sonuçları kaynak bağlantısıyla belgelerde; açık kalan maddeler İ-32'ye bağlı.
 
-### A23.2 · Şemalar, göçler ve HLC
-- `packages/content-schema/src/user/`: `columns.ts` (`syncColumns`: `id`, `hlc`, `updated_at`, `deleted_at`, `base_version`, `device_id`) ve [Kullanıcı verisi](../../03-veri/04-kullanici-verisi-ve-senkron.md) §2'deki tablolar: `bookmark`, `highlight`, `note`, `reading_position`, `hatim`, `hatim_page`, `collection`, `setting`, `vocab` (v1.x tablosu, şema şimdiden), yalnız yerel `outbox` ve `sync_state`. Dizinler ve `CHECK` kısıtları DDL'deki gibidir.
+### A23.2 · Şemalar, göçler, HLC ve yazma yardımcısı
+- `packages/content-schema/src/user/`: `columns.ts` (`syncColumns`: `id`, `hlc`, `updated_at`, `deleted_at`, `base_version`, `device_id`) ve [Kullanıcı verisi](../../03-veri/04-kullanici-verisi-ve-senkron.md) §2'deki tablolar: `bookmark`, `highlight`, `note`, `reading_position`, `hatim`, `hatim_page`, `collection`, `setting`, `vocab` (v1.x tablosu, şema şimdiden), yalnız yerel `outbox` ve `sync_state`. Dizinler ve `CHECK` kısıtları DDL'deki gibidir. Paketin `exports` alanı `./user`, `./manifest.schema.json` ve `./sql/*` yollarını açar.
 - `apps/mobile/src/db/device/schema.ts`: Depolama yöneticisi §2'deki `installed_pack`, `download_job`, `audio_file` (`audio_file` anahtarı `(kayit, sure, dosya_surumu)`, K-41).
 - Göçler drizzle-kit ile `apps/mobile/src/db/migrations/user/` ve `.../device/` altına üretilir; uygulanmış göç değiştirilmez.
-- `packages/reader-core` açılır: içerik sorguları için SQL yürütücü arayüzü (platform kodu içeri verilir) ve `src/sync/hlc.ts` (`tick`, `recv`; biçim `{12 hane}-{4 hane}-{16 hane}` küçük harf onaltılık; son değer `sync_state.hlc_last`).
-- Yazma yardımcısı: her kullanıcı yazımı tek işlemdir; satır UUIDv7 `id` (`uuid` `v7({ rng })`, rastgele baytlar `expo-crypto` `getRandomBytes`; Tedarik), yeni `hlc`, `updated_at` ve `device_id` alır; `base_version` 0 kalır; v1'de `outbox` yazılmaz. `device_id` ilk açılışta UUIDv4 olarak (`expo-crypto` `randomUUID()`) üretilir ve `sync_state`'te durur (öneri).
-- **Bitti sayılır:** `content-schema` testi her senkron tablosunda altı ortak sütunu bulur; HLC testleri (tekdüzelik, saat geri alınınca küçülmeme, dizgi sırası = zaman sırası, düğüm kısmı `device_id`'den) yeşil.
+- `packages/reader-core` açılır: içerik sorguları için SQL yürütücü arayüzü (platform kodu içeri verilir) ve `src/sync/hlc.ts`. HLC işlevleri saftır: `tick(last, now, node)`, `recv(last, remote, now, node)`, `parse`, `format`; modül durumu yoktur. Biçim 12 hane Unix milisaniyesi, 4 hane sayaç, 16 hane düğümdür (küçük harf onaltılık; düğüm `device_id` değerinin tiresiz ilk 16 hanesi). Sayaç `ffff` değerini aşarsa fiziksel kısım 1 artar.
+- Ortak vektör `shared/test-vectors/hlc/hlc.jsonl`: `tick`, `recv`, taşma, saat geri alma, bozuk girdi. TypeScript koşar; C# ve Python açıkça atlar (A35, A36).
+- Yazma yardımcısı `apps/mobile/src/db/write.ts` (K-56 madde 6): tek eşzamanlı işlemde `sync_state.hlc_last` okunur, HLC hesaplanır, `hlc_last` ve satır yazılır; hata ikisini de geri alır.
+  - Satır kimliği `uuid` `v7({ random })`; `random` değeri `expo-crypto` `getRandomValues(new Uint8Array(16))` çıktısıdır.
+  - `updated_at` HLC'nin fiziksel kısmıdır.
+  - `base_version` yalnız eklemede 0 olur; güncelleme ve yumuşak silme ona dokunmaz.
+  - `device_id` ilk açılışta `randomUUID()` ile üretilir ve `sync_state` içinde durur. v1'de `outbox` yazılmaz.
+- **Bitti sayılır:** `content-schema` testi her senkron tablosunda altı ortak sütunu bulur; HLC vektörü ve testleri (tekdüzelik, saat geri alınınca küçülmeme, dizgi sırası = zaman sırası) yeşil; yazma yardımcısının geri alma, `base_version` ve `updated_at` testleri yeşil.
 
 ### A23.3 · Bağlantılar, açılış sırası ve paket doğrulaması
-- `src/db/paths.ts`: `Paths.document/mutalaa/db/`, `.../packs/`, `.../tmp/`. `src/db/user.ts` ve `src/db/device.ts`: WAL ve `foreign_keys`; `user.db` `enableChangeListener: true` ile.
-- `src/db/content.ts`: `ContentDb` Mobil mimari §6.3'teki gibi: tek bağlantı, `PRAGMA query_only`, `MAX_ATTACHED = 8`, takma ad `p_` + `[a-z0-9_]`, dosya yolu her zaman parametre, `Mutex`, LRU ile ayırma, süren sorgu bitmeden `DETACH` yok. Şema yerleşimi İçerik paketleri §2 tablosuyla aynıdır.
-- `src/db/packs.ts`: mushaf ve ses paketleri ATTACH edilmez; ayrı salt okunur bağlantılar, LRU (A26 ve A27 kullanır).
+- `src/db/paths.ts`: `Paths.document/mutalaa/db/`, `.../packs/`, `.../tmp/`. Paket yolu yalnız `(pack_id, sürüm)` çiftinden üretilir: `packs/<pack_id>/<sürüm>/pack.db`; `core` dahil (BÇ-101). Dışarıdan yol kabul edilmez.
+- `src/db/user.ts` ve `src/db/device.ts`: WAL ve `foreign_keys`; `user.db` `enableChangeListener: true` ile.
+- `src/db/content.ts` (`ContentDb`, Mobil mimari §6.3): `core` bağlantının `main` şemasıdır; ona ek en çok 8 paket `ATTACH DATABASE ? AS p_…` ile bağlanır. Dosya yolu her zaman parametredir. Açmadan ve bağlamadan önce dosyanın varlığı ve boyutu denetlenir. `use(packIds, fn)` paketleri sorgu boyunca kiralar; LRU yalnız kiralanmamış paketi ayırır; süren sorgu bitmeden DETACH yoktur. Bağlantı her açılışta `PRAGMA query_only = ON` uygular ve değeri geri okur.
+- `src/db/packs.ts`: mushaf ve ses paketleri ATTACH edilmez; yazması kapalı ayrı bağlantılar, LRU (A26 ve A27 kullanır).
 - `DbGate` (A21'deki yer tutucu) Mobil mimari §6.2 sırasını uygular: MMKV'den eşzamanlı tema, mod ve son konum; gömülü `core` içe aktarımı (ilk açılışta ya da yeni gömülü sürümde); `user.db` ve `device.db` göçleri; içerik bağlantısı. Göçler bitmeden ekran çizilmez.
-- Gömülü `core` dosyasının adı BÇ-25 kararıdır. Metro `require()` yalnız sabit yol kabul eder; belgelerdeki `assets/db/core-<sürüm>.db` adı her yeni sürümde kaynak kod değişikliği ister. Öneri: sabit ad `assets/db/core.db` ve yanında `assets/db/core.json` (`version`, `sha256`); ikisini `fetch-core.mjs` yazar ve ikisi de git dışıdır. `app.config.ts` `core.json`'u okuyup `extra.embeddedCore` alanına yazar. `core.db` paketleme anında çözüldüğü için dosya yokken Metro paketleyemez: `pnpm dev:mobile` ve yerel derlemeden önce `fetch-core.mjs` çalışır (EAS'te kanca çalıştırır). `.db` Metro varlık listesine eklenir. İçe aktarım `Paths.document/mutalaa/packs/` altına yapılır ve cihazdaki kopya sürümlü adı alır (`core-<sürüm>.db`, sürüm `extra.embeddedCore`'dan); böylece Mobil mimari §6.2'deki gerekçe (yeni sürüm yeni ad, eski kopyanın üzerine yazılmaz) korunur. `installed_pack` satırı `source = embedded` ile yazılır; indirilmiş `core` daha yeniyse o kalır.
+- `src/db/embedded-core.ts` (K-56 madde 7): `assets/db/core.db` ve `assets/db/core.json` sabit `require()` ile okunur; `app.config.ts` ikisini de okumaz. Varlık `.part` dosyasına kopyalanır, sha256 değeri `core.json` ile karşılaştırılır, sonra `packs/core/<sürüm>/pack.db` adını alır. Özet tutmazsa veritabanı açılmaz (`core_missing`). `installed_pack` satırı `source = embedded` ile yazılır; indirilmiş `core` daha yeniyse o kalır.
+- `metro.config.js`: `assetExts` listesine `db`, `sourceExts` listesine `sql`; yer tutucu yönlendirmesi A23.5'tedir. Jest eşlemesi aynı değişikliktedir.
 - Açılış uzlaştırmasının kuyruktan bağımsız maddeleri burada yazılır (Depolama yöneticisi §3, madde 1, 2 ve 6): dosyası olmayan `installed_pack` satırı `broken` (`missing_file`) olur, kaydı olmayan sürüm klasörü silinir, gömülü `core` sürümü değiştiyse içe aktarılır. Kuyruk ve sesle ilgili 3, 4, 5 ve 7. maddeler A29'dadır.
-- `validatePack()` İçerik paketleri §8 adım 5'i uygular: `PRAGMA user_version` `[PACK_SCHEMA_MIN, PACK_SCHEMA_MAX]` içinde; `pack_meta` içindeki `pack_id`, `version`, `flavor` ve `normalizer_version` (`major.minor`) beklenen değerde; `pack_source` derleme türüne uygun (`isPackVisible`, A23.4); `PRAGMA quick_check`; paket türüne göre koşullu: `unit` taşıyan türlerde (`core`, `tefsir-elmalili`, `hadis-*`, `risale-{kitap}`) `unit` sayısı `unit_count` ile aynı, `unit_fts` taşıyan türlerde (`core`, `tefsir-elmalili`, `hadis-*`, `risale-dizin`) bir FTS sorgusu hatasız (tür tabloları `sql/paketler.json`'dadır; öteki türlerde bu iki denetim atlanır); `min_app_version` uygulamadan büyükse paket açılmaz.
-- `src/lib/errors.ts`: `AppError` birleşim tipi (Mobil mimari §11; görünmeyen paket için `not_visible`, imza ve biçim hatası için `manifest_invalid`). Dosyayı A21 açtı (`AppError` sınıfı; `settings_future_version`, `settings_invalid`); A23 genişletir. `src/lib/network.ts` A23.1 seçimiyle yazılır; TanStack Query `onlineManager` buna bağlanır.
-- **Bitti sayılır:** `ContentDb` testleri (dokuzuncu pakette en eski ayrılır, yol değişince yeniden bağlanır, takma ad temizlenir) ve her başarısızlık nedeni için birer `validatePack` testi yeşil.
+- `validatePack()` İçerik paketleri §8 adım 5'i uygular: dosyanın varlığı ve boyutu; `PRAGMA user_version` `[PACK_SCHEMA_MIN, PACK_SCHEMA_MAX]` içinde; `pack_meta` içindeki `pack_id`, `version`, `flavor` ve `normalizer_version` (`major.minor`) beklenen değerde; `pack_source` derleme türüne uygun (`isPackVisible`, A23.4); `PRAGMA quick_check`; paket türüne göre koşullu: `unit` taşıyan türlerde (`core`, `tefsir-elmalili`, `hadis-*`, `risale-{kitap}`) `unit` sayısı `unit_count` ile aynı, `unit_fts` taşıyan türlerde (`core`, `tefsir-elmalili`, `hadis-*`, `risale-dizin`) FTS yoklaması: paketten alınan bir satırın sözcüğüyle `MATCH` çalışır ve o satır sonuçta bulunur (tür tabloları `sql/paketler.json`'dadır; öteki türlerde bu iki denetim atlanır); `min_app_version` uygulamadan büyükse paket açılmaz. Paket DDL'inde yabancı anahtar olmadığı için `foreign_key_check` yapılmaz.
+- `src/lib/errors.ts`: hata kodları `AppErrorCode` dizgi birleşimidir; `AppError` bu kodu (`code`) ve koda göre türlü `detail` alanını taşıyan sınıftır (Mobil mimari §11). Dosyayı A21 açtı; A23 genişletir. Telemetri yalnız `code` gönderir.
+- `src/lib/network.ts`: çevrimiçi sayılma koşulu `isConnected === true && isInternetReachable !== false`; TanStack Query `onlineManager` her zaman kesin boolean alır.
+- **Bitti sayılır:** `ContentDb` testleri (dokuzuncu ek pakette kiralanmamış en eski ayrılır, kiralı paket ayrılmaz, yol değişince yeniden bağlanır, takma ad temizlenir), her başarısızlık nedeni için birer `validatePack` testi, gömülü `core` testleri ve altı ağ durumu testi yeşil.
 
-### A23.4 · Manifest istemcisi, imza ve görünürlük
-- `src/packs/manifest.ts`: `{flavor}/manifest.json` `ETag` ile istenir; biçim `packages/content-schema/manifest.schema.json` ile doğrulanır (`zod`, Tedarik); son geçerli kopya MMKV'de; sorgu anahtarı `qk.manifest(flavor)`.
-- İmza: `signature` alanı (`{alg, kid, value}`) çıkarılmış manifestin kanonik JSON'u (RFC 8785, `canonicalize`), derleme türünün gömülü açık anahtarıyla doğrulanır (`@noble/ed25519`; `ed.hashes.sha512` ve `sha512Async` `@noble/hashes` ile atanır); anahtar `kid` ile seçilir. Açık anahtarlar `src/packs/keys.ts`'tedir; değerler bir JSON dosyasından okunur ki `fetch-core.mjs` de kullanabilsin (öneri). İmzasız ya da tutmayan manifest `manifest_invalid` (`imzasiz`, `imza_gecersiz`, `bicim`) hatasıdır; uygulama son geçerli manifestle ve yüklü paketlerle sürer (K-21, İçerik paketleri §5).
-- `src/packs/visibility.ts`: `isPackVisible({ flavor, source_ids }, flavor)` Mobil mimari §10'daki gibidir: paketin `pack_meta.flavor` değeri uygulamanın derleme türüyle aynı olmalıdır; `dev` hepsini açar; `internal` yalnız `test-kucuk` ve `test-ses` kaynaklarını açar, başka `test-` önekli kaynak taşıyan paketi açmaz; `public` hiçbir `test-` önekli kaynağı açmaz (P-12). Manifest paket satırı kaynak bilgisi taşımadığı için girdi, indirilen ya da cihazdaki paket dosyasının `pack_meta` ve `pack_source` tablolarından okunur (Yayın süreci §4.3). Birimin onay durumu paket üretilirken Yayınlayıcı'da uygulanır (P-08, P-10).
-- A21'deki bayrak işlevinin `'paket'` kuralı artık `isPackVisible` ve manifestle çalışır.
-- **Bitti sayılır:** görünürlük matrisi testi (derleme türü eşleşmesi × `test-` önekli kaynak: `dev` hepsi; `internal` yalnız `test-kucuk` ve `test-ses`; `public` hiçbiri) Mobil mimari §10 ile aynı; imza testleri (geçerli, imzasız, değiştirilmiş, bilinmeyen `kid`) yeşil; A13'ün `packages/content-schema/test/fixtures/` altına bıraktığı imzalı örnek manifest ve yerel `dev` manifesti uygulama doğrulayıcısından geçer; A13'ün `fixtures/jcs/` altına kopyaladığı altı RFC 8785 çifti `canonicalize` ile bayt bayt aynı çıkar.
+### A23.4 · Manifest, imza ve görünürlük
+- Doğrulamanın tek yeri `src/packs/manifest-verify.ts` modülüdür; uygulama ve `fetch-core.mjs` aynı dosyayı kullanır. Expo içe aktarmaz; tipleri silinebilir TypeScript'tir (`enum`, parametre özelliği ve yol takma adı yok). Sıra (K-56 madde 3):
+  1. Ham baytlar katı UTF-8 ile çözülür (kendi çözücümüz; `TextDecoder` `fatal` ile eşdeğerliği Node testinde korpusla kanıtlanır).
+  2. `JSON.parse` ile ayrıştırılır, ardından sözcük tarayıcısı yinelenen anahtarı (değeri aynı olsa da), güvenli aralık dışı tamsayıyı ve sonlu olmayan sayıyı reddeder (desen `[0-9]`).
+  3. Bütün dizgi değerleri ve anahtarlar eşleşmemiş vekil için taranır.
+  4. `signature` denetlenir: tam üç alan; `alg` tam `ed25519`; `kid` uygulamanın kendi derleme türünün listesinde; `value` kanonik Base64 ve tam 64 bayt.
+  5. `signature` çıkarılır; kalan nesne RFC 8785 ile baytlara çevrilir (`canonicalize`; K-45 madde 2).
+  6. Ed25519 imzası doğrulanır (`@noble/ed25519`).
+  7. Biçim, üretilmiş Ajv doğrulayıcısıyla denetlenir; `generated_at` katı ayrıştırılır.
+  8. İş kuralları: `flavor`, tekil `pack_id`, `depends_on`, adres şeması, geri oynatma.
+- **Geri oynatma (K-56 madde 4).** Son kabul edilen manifestin `generated_at` değeri ve kanonik özeti (JCS baytlarının SHA-256'sı) saklanır; taban gömülü `core`'un manifestidir (`core.json`). Zamanlar ayrıştırılmış UTC değeri olarak karşılaştırılır:
 
-### A23.5 · `scripts/fetch-core.mjs` ve EAS kancası
-- Betik `MANIFEST_URL`'den manifesti okur, imzayı derleme türünün açık anahtarıyla doğrular, manifestin `flavor` alanını derleme türüyle (`APP_FLAVOR`) karşılaştırır, `core` girişini bulur, BÇ-25'teki adın `.part` ekli biçimine indirir (öneri `assets/db/core.db.part`), boyut ve sha256'yı doğrular, dosyayı yeniden adlandırarak öncekinin yerine koyar ve `core.json`'u yazar. `flavor` derleme türüne uymuyorsa (ör. `production` derlemesinde `internal` manifesti) indirmeden durur. Her hatada sıfırdan farklı kodla çıkar.
-- Sınama için manifest yerel dosyadan da okunabilir: `MANIFEST_FILE` ortam değişkeni (öneri). Betik göreli yolları depo köküne göre çözer (kök: `pnpm-workspace.yaml` dosyasının olduğu klasör; öneri), çünkü `pnpm --filter … exec` çalışma dizinini `apps/mobile` yapar; komutlara mutlak yol verilmez. İmza, biçim denetiminden önce doğrulanır (öneri); böylece değiştirilmiş kopya imza hatasıyla durur.
-- `MANIFEST_URL` EAS ortam değişkeni A21'de tanımlanmadı; bu aşamada tanımlanır (A21.7). Uygulama onu yalnız `src/lib/env.ts` üzerinden okur.
-- `apps/mobile/package.json` içindeki `eas-build-post-install` betiği bunu çağırır (Proje yapısı §7). `development` profilinde EAS bulutu yerel ağdaki SeaweedFS'e ulaşamaz; betik bu profilde (`eas.json` `env` içindeki `APP_FLAVOR=dev`) indirmeyi atlar ve geliştirme derlemesinde `core` Metro üzerinden yerel `assets/db/` klasöründen gelir (BÇ-11). Bu yol A23.1'deki doğrulamaya bağlıdır ve `/karar` ile yazılır.
-- `apps/mobile/assets/db/*.db` ve `apps/mobile/assets/db/core.json` kökteki `.gitignore`'a eklenir (A02 kuralı: yalnız ekleme; BÇ-25 başka ad seçerse o ad).
-- **Bitti sayılır:** yerel `dev` manifestiyle betik 0 koduyla biter ve dosyanın sha256'sı manifesttekine eşittir; imzası bozulmuş kopyada ve `flavor` değeri derleme türüne uymayan manifestte (`APP_FLAVOR=public` ile `dev` manifesti) sıfırdan farklı kodla durur.
+  | Gelen manifest | Sonuç |
+  |---|---|
+  | Daha eski zaman | Ret (`manifest_invalid`, neden `eski`) |
+  | Aynı zaman, aynı özet | Kabul |
+  | Aynı zaman, farklı özet | Ret (`manifest_invalid`, neden `cakisma`) |
+  | Daha yeni zaman | Kabul |
 
-### A23.6 · Göç fikstürü testleri ve cihaz denetimi
-- `user.db` ve `device.db` için ilk şema sürümünden fikstür veritabanı üretilir (`apps/mobile/test/fixtures/`); satırlar sentetiktir ("Deneme notu 1"). Test bütün göçleri Node'da bu fikstüre uygular, satır sayısının ve değerlerin korunduğunu doğrular (Test stratejisi §6). Her yeni şema sürümü bir fikstür ekler.
+- `scripts/gen-manifest-validator.mjs` `packages/content-schema/manifest.schema.json` dosyasından `src/packs/manifest-schema.generated.js` üretir; Node testi dosyanın güncel olduğunu bayt bayt doğrular. Elle yazılmış ikinci şema tutulmaz (K-56 madde 5).
+- Ortak korpus `shared/test-vectors/manifest/schema.jsonl`: geçerli ve geçersiz manifestler, tarih durumları dahil. TypeScript ve C# koşar (C# tarafı yalnız test dosyasıdır; Yayınlayıcı kodu değişmez); Python açıkça atlar.
+- Açık anahtarlar `src/packs/keys.json` dosyasındadır: `dev` listesinde `dev-2026-1`; `internal` ve `public` listeleri boştur ve boş liste her manifesti reddeder. Test anahtarı bu dosyaya girmez.
+- `src/packs/manifest.ts`: `{flavor}/manifest.json` `ETag` ile istenir (`ETag` yalnız önbellek içindir); son geçerli kopya, zamanı ve özeti MMKV'dedir; sorgu anahtarı `qk.manifest(flavor)`. Reddedilen manifest `manifest_invalid` hatasıdır (`imzasiz`, `imza_gecersiz`, `bicim`, `eski`, `cakisma`); uygulama son geçerli manifestle ve yüklü paketlerle sürer (K-21, İçerik paketleri §5).
+- `src/packs/visibility.ts`: `isPackVisible({ flavor, source_ids }, flavor)` paket görünürlüğü ve derleme türü denetimidir (Mobil mimari §10): paketin `pack_meta.flavor` değeri uygulamanın derleme türüyle aynı olmalıdır; `dev` hepsini açar; `internal` yalnız `test-kucuk` ve `test-ses` kaynaklarını açar, başka `test-` önekli kaynak taşıyan paketi açmaz; `public` hiçbir `test-` önekli kaynağı açmaz (P-12). Manifest paket satırı kaynak bilgisi taşımadığı için girdi, indirilen ya da cihazdaki paket dosyasının `pack_meta` ve `pack_source` tablolarından okunur (Yayın süreci §4.3). Birimin onay durumu paket üretilirken Yayınlayıcı'da uygulanır (P-08, P-10).
+- A21'deki bayrak işlevinin `'paket'` kuralı `isPackVisible` ve manifestle çalışır.
+- **Bitti sayılır:** görünürlük matrisi testi Mobil mimari §10 ile aynı; doğrulama testleri yeşil: geçerli, imzasız, değiştirilmiş, bilinmeyen `kid`, başka derleme türünün `kid` değeri, yinelenen alan, bozuk UTF-8, eşleşmemiş vekil (değerde ve anahtarda), geçersiz ve kanonik olmayan Base64, 64 bayt olmayan imza, dört geri oynatma durumu, A13 fikstürü, gerçek `dev` manifestinin depoya alınmış kopyası, altı RFC 8785 çifti.
+
+### A23.5 · `scripts/fetch-core.mjs`, yer tutucu `core` ve EAS kancası
+- `fetchCore({ keys, fs, … })` dışa aktarılır; komut satırı girişi yalnız gömülü anahtarları kullanır. Betik `MANIFEST_URL` değerinden manifesti okur, A23.4 modülüyle doğrular, `flavor` alanını `APP_FLAVOR` ile karşılaştırır ve `core` girişini bulur. `flavor` uymuyorsa indirmeden durur.
+- Sıra: başlangıçta onarım; `core.db.part` indirme (zaman aşımı, `size_bytes` üstünde kesme, yönlendirme reddi; `dev` dışında HTTPS ve aynı kök); sha256; `core.json.part` yazımı; `core.db` yerine koyma; son dosyanın özetini yeniden hesaplama; `core.json` yerine koyma.
+- Onarım: `core.json.part` varsa ve `core.db` özeti onunla tutuyorsa ileri sarılır; `core.json` `core.db` ile tutuyorsa artık dosyalar silinir; hiçbiri tutmuyorsa çift silinir ve baştan indirilir. Betik tutmayan çiftle 0 koduyla bitmez; her hatada sıfırdan farklı kodla çıkar.
+- `core.json` alanları: `version`, `sha256`, `size_bytes`, `manifest_generated_at`, `manifest_digest`, `fixture` (K-56 madde 7).
+- Sınama için manifest yerel dosyadan da okunabilir: `MANIFEST_FILE` ortam değişkeni (öneri). Betik göreli yolları depo köküne göre çözer (`pnpm-workspace.yaml` dosyasının olduğu klasör; öneri), çünkü `pnpm --filter … exec` çalışma dizinini `apps/mobile` yapar.
+- **Kanca.** `apps/mobile/package.json` içindeki `eas-build-post-install` betiği `fetch-core.mjs` komutunu çağırır; kanca `expo prebuild`'den sonra çalışır. `APP_FLAVOR=dev` iken indirme yapmaz, çünkü EAS bulutu yerel SeaweedFS'e ulaşamaz: geliştirme derlemesinde `core` yerel Metro'dan gelir; EAS sunucusunda dosya yoksa kanca sentetik yer tutucuyu yazar (BÇ-11). `MANIFEST_URL` EAS ortam değişkeni bu aşamada tanımlanır; uygulama onu yalnız `src/lib/env.ts` üzerinden okur.
+- **Yer tutucu.** `scripts/make-fixture-core.mjs` sentetik paketi `apps/mobile/test/fixtures/core/` altına üretir (git dışı; "Deneme paragrafı 1 …", kaynak `test-yer-tutucu`, `fixture: true`). `verify.mjs` dışa aktarım adımlarına `MUTALAA_FIXTURE_CORE=1` verir; `metro.config.js` yalnız bu bayrakla `assets/db/core.*` isteklerini o klasöre yönlendirir. `verify` üç derleme türünü de dışa aktarır ve `assets/db/` klasörüne dokunmaz.
+- **Koruma.** Bayrak yokken ve derleme türü `dev` değilken `assets/db/core.json` `fixture: true` ise `metro.config.js` hata verir; uygulama da `internal` ve `public` türünde yer tutucuyu açılışta reddeder. `eas.json` bayrağı taşımaz (Node testi kilitler).
+- `core.db` paketleme anında çözüldüğü için dosya yokken Metro paketleyemez: `pnpm dev:mobile` ve yerel derlemeden önce `fetch-core.mjs` çalışır.
+- `apps/mobile/assets/db/` altındaki `core.db`, `core.json`, `.part` dosyaları ve `apps/mobile/test/fixtures/core/` kökteki `.gitignore`'a eklenir (A02 kuralı: yalnız ekleme).
+- **Bitti sayılır:** yerel `dev` manifestiyle betik 0 koduyla biter ve dosyanın sha256'sı manifesttekine eşittir; imzası bozulmuş kopyada ve `flavor` değeri uymayan manifestte sıfırdan farklı kodla durur. Hata testleri (yerel `node:http`) yeşil: 404, zaman aşımı, imza, `flavor`, sha256, büyük dosya, yarıda kesilme, yazma hatası, veritabanı taşındıktan sonra `core.json` taşınamaması; her birinde ya eski çift bayt bayt aynıdır ya da sonraki koşu çifti onarır.
+
+### A23.6 · Göç testleri, Veri katmanı ekranı ve İ-32 hazırlığı
+- `user.db` ve `device.db` için ilk şema sürümünden fikstür veritabanı üretilir (`apps/mobile/test/fixtures/`); satırlar sentetiktir ("Deneme notu 1"). Test bütün göçleri Node'da bu fikstüre uygular, satır sayısının ve değerlerin korunduğunu doğrular (Test stratejisi §6). Bilerek bozuk göçte şema, satırlar ve göç tablosu değişmeden kalır (`migration_failed`). Her yeni şema sürümü bir fikstür ekler.
+- Geliştirici › Veri katmanı ekranı: `core` sürümü, uygulanan göçler, bağlı şema sayısı, son manifestin imza durumu, rastgele kaynak satırı; `fixture: true` iken görünür "Sentetik yer tutucu" uyarısı. Kontrol listesi için iki satır daha önerilir: ağ durumu ve `core` içe aktarım zamanı (`installed_pack.installed_at`).
+- "Cihaz sınaması" eylemi geçici sentetik veritabanlarıyla aşağıdaki sekiz denetimi koşar ve kopyalanabilir JSON rapor verir.
 - `test-yazari` testleri gözden geçirir. `inceleyici` `isPackVisible`, `pack_source` denetimi ve `fetch-core.mjs`'nin `flavor` kuralını Mobil mimari §10 ve Yayın süreci §4.3 ile karşılaştırır.
-- Geliştirici menüsüne "Veri katmanı" satırı eklenir (öneri): `core` sürümü, uygulanan göçler, bağlı şema sayısı, son manifestin imza durumu. Cihaz denemesi ve ekran görüntüsü kullanıcıya bırakılır (CLAUDE.md, çalışma düzeni 3); `expo-network` ve `expo-crypto` A21 derlemesinde vardır. Bu aşama başka bir yerel modül eklerse önce kullanıcı onayıyla yeni EAS geliştirme derlemesi alınır (ücretli iş: tahmini maliyet söylenir).
-- **Bitti sayılır:** göç testleri yeşil; Veri katmanı satırı kodda ve birim testinde hazır; cihazdaki `core` sürümü ve imza durumunun gözle denetimi ilerleme notunda "kullanıcıya bırakıldı".
+- **Bitti sayılır:** göç testleri yeşil; Veri katmanı ekranı ve "Cihaz sınaması" kodda ve birim testinde hazır; İ-32 listesi aşağıda.
+
+#### İ-32 kontrol listesi (Android)
+Hazırlık: yerel yığın açık, `fetch-core.mjs` çalışmış, `pnpm dev:mobile` açık; cihazda `ce5af4aa` geliştirme derlemesi kurulu. Sonucu siz bildirirsiniz; Claude Code uygulamayı çalıştırmaz.
+
+- [ ] Ayarlar › Geliştirici › Veri katmanı ekranı açılıyor.
+- [ ] "Cihaz sınaması" çalıştırıldı, sekiz denetim geçti ve JSON raporu kopyalanıp bildirildi:
+  1. `core` yanında 8 paket ATTACH ediliyor.
+  2. 9. pakette kiralanmamış en eski paket ayrılıyor (LRU).
+  3. `PRAGMA query_only` 1 okunuyor.
+  4. `query_only` altında ATTACH çalışıyor.
+  5. `query_only` altında DETACH çalışıyor.
+  6. INSERT `SQLITE_READONLY` ile reddediliyor.
+  7. Şema nitelemeli FTS5 `MATCH` doğru satırı veriyor.
+  8. Uzun sorgu sürerken DETACH sorgunun bitmesini bekliyor.
+- [ ] `core` sürümü yerel `dev` manifestindekiyle aynı; imza durumu geçerli; "Sentetik yer tutucu" uyarısı yok.
+- [ ] Rastgele kaynak satırına bakıldı ve yazdığı değer bildirildi.
+- [ ] Ağ durumları doğru görünüyor: internet var; Wi-Fi var, internet yok; mobil veri; uçak modu; bağlantı geri gelince.
+- [ ] Uygulama kapatılıp açılınca `core` yeniden içe aktarılmıyor.
+
+#### iOS listesi
+iOS derlemesi olunca yürütülür. A24'ü bekletmez; iOS'ta okuyucu desteği ilan edilmeden önce şarttır (K-56 madde 1).
+
+- [ ] Veri katmanı ekranı açılıyor; "Cihaz sınaması"nın aynı sekiz denetimi geçiyor ve JSON raporu bildirildi.
+- [ ] `core` sürümü, imza durumu ve rastgele kaynak satırına bakıldı.
+- [ ] Aynı ağ durumları doğru görünüyor.
+- [ ] Uygulama kapatılıp açılınca `core` yeniden içe aktarılmıyor.
 
 ## Kabul ölçütleri
-- [ ] A23.0: Tedarik tablosundaki adresler açılıyor; kitaplık sürümleri `pnpm-lock.yaml` içinde sabit ve tablodakiyle aynı.
+- [ ] A23.0: kitaplık sürümleri `pnpm-lock.yaml` içinde sabit ve Tedarik tablosundakiyle aynı; ölçümler sayıyla yazılı.
 - [ ] `pnpm --filter @mutalaa/content-schema test` ve `pnpm --filter @mutalaa/reader-core test` yeşil (ortak sütunlar, HLC).
 - [ ] `pnpm --filter @mutalaa/mobile test` yeşil: `ContentDb`, `validatePack`, görünürlük matrisi, imza, göç fikstürü.
-- [ ] `ContentDb` en çok 8 şema bağlar; dokuzuncu pakette LRU'daki en eski ayrılır (test).
+- [ ] Dokuzuncu ek pakette LRU'daki kiralanmamış en eski paket ayrılır (test).
 - [ ] `isPackVisible`: derleme türü uymayan paket hiçbir derlemede açılmaz; `dev` hepsini açar; `internal` yalnız `test-kucuk` ve `test-ses` kaynaklarını açar; `public` hiçbir `test-` önekli kaynağı açmaz (test).
 - [ ] Uzlaştırma testleri (dosyası olmayan kayıt `broken`, kayıtsız sürüm klasörü silinir, yeni gömülü `core` içe aktarılır) yeşil.
 - [ ] İmzasız ya da değiştirilmiş manifest reddedilir ve son geçerli manifest kalır (test).
 - [ ] `fetch-core.mjs` yerel manifestle 0, bozuk imzalı kopyayla ve derleme türüne uymayan `flavor` ile sıfırdan farklı kodla çıkar; indirilen dosyanın sha256'sı manifesttekiyle aynı (gözle karşılaştırma).
-- [ ] `git check-ignore` `apps/mobile/assets/db/` altındaki `.db` dosyalarını git dışı gösterir.
-- [ ] A23.1'deki ölçümler (ATTACH sınırı, `query_only` ile ATTACH) dokümana; imza kitaplığı, `development` profilindeki `core` yolu ve gömülü `core` dosyasının adı (BÇ-25) karar defterine işlendi.
-- [ ] `inceleyici` raporunda engelleyici bulgu yok; Geliştirici › Veri katmanı satırı kodda ve birim testinde hazır; cihaz denemeleri (ATTACH sayısı, `query_only` ile ATTACH, şema nitelemeli `MATCH`, ekran görüntüsü) ilerleme notunda "kullanıcıya bırakıldı".
+- [ ] `git check-ignore` `apps/mobile/assets/db/core.db` ve `core.json` dosyalarını git dışı gösterir.
+- [ ] A23.1 doğrulamaları belgelere işlendi; seçilen noble sürümleri K-45 madde 2'de.
+- [ ] `inceleyici` raporunda engelleyici bulgu yok; Geliştirici › Veri katmanı ekranı kodda ve birim testinde hazır.
+- [ ] UUIDv7 `getRandomValues` ile üretilir; yazma yardımcısında `getRandomBytes` yok (test).
+- [ ] HLC ve satır aynı işlemde yazılır; hata ikisini de geri alır; `base_version` güncellemede korunur; `updated_at` HLC'nin fiziksel kısmıdır ve saat geri alınınca küçülmez (test).
+- [ ] Yinelenen anahtar, bozuk UTF-8, eşleşmemiş vekil, kanonik olmayan Base64 ve 64 bayt olmayan imza reddedilir; hiçbiri imza doğrulamasına ulaşmaz (test).
+- [ ] `parseNumber` çıktısı altı RFC 8785 çiftinde JCS ile bayt bayt aynı (test).
+- [ ] Üretilmiş doğrulayıcı güncel; ortak korpusta C# ve TypeScript aynı kabul ve ret sonucunu verir (test).
+- [ ] `public` uygulama `dev` anahtarıyla imzalı manifesti reddeder (test).
+- [ ] Dört geri oynatma durumu, aynı zamanlı farklı manifest dahil (test).
+- [ ] `verify` sonrası `assets/db/` içeriği koşudan öncekiyle aynı (test); `internal` ve `public` yer tutucuyu reddeder (test).
+- [ ] Veritabanı ile `core.json` arasında kesinti: tutmayan çift açılmaz, sonraki koşu onarır (test).
+- [ ] `onlineManager` her durumda kesin boolean alır (test).
+- [ ] `ContentDb`: `core` `main`, en çok 8 ek paket, kiralı paket ayrılmaz (test).
+- [ ] `app.config.ts` `core.json` okumaz; EAS arşivi A23 commit'ini temsil eder ve HEAD ile aynıdır (`build:inspect`, temiz ağaçta).
+- [ ] `content-schema` ve `reader-core` `typecheck` yeşil.
+- [ ] İ-32 kontrol listesi hazır; A24 başlığında önkoşul.
 
 ## Doğrulama
 ```bash
-curl -sIL --max-time 30 https://docs.expo.dev/versions/v58.0.0/sdk/sqlite/ | head -1
-git ls-remote https://github.com/paulmillr/noble-ed25519.git 'refs/tags/3.2.0'
-git ls-remote https://github.com/erdtman/canonicalize.git 'refs/tags/v5.1.0'
-pnpm --filter @mutalaa/mobile list expo-sqlite expo-file-system expo-network expo-crypto drizzle-orm zod @noble/ed25519 @noble/hashes canonicalize uuid
-pnpm --filter @mutalaa/content-schema test
-pnpm --filter @mutalaa/reader-core test
-pnpm --filter @mutalaa/mobile test
-pnpm --filter @mutalaa/mobile typecheck && pnpm --filter @mutalaa/mobile lint
+pnpm --filter @mutalaa/mobile exec expo install --check
+pnpm --filter @mutalaa/content-schema typecheck && pnpm --filter @mutalaa/content-schema test
+pnpm --filter @mutalaa/reader-core typecheck && pnpm --filter @mutalaa/reader-core test
+pnpm --filter @mutalaa/mobile typecheck && pnpm --filter @mutalaa/mobile lint && pnpm --filter @mutalaa/mobile test
+pnpm --filter @mutalaa/mobile run verify
+pnpm lint && pnpm typecheck && pnpm test
+dotnet test --solution server/Mutalaa.slnx
+uv --directory pipeline run pytest
+```
+`fetch-core.mjs` için üç koşu ve sha256 karşılaştırması:
+```bash
 mkdir -p .tmp/a23
 curl -s http://localhost:8333/mutalaa/dev/manifest.json > .tmp/a23/dev-manifest.json
 MANIFEST_URL=http://localhost:8333/mutalaa/dev/manifest.json pnpm --filter @mutalaa/mobile exec node scripts/fetch-core.mjs; echo "çıkış: $?"
-sha256sum apps/mobile/assets/db/core*.db
+sha256sum apps/mobile/assets/db/core.db
 grep -oE '"sha256": *"[0-9a-f]{64}"' .tmp/a23/dev-manifest.json
 sed -E 's/("release": *")/\1x/' .tmp/a23/dev-manifest.json > .tmp/a23/manifest-bozuk.json
 MANIFEST_FILE=.tmp/a23/manifest-bozuk.json pnpm --filter @mutalaa/mobile exec node scripts/fetch-core.mjs; echo "çıkış (sıfırdan farklı olmalı): $?"
 APP_FLAVOR=public MANIFEST_FILE=.tmp/a23/dev-manifest.json pnpm --filter @mutalaa/mobile exec node scripts/fetch-core.mjs; echo "çıkış (sıfırdan farklı olmalı): $?"
 git check-ignore -v apps/mobile/assets/db/core.db apps/mobile/assets/db/core.json
 ```
-Cihaz denemesi kullanıcıya bırakılır; geliştirme derlemesi açıkken kullanıcı şunları çalıştırabilir:
+Arşiv denetimi son commit'ten sonra ve temiz ağaçta koşar (`requireCommit`: yalnız HEAD incelenir); rapora incelenen commit kimliği yazılır:
+```bash
+git status --short && git rev-parse --short HEAD
+pnpm --filter @mutalaa/mobile exec eas build:inspect --platform android --stage archive --output ../../.tmp/a23/eas-archive --force
+pnpm --filter @mutalaa/mobile exec node scripts/check-eas-archive.mjs ../../.tmp/a23/eas-archive
+```
+Cihaz kabulü İ-32'dir (A23.6 listesi). Geliştirme derlemesi açıkken kullanıcı Geliştirici ekranını şöyle açabilir:
 ```bash
 adb shell am start -W -a android.intent.action.VIEW -d "mutalaa-dev://ayarlar/gelistirici"
-adb exec-out screencap -p > .tmp/a23/veri-katmani.png
 ```
 PowerShell karşılığı: `$env:MANIFEST_URL = "http://localhost:8333/mutalaa/dev/manifest.json"; pnpm --filter @mutalaa/mobile exec node scripts/fetch-core.mjs`. Önce yerel yığın çalışır olmalıdır: `docker compose up -d` ve `dotnet run --project server/Mutalaa.Publisher -- publish --flavor dev`.
 
 ## Dikkat
-- İçerik bağlantısı salt okunurdur. Kanonik metin cihazda dönüştürülmez; `content_hash` yeniden hesaplanmaz, paketten okunur (Çapa şeması §7). Ayrıntı: `metin-butunlugu`.
+- İçerik bağlantısına yazılmaz (`query_only`, uygulama düzeyinde engel). Kanonik metin cihazda dönüştürülmez; `content_hash` yeniden hesaplanmaz, paketten okunur (Çapa şeması §7). Ayrıntı: `metin-butunlugu`.
 - Kalıcı başvuru yalnız çapayla yapılır; `rowid` paket sürümü değişince değişebilir (İçerik paketleri §3.2).
 - ATTACH takma adı SQL'e bağlanamaz; yalnız temizlenmiş paket kimliğinden üretilir. Dosya yolu her zaman parametredir.
 - İmza kuralı gevşetilmez: imzasız manifest `dev` dahil hiçbir derlemede okunmaz (K-21; İçerik paketleri §5, Yayın süreci §4.2).
 - Görünürlük kuralı: `test-` önekli kaynak taşıyan paket `public`'te açılmaz; `internal`'da yalnız `test-kucuk` ve `test-ses` açılır (P-12). Onaysız birim süzmesi paket üretilirken Yayınlayıcı'da yapılır (P-08, P-10). Ayrıntı: `paket-yayini`.
-- Kitaplık sürümleri tam sürümle sabittir; Expo paketleri yalnız `expo install` ile eklenir (SDK uyumu). Yeni yerel modül yeni geliştirme derlemesi ister (`expo-network` ve `expo-crypto` A21'de girdi); EAS derlemesi ücretli iştir (tahmini maliyet söylenir, kullanıcı onayı alınır).
+- Kitaplık sürümleri tam sürümle sabittir; Expo paketleri yalnız `expo install` ile eklenir (SDK uyumu). Yeni yerel modül yeni geliştirme derlemesi ister; bu aşama yerel modül eklemez. EAS derlemesi ücretli iştir (tahmini maliyet söylenir, kullanıcı onayı alınır).
 - Gizli değer yoktur: depoya yalnız açık anahtarlar girer; özel anahtar kullanıcı sırlarındadır (A13). `.env.local` okunmaz.
 - Fikstürlerde yalnız sentetik metin ("Deneme notu 1") kullanılır.
+- Aynı saniyede üretilen iki farklı `dev` manifesti `cakisma` ile reddedilir; bir sonraki yayın geçer. Bilinen ve kabul edilen bedeldir.
+- `internal` ve `public` anahtarları ve canlı depo (İ-18) henüz yoktur; bu profillerde `fetch-core.mjs` yalnız testle kanıtlanır.
 - Windows: `sha256sum` Git Bash'tedir, PowerShell'de `Get-FileHash`. Yayınlayıcı dosyayı taşımadan önce bağlantıyı kapatır; uygulama tarafında da açık dosya taşınmaz (`windows-sorun`).
 - Commit kapsamları `mobile`, `content-schema`, `reader-core`.
 
 ## İnsan adımları
-- Yok. Yerel yığının (`docker compose up -d`) ve A13'ün `dev` anahtarıyla imzalanmış manifestin hazır olması önkoşuldur. Cihaz denemeleri kullanıcıya bırakılır ve aşamayı bekletmez. Ayrıntı: [İnsan adımları](../06-insan-adimlari.md).
+- İ-32 · Android cihaz kabulü (A23.6 listesi). A23'ü bekletmez: A23 kod ve otomatik testlerle kapanır. A24 İ-32 bitmeden başlamaz ([K-56](../../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) madde 1).
+- Yerel yığının (`docker compose up -d`) ve A13'ün `dev` anahtarıyla imzalanmış manifestin hazır olması önkoşuldur. Ayrıntı: [İnsan adımları](../06-insan-adimlari.md).
 
 ## Çıktılar
 - `packages/content-schema/src/user/` (Drizzle şeması, `columns.ts`), testler
 - `packages/reader-core/` iskeleti: SQL yürütücü arayüzü, `src/sync/hlc.ts`, testler
-- `apps/mobile/src/db/`: `paths.ts`, `user.ts`, `device.ts`, `device/schema.ts`, `content.ts`, `packs.ts`, `migrations/`, `DbGate`
-- `apps/mobile/src/packs/`: `manifest.ts`, `keys.ts` ve anahtar JSON'u, `visibility.ts`, `validate.ts`
-- `apps/mobile/src/lib/errors.ts`, `network.ts`; `apps/mobile/scripts/fetch-core.mjs`; `package.json` kancası; `metro.config.js` eki; `.gitignore` eki
-- `apps/mobile/test/fixtures/` göç fikstürleri; karar defterinde imza kitaplığı, Node sürücüsü ve `development` `core` yolu
+- `apps/mobile/src/db/`: `paths.ts`, `user.ts`, `device.ts`, `device/schema.ts`, `write.ts`, `content.ts`, `packs.ts`, `embedded-core.ts`, `migrations/`, `DbGate`
+- `apps/mobile/src/packs/`: `manifest.ts`, `manifest-verify.ts`, `manifest-schema.generated.js`, `keys.json`, `visibility.ts`, `validate.ts`
+- `apps/mobile/src/lib/errors.ts`, `network.ts`, `mutex.ts`; `apps/mobile/scripts/`: `fetch-core.mjs`, `gen-manifest-validator.mjs`, `make-fixture-core.mjs`; `package.json` kancası; `metro.config.js` eki; `.gitignore` eki
+- `shared/test-vectors/hlc/hlc.jsonl`, `shared/test-vectors/manifest/schema.jsonl`
+- `apps/mobile/test/fixtures/` göç fikstürleri; Geliştirici › Veri katmanı ekranı; İ-32 ve iOS kontrol listeleri
 - `pnpm-lock.yaml` içinde sabitlenen kitaplık sürümleri; Tedarik tablosunda ölçüm sonuçları
 
 ## Elle başlatma istemi

@@ -59,8 +59,8 @@ Kurulu sürümler A21'de `apps/mobile/package.json` içinde tam sürümle sabitt
 | `react-native-reanimated` 4.7.1, `react-native-worklets` 0.13.3, `react-native-gesture-handler` 3.3.0 | Sayfalayıcı, seçim | — |
 | `zustand` 5.1.0, `@tanstack/react-query` 5.108.9, `react-native-mmkv` 4.3.2 (+ `react-native-nitro-modules`) | Durum | — |
 | `@sentry/react-native` 8.28.1 | Hata izleme | Yalnız JavaScript katmanı ([Mobil mimari §12](../06-mobil/01-mobil-mimari.md#12-hata-izleme-sentry-ve-gizlilik)) |
-| `zod` | Manifest şema doğrulaması (öneri) | Şema `packages/content-schema` içinde |
-| `@noble/ed25519` | Manifest imzasını doğrulama (A23) | 3.2.0. İmzasız manifest reddedilir; Ed25519 ve RFC 8785 kararı [K-45](../00-ozet/02-karar-defteri.md#k-45--manifest-imzası-ve-kanonik-json) (IP-7 çözüldü) |
+| `ajv` | Manifest biçim doğrulaması (A23) | 8.20.0. Doğrulayıcı `packages/content-schema/manifest.schema.json` dosyasından derleme anında üretilir ([K-56](../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) madde 5) |
+| `@noble/ed25519` | Manifest imzasını doğrulama (A23) | 3.3.0. İmzasız manifest reddedilir; Ed25519 ve RFC 8785 kararı [K-45](../00-ozet/02-karar-defteri.md#k-45--manifest-imzası-ve-kanonik-json) (IP-7 çözüldü) |
 | `canonicalize` | Manifestin RFC 8785 (JCS) baytları (A23) | 5.1.0; .NET tarafıyla aynı baytları üretir ([K-45](../00-ozet/02-karar-defteri.md#k-45--manifest-imzası-ve-kanonik-json)) |
 | `jest` 30.5.2, `jest-expo` 58.0.18, `@testing-library/react-native` 14.1.1 | Test | — |
 

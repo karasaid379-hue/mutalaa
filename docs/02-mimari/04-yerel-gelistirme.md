@@ -1,7 +1,7 @@
 # Yerel geliştirme
 
-> **Sürüm:** 1.11 · **Tarih:** 22 Aralık 2026 · **Durum:** Taslak
-> **Bağlı kararlar:** [K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) · [K-48](../00-ozet/02-karar-defteri.md#k-48--editör-api-kuralları-inceleme-kararı-ikinci-onay-eşzamanlılık-yayın-talebi-ve-sayfa-görseli) · [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-37](../00-ozet/02-karar-defteri.md#k-37--editoryal-şema-ayrıntıları) · [K-09](../00-ozet/02-karar-defteri.md#k-09--mobil-teknoloji) · [K-10](../00-ozet/02-karar-defteri.md#k-10--arka-uç) · [K-11](../00-ozet/02-karar-defteri.md#k-11--veritabanı-postgresql-18) · [K-12](../00-ozet/02-karar-defteri.md#k-12--i̇çerik-hattı-python) · [K-20](../00-ozet/02-karar-defteri.md#k-20--barındırma) · [K-21](../00-ozet/02-karar-defteri.md#k-21--i̇çerik-dağıtımı) · [K-32](../00-ozet/02-karar-defteri.md#k-32--pnpm-kurulumu-sürüm-sabitleme-ve-düzen) · [K-35](../00-ozet/02-karar-defteri.md#k-35--çapa-api-ayrıntıları) · [K-49](../00-ozet/02-karar-defteri.md#k-49--elmalılı-mealleri-hazır-metin-yolu-ve-ocrın-proje-sonuna-ertelenmesi)
+> **Sürüm:** 1.12 · **Tarih:** 23 Aralık 2026 · **Durum:** Taslak
+> **Bağlı kararlar:** [K-56](../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) · [K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) · [K-48](../00-ozet/02-karar-defteri.md#k-48--editör-api-kuralları-inceleme-kararı-ikinci-onay-eşzamanlılık-yayın-talebi-ve-sayfa-görseli) · [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-37](../00-ozet/02-karar-defteri.md#k-37--editoryal-şema-ayrıntıları) · [K-09](../00-ozet/02-karar-defteri.md#k-09--mobil-teknoloji) · [K-10](../00-ozet/02-karar-defteri.md#k-10--arka-uç) · [K-11](../00-ozet/02-karar-defteri.md#k-11--veritabanı-postgresql-18) · [K-12](../00-ozet/02-karar-defteri.md#k-12--i̇çerik-hattı-python) · [K-20](../00-ozet/02-karar-defteri.md#k-20--barındırma) · [K-21](../00-ozet/02-karar-defteri.md#k-21--i̇çerik-dağıtımı) · [K-32](../00-ozet/02-karar-defteri.md#k-32--pnpm-kurulumu-sürüm-sabitleme-ve-düzen) · [K-35](../00-ozet/02-karar-defteri.md#k-35--çapa-api-ayrıntıları) · [K-49](../00-ozet/02-karar-defteri.md#k-49--elmalılı-mealleri-hazır-metin-yolu-ve-ocrın-proje-sonuna-ertelenmesi)
 
 Geliştirme ekibin kendi Windows bilgisayarında yapılır ([K-20](../00-ozet/02-karar-defteri.md#k-20--barındırma)). PostgreSQL ve S3 deposu Docker'da çalışır. API, editör ve Yayınlayıcı isteğe bağlı olarak Docker'da ya da doğrudan ana makinede çalışır. Node, .NET ve Python araçları ana makinededir. Uygulama telefonda ya da Android emülatöründe geliştirme derlemesiyle açılır.
 
@@ -369,13 +369,13 @@ EAS derlemeleri `.env.local` okumaz. Değişkenler EAS ortamında tutulur: `MANI
    pnpm dev:editor                                   # http://127.0.0.1:5173 (ayrı terminal; önce anchors ve search derlenir)
    ```
    `launchSettings.json` `http` profili API'yi `http://127.0.0.1:5080` ve `Development` ortamıyla açar; `Development` dışında Scalar ve OpenAPI uçları eşlenmez. `Mutalaa:Auth:DevAutoLogin` açıksa (bölüm 3) `Development`'ta geri döngü adresinden gelen istekler seed yöneticisiyle oturum açar; sağlık denetimi: `curl.exe http://127.0.0.1:5080/health/ready`.
-6. **İmza anahtarı üretip paketleri yayımlayın.** Anahtar bir kez üretilir; özel anahtar kullanıcı sırlarına yazılır, açık anahtar `apps/mobile/src/packs/keys.ts` içindeki `dev` listesine eklenir (A23'te yazılır; öneri, anahtar yönetimi Doğrulanacak).
+6. **İmza anahtarı üretip paketleri yayımlayın.** Anahtar bir kez üretilir; özel anahtar kullanıcı sırlarına yazılır, açık anahtar `apps/mobile/src/packs/keys.json` içindeki `dev` listesine eklenir (dosya A23'te yazılır).
    ```powershell
    dotnet run --project server/Mutalaa.Publisher -- keys generate --flavor dev
    dotnet run --project server/Mutalaa.Publisher -- publish --flavor dev
    curl.exe http://localhost:8333/mutalaa/dev/manifest.json
    ```
-7. **Gömülü `core` paketini alın** (A23'ten sonra; A21'de `fetch-core.mjs` yoktur). Betik manifest imzasını ve paketin sha256 değerini doğrular, paketi `apps/mobile/assets/db/` klasörüne yazar.
+7. **Gömülü `core` paketini alın** (A23'ten sonra; A21'de `fetch-core.mjs` yoktur). Betik manifest imzasını ve paketin sha256 değerini doğrular, `apps/mobile/assets/db/core.db` ve `core.json` dosyalarını yazar ([K-56](../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) madde 7). İki dosya da git dışıdır. Metro onları paketleme anında çözdüğü için bu adım `pnpm dev:mobile` komutundan önce yapılır; geliştirme derlemesi `core`'u yerel Metro'dan alır.
    ```powershell
    $env:MANIFEST_URL = "http://localhost:8333/mutalaa/dev/manifest.json"
    pnpm --filter @mutalaa/mobile exec node scripts/fetch-core.mjs
@@ -573,7 +573,7 @@ Kurallar:
 | 5432 kullanımda | Bilgisayarda kurulu PostgreSQL servisi | Servisi durdurun ya da `POSTGRES_PORT=5433` |
 | Telefon Metro'ya bağlanamıyor | Ağ "Ortak", güvenlik duvarı, yanlış bağdaştırıcı IP'si, VPN, misafir ağında istemci yalıtımı | Ağı Özel yapın; kuralları ekleyin; `REACT_NATIVE_PACKAGER_HOSTNAME` verin; VPN'i kapatın; USB'de `adb reverse` |
 | Uygulama manifesti ya da paketi indiremiyor | `MANIFEST_URL` içinde `localhost`; LAN IP değişti | LAN IP kullanın; IP değiştiyse `Storage:PublicBaseUrl` güncellenir ve `publish` yeniden çalıştırılır |
-| Uygulama manifesti reddediyor | İmza tutmuyor; uygulamadaki `dev` açık anahtarı eski | `keys.ts` içindeki açık anahtarı `keys generate` çıktısıyla karşılaştırın |
+| Uygulama manifesti reddediyor | İmza tutmuyor; uygulamadaki `dev` açık anahtarı eski | `keys.json` içindeki açık anahtarı `keys generate` çıktısıyla karşılaştırın |
 | S3 isteği `RequestTimeTooSkewed` ile reddediliyor | Uykudan sonra WSL2 saati kayar; bilinen sorundur ([microsoft/WSL#10006](https://github.com/microsoft/WSL/issues/10006)). SeaweedFS saat farkında 403 `RequestTimeTooSkewed` üretir. Docker Desktop'a özgü resmî çözüm bulunamadı | Topluluk önerisi: `wsl --shutdown`, ardından Docker Desktop'ı yeniden başlatın |
 | PowerShell'de `curl` farklı davranıyor | Windows PowerShell'de `curl` başka bir komutun takma adıdır | `curl.exe` yazın |
 | Konteynerden ana makineye erişilemiyor | `localhost` konteynerin kendisidir | `host.docker.internal`; konteynerler arasında servis adı (`postgres`, `s3`) |

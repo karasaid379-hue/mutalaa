@@ -1,6 +1,6 @@
 # A34 · Mağaza v1 yayın hazırlığı
 
-> **Sürüm:** 1.2 · **Tarih:** 22 Aralık 2026 · **Durum:** Taslak · **Bağlı kararlar:** [K-54](../../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) · [K-41](../../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme) · [K-42](../../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-21](../../00-ozet/02-karar-defteri.md#k-21--i̇çerik-dağıtımı) · [K-15](../../00-ozet/02-karar-defteri.md#k-15--hesap-ve-senkron-v1xte) · [K-25](../../00-ozet/02-karar-defteri.md#k-25--i̇lkeler) · [K-49](../../00-ozet/02-karar-defteri.md#k-49--elmalılı-mealleri-hazır-metin-yolu-ve-ocrın-proje-sonuna-ertelenmesi)
+> **Sürüm:** 1.3 · **Tarih:** 23 Aralık 2026 · **Durum:** Taslak · **Bağlı kararlar:** [K-56](../../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) · [K-54](../../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) · [K-41](../../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme) · [K-42](../../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-21](../../00-ozet/02-karar-defteri.md#k-21--i̇çerik-dağıtımı) · [K-15](../../00-ozet/02-karar-defteri.md#k-15--hesap-ve-senkron-v1xte) · [K-25](../../00-ozet/02-karar-defteri.md#k-25--i̇lkeler) · [K-49](../../00-ozet/02-karar-defteri.md#k-49--elmalılı-mealleri-hazır-metin-yolu-ve-ocrın-proje-sonuna-ertelenmesi)
 > **Faz:** 3 · Mağaza v1 · **Önkoşul:** [A33](./A33-uctan-uca-test-ve-ic-dagitim.md) · **İnsan adımı:** İ-11 (meal turları) · İ-15, İ-18, İ-27
 > **Ajanlar:** `arastirmaci` (A34.0 tedarik) · `mobil-gelistirici` · `sunucu-gelistirici` · `arayuz-denetcisi` · `inceleyici` · `belge-bekcisi` · **Beceriler:** `paket-yayini` · **Tahmini oturum:** 3–4
 > **Başlat:** `/asama A34`
@@ -80,10 +80,10 @@ Kendimiz yapacağımız işler: sürüm kaydı ve kanıt tablosu, mağaza metni 
 
 ### A34.4 · Public yayın, imza ve yapıt taraması
 - Canlı depo (İ-18) ayarları A33'teki `internal` kanalıyla aynı yoldan verilir; gizli değerler yalnız kullanıcı sırlarında. Yol tanımlı değilse `/karar` ile seçilir.
-- `public` imza anahtarı yoksa `keys generate --flavor public`: açık anahtar `apps/mobile/src/packs/keys.ts` içindeki `public` listesine girer; özel anahtar depoya ve CI günlüğüne girmez; `public` ve `internal` anahtarları ayrıdır. Sıradaki anahtar (öneri) ve özel anahtarın çevrimdışı yedeği kullanıcı işidir.
+- `public` imza anahtarı yoksa `keys generate --flavor public`: açık anahtar `apps/mobile/src/packs/keys.json` içindeki `public` listesine girer; özel anahtar depoya ve CI günlüğüne girmez; `public` ve `internal` anahtarları ayrıdır. Sıradaki anahtar (öneri) ve özel anahtarın çevrimdışı yedeği kullanıcı işidir.
 - Terfi: `promote --surum <S> --to public`; yalnız kullanıcı kararıyla çalışır. P-14: içerik özetleri iç kanalda test edilenle aynı olmalıdır.
 - Gömülü `core`: `MANIFEST_URL=https://<içerik-alanı>/public/manifest.json pnpm --filter @mutalaa/mobile exec node scripts/fetch-core.mjs` imzayı ve sha256'yı doğrular.
-- Yapıt taraması: `verify --flavor public --embedded-core apps/mobile/assets/db/core.db` (dosya adı BÇ-25 kararıdır) ve `verify --flavor internal`. Tarama ([Yayın süreci](../../07-yayin/01-yayin-sureci.md) §5 madde 3) her paketin `pack_meta.flavor` değerinin `public` olduğunu, her `pack_source` kaydının bir kaynak kaydına denk geldiğini ve `test-` ile başlamadığını (P-12), terfide içerik özetlerinin iç kanalda test edilenle aynı olduğunu (P-14) ve public önekte manifest dışı nesne bulunmadığını denetler.
+- Yapıt taraması: `verify --flavor public --embedded-core apps/mobile/assets/db/core.db` (dosya adı sabittir; [K-56](../../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) madde 7) ve `verify --flavor internal`. Tarama ([Yayın süreci](../../07-yayin/01-yayin-sureci.md) §5 madde 3) her paketin `pack_meta.flavor` değerinin `public` olduğunu, her `pack_source` kaydının bir kaynak kaydına denk geldiğini ve `test-` ile başlamadığını (P-12), terfide içerik özetlerinin iç kanalda test edilenle aynı olduğunu (P-14) ve public önekte manifest dışı nesne bulunmadığını denetler.
 - **Bitti sayılır:** iki `verify` 0 ile çıkıyor; gömülü `core` sha256'sı public manifestte geçiyor; manifestte fikstür paketi yok.
 
 ### A34.5 · Atıflar, Kaynaklar ekranı, gizlilik ve mağaza metni
@@ -107,7 +107,7 @@ Kendimiz yapacağımız işler: sürüm kaydı ve kanıt tablosu, mağaza metni 
 - [ ] `publish --flavor public --dry-run` 0 ile çıkıyor; kapı raporunda `core` "girdi"; "girmedi" olan her paket gerekçesiyle sürüm kaydında (gözle).
 - [ ] `verify --flavor public --embedded-core …` ve `verify --flavor internal` 0 ile çıkıyor.
 - [ ] Terfide içerik özetleri iç kanalda test edilen yayınla aynı (P-14).
-- [ ] `fetch-core.mjs` public manifest imzasını `keys.ts` içindeki `public` anahtarıyla doğruluyor; gömülü `core` sha256'sı public manifestte bir kez geçiyor.
+- [ ] `fetch-core.mjs` public manifest imzasını `keys.json` içindeki `public` anahtarıyla doğruluyor; gömülü `core` sha256'sı public manifestte bir kez geçiyor.
 - [ ] Public manifestte `test-` önekli ya da `ses-test` paketi yok.
 - [ ] `elmalili-meal` ve `elmalili-sade-meal` birimlerinde `onayli` olmayan satır sayısı 0 (İ-11 tur 1) ve her iki meal için tur 2 (en az 600 âyet) ile G-INC geçti.
 - [ ] `uv --directory pipeline run mutalaa sources check` 0 hata ve 0 uyarıyla bitiyor; atıf karşılaştırması farksız; `core` paketinde Tanzil'in kendi bildirimi bayt bayt var ve SHA-256'sı kilitteki `bildirim_sha256` değerine eşit (değişmezlik testi 6).
@@ -142,7 +142,7 @@ dotnet run --project server/Mutalaa.Publisher -- verify --flavor dev; echo "çı
 git rev-parse "mobile-vX.Y.Z^{commit}" HEAD
 grep -n -- "- \[ \]" docs/07-yayin/surum-kayitlari/mobile-vX.Y.Z.md | grep -v "İ-"                       # boş
 ```
-Gömülü `core` dosyasının adı A23'teki BÇ-25 kararıdır (öneri `core.db`); karar başka ad seçtiyse komutlar ona göre yazılır. `-U` ve `-d` değerleri `.env.example` varsayılanlarıdır. Kullanıcı PowerShell'de çalıştırırsa: `$env:MANIFEST_URL = "https://<içerik-alanı>/public/manifest.json"` ve `curl.exe`.
+Gömülü `core` dosyasının adı `core.db`'dir; sürümü ve özeti yanındaki `core.json` dosyasındadır ([K-56](../../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) madde 7). `-U` ve `-d` değerleri `.env.example` varsayılanlarıdır. Kullanıcı PowerShell'de çalıştırırsa: `$env:MANIFEST_URL = "https://<içerik-alanı>/public/manifest.json"` ve `curl.exe`.
 
 ## Dikkat
 - `eas submit` hiç çalıştırılmaz; etiket gönderimi ve EAS derlemesi (ücretli iş) kullanıcının açık onayını ister (CLAUDE.md kural 11); tahmini maliyet derlemeden önce söylenir.
@@ -166,7 +166,7 @@ Gömülü `core` dosyasının adı A23'teki BÇ-25 kararıdır (öneri `core.db`
 ## Çıktılar
 - `docs/07-yayin/surum-kayitlari/mobile-vX.Y.Z.md` ve `mobile-vX.Y.Z-magaza-metni.md` (öneri); araç sürümleri ve okuma tarihleri sürüm kaydında
 - `release` tablosunda `internal` ve `public` yayınları; canlı depoda public manifest, imzası ve paketler
-- `apps/mobile/src/packs/keys.ts` (`public` açık anahtarı), `apps/mobile/eas.json`, `app.config.ts` sürümü ve `ios.privacyManifests`, `apps/mobile/e2e/magaza-ekran-goruntuleri.yaml`
+- `apps/mobile/src/packs/keys.json` (`public` açık anahtarı), `apps/mobile/eas.json`, `app.config.ts` sürümü ve `ios.privacyManifests`, `apps/mobile/e2e/magaza-ekran-goruntuleri.yaml`
 - Gizlilik metni (uygulama içi ve alan adında), beyan değer tabloları, Apple için `store.config.json`; karar defteri girdileri; git etiketi `mobile-vX.Y.Z`
 
 ## Elle başlatma istemi

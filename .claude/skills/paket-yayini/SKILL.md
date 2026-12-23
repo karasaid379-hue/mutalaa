@@ -104,7 +104,7 @@ PowerShell'de elle: `$env:MANIFEST_URL = "http://localhost:8333/mutalaa/dev/mani
 | Belirti | Neden | Çözüm |
 |---|---|---|
 | Telefon manifesti indiremiyor | `MANIFEST_URL` ya da `Storage:PublicBaseUrl` içinde `localhost`; LAN IP değişti | LAN IP kullan; değiştiyse `PublicBaseUrl` güncellenir ve `publish` yeniden çalışır |
-| Uygulama manifesti reddediyor | İmza tutmuyor; uygulamadaki açık anahtar eski | `apps/mobile/src/packs/keys.ts` ile `keys generate` çıktısını karşılaştır |
+| Uygulama manifesti reddediyor | İmza tutmuyor; uygulamadaki açık anahtar eski | `apps/mobile/src/packs/keys.json` ile `keys generate` çıktısını karşılaştır |
 | `RequestTimeTooSkewed` | Uykudan sonra WSL2 saati kaymış olabilir | `wsl --shutdown`, Docker Desktop'ı yeniden başlat |
 | Yayınlayıcı açılışta duruyor | SQLite'ta FTS5 yok | `PRAGMA compile_options` çıktısında `ENABLE_FTS5` ara |
 | Paket taşınamıyor | Windows açık dosyayı taşıtmaz | Bağlantı `Pooling=False` ile kapatılır |

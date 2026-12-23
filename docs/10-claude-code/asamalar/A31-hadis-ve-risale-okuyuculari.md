@@ -130,7 +130,7 @@ adb exec-out screencap -p > .tmp/a31/risale-fikstur.png
 - Hadis Arapçası dağıtıldığı hâliyle gösterilir; okuyucu metni normalize etmez (K-26; `metin-butunlugu`).
 - Görünürlük kararı yalnız `isPackVisible`'dadır; ekran derleme türüne bakarak kendi kuralını yazmaz.
 - Tarafsızlık: yayınevi markası öne çıkarılmaz; baskılar eşit listelenir, okur seçer (K-25).
-- ATTACH sınırı 8 şemadır; Risale kitapları için aynı anda en çok 3 bağ (03-veri/03 §2). Derin bağlantı şeması `src/lib/env.ts`'den okunur, elle yazılmaz (A25).
+- ATTACH sınırı `core` dışında 8 pakettir; Risale kitapları için aynı anda en çok 3 bağ (03-veri/03 §2). Derin bağlantı şeması `src/lib/env.ts`'den okunur, elle yazılmaz (A25).
 - Commit kapsamları: `mobile`, `anchors` (yalnız rota yardımcısı değişirse), `pipeline` (fikstür).
 
 ## İnsan adımları

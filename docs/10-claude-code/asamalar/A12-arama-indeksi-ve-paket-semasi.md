@@ -73,7 +73,7 @@ Kendimiz yapacağımız işler: paket DDL dosyaları, `manifest.schema.json`, FT
 ### A12.3 · Manifest şeması
 - `packages/content-schema/manifest.schema.json`, [İçerik paketleri](../../03-veri/03-icerik-paketleri.md) §5'i izler: üst düzeyde `manifest_version`, `flavor` (`dev`, `internal`, `public`), `release`, `generated_at`, `packs`, zorunlu `signature {alg, kid, value}`; paket başına zorunlu `pack_id`, `version`, `sha256`, `size_bytes`, `min_app_version`, `depends_on`, `url`; isteğe bağlı `schema_version`, `title`, `bundled`.
 - Kurallar: `flavor` A06'nın `derleme_turu` enum değerleriyle (`dev`, `internal`, `public`) aynıdır; `signature` her derleme türünde zorunludur; `version` CalVer `YYYY.M.N`; `sha256` 64 küçük onaltılık karakter.
-- Testler `JsonSchema.Net` ile Publisher test projesindedir: §5'teki örnek manifest geçer; imzasız manifest, bilinmeyen `flavor`, büyük harfli `sha256` ve CalVer'e uymayan `version` reddedilir. Uygulama tarafındaki doğrulayıcı (Teknoloji yığını §2.1'de `zod` önerisi) A23'te bu şemayla uyumlanır.
+- Testler `JsonSchema.Net` ile Publisher test projesindedir: §5'teki örnek manifest geçer; imzasız manifest, bilinmeyen `flavor`, büyük harfli `sha256` ve CalVer'e uymayan `version` reddedilir. Uygulama tarafındaki doğrulayıcı A23'te bu şemadan üretilir.
 - **Bitti sayılır:** beş şema testi yeşil.
 
 ### A12.4 · FTS5 sorgu kurucusu ve vektörler
