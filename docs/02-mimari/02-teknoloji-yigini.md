@@ -11,7 +11,7 @@ Bu dosya her katmanın teknolojisini, sürümünü, seçilme nedenini ve reddedi
 
 | Katman | Seçim ve sürüm (Ekim 2026) | Amaç | Neden | Reddedilen seçenek ve nedeni |
 |---|---|---|---|---|
-| Mobil çatı | Expo SDK 58 (kararlı; `expo` 58.1.4, React Native 0.88.2, React 19.3.0) ([SDK 58](https://expo.dev/changelog/sdk-58)); Android 7+ (minSdk 24) | Tek kodla iOS ve Android | K-09, K-54; React Native 0.82'den beri yalnız Yeni Mimari ([RN 0.82](https://reactnative.dev/blog/2025/10/08/react-native-0.82)) | Eski plandaki SDK 51: altı sürüm geride ve Yeni Mimari sınırından önce. Expo Go: yerel modül eklenemez |
+| Mobil çatı | Expo SDK 58 (kararlı; `expo` 58.1.5, React Native 0.88.2, React 19.3.0) ([SDK 58](https://expo.dev/changelog/sdk-58)); Android 7+ (minSdk 24) | Tek kodla iOS ve Android | K-09, K-54; React Native 0.82'den beri yalnız Yeni Mimari ([RN 0.82](https://reactnative.dev/blog/2025/10/08/react-native-0.82)) | Eski plandaki SDK 51: altı sürüm geride ve Yeni Mimari sınırından önce. Expo Go: yerel modül eklenemez |
 | Yönlendirme | Expo Router (sürümü SDK'ya bağlı) | Sekmeler, derin bağlantı | SDK 56'dan beri react-navigation bağımlılığı yok ([SDK 56](https://expo.dev/changelog/sdk-56)) | — |
 | Cihazda veri | expo-sqlite + Drizzle ORM | İçerik paketleri; `user.db`, `device.db` | Canlı sorgu ve göç desteği ([React Native Relay](https://reactnativerelay.com/article/building-offline-first-react-native-apps-2026-expo-sqlite-drizzle-orm-sync-strategies)) | WatermelonDB (K-30). op-sqlite: yalnız gerçek veriyle ölçüm sorun gösterirse |
 | Cihazda arama | SQLite FTS5; expo-sqlite `enableFTS` Android ve iOS'ta açık ([expo-sqlite](https://docs.expo.dev/versions/v58.0.0/sdk/sqlite.md)) | Çevrimdışı arama | [K-17](../00-ozet/02-karar-defteri.md#k-17--arama-sqlite-fts5) | Azure AI Search: Basic katmanı ayda 73,73 $ ([Turbo360](https://azure-cost-management-playbook.turbo360.com/docs/ai-search)) ve çevrimdışı çalışmaz |
@@ -45,9 +45,9 @@ Kurulu sürümler A21'de `apps/mobile/package.json` içinde tam sürümle sabitt
 
 | Kitaplık | Görev | Not |
 |---|---|---|
-| `expo` 58.1.4, `react-native` 0.88.2, `react` 19.3.0 | Çatı | Expo'ya bağlı paketler `pnpm --filter @mutalaa/mobile exec expo install` ile SDK'ya göre seçilir |
-| `expo-router` 58.1.1, `expo-dev-client` 58.0.23, `expo-updates` 58.0.24 | Rotalar, geliştirme derlemesi, OTA | — |
-| `expo-sqlite` 58.0.19, `drizzle-orm` (+ `drizzle-kit`; A23) | Paketler, kullanıcı ve cihaz veritabanı | Drizzle yalnız `user.db` ve `device.db` için ([Mobil mimari](../06-mobil/01-mobil-mimari.md)) |
+| `expo` 58.1.5, `react-native` 0.88.2, `react` 19.3.0 | Çatı | Expo'ya bağlı paketler `pnpm --filter @mutalaa/mobile exec expo install` ile SDK'ya göre seçilir |
+| `expo-router` 58.1.2, `expo-dev-client` 58.0.23, `expo-updates` 58.0.25 | Rotalar, geliştirme derlemesi, OTA | — |
+| `expo-sqlite` 58.0.20, `drizzle-orm` (+ `drizzle-kit`; A23) | Paketler, kullanıcı ve cihaz veritabanı | Drizzle yalnız `user.db` ve `device.db` için ([Mobil mimari](../06-mobil/01-mobil-mimari.md)) |
 | `expo-audio` 58.0.12, `xstate` (A27) | Ses motoru ve oynatıcı makinesi | [Ses sistemi](../06-mobil/02-ses-sistemi.md) |
 | `expo-file-system` 58.0.18, `expo-font` 58.0.12, `expo-image` 58.0.19 | İndirme, yazı tipleri, Mushaf B görselleri | — |
 | `expo-network` 58.0.6, `@react-native-community/netinfo` 12.0.1 | Ağ durumu | İkisi de kurulu; seçim A23.1'de |
@@ -62,7 +62,7 @@ Kurulu sürümler A21'de `apps/mobile/package.json` içinde tam sürümle sabitt
 | `zod` | Manifest şema doğrulaması (öneri) | Şema `packages/content-schema` içinde |
 | `@noble/ed25519` | Manifest imzasını doğrulama (A23) | 3.2.0. İmzasız manifest reddedilir; Ed25519 ve RFC 8785 kararı [K-45](../00-ozet/02-karar-defteri.md#k-45--manifest-imzası-ve-kanonik-json) (IP-7 çözüldü) |
 | `canonicalize` | Manifestin RFC 8785 (JCS) baytları (A23) | 5.1.0; .NET tarafıyla aynı baytları üretir ([K-45](../00-ozet/02-karar-defteri.md#k-45--manifest-imzası-ve-kanonik-json)) |
-| `jest` 30.5.2, `jest-expo` 58.0.17, `@testing-library/react-native` 14.1.1 | Test | — |
+| `jest` 30.5.2, `jest-expo` 58.0.18, `@testing-library/react-native` 14.1.1 | Test | — |
 
 Uygulamanın ESLint yapılandırması kendi düz yapılandırmasıdır; `eslint-config-expo` kullanılmaz ([K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) madde 9).
 
