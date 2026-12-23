@@ -5,6 +5,7 @@
 // ME-3: a public build gets an empty module instead of the folders of the developer tools and of the design
 // showcase. The check is made on the resolved file, so it catches the alias import, a relative import and a deep
 // import alike.
+const { existsSync, readFileSync } = require('node:fs');
 const path = require('node:path');
 const { getSentryExpoConfig } = require('@sentry/react-native/metro');
 const { withNativeWind } = require('nativewind/metro');
@@ -31,6 +32,28 @@ if (process.env.APP_FLAVOR === 'public') {
     });
     return folder ? { type: 'sourceFile', filePath: path.join(folder, 'empty.ts') } : resolution;
   };
+}
+
+// Embedded core (K-56 item 7). `verify` bundles the synthetic core of test/fixtures/core, so it needs no local store and
+// leaves assets/db alone. Every other bundle takes assets/db, and only a dev bundle may find the placeholder there.
+const fixtureCore = process.env.MUTALAA_FIXTURE_CORE === '1';
+if (fixtureCore) {
+  const upstream = config.resolver.resolveRequest;
+  config.resolver.resolveRequest = (context, moduleName, platform) => {
+    const file = /\/assets\/db\/(core\.(?:db|json))$/.exec(moduleName)?.[1];
+    const target = file ? path.join(__dirname, 'test', 'fixtures', 'core', file) : moduleName;
+    return (upstream ?? context.resolveRequest)(context, target, platform);
+  };
+} else {
+  const info = path.join(__dirname, 'assets', 'db', 'core.json');
+  if (!existsSync(info)) {
+    console.warn('assets/db/core.json yok: once scripts/fetch-core.mjs calistirin.');
+  } else if (
+    (process.env.APP_FLAVOR ?? 'dev') !== 'dev' &&
+    JSON.parse(readFileSync(info, 'utf8')).fixture !== false
+  ) {
+    throw new Error('Sentetik yer tutucu core yalniz dev derlemesinde kullanilir (K-56 madde 7).');
+  }
 }
 
 module.exports = withNativeWind(config, {

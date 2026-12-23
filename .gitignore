@@ -30,3 +30,7 @@ TestResults/
 
 # Hat veri klasoru yanlis cozulurse (cwd=pipeline) yanlislikla izlenmesin
 pipeline/data/
+
+# Gomulu core cifti (A23): fetch-core.mjs yazar; sentetik yer tutucuyu make-fixture-core.mjs uretir
+apps/mobile/assets/db/
+apps/mobile/test/fixtures/core/

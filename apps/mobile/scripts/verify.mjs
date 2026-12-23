@@ -1,13 +1,17 @@
-// Full local verification of the mobile app (A21.2): builds the token package and the dev, internal and public
-// bundles, then runs the Node tests.
+// Full local verification of the mobile app (A21.2): builds the workspace packages and the dev, internal and public
+// bundles, then runs the Node tests. The bundles hold the synthetic core (A23.5), so no local store is needed;
+// assets/db must be the same before and after.
 //
 //   pnpm --filter @mutalaa/mobile run verify
 //
 // The Node tests (test/node/*.test.mjs) read the bundles in dist/ (A21.6). Exit code: 0 when every step
 // passed, otherwise the exit code of the failed step; 2 for a setup error.
+import { createHash } from 'node:crypto';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SpawnBinError, runBin } from './lib/spawn-bin.mjs';
+import { FIXTURE_DIR, writeFixtureCore } from './make-fixture-core.mjs';
 
 const projectDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -16,15 +20,16 @@ const bundleStep = (flavor) => ({
   title: `${flavor} bundle`,
   tool: 'expo',
   flavor,
+  fixtureCore: true,
   args: ['export', '--clear', '--platform', 'android', '--output-dir', `dist/${flavor}`],
 });
 
 const steps = [
   {
-    title: 'token package',
+    title: 'workspace packages',
     tool: 'pnpm',
     flavor: 'dev',
-    args: ['--filter', '@mutalaa/ui-tokens', 'build'],
+    args: ['--filter', '@mutalaa/mobile^...', 'build'],
   },
   bundleStep('dev'),
   bundleStep('internal'),
@@ -38,16 +43,36 @@ const steps = [
   },
 ];
 
+/** Names and digests of the files in assets/db. */
+function assetDbState() {
+  const dir = resolve(projectDir, 'assets', 'db');
+  if (!existsSync(dir)) return 'yok';
+  return readdirSync(dir)
+    .sort()
+    .map((name) => {
+      const digest = createHash('sha256').update(readFileSync(resolve(dir, name)));
+      return `${name} ${digest.digest('hex')}`;
+    })
+    .join('\n');
+}
+
+const assetsBefore = assetDbState();
 try {
+  writeFixtureCore(FIXTURE_DIR);
   for (const step of steps) {
     console.log(`\n[verify] ${step.title}`);
-    const { code } = await runBin(step.tool, step.args, { flavor: step.flavor, projectDir });
+    const { code } = await runBin(step.tool, step.args, {
+      flavor: step.flavor,
+      projectDir,
+      baseEnv: step.fixtureCore ? { ...process.env, MUTALAA_FIXTURE_CORE: '1' } : process.env,
+    });
     if (code !== 0) {
       console.error(`[verify] ${step.title} basarisiz (cikis kodu ${code}).`);
       process.exitCode = code;
       break;
     }
   }
+  if (assetDbState() !== assetsBefore) throw new Error('[verify] assets/db degisti.');
 } catch (error) {
   console.error(error instanceof Error ? error.message : String(error));
   process.exitCode = error instanceof SpawnBinError ? 2 : 1;
