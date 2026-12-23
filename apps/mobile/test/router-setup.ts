@@ -18,6 +18,26 @@ jest.mock('../src/lib/env', () => ({
   get flavor() {
     return jest.requireActual<typeof import('./router-setup')>('./router-setup').mockEnv.flavor;
   },
+  appVersion: '0.0.0',
   manifestUrl: null,
   sentryDsn: null,
+}));
+
+jest.mock('expo-network', () => ({
+  addNetworkStateListener: () => ({ remove: () => {} }),
+  getNetworkStateAsync: async () => ({ isConnected: true, isInternetReachable: true }),
+  useNetworkState: () => ({ isConnected: true, isInternetReachable: true, type: 'WIFI' }),
+}));
+
+/** Makes the gate of the data layer fail while it is on. */
+export const mockGate = { broken: false };
+
+// The data layer has tests of its own; the screens are drawn without databases.
+jest.mock('../src/db/DbGate', () => ({
+  DbGate: ({ children }: { children: React.ReactNode }) => {
+    const { mockGate: gate } =
+      jest.requireActual<typeof import('./router-setup')>('./router-setup');
+    if (gate.broken) throw new Error('Deneme hatasi: gate');
+    return children;
+  },
 }));

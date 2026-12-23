@@ -10,6 +10,9 @@ const { getSentryExpoConfig } = require('@sentry/react-native/metro');
 const { withNativeWind } = require('nativewind/metro');
 
 const config = getSentryExpoConfig(__dirname);
+// Embedded core database (src/db/core-asset.ts) and Drizzle migrations (babel.config.js turns them into text).
+config.resolver.assetExts.push('db');
+config.resolver.sourceExts.push('sql');
 
 const stubbed = ['dev-tools', 'vitrin'].map((name) =>
   path.join(__dirname, 'src', 'features', name),

@@ -41,3 +41,6 @@ export function parseEnv(extra: Record<string, unknown> | null | undefined): App
 }
 
 export const { flavor, manifestUrl, sentryDsn } = parseEnv(Constants.expoConfig?.extra);
+
+/** Version of app.config.ts (major.minor.patch); compared with `min_app_version` of a pack. */
+export const appVersion = Constants.expoConfig?.version ?? '0.0.0';

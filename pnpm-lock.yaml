@@ -317,6 +317,9 @@ importers:
       '@mutalaa/reader-core':
         specifier: workspace:*
         version: link:../../packages/reader-core
+      '@mutalaa/search':
+        specifier: workspace:*
+        version: link:../../packages/search
       '@mutalaa/ui-tokens':
         specifier: workspace:*
         version: link:../../packages/ui-tokens
@@ -592,6 +595,10 @@ importers:
       '@mutalaa/search':
         specifier: workspace:*
         version: link:../search
+    devDependencies:
+      '@mutalaa/test-vectors':
+        specifier: workspace:*
+        version: link:../../shared/test-vectors
 
   packages/search:
     dependencies:

@@ -16,8 +16,12 @@ module.exports = {
   // fresh clone, CI) that takes far longer than the 5 s default.
   testTimeout: 60_000,
   // The preset transforms only @sentry/react-native. Its ESM dependencies (@sentry/core, @sentry/browser,
-  // @sentry/react, @sentry-internal/*) need the transform too, and @rn-primitives and nativewind ship JSX.
+  // @sentry/react, @sentry-internal/*) need the transform too, @rn-primitives and nativewind ship JSX, and @noble,
+  // canonicalize, uuid and snowball-stemmers-js are ES modules only.
   transformIgnorePatterns: expoPreset.transformIgnorePatterns.map((pattern) =>
-    pattern.replace('@sentry/react-native', '@sentry|@rn-primitives|nativewind'),
+    pattern.replace(
+      '@sentry/react-native',
+      '@sentry|@rn-primitives|nativewind|@noble|canonicalize|uuid|snowball-stemmers-js',
+    ),
   ),
 };

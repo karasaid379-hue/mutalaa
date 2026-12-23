@@ -7,14 +7,25 @@ import { reloadAppAsync } from 'expo';
 import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 import { useColorScheme } from 'react-native';
 
-import './router-setup';
+import { mockGate } from './router-setup';
 
 import { captureError } from '../src/lib/telemetry';
 import { expectReadable } from './readable';
 
 const APP_DIR = './src/app';
 
-const mockBroken = { search: false, reader: false, fihrist: false, gate: false, tabBar: false };
+const mockBroken = {
+  search: false,
+  reader: false,
+  fihrist: false,
+  tabBar: false,
+  get gate() {
+    return mockGate.broken;
+  },
+  set gate(broken: boolean) {
+    mockGate.broken = broken;
+  },
+};
 
 function mockScreen(key: keyof typeof mockBroken, testID: string) {
   const { Text } = jest.requireActual<typeof import('react-native')>('react-native');
@@ -33,12 +44,6 @@ jest.mock('../src/features/audio', () => ({
   MiniPlayerSlot: () => {
     if (mockBroken.tabBar) throw new Error('Deneme hatasi: tabBar');
     return null;
-  },
-}));
-jest.mock('../src/db/DbGate', () => ({
-  DbGate: ({ children }: { children: React.ReactNode }) => {
-    if (mockBroken.gate) throw new Error('Deneme hatasi: gate');
-    return children;
   },
 }));
 jest.mock('../src/lib/telemetry', () => ({
