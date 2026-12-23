@@ -4,7 +4,9 @@
     "source_url": "https://raw.githubusercontent.com/founded-labs/react-native-reusables/385834c2196f8a303cbc9057d1ac768f3bde0a3b/packages/registry/src/nativewind/lib/utils.ts",
     "source_commit": "385834c2196f8a303cbc9057d1ac768f3bde0a3b",
     "source_sha256": "74e8fe9d0d680c442ed6adb13e7d119d6c210c19ae6c114313b2a72552be0883",
-    "adaptations": []
+    "adaptations": [
+      "cn() jeton yazı rollerini ve min-*-touch sınıflarını tanır (extendTailwindMerge)."
+    ]
   },
   {
     "component": "text",
@@ -46,7 +48,8 @@
       "Animasyon süreleri hareket jetonlarından; Hareketi Azalt açıkken animasyon yok.",
       "DialogTitle ve DialogDescription ilkel yerine tema metni (ilkel Title asChild desteklemiyor).",
       "Açıkken arkadaki ekran ekran okuyucudan gizlenir (ModalLayer).",
-      "Simge lib/ui/Icon ile çizilir; upstream icon.tsx alınmadı."
+      "Simge lib/ui/Icon ile çizilir; upstream icon.tsx alınmadı.",
+      "İçerik ekran yüksekliğiyle sınırlı ve kaydırılır; kapatma düğmesi kaydırmanın dışında ve zeminli."
     ]
   },
   {
@@ -59,7 +62,9 @@
       "Genişlik 288 dp; insets varsayılanı güvenli alan ve sekme çubuğu (useOverlayInsets).",
       "Animasyon süreleri hareket jetonlarından; Hareketi Azalt açıkken animasyon yok.",
       "PopoverClose dışa aktarıldı.",
-      "Açıkken arkadaki ekran ekran okuyucudan gizlenir (ModalLayer)."
+      "Açıkken arkadaki ekran ekran okuyucudan gizlenir (ModalLayer).",
+      "İçerik sistem çubukları ile sekme çubuğu arasına sığar ve kaydırılır.",
+      "Kâğıt ve Âhar temalarında hafif gölge (useRaisedShadow)."
     ]
   },
   {
@@ -71,7 +76,8 @@
       "Web dalları, dark: ve sm: sınıfları, gölgeler çıkarıldı; içe aktarmalar göreli yol oldu.",
       "Gösterge bg-primary; değer 0–100 aralığına kırpılır.",
       "Hareketi Azalt açıkken withSpring kullanılmaz.",
-      "accessibilityLabel zorunlu."
+      "accessibilityLabel zorunlu.",
+      "Ekran okuyucuya değer Türkçe biçimde verilir (\"%40\")."
     ]
   },
   {
@@ -86,7 +92,9 @@
       "Açıkken arkadaki ekran ekran okuyucudan gizlenir (ModalLayer).",
       "insets varsayılanı güvenli alan ve sekme çubuğu; kaydırma düğmeleri (yalnız web) kaldırıldı.",
       "Animasyon süreleri hareket jetonlarından; Hareketi Azalt açıkken animasyon yok.",
-      "Simge lib/ui/Icon ile çizilir; upstream icon.tsx alınmadı."
+      "Simge lib/ui/Icon ile çizilir; upstream icon.tsx alınmadı.",
+      "Liste sistem çubukları ile sekme çubuğu arasına sığar ve kaydırılır.",
+      "Kâğıt ve Âhar temalarında hafif gölge (useRaisedShadow)."
     ]
   },
   {

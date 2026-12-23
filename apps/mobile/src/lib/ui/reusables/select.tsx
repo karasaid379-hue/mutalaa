@@ -2,7 +2,7 @@
 import * as SelectPrimitive from '@rn-primitives/select';
 import { motion } from '@mutalaa/ui-tokens/tokens';
 import { Fragment, type ComponentProps } from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
+import { Platform, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { FadeIn, FadeOut, ReduceMotion } from 'react-native-reanimated';
 import { FullWindowOverlay as RNFullWindowOverlay } from 'react-native-screens';
 
@@ -10,7 +10,7 @@ import { useReduceMotion } from '../../motion';
 import { Icon } from '../Icon';
 import { CheckIcon, ExpandIcon } from '../icons';
 import { ModalLayer } from '../modal-layer';
-import { useOverlayInsets } from '../overlay';
+import { useOverlayInsets, useRaisedShadow } from '../overlay';
 import type { ThemedTextProps } from '../ThemedText';
 import { NativeOnlyAnimatedView } from './native-only-animated-view';
 import { Text } from './text';
@@ -65,10 +65,14 @@ function SelectContent({
   portalHost,
   insets,
   sideOffset = 4,
+  style,
   ...props
 }: ComponentProps<typeof SelectPrimitive.Content> & { portalHost?: string }) {
   const mode = useReduceMotion() ? ReduceMotion.Always : ReduceMotion.System;
   const overlayInsets = useOverlayInsets();
+  const { height } = useWindowDimensions();
+  const free = insets ?? overlayInsets;
+  const shadow = useRaisedShadow();
   return (
     <SelectPrimitive.Portal hostName={portalHost}>
       <FullWindowOverlay>
@@ -81,11 +85,19 @@ function SelectContent({
             <SelectPrimitive.Content
               className={cn('min-w-44 rounded-md border border-border bg-popover p-1', className)}
               sideOffset={sideOffset}
-              insets={insets ?? overlayInsets}
+              insets={free}
+              // A longer list is scrolled inside the room between the system bars and the tab bar.
+              style={{
+                maxHeight: height - (free.top ?? 0) - (free.bottom ?? 0),
+                ...shadow,
+                ...StyleSheet.flatten(style),
+              }}
               {...props}
             >
               <ModalLayer />
-              <SelectPrimitive.Viewport>{children}</SelectPrimitive.Viewport>
+              <SelectPrimitive.Viewport>
+                <ScrollView style={{ flexGrow: 0 }}>{children}</ScrollView>
+              </SelectPrimitive.Viewport>
             </SelectPrimitive.Content>
           </NativeOnlyAnimatedView>
         </SelectPrimitive.Overlay>

@@ -20,8 +20,10 @@ export const tr = {
   'genel.geriAl': 'Geri al',
   'genel.acik': 'açık',
   'genel.kapali': 'kapalı',
+  'genel.yuzde': '%{deger}',
   'rozet.dogrulanmamis': 'doğrulanmamış',
-  'tab.konum': '{ad}, sekme {sira}/{toplam}',
+  // No slash: "1/5" can be read as a fraction or a date.
+  'tab.konum': '{ad}, sekme {sira}, toplam {toplam}',
 } as const;
 
 export type MessageKey = keyof typeof tr;

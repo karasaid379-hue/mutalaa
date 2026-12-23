@@ -125,7 +125,7 @@ describe('tabs', () => {
     // Jest runs as iOS, which draws tabs as buttons: the name says the place of the tab.
     for (const [index, [testID, label]] of TABS.entries()) {
       expect(screen.getByTestId(testID)).toHaveAccessibleName(
-        `${label}, sekme ${index + 1}/${TABS.length}`,
+        `${label}, sekme ${index + 1}, toplam ${TABS.length}`,
       );
     }
   });

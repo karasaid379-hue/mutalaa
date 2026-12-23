@@ -8,6 +8,7 @@ import Animated, {
   withSpring,
 } from 'react-native-reanimated';
 
+import { t } from '../../i18n';
 import { useReduceMotion } from '../../motion';
 import { cn } from './utils';
 
@@ -22,6 +23,8 @@ function Progress({ className, value, indicatorClassName, ...props }: ProgressPr
   return (
     <ProgressPrimitive.Root
       value={clamped}
+      // Turkish writes the sign first: "%40"; the primitive would say "40%".
+      getValueLabel={(now, max) => t('genel.yuzde', { deger: Math.round((now / max) * 100) })}
       className={cn('h-2 w-full overflow-hidden rounded-full bg-primary/20', className)}
       {...props}
     >

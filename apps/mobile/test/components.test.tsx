@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals
 import { colors } from '@mutalaa/ui-tokens/tokens';
 import { PortalHost } from '@rn-primitives/portal';
 import { act, fireEvent, screen } from '@testing-library/react-native';
-import { AccessibilityInfo, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Dimensions, StyleSheet, Text, View } from 'react-native';
 import * as Reanimated from 'react-native-reanimated';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -14,7 +14,15 @@ import { ComponentSection } from '../src/features/vitrin/components/ComponentSec
 import { useReduceMotion } from '../src/lib/motion';
 import { NO_PREVIEW, usePreview } from '../src/lib/preview';
 import { ThemeProvider } from '../src/lib/theme';
-import { BehindModals, Button, Skeleton, Snackbar, TabIcon, SearchIcon } from '../src/lib/ui';
+import {
+  BehindModals,
+  Button,
+  IconButton,
+  Skeleton,
+  Snackbar,
+  TabIcon,
+  SearchIcon,
+} from '../src/lib/ui';
 import { Progress } from '../src/lib/ui/reusables/progress';
 import { renderWithCss } from './css';
 
@@ -35,10 +43,16 @@ const metrics = {
   insets: { top: 24, left: 0, right: 0, bottom: 16 },
 };
 
-function App({ children }: { children: React.ReactNode }) {
+function App({
+  children,
+  theme = 'kagit',
+}: {
+  children: React.ReactNode;
+  theme?: 'kagit' | 'gece';
+}) {
   return (
     <SafeAreaProvider initialMetrics={metrics}>
-      <ThemeProvider preference="kagit">
+      <ThemeProvider preference={theme}>
         {children}
         <PortalHost />
       </ThemeProvider>
@@ -117,6 +131,86 @@ describe('select', () => {
     expect(screen.queryByTestId('duzen-listesi')).toBeNull();
     expect(screen.queryByText('Seçin')).toBeNull();
     expect(screen.getByTestId('duzen-ac')).toHaveTextContent('Liste');
+  });
+});
+
+describe('content taller than the screen', () => {
+  type Node = ReturnType<typeof screen.getByTestId>;
+  const isScroll = (node: Node) => String(node.type) === 'RCTScrollView';
+  /** The scroll view around a node, if there is one below `limit`. */
+  function scrolledIn(node: Node, limit: Node) {
+    for (let at = node.parent; at && at !== limit; at = at.parent) if (isScroll(at)) return true;
+    return false;
+  }
+
+  it('a dialog is as high as the screen at most and scrolls, with its close button kept', async () => {
+    await draw();
+    await fireEvent.press(screen.getByTestId('pencere-ac'));
+    const content = screen.getByTestId('pencere');
+    expect(styleOf(content).maxHeight).toBe('100%');
+    expect(scrolledIn(screen.getByRole('heading', { name: 'Deneme penceresi' }), content)).toBe(
+      true,
+    );
+    expect(scrolledIn(screen.getByRole('button', { name: 'Kapat' }), content)).toBe(false);
+  });
+
+  it.each([
+    ['popover', 'bilgi-ac', 'bilgi'],
+    ['list', 'duzen-ac', 'duzen-listesi'],
+  ])('a %s keeps inside the bars and scrolls', async (_name, trigger, id) => {
+    await draw();
+    await act(async () => fireEvent.press(screen.getByTestId(trigger)));
+    const content = screen.getByTestId(id);
+    // Less than the window: the system bars and the tab bar stay free.
+    expect(Number(styleOf(content).maxHeight)).toBeGreaterThan(0);
+    expect(Number(styleOf(content).maxHeight)).toBeLessThan(Dimensions.get('window').height);
+    expect(content.queryAll(isScroll)).toHaveLength(1);
+  });
+
+  it.each([
+    ['kagit', `0px 2px 12px ${colors.kagit.metin}14`],
+    ['gece', undefined],
+  ] as const)('the shadow of a popover in %s', async (theme, shadow) => {
+    await renderWithCss(
+      <App theme={theme}>
+        <ComponentSection targets={false} />
+      </App>,
+    );
+    await act(async () => fireEvent.press(screen.getByTestId('bilgi-ac')));
+    expect(styleOf(screen.getByTestId('bilgi')).boxShadow).toBe(shadow);
+  });
+});
+
+describe('icon button', () => {
+  const draw = (disabled: boolean, press: () => void) =>
+    renderWithCss(
+      <App>
+        <IconButton
+          testID="simge"
+          icon={SearchIcon}
+          label="Deneme"
+          disabled={disabled}
+          onPress={press}
+        />
+      </App>,
+    );
+  const button = () => screen.getByTestId('simge');
+
+  it('is 48 dp and changes its fill while pressed', async () => {
+    await draw(false, () => {});
+    expect(styleOf(button())).toMatchObject({ minHeight: 48, minWidth: 48 });
+    const idle = styleOf(button()).backgroundColor;
+    await act(async () => fireEvent(button(), 'pressIn'));
+    expect(styleOf(button()).backgroundColor).not.toBe(idle);
+  });
+
+  it('disabled is faded, said and does nothing', async () => {
+    const press = jest.fn();
+    await draw(true, press);
+    expect(button()).toBeDisabled();
+    expect(Number(styleOf(button()).opacity)).toBeCloseTo(0.5);
+    await fireEvent.press(button());
+    expect(press).not.toHaveBeenCalled();
   });
 });
 
@@ -216,7 +310,13 @@ describe('progress', () => {
 
   it('says its value and springs to it', async () => {
     await drawProgress(40);
-    expect(screen.getByTestId('deneme')).toHaveAccessibilityValue({ min: 0, max: 100, now: 40 });
+    expect(screen.getByTestId('deneme')).toHaveAccessibilityValue({
+      min: 0,
+      max: 100,
+      now: 40,
+      text: '%40',
+    });
+    expect(screen.getByTestId('deneme').props['aria-valuetext']).toBe('%40');
     expect(Reanimated.withSpring).toHaveBeenCalled();
   });
 

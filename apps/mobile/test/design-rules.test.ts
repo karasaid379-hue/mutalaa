@@ -127,10 +127,9 @@ describe('Reusables files', () => {
     }
   });
 
-  it('a file without adaptations is the upstream file, byte for byte', () => {
-    const unchanged = records.filter((record) => record.adaptations.length === 0);
-    expect(unchanged.map((record) => record.component)).toEqual(['utils']);
-    for (const record of unchanged) {
+  // All are adapted today; a file taken over unchanged later is held to its record.
+  it('a file recorded without adaptations is the upstream file, byte for byte', () => {
+    for (const record of records.filter((entry) => entry.adaptations.length === 0)) {
       const bytes = readFileSync(join(REUSABLES, `${record.component}.ts`));
       expect(createHash('sha256').update(bytes).digest('hex')).toBe(record.source_sha256);
     }
