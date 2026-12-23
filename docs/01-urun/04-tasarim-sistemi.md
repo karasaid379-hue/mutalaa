@@ -328,7 +328,7 @@ Ekranlardan önce kurulan, yalnız geliştirici derlemelerinde görünen bir ekr
 
 - **Rota:** `src/app/(tabs)/ayarlar/gelistirici/vitrin.tsx`. `tasarimVitrini` bayrağı `dev` ve `internal` derlemede açık, `public` derlemede kapalıdır; orada rota Ayarlar'a yönlendirilir ([Mobil mimari §10](../06-mobil/01-mobil-mimari.md#10-derleme-türleri-ve-özellik-bayrakları)).
 - **İçerik:** `src/features/vitrin/`; `public` paketine girmez.
-- **Denetimler:** tema, yazı boyutu (varsayılan, kademe 8, %200), Hareketi Azalt, sayfa çevirme yönü, dokunma alanlarını gösteren katman. Parametreler: `tema`, `boyut=varsayilan|8|200`, `bolum`, `hareket=azalt`. `200`, sistem ölçeği 2,0'ın benzetimidir.
+- **Denetimler:** tema, yazı boyutu (varsayılan, kademe 8, %200), Hareketi Azalt, sayfa çevirme yönü, dokunma alanlarını gösteren katman. Parametreler: `tema`, `boyut=varsayilan|8|200`, `bolum`, `hareket=azalt`, `denetim=gizli` (denetimleri gizler), `hedefler=acik` (dokunma alanı katmanı). `200`, sistem ölçeği 2,0'ın benzetimidir.
 - **Bölümler:** renkler (değer ve çalışma anında hesaplanan kontrast; eşik altı çift `isaret` çerçevesiyle işaretlenir) · tipografi (bütün roller, â î û içeren Türkçe örnek, Fâtiha'nın ilk âyeti, karışık yönlü meal paragrafı) · okuyucu parçaları (Fâtiha sayfası C ile, `AyahMarker` durumları, `WordCard`, bütün güven etiketleriyle `LinkResult`, `ChipSlot`, `MiniPlayer`, `PlayerSheet`) · genel bileşenler · motifler.
 - **Örnek metin:** Kur'an örnekleri Tanzil metninden, meal örnekleri kaynak dosyasından alınmış parçalardan gelir; Risale katmanları açıkça sentetik metinle gösterilir ("Deneme paragrafı 1 …"). Metin hafızadan yazılmaz.
 - **Arapça alan:** A24'e kadar "Örnek metin `core` bağlanınca görünür" der; metin yazılmaz.
