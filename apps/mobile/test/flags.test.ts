@@ -14,6 +14,15 @@ jest.mock('expo-constants', () => ({
   },
 }));
 
+const mockStore = new Map<string, string>();
+jest.mock('react-native-mmkv', () => ({
+  createMMKV: () => ({
+    getString: (key: string) => mockStore.get(key),
+    set: (key: string, value: string) => mockStore.set(key, value),
+    remove: (key: string) => mockStore.delete(key),
+  }),
+}));
+
 type FlagsModule = typeof import('../src/lib/flags');
 
 function loadFlags(flavor: Flavor = 'dev'): FlagsModule {
@@ -74,13 +83,16 @@ describe('flags.ts', () => {
     expect(isFlagEnabled('mushafA', { flavor: 'public', packVisible: () => true })).toBe(true);
   });
 
-  it("until A23 no pack is visible: every 'paket' flag is closed by default", () => {
-    expect(isFlagPackVisible('mushafA', 'dev')).toBe(false);
-    for (const flavor of FLAVORS) {
-      for (const flag of ['mushafA', 'mushafB', 'kelimeKok'] as const) {
-        expect(isFlagEnabled(flag, { flavor })).toBe(false);
-      }
-    }
+  it("a 'paket' flag is closed until an accepted manifest of the build type lists its pack", () => {
+    const flags = ['mushafA', 'mushafB', 'kelimeKok'] as const;
+    const open = () => flags.filter((flag) => isFlagEnabled(flag, { flavor: 'dev' }));
+    expect(open()).toEqual([]);
+    const packs = ['core', 'mushaf-a-cuz-30', 'kelime-kok'].map((pack_id) => ({ pack_id }));
+    mockStore.set('paketler.manifest', JSON.stringify({ manifest: { flavor: 'dev', packs } }));
+    expect(open()).toEqual(['mushafA', 'kelimeKok']);
+    expect(isFlagPackVisible('mushafA', 'public')).toBe(false);
+    mockStore.set('paketler.manifest', 'bozuk');
+    expect(open()).toEqual([]);
   });
 
   it('defaults to the flavor of the app', () => {

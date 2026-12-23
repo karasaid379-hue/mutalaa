@@ -1,5 +1,6 @@
 // Opening order of the data layer (Mobil mimari 6.2): migrations, embedded core, content connection.
-import { appVersion, flavor } from '@/lib/env';
+import { nativeApplicationVersion } from 'expo-application';
+import { flavor } from '@/lib/env';
 import { ContentDb } from './content';
 import { embeddedCoreInfo, embeddedCoreModule } from './core-asset';
 import { openDeviceDb, type DeviceDb } from './device';
@@ -22,7 +23,8 @@ export async function openDatabases(): Promise<Databases> {
     const coreVersion = await importEmbeddedCore(
       device,
       { info: embeddedCoreInfo, module: embeddedCoreModule },
-      { flavor, version: appVersion },
+      // The native version: an over-the-air update changes the JavaScript, not the SQLite build below it.
+      { flavor, version: nativeApplicationVersion ?? '0.0.0' },
     );
     return {
       user,

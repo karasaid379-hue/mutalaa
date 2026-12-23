@@ -18,7 +18,8 @@ import { buildPack, type PackOptions } from './support/packs';
 jest.mock('expo-file-system', () => jest.requireActual('./support/expo-file-system'));
 jest.mock('expo-sqlite', () => jest.requireActual('./support/expo-sqlite'));
 jest.mock('expo-crypto', () => jest.requireActual('./support/expo-crypto'));
-jest.mock('../src/lib/env', () => ({ flavor: 'dev', appVersion: '1.0.0' }));
+jest.mock('../src/lib/env', () => ({ flavor: 'dev' }));
+jest.mock('expo-application', () => ({ nativeApplicationVersion: '1.0.0' }));
 
 let mockAssetPath = '';
 let mockCopies = 0;

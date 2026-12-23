@@ -18,7 +18,6 @@ jest.mock('../src/lib/env', () => ({
   get flavor() {
     return jest.requireActual<typeof import('./router-setup')>('./router-setup').mockEnv.flavor;
   },
-  appVersion: '0.0.0',
   manifestUrl: null,
   sentryDsn: null,
 }));
