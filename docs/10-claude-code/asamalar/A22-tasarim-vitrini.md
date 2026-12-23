@@ -57,7 +57,7 @@ Kendimiz yapacağımız işler: `tokens.json` ve `schema.json` (değerler Tasar�
 ## Adımlar
 Dal: `feat/a22-tasarim-vitrini`. Her adım kendi testiyle biter ve ayrı commit olur.
 
-### A22.0 · Belge, tedarik ve kurulum
+### A22.0 · Tedarik, belge ve kurulum
 - İlerleme `sürüyor` olur. [K-55](../../00-ozet/02-karar-defteri.md#k-55--tasarım-jetonları-ve-tasarım-vitrini-a22) yazılıdır; bu dosya, A21, A24, A32, A38 ve İnsan adımları 22 Aralık 2026'da eşitlendi.
 - Paketler tam sürümle kurulur. `ui-tokens` (geliştirme): `ajv`, `culori`, `@types/culori`, `tsx`, `tailwindcss@4.3.5`, `@tailwindcss/cli@4.3.5`. Mobil: `lucide-react-native@1.94.0`, `culori`, `class-variance-authority`, `clsx`, `tailwind-merge`, gelen `@rn-primitives/*`; geliştirme: `@types/culori`.
 - **Reusables hedefi:** dosyalar sabit commit'ten (`raw.githubusercontent.com`) doğrudan indirilip uyarlanır; böylece `source_sha256` o commit'in dosyasını gösterir. CLI kullanılmaz. `apps/mobile/components.json` elle yazılır (`ui` → `@/lib/ui/reusables`). Sekiz bileşen ve bağımlılarının dosyaları o klasördedir; `@/components/ui` ya da `@/registry` içe aktarması kalmaz (test). Skeleton alınmaz.
