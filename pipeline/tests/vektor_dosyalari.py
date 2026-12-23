@@ -50,6 +50,7 @@ KOSULAN: Final[dict[str, tuple[str, ...]]] = {
 # Python'un kosmadigi dosya -> gerekce.
 ATLANAN: Final[dict[str, str]] = {
     "fts-query/query.jsonl": "yalniz TypeScript kosar (packages/search buildFtsQuery)",
+    "hlc/hlc.jsonl": "hat kullanici verisi yazmaz; TypeScript kosar (C#: A35)",
 }
 # Klasor oneki -> gerekce.
 ATLANAN_KLASORLER: Final[dict[str, str]] = {
