@@ -90,6 +90,13 @@ it('starts again when the link is opened with other parameters', async () => {
   expect(screen.getByTestId('tema-gece')).toBeChecked();
 });
 
+it('switches the frames of the targets on from the link', async () => {
+  await renderRouter(APP_DIR, { initialUrl: `${ROUTE}?bolum=okuyucu` });
+  expect(screen.getByTestId('hedefler')).not.toBeChecked();
+  await act(async () => router.navigate(`${ROUTE}?bolum=okuyucu&hedefler=acik`));
+  expect(screen.getByTestId('hedefler')).toBeChecked();
+});
+
 it('draws only the section of the parameter', async () => {
   await renderRouter(APP_DIR, { initialUrl: `${ROUTE}?bolum=motifler` });
   expect(screen.getByRole('header', { name: texts.bolum.motifler })).toBeOnTheScreen();

@@ -24,6 +24,7 @@ import {
   SearchIcon,
 } from '../src/lib/ui';
 import { Dialog, DialogContent, DialogTrigger } from '../src/lib/ui/reusables/dialog';
+import { Popover, PopoverContent, PopoverTrigger } from '../src/lib/ui/reusables/popover';
 import { Progress } from '../src/lib/ui/reusables/progress';
 import { Select, SelectContent, SelectItem, SelectTrigger } from '../src/lib/ui/reusables/select';
 import { renderWithCss } from './css';
@@ -196,36 +197,53 @@ describe('a popover', () => {
   });
 });
 
-describe('a list opened inside a dialog', () => {
-  const nested = (
-    <Dialog>
-      <DialogTrigger testID="dis">
-        <Text>Deneme</Text>
-      </DialogTrigger>
-      <DialogContent testID="kutu">
-        <Select>
-          <SelectTrigger testID="ic" accessibilityLabel="Deneme listesi" placeholder="Seçin" />
-          <SelectContent>
-            <SelectItem testID="secenek" value="a" label="Deneme 1" />
-          </SelectContent>
-        </Select>
-      </DialogContent>
-    </Dialog>
+describe('a list opened inside another layer', () => {
+  const list = (
+    <Select>
+      <SelectTrigger testID="ic" accessibilityLabel="Deneme listesi" placeholder="Seçin" />
+      <SelectContent>
+        <SelectItem testID="secenek" value="a" label="Deneme 1" />
+      </SelectContent>
+    </Select>
   );
+  const layers = {
+    dialog: (
+      <Dialog>
+        <DialogTrigger testID="dis">
+          <Text>Deneme</Text>
+        </DialogTrigger>
+        <DialogContent testID="kutu">{list}</DialogContent>
+      </Dialog>
+    ),
+    popover: (
+      <Popover>
+        <PopoverTrigger testID="dis">
+          <Text>Deneme</Text>
+        </PopoverTrigger>
+        <PopoverContent testID="kutu">{list}</PopoverContent>
+      </Popover>
+    ),
+  };
 
-  it('hides what the dialog holds from the screen reader while the list is open', async () => {
-    await renderWithCss(<App>{nested}</App>);
-    await act(async () => fireEvent.press(screen.getByTestId('dis')));
-    const access = () => {
-      const close = screen.getByRole('button', { name: 'Kapat', includeHiddenElements: true });
-      return close.props.importantForAccessibility;
-    };
-    expect(access()).toBe('auto');
-    await act(async () => fireEvent.press(screen.getByTestId('ic')));
-    expect(access()).toBe('no-hide-descendants');
-    await act(async () => fireEvent.press(screen.getByTestId('secenek')));
-    expect(access()).toBe('auto');
-  });
+  it.each(['dialog', 'popover'] as const)(
+    'hides what the %s holds from the screen reader while the list is open',
+    async (layer) => {
+      await renderWithCss(<App>{layers[layer]}</App>);
+      await act(async () => fireEvent.press(screen.getByTestId('dis')));
+      // Both what is scrolled and the close button.
+      const access = () => {
+        const content = screen.getByTestId('kutu', { includeHiddenElements: true });
+        const [scroll] = content.queryAll((node) => String(node.type) === 'RCTScrollView');
+        const close = screen.getByRole('button', { name: 'Kapat', includeHiddenElements: true });
+        return [scroll!.props.importantForAccessibility, close.props.importantForAccessibility];
+      };
+      expect(access()).toEqual(['auto', 'auto']);
+      await act(async () => fireEvent.press(screen.getByTestId('ic')));
+      expect(access()).toEqual(['no-hide-descendants', 'no-hide-descendants']);
+      await act(async () => fireEvent.press(screen.getByTestId('secenek')));
+      expect(access()).toEqual(['auto', 'auto']);
+    },
+  );
 });
 
 describe('icon button', () => {
@@ -367,23 +385,29 @@ describe('progress', () => {
     );
   }
 
+  // Values of their own: a late animation step of the 40 % bar of an earlier test may still call withSpring.
   it('says its value and springs to it', async () => {
-    await drawProgress(40);
+    await drawProgress(30);
     expect(screen.getByTestId('deneme')).toHaveAccessibilityValue({
       min: 0,
       max: 100,
-      now: 40,
-      text: '%40',
+      now: 30,
+      text: '%30',
     });
-    expect(screen.getByTestId('deneme').props['aria-valuetext']).toBe('%40');
-    expect(Reanimated.withSpring).toHaveBeenCalled();
+    expect(screen.getByTestId('deneme').props['aria-valuetext']).toBe('%30');
+    expect(Reanimated.withSpring).toHaveBeenCalledWith(expect.stringMatching(/^30[.]/), {
+      overshootClamping: true,
+    });
   });
 
   it('does not animate under reduce motion and shows the value', async () => {
     usePreview.setState({ reduceMotion: true });
-    await drawProgress(40);
-    expect(Reanimated.withSpring).not.toHaveBeenCalled();
-    expect(indicator().width).toBe('40.6%');
+    await drawProgress(60);
+    expect(Reanimated.withSpring).not.toHaveBeenCalledWith(
+      expect.stringMatching(/^60[.]/),
+      expect.anything(),
+    );
+    expect(indicator().width).toBe('60.4%');
   });
 
   it('keeps the value between 0 and 100', async () => {
