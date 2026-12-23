@@ -131,7 +131,7 @@ Sürümler `apps/editor/package.json` ve `pnpm-lock.yaml` dosyalarından yazıld
 | `react`, `react-dom` | 19.3.1 | Çatı |
 | `vite`, `@vitejs/plugin-react` | 8.3.7, 6.3.0 | Derleme (Vite Node 20.19+ ya da 22.12+ ister) |
 | `tailwindcss`, `@tailwindcss/vite`, `tw-animate-css` | 4.3.5, 4.3.5, 1.4.0 | Stil |
-| shadcn/ui: CLI `shadcn` 4.23.0, stil `base-nova`, taban `@base-ui/react` | 1.9.0 | Bileşenler depoya kopyalanır (`src/components/ui/`); `class-variance-authority` 0.7.1, `cn` 0.5.2 (shadcn'in `lib/utils.ts` içinde kullandığı yardımcı paket), `lucide-react` 1.70.0, `@fontsource-variable/geist` 5.3.0 |
+| shadcn/ui: CLI `shadcn` 4.24.1, stil `base-nova`, taban `@base-ui/react` | 1.10.0 | Bileşenler depoya kopyalanır (`src/components/ui/`); `class-variance-authority` 0.7.1, `cn` 0.5.2 (shadcn'in `lib/utils.ts` içinde kullandığı yardımcı paket), `lucide-react` 1.94.0, `@fontsource-variable/geist` 5.3.1 |
 | `react-router` (tek paket; Data Mode) | 8.5.1 | Rotalar; Node 22.22+ ister. Çözüldü (A15): sürüm 8.5.1 |
 | `@tanstack/react-query` | 5.107.1 | Sunucu durumu |
 | `openapi-typescript`, `openapi-fetch`, `openapi-react-query` | 7.13.0, 0.17.0, 0.5.4 | OpenAPI belgesinden tip, istemci ve sorgu kancaları (`gen:api`) |

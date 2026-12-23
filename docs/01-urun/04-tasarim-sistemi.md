@@ -147,7 +147,7 @@ Okuma metni kademe × sistem ölçeğiyle çizilir. Arayüz metni sistem ölçe�
 |---|---|---|
 | 0 | Okuma yüzeyi | `yuzey`, gölge yok |
 | 1 | Liste ayracı, sayfa kenarı | `cizgi`, gölge yok |
-| 2 | Kart, alt sayfa, mini oynatıcı | `yuzey-ust` ve `cizgi`. Kâğıt ve Âhar'da hafif gölge (metin rengi %8, bulanıklık 12, y 2; öneri). Gece'de gölge yok; yüzey açılarak ayrılır. |
+| 2 | Kart, alt sayfa, mini oynatıcı, açılır pencere ve seçim listesi | `yuzey-ust` ve `cizgi`. Kâğıt ve Âhar'da hafif gölge (metin rengi %8, bulanıklık 12, y 2; öneri). Gece'de gölge yok; yüzey açılarak ayrılır. |
 | 3 | İletişim kutusu | `yuzey-ust` ve `perde` |
 
 ## 5. Hareket
