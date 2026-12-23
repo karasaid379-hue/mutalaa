@@ -171,7 +171,6 @@ describe('tabs', () => {
       // Every label is one word: on one line and drawn smaller where it does not fit, not broken in two.
       expect(text.props.numberOfLines).toBe(1);
       expect(text.props.adjustsFontSizeToFit).toBe(true);
-      expect(text.props.minimumFontScale).toBeLessThan(0.75);
       expect(text.props.maxFontSizeMultiplier).toBe(TAB_LABEL_MAX_SCALE);
       expect(text.props.allowFontScaling).not.toBe(false);
     }

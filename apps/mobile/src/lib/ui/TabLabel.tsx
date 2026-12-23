@@ -12,11 +12,6 @@ import { textStyle } from './typography';
 /** The label and the icon follow the system font size up to this factor; five tabs share the width of a phone. */
 export const TAB_LABEL_MAX_SCALE = fontScaleLimit.tab;
 export const TAB_ICON_SIZE = 24;
-/**
- * One line: every label is one word, and a word that does not fit on a line would be broken in two. It is drawn
- * smaller instead, down to this share of its size.
- */
-const MIN_LABEL_SHRINK = 0.65;
 /** Height of the bar of expo-router and the padding above and below one item, in dp. */
 const LIBRARY_BAR_HEIGHT = 49;
 const ITEM_PADDING = 5;
@@ -69,9 +64,10 @@ export function TabLabel({ text, color }: { text: string; color: ColorValue }) {
     <ThemedText
       rol="etiket"
       maxFontSizeMultiplier={TAB_LABEL_MAX_SCALE}
+      // One line: every label is one word, and a word that does not fit on a line would be broken in two. It is
+      // drawn smaller instead.
       numberOfLines={1}
       adjustsFontSizeToFit
-      minimumFontScale={MIN_LABEL_SHRINK}
       // The navigator says which colour the active and the other tabs take. The full width of the tab is what the
       // label is fitted into.
       style={{ color, textAlign: 'center', alignSelf: 'stretch' }}

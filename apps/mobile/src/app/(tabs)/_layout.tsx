@@ -48,6 +48,9 @@ export default function Layout() {
     <Tabs
       screenOptions={{
         headerShown: false,
+        // Also on a tablet, where the library would put the label beside the icon: the bar is measured for one
+        // above the other.
+        tabBarLabelPosition: 'below-icon',
         // The library mixes the text colour for the other tabs, which falls below the contrast limit.
         tabBarActiveTintColor: tokens.baglanti,
         tabBarInactiveTintColor: tokens.metinIkincil,
