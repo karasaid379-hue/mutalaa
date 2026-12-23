@@ -181,7 +181,7 @@ Dal: `feat/a22-tasarim-vitrini`. Her adım kendi testiyle biter ve ayrı commit 
   9. iOS ölçek testi: iOS derlemesi olunca yapılır; A24'ü bekletmez (`eas.json` bugün yalnız Android görüntüsü tanımlar).
 - Harekeli Arapça, karışık paragraf ve hareke kesilmesi gerçek metin ister; A24 kabulüne yazıldı.
 - `arayuz-denetcisi` vitrin kaynağını Tasarım sistemi §9 kontrol listesiyle kod düzeyinde inceler: renkler `ui-tokens`'tan, simgeli düğmelerde erişilebilirlik adı, hedef boyutu (K-54), `maxFontSizeMultiplier`, `textTransform` yok, renk tek başına anlam taşımaz.
-- Yeni paketler yalnız JavaScript'tir; yeni EAS derlemesi beklenmez. Gerekirse `eas build` ücretli iştir: tahmini maliyet söylenip kullanıcıya sorulur (CLAUDE.md, kural 11).
+- A22'nin eklediği paketler yalnız JavaScript'tir. 23 Aralık 2026'da Expo SDK 58 yamaları da alındı (yerel modüller dahil); İ-31 o günkü derlemeyle yapılır. Gerekirse `eas build` ücretli iştir: tahmini maliyet söylenip kullanıcıya sorulur (CLAUDE.md, kural 11).
 - Referans görüntülerin yeri öneridir (`apps/mobile/test/vitrin-referans/`); her jeton ya da bileşen değişikliğinde yeniden alınır.
 - **Bitti sayılır:** betiğin testleri yeşil; `arayuz-denetcisi` incelemesinde engelleyici bulgu yok. A22 kod ve otomatik testlerle `tamam` olur; İ-31 `bekliyor` kalır ve yalnız A24'ü bekletir (K-55 madde 8).
 
@@ -196,7 +196,7 @@ Dal: `feat/a22-tasarim-vitrini`. Her adım kendi testiyle biter ve ayrı commit 
 - [ ] Vitrin kodu `dev` ve `internal` paketinde var, `public`'te yok; `public` bayrağında rota Ayarlar'a yönlenir (test).
 - [ ] `vitrin-screenshots.mjs` çözümleme ve zaman aşımı testleri yeşil.
 - [ ] Kontrast testi CI'daki `turbo run test` içinde koşar (`ci-ts.yml`; Test stratejisi §12).
-- [ ] `inceleyici` ve `arayuz-denetcisi` raporlarında engelleyici bulgu yok; ilerleme notunda İ-31 `bekliyor` ve EAS derlemesi "kanıtlanmadı" diye yazılı.
+- [ ] `inceleyici` ve `arayuz-denetcisi` raporlarında engelleyici bulgu yok; ilerleme notunda İ-31 `bekliyor` ve EAS derlemesinin sonucu yazılı.
 
 ## Doğrulama
 ```bash
@@ -207,7 +207,7 @@ pnpm --filter @mutalaa/mobile exec expo install --check
 pnpm --filter @mutalaa/mobile lint && pnpm --filter @mutalaa/mobile typecheck && pnpm --filter @mutalaa/mobile test
 pnpm --filter @mutalaa/mobile verify
 ```
-Üç Metro dışa aktarımı belleği zorlamamak için sırayla koşar. EAS'ta gerçek derleme ücretlidir ve plana dahil değildir; sıra yerelde temiz kurulumla kanıtlanır, EAS kanıtı ilk gerekli derlemede alınır.
+Üç Metro dışa aktarımı belleği zorlamamak için sırayla koşar. EAS'ta gerçek derleme ücretlidir ve onay ister; sıra yerelde temiz kurulumla, EAS'ta `ce5af4aa` geliştirme derlemesiyle (23 Aralık 2026, onaylı) kanıtlandı.
 
 Aşağıdakiler emülatör ve ekran görüntüsü işidir; kullanıcıya bırakılır (CLAUDE.md, Çalışma düzeni 3; İ-31):
 ```bash
