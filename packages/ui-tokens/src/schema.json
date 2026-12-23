@@ -1,0 +1,1756 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mutalaa.local/ui-tokens/schema.json",
+  "title": "Sade Osmanlı jetonları",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "meta",
+    "temalar",
+    "renk",
+    "yalnizSus",
+    "perde",
+    "metinRenkleri",
+    "zeminRenkleri",
+    "yasak",
+    "kontrast",
+    "bilesen",
+    "aileler",
+    "yazi",
+    "olcekSiniri",
+    "kademe",
+    "bosluk",
+    "kose",
+    "hareket",
+    "egri",
+    "hedef"
+  ],
+  "properties": {
+    "meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ad", "surum"],
+      "properties": {
+        "ad": {
+          "type": "string"
+        },
+        "surum": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        }
+      }
+    },
+    "temalar": {
+      "const": ["kagit", "ahar", "gece"]
+    },
+    "renk": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "yuzey",
+        "metin",
+        "baglanti",
+        "etkin",
+        "isaret",
+        "sus",
+        "altin-metin",
+        "metin-ikincil",
+        "metin-soluk",
+        "yuzey-ust",
+        "yuzey-cukur",
+        "cizgi",
+        "cizgi-guclu",
+        "secim",
+        "ses-ayet",
+        "baglanti-ustu",
+        "isaret-ustu",
+        "bolum-kuran",
+        "bolum-risale",
+        "vurgu"
+      ],
+      "properties": {
+        "yuzey": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/temaRengi"
+            },
+            {
+              "$ref": "#/$defs/ayni"
+            }
+          ]
+        },
+        "metin": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/temaRengi"
+            },
+            {
+              "$ref": "#/$defs/ayni"
+            }
+          ]
+        },
+        "baglanti": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/temaRengi"
+            },
+            {
+              "$ref": "#/$defs/ayni"
+            }
+          ]
+        },
+        "etkin": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/temaRengi"
+            },
+            {
+              "$ref": "#/$defs/ayni"
+            }
+          ]
+        },
+        "isaret": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/temaRengi"
+            },
+            {
+              "$ref": "#/$defs/ayni"
+            }
+          ]
+        },
+        "sus": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/temaRengi"
+            },
+            {
+              "$ref": "#/$defs/ayni"
+            }
+          ]
+        },
+        "altin-metin": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/temaRengi"
+            },
+            {
+              "$ref": "#/$defs/ayni"
+            }
+          ]
+        },
+        "metin-ikincil": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/temaRengi"
+            },
+            {
+              "$ref": "#/$defs/ayni"
+            }
+          ]
+        },
+        "metin-soluk": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/temaRengi"
+            },
+            {
+              "$ref": "#/$defs/ayni"
+            }
+          ]
+        },
+        "yuzey-ust": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/temaRengi"
+            },
+            {
+              "$ref": "#/$defs/ayni"
+            }
+          ]
+        },
+        "yuzey-cukur": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/temaRengi"
+            },
+            {
+              "$ref": "#/$defs/ayni"
+            }
+          ]
+        },
+        "cizgi": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/temaRengi"
+            },
+            {
+              "$ref": "#/$defs/ayni"
+            }
+          ]
+        },
+        "cizgi-guclu": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/temaRengi"
+            },
+            {
+              "$ref": "#/$defs/ayni"
+            }
+          ]
+        },
+        "secim": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/temaRengi"
+            },
+            {
+              "$ref": "#/$defs/ayni"
+            }
+          ]
+        },
+        "ses-ayet": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/temaRengi"
+            },
+            {
+              "$ref": "#/$defs/ayni"
+            }
+          ]
+        },
+        "baglanti-ustu": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/temaRengi"
+            },
+            {
+              "$ref": "#/$defs/ayni"
+            }
+          ]
+        },
+        "isaret-ustu": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/temaRengi"
+            },
+            {
+              "$ref": "#/$defs/ayni"
+            }
+          ]
+        },
+        "bolum-kuran": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/temaRengi"
+            },
+            {
+              "$ref": "#/$defs/ayni"
+            }
+          ]
+        },
+        "bolum-risale": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/temaRengi"
+            },
+            {
+              "$ref": "#/$defs/ayni"
+            }
+          ]
+        },
+        "vurgu": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["onemli", "ezber", "ders", "soru", "tefekkur"],
+          "properties": {
+            "onemli": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["ad", "zemin", "isaret"],
+              "properties": {
+                "ad": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "zemin": {
+                  "$ref": "#/$defs/temaRengi"
+                },
+                "isaret": {
+                  "$ref": "#/$defs/temaRengi"
+                }
+              }
+            },
+            "ezber": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["ad", "zemin", "isaret"],
+              "properties": {
+                "ad": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "zemin": {
+                  "$ref": "#/$defs/temaRengi"
+                },
+                "isaret": {
+                  "$ref": "#/$defs/temaRengi"
+                }
+              }
+            },
+            "ders": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["ad", "zemin", "isaret"],
+              "properties": {
+                "ad": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "zemin": {
+                  "$ref": "#/$defs/temaRengi"
+                },
+                "isaret": {
+                  "$ref": "#/$defs/temaRengi"
+                }
+              }
+            },
+            "soru": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["ad", "zemin", "isaret"],
+              "properties": {
+                "ad": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "zemin": {
+                  "$ref": "#/$defs/temaRengi"
+                },
+                "isaret": {
+                  "$ref": "#/$defs/temaRengi"
+                }
+              }
+            },
+            "tefekkur": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["ad", "zemin", "isaret"],
+              "properties": {
+                "ad": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "zemin": {
+                  "$ref": "#/$defs/temaRengi"
+                },
+                "isaret": {
+                  "$ref": "#/$defs/temaRengi"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "yalnizSus": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "perde": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kagit", "ahar", "gece"],
+      "properties": {
+        "kagit": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["renk", "alfa"],
+          "properties": {
+            "renk": {
+              "$ref": "#/$defs/renk"
+            },
+            "alfa": {
+              "$ref": "#/$defs/alfa"
+            }
+          }
+        },
+        "ahar": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["renk", "alfa"],
+          "properties": {
+            "renk": {
+              "$ref": "#/$defs/renk"
+            },
+            "alfa": {
+              "$ref": "#/$defs/alfa"
+            }
+          }
+        },
+        "gece": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["renk", "alfa"],
+          "properties": {
+            "renk": {
+              "$ref": "#/$defs/renk"
+            },
+            "alfa": {
+              "$ref": "#/$defs/alfa"
+            }
+          }
+        }
+      }
+    },
+    "metinRenkleri": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    },
+    "zeminRenkleri": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    },
+    "yasak": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["on", "arka", "temalar"],
+        "properties": {
+          "on": {
+            "type": "string"
+          },
+          "arka": {
+            "type": "string"
+          },
+          "temalar": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "enum": ["kagit", "ahar", "gece"]
+            }
+          }
+        }
+      }
+    },
+    "kontrast": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["on", "arka", "enAz"],
+        "properties": {
+          "on": {
+            "type": "string"
+          },
+          "arka": {
+            "type": "string"
+          },
+          "enAz": {
+            "$ref": "#/$defs/esik"
+          }
+        }
+      }
+    },
+    "bilesen": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["ad", "on", "arka"],
+        "properties": {
+          "ad": {
+            "type": "string",
+            "pattern": "^[a-z]+(\\.[a-z]+)+$"
+          },
+          "on": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["renk", "alfa", "zemin"],
+                "properties": {
+                  "renk": {
+                    "type": "string"
+                  },
+                  "alfa": {
+                    "$ref": "#/$defs/alfa"
+                  },
+                  "zemin": {
+                    "type": "string"
+                  }
+                }
+              }
+            ]
+          },
+          "arka": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["renk", "alfa", "zemin"],
+                "properties": {
+                  "renk": {
+                    "type": "string"
+                  },
+                  "alfa": {
+                    "$ref": "#/$defs/alfa"
+                  },
+                  "zemin": {
+                    "type": "string"
+                  }
+                }
+              }
+            ]
+          },
+          "enAz": {
+            "$ref": "#/$defs/esik"
+          }
+        }
+      }
+    },
+    "aileler": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "literata",
+        "ibm-plex-sans",
+        "amiri",
+        "amiri-quran",
+        "noto-naskh-arabic",
+        "scheherazade-new"
+      ],
+      "properties": {
+        "literata": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["css", "yedek"],
+          "properties": {
+            "css": {
+              "type": "string",
+              "minLength": 1
+            },
+            "yedek": {
+              "enum": ["serif", "sans-serif"]
+            }
+          }
+        },
+        "ibm-plex-sans": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["css", "yedek"],
+          "properties": {
+            "css": {
+              "type": "string",
+              "minLength": 1
+            },
+            "yedek": {
+              "enum": ["serif", "sans-serif"]
+            }
+          }
+        },
+        "amiri": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["css", "yedek"],
+          "properties": {
+            "css": {
+              "type": "string",
+              "minLength": 1
+            },
+            "yedek": {
+              "enum": ["serif", "sans-serif"]
+            }
+          }
+        },
+        "amiri-quran": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["css", "yedek"],
+          "properties": {
+            "css": {
+              "type": "string",
+              "minLength": 1
+            },
+            "yedek": {
+              "enum": ["serif", "sans-serif"]
+            }
+          }
+        },
+        "noto-naskh-arabic": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["css", "yedek"],
+          "properties": {
+            "css": {
+              "type": "string",
+              "minLength": 1
+            },
+            "yedek": {
+              "enum": ["serif", "sans-serif"]
+            }
+          }
+        },
+        "scheherazade-new": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["css", "yedek"],
+          "properties": {
+            "css": {
+              "type": "string",
+              "minLength": 1
+            },
+            "yedek": {
+              "enum": ["serif", "sans-serif"]
+            }
+          }
+        }
+      }
+    },
+    "yazi": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "okuma-tr",
+        "okuma-tr-dipnot",
+        "okuma-ar-kuran",
+        "okuma-ar-metin-ici",
+        "okuma-lugat",
+        "baslik-buyuk",
+        "baslik",
+        "alt-baslik",
+        "govde",
+        "aciklama",
+        "dipnot",
+        "etiket"
+      ],
+      "properties": {
+        "okuma-tr": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["aile", "boyut", "satirPt", "agirlik", "olcek"],
+              "properties": {
+                "aile": {
+                  "$ref": "#/$defs/aile"
+                },
+                "boyut": {
+                  "$ref": "#/$defs/boyut"
+                },
+                "satirPt": {
+                  "$ref": "#/$defs/boyut"
+                },
+                "agirlik": {
+                  "$ref": "#/$defs/agirlik"
+                },
+                "olcek": {
+                  "const": "sistem"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["aile", "boyut", "satirOrani", "agirlik", "olcek"],
+              "properties": {
+                "aile": {
+                  "$ref": "#/$defs/aile"
+                },
+                "boyut": {
+                  "$ref": "#/$defs/boyut"
+                },
+                "satirOrani": {
+                  "$ref": "#/$defs/satirOrani"
+                },
+                "agirlik": {
+                  "$ref": "#/$defs/agirlik"
+                },
+                "olcek": {
+                  "enum": ["turkce", "arapca"]
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["aile", "turkceCarpani", "satirOrani", "agirlik", "olcek"],
+              "properties": {
+                "aile": {
+                  "$ref": "#/$defs/aile"
+                },
+                "turkceCarpani": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "enAz": {
+                  "$ref": "#/$defs/boyut"
+                },
+                "satirOrani": {
+                  "$ref": "#/$defs/satirOrani"
+                },
+                "agirlik": {
+                  "$ref": "#/$defs/agirlik"
+                },
+                "olcek": {
+                  "const": "turkce"
+                }
+              }
+            }
+          ]
+        },
+        "okuma-tr-dipnot": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["aile", "boyut", "satirPt", "agirlik", "olcek"],
+              "properties": {
+                "aile": {
+                  "$ref": "#/$defs/aile"
+                },
+                "boyut": {
+                  "$ref": "#/$defs/boyut"
+                },
+                "satirPt": {
+                  "$ref": "#/$defs/boyut"
+                },
+                "agirlik": {
+                  "$ref": "#/$defs/agirlik"
+                },
+                "olcek": {
+                  "const": "sistem"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["aile", "boyut", "satirOrani", "agirlik", "olcek"],
+              "properties": {
+                "aile": {
+                  "$ref": "#/$defs/aile"
+                },
+                "boyut": {
+                  "$ref": "#/$defs/boyut"
+                },
+                "satirOrani": {
+                  "$ref": "#/$defs/satirOrani"
+                },
+                "agirlik": {
+                  "$ref": "#/$defs/agirlik"
+                },
+                "olcek": {
+                  "enum": ["turkce", "arapca"]
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["aile", "turkceCarpani", "satirOrani", "agirlik", "olcek"],
+              "properties": {
+                "aile": {
+                  "$ref": "#/$defs/aile"
+                },
+                "turkceCarpani": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "enAz": {
+                  "$ref": "#/$defs/boyut"
+                },
+                "satirOrani": {
+                  "$ref": "#/$defs/satirOrani"
+                },
+                "agirlik": {
+                  "$ref": "#/$defs/agirlik"
+                },
+                "olcek": {
+                  "const": "turkce"
+                }
+              }
+            }
+          ]
+        },
+        "okuma-ar-kuran": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["aile", "boyut", "satirPt", "agirlik", "olcek"],
+              "properties": {
+                "aile": {
+                  "$ref": "#/$defs/aile"
+                },
+                "boyut": {
+                  "$ref": "#/$defs/boyut"
+                },
+                "satirPt": {
+                  "$ref": "#/$defs/boyut"
+                },
+                "agirlik": {
+                  "$ref": "#/$defs/agirlik"
+                },
+                "olcek": {
+                  "const": "sistem"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["aile", "boyut", "satirOrani", "agirlik", "olcek"],
+              "properties": {
+                "aile": {
+                  "$ref": "#/$defs/aile"
+                },
+                "boyut": {
+                  "$ref": "#/$defs/boyut"
+                },
+                "satirOrani": {
+                  "$ref": "#/$defs/satirOrani"
+                },
+                "agirlik": {
+                  "$ref": "#/$defs/agirlik"
+                },
+                "olcek": {
+                  "enum": ["turkce", "arapca"]
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["aile", "turkceCarpani", "satirOrani", "agirlik", "olcek"],
+              "properties": {
+                "aile": {
+                  "$ref": "#/$defs/aile"
+                },
+                "turkceCarpani": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "enAz": {
+                  "$ref": "#/$defs/boyut"
+                },
+                "satirOrani": {
+                  "$ref": "#/$defs/satirOrani"
+                },
+                "agirlik": {
+                  "$ref": "#/$defs/agirlik"
+                },
+                "olcek": {
+                  "const": "turkce"
+                }
+              }
+            }
+          ]
+        },
+        "okuma-ar-metin-ici": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["aile", "boyut", "satirPt", "agirlik", "olcek"],
+              "properties": {
+                "aile": {
+                  "$ref": "#/$defs/aile"
+                },
+                "boyut": {
+                  "$ref": "#/$defs/boyut"
+                },
+                "satirPt": {
+                  "$ref": "#/$defs/boyut"
+                },
+                "agirlik": {
+                  "$ref": "#/$defs/agirlik"
+                },
+                "olcek": {
+                  "const": "sistem"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["aile", "boyut", "satirOrani", "agirlik", "olcek"],
+              "properties": {
+                "aile": {
+                  "$ref": "#/$defs/aile"
+                },
+                "boyut": {
+                  "$ref": "#/$defs/boyut"
+                },
+                "satirOrani": {
+                  "$ref": "#/$defs/satirOrani"
+                },
+                "agirlik": {
+                  "$ref": "#/$defs/agirlik"
+                },
+                "olcek": {
+                  "enum": ["turkce", "arapca"]
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["aile", "turkceCarpani", "satirOrani", "agirlik", "olcek"],
+              "properties": {
+                "aile": {
+                  "$ref": "#/$defs/aile"
+                },
+                "turkceCarpani": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "enAz": {
+                  "$ref": "#/$defs/boyut"
+                },
+                "satirOrani": {
+                  "$ref": "#/$defs/satirOrani"
+                },
+                "agirlik": {
+                  "$ref": "#/$defs/agirlik"
+                },
+                "olcek": {
+                  "const": "turkce"
+                }
+              }
+            }
+          ]
+        },
+        "okuma-lugat": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["aile", "boyut", "satirPt", "agirlik", "olcek"],
+              "properties": {
+                "aile": {
+                  "$ref": "#/$defs/aile"
+                },
+                "boyut": {
+                  "$ref": "#/$defs/boyut"
+                },
+                "satirPt": {
+                  "$ref": "#/$defs/boyut"
+                },
+                "agirlik": {
+                  "$ref": "#/$defs/agirlik"
+                },
+                "olcek": {
+                  "const": "sistem"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["aile", "boyut", "satirOrani", "agirlik", "olcek"],
+              "properties": {
+                "aile": {
+                  "$ref": "#/$defs/aile"
+                },
+                "boyut": {
+                  "$ref": "#/$defs/boyut"
+                },
+                "satirOrani": {
+                  "$ref": "#/$defs/satirOrani"
+                },
+                "agirlik": {
+                  "$ref": "#/$defs/agirlik"
+                },
+                "olcek": {
+                  "enum": ["turkce", "arapca"]
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["aile", "turkceCarpani", "satirOrani", "agirlik", "olcek"],
+              "properties": {
+                "aile": {
+                  "$ref": "#/$defs/aile"
+                },
+                "turkceCarpani": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "enAz": {
+                  "$ref": "#/$defs/boyut"
+                },
+                "satirOrani": {
+                  "$ref": "#/$defs/satirOrani"
+                },
+                "agirlik": {
+                  "$ref": "#/$defs/agirlik"
+                },
+                "olcek": {
+                  "const": "turkce"
+                }
+              }
+            }
+          ]
+        },
+        "baslik-buyuk": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["aile", "boyut", "satirPt", "agirlik", "olcek"],
+              "properties": {
+                "aile": {
+                  "$ref": "#/$defs/aile"
+                },
+                "boyut": {
+                  "$ref": "#/$defs/boyut"
+                },
+                "satirPt": {
+                  "$ref": "#/$defs/boyut"
+                },
+                "agirlik": {
+                  "$ref": "#/$defs/agirlik"
+                },
+                "olcek": {
+                  "const": "sistem"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["aile", "boyut", "satirOrani", "agirlik", "olcek"],
+              "properties": {
+                "aile": {
+                  "$ref": "#/$defs/aile"
+                },
+                "boyut": {
+                  "$ref": "#/$defs/boyut"
+                },
+                "satirOrani": {
+                  "$ref": "#/$defs/satirOrani"
+                },
+                "agirlik": {
+                  "$ref": "#/$defs/agirlik"
+                },
+                "olcek": {
+                  "enum": ["turkce", "arapca"]
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["aile", "turkceCarpani", "satirOrani", "agirlik", "olcek"],
+              "properties": {
+                "aile": {
+                  "$ref": "#/$defs/aile"
+                },
+                "turkceCarpani": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "enAz": {
+                  "$ref": "#/$defs/boyut"
+                },
+                "satirOrani": {
+                  "$ref": "#/$defs/satirOrani"
+                },
+                "agirlik": {
+                  "$ref": "#/$defs/agirlik"
+                },
+                "olcek": {
+                  "const": "turkce"
+                }
+              }
+            }
+          ]
+        },
+        "baslik": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["aile", "boyut", "satirPt", "agirlik", "olcek"],
+              "properties": {
+                "aile": {
+                  "$ref": "#/$defs/aile"
+                },
+                "boyut": {
+                  "$ref": "#/$defs/boyut"
+                },
+                "satirPt": {
+                  "$ref": "#/$defs/boyut"
+                },
+                "agirlik": {
+                  "$ref": "#/$defs/agirlik"
+                },
+                "olcek": {
+                  "const": "sistem"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["aile", "boyut", "satirOrani", "agirlik", "olcek"],
+              "properties": {
+                "aile": {
+                  "$ref": "#/$defs/aile"
+                },
+                "boyut": {
+                  "$ref": "#/$defs/boyut"
+                },
+                "satirOrani": {
+                  "$ref": "#/$defs/satirOrani"
+                },
+                "agirlik": {
+                  "$ref": "#/$defs/agirlik"
+                },
+                "olcek": {
+                  "enum": ["turkce", "arapca"]
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["aile", "turkceCarpani", "satirOrani", "agirlik", "olcek"],
+              "properties": {
+                "aile": {
+                  "$ref": "#/$defs/aile"
+                },
+                "turkceCarpani": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "enAz": {
+                  "$ref": "#/$defs/boyut"
+                },
+                "satirOrani": {
+                  "$ref": "#/$defs/satirOrani"
+                },
+                "agirlik": {
+                  "$ref": "#/$defs/agirlik"
+                },
+                "olcek": {
+                  "const": "turkce"
+                }
+              }
+            }
+          ]
+        },
+        "alt-baslik": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["aile", "boyut", "satirPt", "agirlik", "olcek"],
+              "properties": {
+                "aile": {
+                  "$ref": "#/$defs/aile"
+                },
+                "boyut": {
+                  "$ref": "#/$defs/boyut"
+                },
+                "satirPt": {
+                  "$ref": "#/$defs/boyut"
+                },
+                "agirlik": {
+                  "$ref": "#/$defs/agirlik"
+                },
+                "olcek": {
+                  "const": "sistem"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["aile", "boyut", "satirOrani", "agirlik", "olcek"],
+              "properties": {
+                "aile": {
+                  "$ref": "#/$defs/aile"
+                },
+                "boyut": {
+                  "$ref": "#/$defs/boyut"
+                },
+                "satirOrani": {
+                  "$ref": "#/$defs/satirOrani"
+                },
+                "agirlik": {
+                  "$ref": "#/$defs/agirlik"
+                },
+                "olcek": {
+                  "enum": ["turkce", "arapca"]
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["aile", "turkceCarpani", "satirOrani", "agirlik", "olcek"],
+              "properties": {
+                "aile": {
+                  "$ref": "#/$defs/aile"
+                },
+                "turkceCarpani": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "enAz": {
+                  "$ref": "#/$defs/boyut"
+                },
+                "satirOrani": {
+                  "$ref": "#/$defs/satirOrani"
+                },
+                "agirlik": {
+                  "$ref": "#/$defs/agirlik"
+                },
+                "olcek": {
+                  "const": "turkce"
+                }
+              }
+            }
+          ]
+        },
+        "govde": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["aile", "boyut", "satirPt", "agirlik", "olcek"],
+              "properties": {
+                "aile": {
+                  "$ref": "#/$defs/aile"
+                },
+                "boyut": {
+                  "$ref": "#/$defs/boyut"
+                },
+                "satirPt": {
+                  "$ref": "#/$defs/boyut"
+                },
+                "agirlik": {
+                  "$ref": "#/$defs/agirlik"
+                },
+                "olcek": {
+                  "const": "sistem"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["aile", "boyut", "satirOrani", "agirlik", "olcek"],
+              "properties": {
+                "aile": {
+                  "$ref": "#/$defs/aile"
+                },
+                "boyut": {
+                  "$ref": "#/$defs/boyut"
+                },
+                "satirOrani": {
+                  "$ref": "#/$defs/satirOrani"
+                },
+                "agirlik": {
+                  "$ref": "#/$defs/agirlik"
+                },
+                "olcek": {
+                  "enum": ["turkce", "arapca"]
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["aile", "turkceCarpani", "satirOrani", "agirlik", "olcek"],
+              "properties": {
+                "aile": {
+                  "$ref": "#/$defs/aile"
+                },
+                "turkceCarpani": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "enAz": {
+                  "$ref": "#/$defs/boyut"
+                },
+                "satirOrani": {
+                  "$ref": "#/$defs/satirOrani"
+                },
+                "agirlik": {
+                  "$ref": "#/$defs/agirlik"
+                },
+                "olcek": {
+                  "const": "turkce"
+                }
+              }
+            }
+          ]
+        },
+        "aciklama": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["aile", "boyut", "satirPt", "agirlik", "olcek"],
+              "properties": {
+                "aile": {
+                  "$ref": "#/$defs/aile"
+                },
+                "boyut": {
+                  "$ref": "#/$defs/boyut"
+                },
+                "satirPt": {
+                  "$ref": "#/$defs/boyut"
+                },
+                "agirlik": {
+                  "$ref": "#/$defs/agirlik"
+                },
+                "olcek": {
+                  "const": "sistem"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["aile", "boyut", "satirOrani", "agirlik", "olcek"],
+              "properties": {
+                "aile": {
+                  "$ref": "#/$defs/aile"
+                },
+                "boyut": {
+                  "$ref": "#/$defs/boyut"
+                },
+                "satirOrani": {
+                  "$ref": "#/$defs/satirOrani"
+                },
+                "agirlik": {
+                  "$ref": "#/$defs/agirlik"
+                },
+                "olcek": {
+                  "enum": ["turkce", "arapca"]
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["aile", "turkceCarpani", "satirOrani", "agirlik", "olcek"],
+              "properties": {
+                "aile": {
+                  "$ref": "#/$defs/aile"
+                },
+                "turkceCarpani": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "enAz": {
+                  "$ref": "#/$defs/boyut"
+                },
+                "satirOrani": {
+                  "$ref": "#/$defs/satirOrani"
+                },
+                "agirlik": {
+                  "$ref": "#/$defs/agirlik"
+                },
+                "olcek": {
+                  "const": "turkce"
+                }
+              }
+            }
+          ]
+        },
+        "dipnot": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["aile", "boyut", "satirPt", "agirlik", "olcek"],
+              "properties": {
+                "aile": {
+                  "$ref": "#/$defs/aile"
+                },
+                "boyut": {
+                  "$ref": "#/$defs/boyut"
+                },
+                "satirPt": {
+                  "$ref": "#/$defs/boyut"
+                },
+                "agirlik": {
+                  "$ref": "#/$defs/agirlik"
+                },
+                "olcek": {
+                  "const": "sistem"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["aile", "boyut", "satirOrani", "agirlik", "olcek"],
+              "properties": {
+                "aile": {
+                  "$ref": "#/$defs/aile"
+                },
+                "boyut": {
+                  "$ref": "#/$defs/boyut"
+                },
+                "satirOrani": {
+                  "$ref": "#/$defs/satirOrani"
+                },
+                "agirlik": {
+                  "$ref": "#/$defs/agirlik"
+                },
+                "olcek": {
+                  "enum": ["turkce", "arapca"]
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["aile", "turkceCarpani", "satirOrani", "agirlik", "olcek"],
+              "properties": {
+                "aile": {
+                  "$ref": "#/$defs/aile"
+                },
+                "turkceCarpani": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "enAz": {
+                  "$ref": "#/$defs/boyut"
+                },
+                "satirOrani": {
+                  "$ref": "#/$defs/satirOrani"
+                },
+                "agirlik": {
+                  "$ref": "#/$defs/agirlik"
+                },
+                "olcek": {
+                  "const": "turkce"
+                }
+              }
+            }
+          ]
+        },
+        "etiket": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["aile", "boyut", "satirPt", "agirlik", "olcek"],
+              "properties": {
+                "aile": {
+                  "$ref": "#/$defs/aile"
+                },
+                "boyut": {
+                  "$ref": "#/$defs/boyut"
+                },
+                "satirPt": {
+                  "$ref": "#/$defs/boyut"
+                },
+                "agirlik": {
+                  "$ref": "#/$defs/agirlik"
+                },
+                "olcek": {
+                  "const": "sistem"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["aile", "boyut", "satirOrani", "agirlik", "olcek"],
+              "properties": {
+                "aile": {
+                  "$ref": "#/$defs/aile"
+                },
+                "boyut": {
+                  "$ref": "#/$defs/boyut"
+                },
+                "satirOrani": {
+                  "$ref": "#/$defs/satirOrani"
+                },
+                "agirlik": {
+                  "$ref": "#/$defs/agirlik"
+                },
+                "olcek": {
+                  "enum": ["turkce", "arapca"]
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["aile", "turkceCarpani", "satirOrani", "agirlik", "olcek"],
+              "properties": {
+                "aile": {
+                  "$ref": "#/$defs/aile"
+                },
+                "turkceCarpani": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "enAz": {
+                  "$ref": "#/$defs/boyut"
+                },
+                "satirOrani": {
+                  "$ref": "#/$defs/satirOrani"
+                },
+                "agirlik": {
+                  "$ref": "#/$defs/agirlik"
+                },
+                "olcek": {
+                  "const": "turkce"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "olcekSiniri": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sistem", "sekme"],
+      "properties": {
+        "sistem": {
+          "$ref": "#/$defs/sinir"
+        },
+        "sekme": {
+          "$ref": "#/$defs/sinir"
+        }
+      }
+    },
+    "kademe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["turkce", "arapca", "varsayilan"],
+      "properties": {
+        "turkce": {
+          "$ref": "#/$defs/kademeDizisi"
+        },
+        "arapca": {
+          "$ref": "#/$defs/kademeDizisi"
+        },
+        "varsayilan": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        }
+      }
+    },
+    "bosluk": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["1", "2", "3", "4", "5", "6", "8", "10", "12", "16", "0.5"],
+      "properties": {
+        "1": {
+          "$ref": "#/$defs/olcu"
+        },
+        "2": {
+          "$ref": "#/$defs/olcu"
+        },
+        "3": {
+          "$ref": "#/$defs/olcu"
+        },
+        "4": {
+          "$ref": "#/$defs/olcu"
+        },
+        "5": {
+          "$ref": "#/$defs/olcu"
+        },
+        "6": {
+          "$ref": "#/$defs/olcu"
+        },
+        "8": {
+          "$ref": "#/$defs/olcu"
+        },
+        "10": {
+          "$ref": "#/$defs/olcu"
+        },
+        "12": {
+          "$ref": "#/$defs/olcu"
+        },
+        "16": {
+          "$ref": "#/$defs/olcu"
+        },
+        "0.5": {
+          "$ref": "#/$defs/olcu"
+        }
+      }
+    },
+    "kose": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["yok", "xs", "sm", "md", "lg", "xl", "tam"],
+      "properties": {
+        "yok": {
+          "$ref": "#/$defs/olcu"
+        },
+        "xs": {
+          "$ref": "#/$defs/olcu"
+        },
+        "sm": {
+          "$ref": "#/$defs/olcu"
+        },
+        "md": {
+          "$ref": "#/$defs/olcu"
+        },
+        "lg": {
+          "$ref": "#/$defs/olcu"
+        },
+        "xl": {
+          "$ref": "#/$defs/olcu"
+        },
+        "tam": {
+          "$ref": "#/$defs/olcu"
+        }
+      }
+    },
+    "hareket": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["anlik", "hizli", "orta", "sayfa", "yavas", "iskelet"],
+      "properties": {
+        "anlik": {
+          "$ref": "#/$defs/sure"
+        },
+        "hizli": {
+          "$ref": "#/$defs/sure"
+        },
+        "orta": {
+          "$ref": "#/$defs/sure"
+        },
+        "sayfa": {
+          "$ref": "#/$defs/sure"
+        },
+        "yavas": {
+          "$ref": "#/$defs/sure"
+        },
+        "iskelet": {
+          "$ref": "#/$defs/sure"
+        }
+      }
+    },
+    "egri": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "type": "number"
+      }
+    },
+    "hedef": {
+      "type": "integer",
+      "minimum": 48
+    }
+  },
+  "$defs": {
+    "renk": {
+      "type": "string",
+      "pattern": "^#[0-9A-F]{6}$"
+    },
+    "temaRengi": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kagit", "ahar", "gece"],
+      "properties": {
+        "kagit": {
+          "$ref": "#/$defs/renk"
+        },
+        "ahar": {
+          "$ref": "#/$defs/renk"
+        },
+        "gece": {
+          "$ref": "#/$defs/renk"
+        }
+      }
+    },
+    "ayni": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ayni"],
+      "properties": {
+        "ayni": {
+          "type": "string"
+        }
+      }
+    },
+    "aile": {
+      "enum": [
+        "literata",
+        "ibm-plex-sans",
+        "amiri",
+        "amiri-quran",
+        "noto-naskh-arabic",
+        "scheherazade-new"
+      ]
+    },
+    "boyut": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "satirOrani": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 3
+    },
+    "agirlik": {
+      "enum": [400, 500, 600, 700]
+    },
+    "alfa": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 1
+    },
+    "esik": {
+      "enum": [3, 4.5]
+    },
+    "sinir": {
+      "type": "number",
+      "minimum": 1
+    },
+    "olcu": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "sure": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2000
+    },
+    "kademeDizisi": {
+      "type": "array",
+      "minItems": 10,
+      "maxItems": 10,
+      "items": {
+        "$ref": "#/$defs/boyut"
+      }
+    }
+  }
+}

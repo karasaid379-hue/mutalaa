@@ -1,7 +1,7 @@
 # Teknoloji yığını
 
-> **Sürüm:** 1.15 · **Tarih:** 22 Aralık 2026 · **Durum:** Taslak
-> **Bağlı kararlar:** [K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) · [K-48](../00-ozet/02-karar-defteri.md#k-48--editör-api-kuralları-inceleme-kararı-ikinci-onay-eşzamanlılık-yayın-talebi-ve-sayfa-görseli) · [K-45](../00-ozet/02-karar-defteri.md#k-45--manifest-imzası-ve-kanonik-json) · [K-46](../00-ozet/02-karar-defteri.md#k-46--yayın-kaydı-içerik-özetleri-ve-fikstürler) · [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-09](../00-ozet/02-karar-defteri.md#k-09--mobil-teknoloji) · [K-10](../00-ozet/02-karar-defteri.md#k-10--arka-uç) · [K-11](../00-ozet/02-karar-defteri.md#k-11--veritabanı-postgresql-18) · [K-12](../00-ozet/02-karar-defteri.md#k-12--i̇çerik-hattı-python) · [K-13](../00-ozet/02-karar-defteri.md#k-13--editör-paneli) · [K-14](../00-ozet/02-karar-defteri.md#k-14--web) · [K-21](../00-ozet/02-karar-defteri.md#k-21--i̇çerik-dağıtımı) · [K-28](../00-ozet/02-karar-defteri.md#k-28--ses) · [K-29](../00-ozet/02-karar-defteri.md#k-29--mobil-arayüz-kitaplıkları) · [K-30](../00-ozet/02-karar-defteri.md#k-30--eski-plandan-çıkarılanlar) · [K-32](../00-ozet/02-karar-defteri.md#k-32--pnpm-kurulumu-sürüm-sabitleme-ve-düzen) · [K-33](../00-ozet/02-karar-defteri.md#k-33--net-test-çalıştırıcısı-xunitv3--microsofttestingplatform) · [K-34](../00-ozet/02-karar-defteri.md#k-34--typescript-tek-sürüm-60x) · [K-36](../00-ozet/02-karar-defteri.md#k-36--arama-normalizasyonu-ayrıntıları) · [K-41](../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme)
+> **Sürüm:** 1.16 · **Tarih:** 22 Aralık 2026 · **Durum:** Taslak
+> **Bağlı kararlar:** [K-55](../00-ozet/02-karar-defteri.md#k-55--tasarım-jetonları-ve-tasarım-vitrini-a22) · [K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) · [K-48](../00-ozet/02-karar-defteri.md#k-48--editör-api-kuralları-inceleme-kararı-ikinci-onay-eşzamanlılık-yayın-talebi-ve-sayfa-görseli) · [K-45](../00-ozet/02-karar-defteri.md#k-45--manifest-imzası-ve-kanonik-json) · [K-46](../00-ozet/02-karar-defteri.md#k-46--yayın-kaydı-içerik-özetleri-ve-fikstürler) · [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-09](../00-ozet/02-karar-defteri.md#k-09--mobil-teknoloji) · [K-10](../00-ozet/02-karar-defteri.md#k-10--arka-uç) · [K-11](../00-ozet/02-karar-defteri.md#k-11--veritabanı-postgresql-18) · [K-12](../00-ozet/02-karar-defteri.md#k-12--i̇çerik-hattı-python) · [K-13](../00-ozet/02-karar-defteri.md#k-13--editör-paneli) · [K-14](../00-ozet/02-karar-defteri.md#k-14--web) · [K-21](../00-ozet/02-karar-defteri.md#k-21--i̇çerik-dağıtımı) · [K-28](../00-ozet/02-karar-defteri.md#k-28--ses) · [K-29](../00-ozet/02-karar-defteri.md#k-29--mobil-arayüz-kitaplıkları) · [K-30](../00-ozet/02-karar-defteri.md#k-30--eski-plandan-çıkarılanlar) · [K-32](../00-ozet/02-karar-defteri.md#k-32--pnpm-kurulumu-sürüm-sabitleme-ve-düzen) · [K-33](../00-ozet/02-karar-defteri.md#k-33--net-test-çalıştırıcısı-xunitv3--microsofttestingplatform) · [K-34](../00-ozet/02-karar-defteri.md#k-34--typescript-tek-sürüm-60x) · [K-36](../00-ozet/02-karar-defteri.md#k-36--arama-normalizasyonu-ayrıntıları) · [K-41](../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme)
 
 Bu dosya her katmanın teknolojisini, sürümünü, seçilme nedenini ve reddedilen seçenekleri listeler. Sürüm ve fiyatlar 16 Ekim 2026 araştırmasından gelir ([araştırma raporu](../09-kaynakca.md), araştırma notu 05). Kaynağı olmayan sürüm numaraları "Doğrulanacak" diye işaretlidir ve kurulum günü kilit dosyasına yazılır.
 
@@ -11,7 +11,7 @@ Bu dosya her katmanın teknolojisini, sürümünü, seçilme nedenini ve reddedi
 
 | Katman | Seçim ve sürüm (Ekim 2026) | Amaç | Neden | Reddedilen seçenek ve nedeni |
 |---|---|---|---|---|
-| Mobil çatı | Expo SDK 58 (kararlı; `expo` 58.1.4, React Native 0.88.2, React 19.3.0) ([SDK 58](https://expo.dev/changelog/sdk-58)); Android 7+ (minSdk 24) | Tek kodla iOS ve Android | K-09, K-54; React Native 0.82'den beri yalnız Yeni Mimari ([RN 0.82](https://reactnative.dev/blog/2025/10/08/react-native-0.82)) | Eski plandaki SDK 51: altı sürüm geride ve Yeni Mimari sınırından önce. Expo Go: yerel modül eklenemez |
+| Mobil çatı | Expo SDK 58 (kararlı; `expo` 58.1.5, React Native 0.88.2, React 19.3.0) ([SDK 58](https://expo.dev/changelog/sdk-58)); Android 7+ (minSdk 24) | Tek kodla iOS ve Android | K-09, K-54; React Native 0.82'den beri yalnız Yeni Mimari ([RN 0.82](https://reactnative.dev/blog/2025/10/08/react-native-0.82)) | Eski plandaki SDK 51: altı sürüm geride ve Yeni Mimari sınırından önce. Expo Go: yerel modül eklenemez |
 | Yönlendirme | Expo Router (sürümü SDK'ya bağlı) | Sekmeler, derin bağlantı | SDK 56'dan beri react-navigation bağımlılığı yok ([SDK 56](https://expo.dev/changelog/sdk-56)) | — |
 | Cihazda veri | expo-sqlite + Drizzle ORM | İçerik paketleri; `user.db`, `device.db` | Canlı sorgu ve göç desteği ([React Native Relay](https://reactnativerelay.com/article/building-offline-first-react-native-apps-2026-expo-sqlite-drizzle-orm-sync-strategies)) | WatermelonDB (K-30). op-sqlite: yalnız gerçek veriyle ölçüm sorun gösterirse |
 | Cihazda arama | SQLite FTS5; expo-sqlite `enableFTS` Android ve iOS'ta açık ([expo-sqlite](https://docs.expo.dev/versions/v58.0.0/sdk/sqlite.md)) | Çevrimdışı arama | [K-17](../00-ozet/02-karar-defteri.md#k-17--arama-sqlite-fts5) | Azure AI Search: Basic katmanı ayda 73,73 $ ([Turbo360](https://azure-cost-management-playbook.turbo360.com/docs/ai-search)) ve çevrimdışı çalışmaz |
@@ -45,15 +45,16 @@ Kurulu sürümler A21'de `apps/mobile/package.json` içinde tam sürümle sabitt
 
 | Kitaplık | Görev | Not |
 |---|---|---|
-| `expo` 58.1.4, `react-native` 0.88.2, `react` 19.3.0 | Çatı | Expo'ya bağlı paketler `pnpm --filter @mutalaa/mobile exec expo install` ile SDK'ya göre seçilir |
-| `expo-router` 58.1.1, `expo-dev-client` 58.0.23, `expo-updates` 58.0.24 | Rotalar, geliştirme derlemesi, OTA | — |
-| `expo-sqlite` 58.0.19, `drizzle-orm` (+ `drizzle-kit`; A23) | Paketler, kullanıcı ve cihaz veritabanı | Drizzle yalnız `user.db` ve `device.db` için ([Mobil mimari](../06-mobil/01-mobil-mimari.md)) |
+| `expo` 58.1.5, `react-native` 0.88.2, `react` 19.3.0 | Çatı | Expo'ya bağlı paketler `pnpm --filter @mutalaa/mobile exec expo install` ile SDK'ya göre seçilir |
+| `expo-router` 58.1.2, `expo-dev-client` 58.0.23, `expo-updates` 58.0.25 | Rotalar, geliştirme derlemesi, OTA | — |
+| `expo-sqlite` 58.0.20, `drizzle-orm` (+ `drizzle-kit`; A23) | Paketler, kullanıcı ve cihaz veritabanı | Drizzle yalnız `user.db` ve `device.db` için ([Mobil mimari](../06-mobil/01-mobil-mimari.md)) |
 | `expo-audio` 58.0.12, `xstate` (A27) | Ses motoru ve oynatıcı makinesi | [Ses sistemi](../06-mobil/02-ses-sistemi.md) |
 | `expo-file-system` 58.0.18, `expo-font` 58.0.12, `expo-image` 58.0.19 | İndirme, yazı tipleri, Mushaf B görselleri | — |
 | `expo-network` 58.0.6, `@react-native-community/netinfo` 12.0.1 | Ağ durumu | İkisi de kurulu; seçim A23.1'de |
 | `expo-crypto` 58.0.9 ve öteki yerel modüller (`expo-sharing`, `expo-document-picker`, `expo-clipboard`, `expo-keep-awake`, `expo-haptics`, `expo-device`, `expo-asset`) | v1'in yerel modülleri bir kez kurulur | [A21](../10-claude-code/asamalar/A21-mobil-iskelet.md) |
 | `nativewind` 4.2.7 (`tailwindcss` 3.4.19) | Tailwind sözlüğüyle stil | v5 RC kullanılmaz |
-| [React Native Reusables](https://github.com/founded-labs/react-native-reusables), `@rn-primitives/portal` 1.5.3 | Arayüz bileşenleri | Elle kurulur; alt sayfa bileşeni yok |
+| [React Native Reusables](https://github.com/founded-labs/react-native-reusables), `@rn-primitives/*` 1.5.2 (`portal` 1.5.3) | Arayüz bileşenleri | Depoya kopyalanır (`src/lib/ui/reusables/`, A22); alt sayfa bileşeni yok |
+| `lucide-react-native` 1.94.0 | Simge takımı (A22) | [K-55](../00-ozet/02-karar-defteri.md#k-55--tasarım-jetonları-ve-tasarım-vitrini-a22) madde 1; editördeki `lucide-react` ile aynı sürüm |
 | `@lodev09/react-native-true-sheet` 4.2.3 ya da `@gorhom/bottom-sheet` 5.2.14 | Kelime kartı, Bağlantılar paneli | A24.0'da seçilir ([K-29](../00-ozet/02-karar-defteri.md#k-29--mobil-arayüz-kitaplıkları)). TrueSheet aday olarak kuruludur ve kullanılmaz; gorhom kurulu değildir |
 | `react-native-reanimated` 4.7.1, `react-native-worklets` 0.13.3, `react-native-gesture-handler` 3.3.0 | Sayfalayıcı, seçim | — |
 | `zustand` 5.1.0, `@tanstack/react-query` 5.108.9, `react-native-mmkv` 4.3.2 (+ `react-native-nitro-modules`) | Durum | — |
@@ -61,7 +62,7 @@ Kurulu sürümler A21'de `apps/mobile/package.json` içinde tam sürümle sabitt
 | `zod` | Manifest şema doğrulaması (öneri) | Şema `packages/content-schema` içinde |
 | `@noble/ed25519` | Manifest imzasını doğrulama (A23) | 3.2.0. İmzasız manifest reddedilir; Ed25519 ve RFC 8785 kararı [K-45](../00-ozet/02-karar-defteri.md#k-45--manifest-imzası-ve-kanonik-json) (IP-7 çözüldü) |
 | `canonicalize` | Manifestin RFC 8785 (JCS) baytları (A23) | 5.1.0; .NET tarafıyla aynı baytları üretir ([K-45](../00-ozet/02-karar-defteri.md#k-45--manifest-imzası-ve-kanonik-json)) |
-| `jest` 30.5.2, `jest-expo` 58.0.17, `@testing-library/react-native` 14.1.1 | Test | — |
+| `jest` 30.5.2, `jest-expo` 58.0.18, `@testing-library/react-native` 14.1.1 | Test | — |
 
 Uygulamanın ESLint yapılandırması kendi düz yapılandırmasıdır; `eslint-config-expo` kullanılmaz ([K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) madde 9).
 
@@ -130,7 +131,7 @@ Sürümler `apps/editor/package.json` ve `pnpm-lock.yaml` dosyalarından yazıld
 | `react`, `react-dom` | 19.3.1 | Çatı |
 | `vite`, `@vitejs/plugin-react` | 8.3.7, 6.3.0 | Derleme (Vite Node 20.19+ ya da 22.12+ ister) |
 | `tailwindcss`, `@tailwindcss/vite`, `tw-animate-css` | 4.3.5, 4.3.5, 1.4.0 | Stil |
-| shadcn/ui: CLI `shadcn` 4.23.0, stil `base-nova`, taban `@base-ui/react` | 1.9.0 | Bileşenler depoya kopyalanır (`src/components/ui/`); `class-variance-authority` 0.7.1, `cn` 0.5.2 (shadcn'in `lib/utils.ts` içinde kullandığı yardımcı paket), `lucide-react` 1.70.0, `@fontsource-variable/geist` 5.3.0 |
+| shadcn/ui: CLI `shadcn` 4.24.1, stil `base-nova`, taban `@base-ui/react` | 1.10.0 | Bileşenler depoya kopyalanır (`src/components/ui/`); `class-variance-authority` 0.7.1, `cn` 0.5.2 (shadcn'in `lib/utils.ts` içinde kullandığı yardımcı paket), `lucide-react` 1.94.0, `@fontsource-variable/geist` 5.3.1 |
 | `react-router` (tek paket; Data Mode) | 8.5.1 | Rotalar; Node 22.22+ ister. Çözüldü (A15): sürüm 8.5.1 |
 | `@tanstack/react-query` | 5.107.1 | Sunucu durumu |
 | `openapi-typescript`, `openapi-fetch`, `openapi-react-query` | 7.13.0, 0.17.0, 0.5.4 | OpenAPI belgesinden tip, istemci ve sorgu kancaları (`gen:api`) |

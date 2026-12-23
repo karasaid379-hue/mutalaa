@@ -16,6 +16,14 @@ export const tr = {
   'bulunamadi.aciklama': 'Aradığın sayfa bulunamadı.',
   'bulunamadi.aradaDene': "Ara'da dene",
   'ayarlar.gelistirici': 'Geliştirici',
+  'genel.kapat': 'Kapat',
+  'genel.geriAl': 'Geri al',
+  'genel.acik': 'açık',
+  'genel.kapali': 'kapalı',
+  'genel.yuzde': '%{deger}',
+  'rozet.dogrulanmamis': 'doğrulanmamış',
+  // No slash: "1/5" can be read as a fraction or a date.
+  'tab.konum': '{ad}, sekme {sira}, toplam {toplam}',
 } as const;
 
 export type MessageKey = keyof typeof tr;

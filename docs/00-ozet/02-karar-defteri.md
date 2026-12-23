@@ -1,7 +1,7 @@
 # Karar Defteri
 
-> **Sürüm:** 2.4 · **Tarih:** 21 Aralık 2026 · **Durum:** Onaylı
-> **Kapsam:** 16–18 Ekim 2026 beyin fırtınası oturumunda verilen bütün kararlar ve sonraki eklemeler (K-31, 19 Ekim 2026; K-32, K-33 ve K-34, 21 Ekim 2026; K-35, 24 Ekim 2026; K-36, 25 Ekim 2026; K-37, 26 Ekim 2026; K-38, 27 Ekim 2026; K-39 ve K-40, 28 Ekim 2026; K-41, 30 Ekim 2026; K-42, 31 Ekim 2026; K-43, 8 Kasım 2026; K-44, K-45, K-46 ve K-47, 9 Kasım 2026; K-48, 10 Kasım 2026; K-49, 11 Kasım 2026; K-50, 12 Kasım 2026; K-51, 13 Kasım 2026, eklemeleri 15 ve 16 Kasım 2026; K-52, 12 Kasım 2026, eklemeleri 13 ve 15 Kasım ile 13 Aralık 2026; K-53, 13 Aralık 2026, Kapı 1 ve Kütüb-i Sitte ekleri 14 Aralık 2026; K-31 proje yolu güncellemesi, K-09 ve K-29 güncellemeleri ile K-54, 21 Aralık 2026).
+> **Sürüm:** 2.5 · **Tarih:** 22 Aralık 2026 · **Durum:** Onaylı
+> **Kapsam:** 16–18 Ekim 2026 beyin fırtınası oturumunda verilen bütün kararlar ve sonraki eklemeler (K-31, 19 Ekim 2026; K-32, K-33 ve K-34, 21 Ekim 2026; K-35, 24 Ekim 2026; K-36, 25 Ekim 2026; K-37, 26 Ekim 2026; K-38, 27 Ekim 2026; K-39 ve K-40, 28 Ekim 2026; K-41, 30 Ekim 2026; K-42, 31 Ekim 2026; K-43, 8 Kasım 2026; K-44, K-45, K-46 ve K-47, 9 Kasım 2026; K-48, 10 Kasım 2026; K-49, 11 Kasım 2026; K-50, 12 Kasım 2026; K-51, 13 Kasım 2026, eklemeleri 15 ve 16 Kasım 2026; K-52, 12 Kasım 2026, eklemeleri 13 ve 15 Kasım ile 13 Aralık 2026; K-53, 13 Aralık 2026, Kapı 1 ve Kütüb-i Sitte ekleri 14 Aralık 2026; K-31 proje yolu güncellemesi, K-09 ve K-29 güncellemeleri ile K-54, 21 Aralık 2026; K-55, 22 Aralık 2026).
 > **Kural:** Karar metni bugünkü kuralı anlatır. Karar değişince metin yerinde güncellenir; özet tablo ve bağlı dosyalar aynı değişiklikte eşitlenir. Kaldırılan kararın numarası yeniden kullanılmaz.
 
 Bu dosya projenin tek doğruluk kaynağıdır. Diğer dosyalar bir kararı ayrıntılandırır ama değiştiremez. Çelişki görülürse bu dosya geçerlidir.
@@ -64,6 +64,7 @@ Bu dosya projenin tek doğruluk kaynağıdır. Diğer dosyalar bir kararı ayrı
 | K-52 | Risale altyapısı: kapsam, metin, baskı sayfası, onay yolu | Kapsam RNK Türkçe, Osmanlıca ve Arapça raflarındaki bütün kitaplar (87) ve `evr` rafından altı evrad kitabı (93; âyetler RNK metni ve `q:` bağı, eksiz slug); proje sahibi onayı (İ-24, İ-28: kitaplar, slug'lar, kaynaklı lügat); metin RNK'dan (`risale-rnk-metin`), Diyanet karşılaştırma; derleme kitaplar ayrı metin kopyası; baskı sayfası RNK güncel baskısından (`risale-baski-rnk`), `page_map` tek tablo, bütün kitaplarda paragraf hizalaması; Risale metnini değiştiren onay 422; lügat `risale-dizin`'de, anlam yalnız editör başvurusu; kitap bazında toplu onay ve ucu; yayın PR sonrası ana ağaçtan | [Bu dosya, K-52](#k-52--risale-altyapısı-kapsam-metin-baskı-sayfası-ve-onay-yolu) |
 | K-53 | Hadis hatları: metin değişmezliği, kalıcı hadis kimliği, Arapça ↔ Türkçe eşleme | Kaynak bayrağı `metin_degismez` (kod noktası dizisi korunur, NFC yok, metin düzeltilmez, durum onayı serbest; bayt koruması ham dosya ve soy kaydında); çapa kalıcı kimliktir, baskı numaraları çoktan çoğa `hadith_number_map`'te (`iliski`, `ord`); çapa kilidi; her Arapça hadis Türkçesiyle aynı çapa numarasında eşlenir (iki sinyal, `kesin` ≥ %98, eşleşmeyen 0); Türkçe katman ve bâb kapılarının eşikleri ölçümden önce yazılı; Tecrîd → Buhârî eşleme güven kuralı; saygı ifadesi işaretleri arama metninde açık yazılışa açılır (kanonik metin değişmez); hadis kaynağı için süzgeçli toplu durum onayı ucu | [Bu dosya, K-53](#k-53--hadis-hatları-metin-değişmezliği-kalıcı-hadis-kimliği-ve-arapça--türkçe-eşleme) |
 | K-54 | Mobil iskelet (A21) | Rota kökü `apps/mobile/src/app`; yazı tipi bildirimi `notice_text` alanında (K-42 değişmez); Android 7+ (minSdk 24) ve statik TTF; hata raporu varsayılan açık ve çalışma anında açılıp kapanır; ME-3: geliştirici rotası yönlenir ve kodu `public` paketinden çıkar; hadis Arapçası için Noto Naskh Arabic (BÇ-91); dokunma hedefi 48; cihaz kabulü (İ-30) A22'nin önkoşuludur; uygulamaya özel ESLint; veri gönderim politikası (yalnız JavaScript katmanı, izin listesi) | [Bu dosya, K-54](#k-54--mobil-iskelet-a21) |
+| K-55 | Tasarım jetonları ve tasarım vitrini (A22) | Simge takımı `lucide-react-native`; tema kimlikleri her platformda `kagit`, `ahar`, `gece`; `isaret-ustu` jetonu; renk değişkenleri RGB kanalı; yazı ölçeği React Native'in; `animate-*` yok, iskelet Reanimated ile; 4,5 altı renk çiftleri yasak listede; görsel kabul İ-31, A24'ün önkoşulu | [Tasarım sistemi](../01-urun/04-tasarim-sistemi.md), [A22](../10-claude-code/asamalar/A22-tasarim-vitrini.md) |
 
 ---
 
@@ -650,6 +651,20 @@ Eski planın okuyucu tasarımları, "okuma simetrisi" çekirdeği (son okunan ye
   10. **Veri gönderim politikası.** A21'de yalnız JavaScript katmanı gönderir (`enableNative: false`). Giden alanlar bir izin listesinden geçer; cihaz bilgisi ve kullanıcı kimliği gönderilmez. Yerel çökme, ANR ve oturum raporlanmaz; çevrimdışıyken gönderilemeyen olaylar kaybolabilir (kabul edilen bedel). Yerel katman A33'te yeniden değerlendirilir. Ayrıntı: [A21](../10-claude-code/asamalar/A21-mobil-iskelet.md), [Mobil mimari](../06-mobil/01-mobil-mimari.md) §12.
 - **Gerekçe:** Yerel Sentry SDK'sı yerel olaylara kurulum kimliğini (`user.id`) yazar ve JavaScript süzgeçleri yerel olayları görmez; bu, Gizlilik'teki "kullanıcı tanımlayıcısı gönderilmez" kuralını çiğner. Yerel süzgeç A21'de doğrulanamadığı için yerel gönderim kapalı başlar. Cihaz kabulü, emülatör ve cihaz doğrulamasını A22'den önce zorunlu kılar.
 - **Kaynak:** Proje sahibinin kararları (21 Aralık 2026).
+
+### K-55 · Tasarım jetonları ve tasarım vitrini (A22)
+- **Karar:**
+  1. **Simge takımı** `lucide-react-native`'dir (TS-3 kapanır).
+  2. **Tema kimlikleri** her platformda `kagit`, `ahar`, `gece`'dir. Web'de ve editörde `dark` varyantı `[data-theme="gece"]` seçicisine bağlanır. Mobilde `dark:` sınıfı kullanılmaz; tema yalnız jeton değişkenleriyle değişir.
+  3. **`isaret-ustu` jetonu.** `isaret` zemininin üstündeki metin: #FFFFFF (Kâğıt), #FFFFFF (Âhar), #14181D (Gece).
+  4. **Renk değişkenleri** RGB kanalıdır ve alfa taşır: `rgb(var(--x) / <alpha-value>)`.
+  5. **Yazı ölçeği** React Native'in kendi ölçeklemesidir; kod yazı boyutunu sistem ölçeğiyle ayrıca çarpmaz.
+  6. **Animasyon.** `animate-*` sınıfları kullanılmaz. Yükleme iskeleti Reanimated ile yazılır ve kaldırılınca animasyonu iptal eder. "Süs amaçlı döngüsel animasyon yoktur" kuralının tek istisnası yükleme göstergesidir.
+  7. **Yasak renk çiftleri.** 4,5:1 altında kalan metin ve zemin çiftleri `tokens.json` içinde yasak olarak yazılır. Derleme bütün çiftleri hesaplar; listede olmayan eşik altı çift derlemeyi durdurur.
+  8. **A22 görsel kabulü (İ-31).** A22 kod ve otomatik testlerle kapanır. Görsel kabul ayrı bir insan adımıdır: A23'ü bekletmez, A24'ün önkoşuludur.
+- **Gerekçe:** NativeWind'in `animate-*` hatası ([#1875](https://github.com/nativewind/nativewind/issues/1875)) açık. React Native Reusables bileşenlerindeki `dark:` sınıfları sistem görünümüne bağlıdır ve seçilen temayla çelişir. RGB kanalı onaltılık jetonu yuvarlamadan taşır. Okuyucu (A24), görsel olarak doğrulanmamış bir tasarım sistemi üstüne kurulmaz.
+- **Değerlendirilen alternatifler:** HSL kanalları (yuvarlama rengi ve kontrastı kaydırır). Skeleton'ı statik bırakmak. Görsel kabulü yalnız ilerleme notunda izlemek.
+- **Kaynak:** Proje sahibinin kararları (22 Aralık 2026).
 
 ---
 

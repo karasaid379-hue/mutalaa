@@ -10,12 +10,19 @@ function styleOf(node: TestInstance): { color?: unknown; backgroundColor?: unkno
   return StyleSheet.flatten(node.props.style) ?? {};
 }
 
-/** The colours of the library themes are written as rgb(); nothing else is expected here. */
+/** The channels of an opaque colour: a token (#rrggbb) or what the style runtime writes (rgb, rgba). */
+function channels(color: unknown): number[] {
+  const text = String(color);
+  const hex = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(text);
+  if (hex !== null) return hex.slice(1).map((channel) => parseInt(channel, 16));
+  const rgb = /^rgba?\(([0-9]+), ([0-9]+), ([0-9]+)(?:, 1)?\)$/.exec(text);
+  if (rgb === null) throw new Error(`not an opaque colour: ${text}`);
+  return rgb.slice(1).map(Number);
+}
+
 export function luminance(color: unknown): number {
-  const match = /^rgb\(([0-9]+), ([0-9]+), ([0-9]+)\)$/.exec(String(color));
-  if (match === null) throw new Error(`not an rgb() colour: ${String(color)}`);
-  const [red, green, blue] = match.slice(1).map((channel) => {
-    const value = Number(channel) / 255;
+  const [red, green, blue] = channels(color).map((channel) => {
+    const value = channel / 255;
     return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
   });
   return 0.2126 * red! + 0.7152 * green! + 0.0722 * blue!;
@@ -30,7 +37,9 @@ export function contrast(one: unknown, other: unknown): number {
 export function backgroundOf(node: TestInstance): unknown {
   for (let current: TestInstance | null = node; current !== null; current = current.parent) {
     const { backgroundColor } = styleOf(current);
-    if (backgroundColor !== undefined && backgroundColor !== 'transparent') return backgroundColor;
+    // The style runtime writes the class bg-transparent as #00000000.
+    const none = [undefined, 'transparent', '#00000000'].includes(backgroundColor as string);
+    if (!none) return backgroundColor;
   }
   return undefined;
 }

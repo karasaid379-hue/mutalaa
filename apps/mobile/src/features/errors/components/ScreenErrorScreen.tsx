@@ -17,7 +17,7 @@ function ErrorScreen({ error, retry, second }: ErrorBoundaryProps & { second: Se
   useErrorReport(error, 'ekran_siniri');
   return (
     <Screen testID="hata-ekran">
-      <ThemedText accessibilityRole="header" className="text-lg">
+      <ThemedText rol="alt-baslik" accessibilityRole="header">
         {t('hata.baslik')}
       </ThemedText>
       <Button

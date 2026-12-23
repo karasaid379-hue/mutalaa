@@ -7,9 +7,7 @@ import { Button, Screen, ThemedText } from '@/lib/ui';
 export function NotFoundScreen() {
   return (
     <Screen testID="ekran-bulunamadi">
-      <ThemedText accessibilityRole="header" className="text-base">
-        {t('bulunamadi.aciklama')}
-      </ThemedText>
+      <ThemedText accessibilityRole="header">{t('bulunamadi.aciklama')}</ThemedText>
       <Button
         testID="bulunamadi-arada-dene"
         label={t('bulunamadi.aradaDene')}

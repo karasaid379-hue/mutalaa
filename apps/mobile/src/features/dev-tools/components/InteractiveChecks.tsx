@@ -79,7 +79,7 @@ export function DragCheck() {
             className="items-center justify-center border-2 p-2"
             style={[dragBox, { borderColor: colors.text }]}
           >
-            <ThemedText className="text-base">{texts.surukle}</ThemedText>
+            <ThemedText>{texts.surukle}</ThemedText>
           </View>
         </Animated.View>
       </GestureDetector>

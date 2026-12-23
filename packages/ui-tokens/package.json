@@ -10,15 +10,32 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
-    }
+    },
+    "./tokens": {
+      "types": "./dist/tokens.d.ts",
+      "default": "./dist/tokens.js"
+    },
+    "./nativewind-preset": {
+      "types": "./dist/nativewind-preset.d.cts",
+      "default": "./dist/nativewind-preset.cjs"
+    },
+    "./tailwind.css": "./dist/tailwind.css"
   },
   "files": [
     "dist"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "build": "tsx src/build.ts && tsc -p tsconfig.build.json && tsc -p tsconfig.tokens.json",
     "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint .",
     "test": "vitest run"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "4.3.5",
+    "@types/culori": "4.0.1",
+    "ajv": "8.20.0",
+    "culori": "4.0.2",
+    "tailwindcss": "4.3.5",
+    "tsx": "4.23.15"
   }
 }

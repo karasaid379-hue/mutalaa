@@ -1,5 +1,13 @@
 // Placeholder screens (A21.3): the routes exist, their content comes in later phases.
+import { useRouter } from 'expo-router';
+
 import { PlaceholderScreen } from '@/lib/ui';
+
+/** Closes a modal; an app opened on the modal itself has nothing to go back to. */
+function useClose() {
+  const router = useRouter();
+  return () => (router.canGoBack() ? router.back() : router.replace('/oku'));
+}
 
 export function NotebookScreen() {
   return <PlaceholderScreen testID="ekran-defterim" />;
@@ -14,9 +22,11 @@ export function KhatmScreen() {
 }
 
 export function NewKhatmScreen() {
-  return <PlaceholderScreen testID="ekran-hatim-yeni" />;
+  const close = useClose();
+  return <PlaceholderScreen testID="ekran-hatim-yeni" onClose={close} />;
 }
 
 export function NoteEditorScreen() {
-  return <PlaceholderScreen testID="ekran-not" />;
+  const close = useClose();
+  return <PlaceholderScreen testID="ekran-not" onClose={close} />;
 }

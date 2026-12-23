@@ -17,11 +17,35 @@ peerDependencyRules:
 # pnpm 12 holds back versions younger than minimumReleaseAge; user-event 14.6.9 (A15 supply table) was added by pnpm itself.
 minimumReleaseAgeExclude:
   - '@testing-library/user-event@14.6.9'
+  # A22: the Expo SDK 58 patches of 22 December 2026, taken within a day so that `expo install --check` passes
+  # (project owner, 23 December). Published by GitHub Actions with provenance, without install scripts.
+  - '@expo/cli@58.1.27'
+  - '@expo/config-plugins@58.0.15'
+  - '@expo/config@58.0.14'
+  - '@expo/inline-modules@0.2.12'
+  - '@expo/local-build-cache-provider@58.0.14'
+  - '@expo/metro-config@58.0.29'
+  - '@expo/plist@0.10.3'
+  - '@expo/prebuild-config@58.0.22'
+  - babel-preset-expo@58.0.32
+  - expo-linking@58.0.18
+  - expo-modules-autolinking@58.1.1
+  - expo-modules-core@58.2.4
+  - expo-router@58.1.2
+  - expo-sharing@58.0.25
+  - expo-splash-screen@58.0.16
+  - expo-sqlite@58.0.20
+  - expo-updates@58.0.25
+  - expo@58.1.5
+  - jest-expo@58.0.18
 
 # A21.2: pnpm 12 stops on dependency install scripts nobody reviewed (ERR_PNPM_IGNORED_BUILDS). Both scripts
 # below only build or download a fallback binary; the prebuilt platform binary comes from an optional
 # dependency that is installed (@sentry/cli-<platform> for @sentry/cli 2.58.6 and 3.8.0 from
 # @sentry/react-native; @parcel/watcher-<platform> for @parcel/watcher from jest-haste-map). They stay denied.
+# A22: esbuild comes with tsx (packages/ui-tokens). Its script only replaces the launcher with the binary; the binary
+# itself is an optional dependency (@esbuild/<platform>), so it stays denied too.
 allowBuilds:
+  esbuild: false
   '@parcel/watcher': false
   '@sentry/cli': false

@@ -19,6 +19,7 @@ export const texts = {
   hataUret: 'Hata üret',
   sentryNotu: "Sentry: dev'de kapalı (A32/A33)",
   yaziTipleri: 'Yazı tipi örnekleri',
+  vitrinAc: 'Tasarım vitrini',
   // Synthetic sample sentences for the font check; not content.
   ornek: {
     uzunParagraf:

@@ -1,7 +1,7 @@
 # Mobil mimari
 
-> **Sürüm:** 1.5 · **Tarih:** 22 Aralık 2026 · **Durum:** Taslak
-> **Bağlı kararlar:** [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-07](../00-ozet/02-karar-defteri.md#k-07--mushaf-görünümü-üç-seçenek) · [K-09](../00-ozet/02-karar-defteri.md#k-09--mobil-teknoloji) · [K-15](../00-ozet/02-karar-defteri.md#k-15--hesap-ve-senkron-v1xte) · [K-17](../00-ozet/02-karar-defteri.md#k-17--arama-sqlite-fts5) · [K-21](../00-ozet/02-karar-defteri.md#k-21--i̇çerik-dağıtımı) · [K-26](../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-35](../00-ozet/02-karar-defteri.md#k-35--çapa-api-ayrıntıları) · [K-28](../00-ozet/02-karar-defteri.md#k-28--ses) · [K-29](../00-ozet/02-karar-defteri.md#k-29--mobil-arayüz-kitaplıkları) · [K-30](../00-ozet/02-karar-defteri.md#k-30--eski-plandan-çıkarılanlar) · [K-41](../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme) · [K-49](../00-ozet/02-karar-defteri.md#k-49--elmalılı-mealleri-hazır-metin-yolu-ve-ocrın-proje-sonuna-ertelenmesi) · [K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21)
+> **Sürüm:** 1.6 · **Tarih:** 22 Aralık 2026 · **Durum:** Taslak
+> **Bağlı kararlar:** [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-07](../00-ozet/02-karar-defteri.md#k-07--mushaf-görünümü-üç-seçenek) · [K-09](../00-ozet/02-karar-defteri.md#k-09--mobil-teknoloji) · [K-15](../00-ozet/02-karar-defteri.md#k-15--hesap-ve-senkron-v1xte) · [K-17](../00-ozet/02-karar-defteri.md#k-17--arama-sqlite-fts5) · [K-21](../00-ozet/02-karar-defteri.md#k-21--i̇çerik-dağıtımı) · [K-26](../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-35](../00-ozet/02-karar-defteri.md#k-35--çapa-api-ayrıntıları) · [K-28](../00-ozet/02-karar-defteri.md#k-28--ses) · [K-29](../00-ozet/02-karar-defteri.md#k-29--mobil-arayüz-kitaplıkları) · [K-30](../00-ozet/02-karar-defteri.md#k-30--eski-plandan-çıkarılanlar) · [K-41](../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme) · [K-49](../00-ozet/02-karar-defteri.md#k-49--elmalılı-mealleri-hazır-metin-yolu-ve-ocrın-proje-sonuna-ertelenmesi) · [K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) · [K-55](../00-ozet/02-karar-defteri.md#k-55--tasarım-jetonları-ve-tasarım-vitrini-a22)
 
 Bu dosya Expo uygulamasının iç yapısını tanımlar: klasörler, rotalar, durum yönetimi, veri erişimi, üç mushaf modunun çizimi, sağdan sola sayfalayıcı, performans bütçeleri, derleme türleri, hata yönetimi, hata izleme, erişilebilirlik ve dil. Ses ayrıntısı [Ses sistemi](./02-ses-sistemi.md), paket indirme ve silme ayrıntısı [Depolama yöneticisi](./03-depolama-yoneticisi.md) dosyasındadır. Ekranların görünüşü [Mobil ekranlar](../01-urun/03-mobil-ekranlar.md), okuma akışı [Okuma deneyimi](../01-urun/02-okuma-deneyimi.md) dosyasında anlatılır.
 
@@ -52,7 +52,7 @@ Uygulama tek depodaki `apps/mobile` klasöründedir ([Proje yapısı](../02-mima
 apps/mobile/
 ├─ app.config.ts            derleme türüne göre ad, kimlik, eklentiler (bölüm 10)
 ├─ eas.json                 derleme ve güncelleme profilleri
-├─ metro.config.js          Sentry, NativeWind, `public`'te geliştirici kodunu çıkaran çözücü (`.db` uzantısı A23'te)
+├─ metro.config.js          Sentry, NativeWind, `public`'te geliştirici kodunu (A22 ile vitrini de) çıkaran çözücü (`.db` uzantısı A23'te)
 ├─ eslint.config.mjs        katman kuralları (aşağıda)
 ├─ assets/
 │  ├─ db/core-<sürüm>.db    gömülü çekirdek paket (A23; git dışı; `scripts/fetch-core.mjs` kanal manifestinden indirir)
@@ -74,10 +74,11 @@ apps/mobile/
    │  ├─ onboarding/        İlk açılış
    │  ├─ errors/            bulunamadı ve hata sınırı ekranları
    │  ├─ startup/           açılış sırası: MMKV, ayarlar, telemetri
-   │  └─ dev-tools/         geliştirici ekranı (`public` paketine girmez)
+   │  ├─ dev-tools/         geliştirici ekranı (`public` paketine girmez)
+   │  └─ vitrin/            Tasarım vitrini (A22; `public` paketine girmez)
    ├─ db/                   `DbGate`; A23'te bağlantılar, ATTACH yöneticisi, device.db Drizzle şeması, göçler (user.db şeması packages/content-schema'da)
    ├─ packs/                manifest istemcisi, görünürlük kuralı, kurulum, doğrulama, uzlaştırma (A23)
-   └─ lib/                  `env`, `flags`, `fonts`, `errors`, `kv`, `query`, `i18n/`, `telemetry/`, `theme/`, `ui/` (ağ modülü A23'te)
+   └─ lib/                  `env`, `flags`, `fonts`, `errors`, `kv`, `query`, `i18n/`, `telemetry/`, `theme/`, `ui/` (`ui/reusables/` A22'de; ağ modülü A23'te)
 ```
 
 Her özellik klasörü aynı iç düzeni izler:
@@ -160,7 +161,7 @@ src/app/
 
 Ağacın tamamı ve eklemeleri (Fihrist, Oku içindeki tefsir, hatim modalı, diğer çapa türlerinin derin bağlantıları) [Mobil ekranlar §2](../01-urun/03-mobil-ekranlar.md#2-rota-ağacı) dosyasındadır. Not düzenleyici kök düzeyinde modal olduğu için okuyucudan açılınca sekme değişmez.
 
-- **Kök sağlayıcı sırası:** `GestureHandlerRootView` → `SafeAreaProvider` → `ThemeProvider` (NativeWind değişkenleri) → `QueryClientProvider` → `DbGate` → `Stack`. `PortalHost` `Stack`'ten sonradır. `DbGate` A23'te veritabanları ve göçler hazır olmadan ekran çizdirmez; bugün geçirgendir. `BottomSheetModalProvider` yoktur; alt sayfa sağlayıcısı A24'te, seçilen kitaplıkla eklenir.
+- **Kök sağlayıcı sırası:** `GestureHandlerRootView` → `SafeAreaProvider` → `ThemeProvider` (NativeWind değişkenleri) → `QueryClientProvider` → `DbGate` → `Stack`. `PortalHost` `Stack`'ten sonradır. A22'de `ThemeProvider` `vars()` taşıyan bir `View` çizer; bu `View` `PortalHost`'u da sarar, yoksa Dialog, Select ve Popover tema renklerini alamaz. `DbGate` A23'te veritabanları ve göçler hazır olmadan ekran çizdirmez; bugün geçirgendir. `BottomSheetModalProvider` yoktur; alt sayfa sağlayıcısı A24'te, seçilen kitaplıkla eklenir.
 - **Açılış sırası:** `src/features/startup` modülü kök düzenin ilk içe aktarmasıdır. MMKV açılır, ayarlar okunur, ayarlar okunabildiyse ve hata raporu açıksa telemetri başlar (bölüm 12), sonra ayar değişikliği dinlenir. Sağlayıcılar bundan sonra çizilir.
 - **Kök yığın:** `unstable_settings.anchor` değeri `(tabs)`'tir. `not/[id]` tam ekran modal, `hatim/yeni` modaldır. İç yığınlarda `anchor` yoktur.
 - **Derin bağlantı:** Kök düzeyindeki tek yakalayıcı rota `[...capa].tsx` yolu `fromRoute` ile çapaya çevirir (`q/2/255/3-7` → `q:2:255:3-7`) ve `packages/anchors` ile doğrular; karakter aralığı `?aralik=` sorgusundadır ([Çapa şeması §11](../03-veri/01-capa-semasi.md#11-packagesanchors-api)). Derin bağlantı bir atlamadır: bulunulan konum önce geri dönüş yığınına başlangıç olarak yazılır, sonra hedef okuyucu deposuna yazılır ve `router.replace('/oku')` çağrılır. Geçersiz ya da aralık dışı adres en yakın âyete yuvarlanmaz; Oku sekmesi açılır ve "Bağlantı geçersiz" uyarısı görünür. Diğer çapa türlerinin (`tf/…`, `rn/…`, `h/…`) çözümü aynı rotaya, hedef ekranlarıyla eklenir; biçim Çapa şemasının önerisidir ve MM-14 kapanınca kesinleşir ([Mobil ekranlar §7](../01-urun/03-mobil-ekranlar.md#7-derin-bağlantılar)). `fromRoute` bugün yalnız üç yerel şemayı (`mutalaa`, `mutalaa-internal`, `mutalaa-dev`) çözer ([K-35](../00-ozet/02-karar-defteri.md#k-35--çapa-api-ayrıntıları)). Web gelince `/kuran/2/255` biçiminin bu çözücüye nasıl bağlanacağı web rotalarıyla birlikte A38'de kesinleşir ([belge çelişkileri](../10-claude-code/07-belge-celiskileri.md) BÇ-36).
@@ -759,7 +760,7 @@ Uygulama ses kaydetmez. `recordAudioAndroid: false` yalnız izni eklemez; başka
 
 `APP_FLAVOR` yalnız `eas.json` `env` alanında tanımlanır; yerelde varsayılan `dev`'dir ve yerel betikler `scripts/with-flavor.mjs` ile ayarlar. EAS ortam değişkenleri `MANIFEST_URL` (A23), `SENTRY_DSN`, `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_URL` ve `SENTRY_AUTH_TOKEN` olarak adlandırılır; aynı ad iki yerde tanımlanmaz.
 
-**Geliştirici kodu `public`'te yoktur** ([K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) madde 5). `ayarlar/gelistirici` rotası bayrak kapalıysa `/ayarlar`'a yönlendirir. `metro.config.js` de `APP_FLAVOR=public` iken `src/features/dev-tools` içindeki her modülü boş bir modülle değiştirir. Kanıt gerçek paket testidir (`verify`). Dikkat: bu, ortam değişkenine bağlıdır; `eas update` `APP_FLAVOR` verilmeden çalışırsa geliştirici kodu pakete girer (A33 ve A34).
+**Geliştirici kodu `public`'te yoktur** ([K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) madde 5). `ayarlar/gelistirici` rotası bayrak kapalıysa `/ayarlar`'a yönlendirir. `metro.config.js` de `APP_FLAVOR=public` iken `src/features/dev-tools` içindeki her modülü boş bir modülle değiştirir. Kanıt gerçek paket testidir (`verify`). A22 aynı kuralı `src/features/vitrin` klasörüne ve `tasarimVitrini` bayrağına uygular. Dikkat: bu, ortam değişkenine bağlıdır; `eas update` `APP_FLAVOR` verilmeden çalışırsa geliştirici kodu pakete girer (A33 ve A34).
 
 ```ts
 // src/packs/visibility.ts
@@ -880,7 +881,7 @@ Kurallar [Tasarım sistemi](../01-urun/04-tasarim-sistemi.md) dosyasından ve Ap
 | Her jestin düğmesi | Sayfa çevirme için ‹ › düğmeleri, alt sayfalarda "Kapat", listelerde kaydırarak silmenin yanında "Sil" düğmesi |
 | Yazı boyutu | Arayüz metni işletim sistemi ölçeğini izler (`maxFontSizeMultiplier` ile sınırlı). Okuma metni uygulama ayarı × sistem ölçeği ile en az %200'e çıkar. Arapça ve Türkçe ayrı ayarlanır. Glif sayfası `allowFontScaling={false}` ile yakınlaştırmayla büyür |
 | Büyük yazıda düzen | Sistem erişilebilirlik boyutlarında çok sütunlu düzen tek sütuna iner |
-| Hareketi Azalt | `AccessibilityInfo.isReduceMotionEnabled()`. Sayfa çevirme ve takip kaydırması animasyonsuz; alt sayfa geçişleri solma |
+| Hareketi Azalt | `AccessibilityInfo.isReduceMotionEnabled()` ve `reduceMotionChanged`. A22'nin `useReduceMotion()` bağlamı sistem değerini uygulama tercihiyle VEYA'lar; A32 kalıcı ayarı aynı bağlama bağlar ([BÇ-100](../10-claude-code/07-belge-celiskileri.md#1-karar-bekleyenler)). Sayfa çevirme ve takip kaydırması animasyonsuz; alt sayfa geçişleri solma |
 | Renk | Vurgu zemin + alt çizgi; renk adları etiketli ("Önemli", "Ezber"); depolama çubuğu bölümleri yazıyla da verilir |
 | Duyurular | Sayfa değişince `announceForAccessibility("Sayfa 42, Bakara Sûresi")`, en fazla saniyede bir |
 | Sağdan sola ve soldan sağa | Arayüz soldan sağa. Arapça bloklar sağdan sola. Türkçe paragraf içindeki her Arapça dizi ayrı `Text` parçası olarak `writingDirection: 'rtl'` alır ([W3C](https://www.w3.org/International/articles/inline-bidi-markup/)) |

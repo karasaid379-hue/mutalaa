@@ -1,7 +1,7 @@
 # Tasarım Sistemi: Sade Osmanlı
 
-> **Sürüm:** 1.4 · **Tarih:** 22 Aralık 2026 · **Durum:** Taslak
-> **Bağlı kararlar:** [K-13](../00-ozet/02-karar-defteri.md#k-13--editör-paneli) · [K-14](../00-ozet/02-karar-defteri.md#k-14--web) · [K-24](../00-ozet/02-karar-defteri.md#k-24--tasarım-dili) · [K-25](../00-ozet/02-karar-defteri.md#k-25--i̇lkeler) · [K-29](../00-ozet/02-karar-defteri.md#k-29--mobil-arayüz-kitaplıkları) · [K-41](../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme) · [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21)
+> **Sürüm:** 1.5 · **Tarih:** 22 Aralık 2026 · **Durum:** Taslak
+> **Bağlı kararlar:** [K-13](../00-ozet/02-karar-defteri.md#k-13--editör-paneli) · [K-14](../00-ozet/02-karar-defteri.md#k-14--web) · [K-24](../00-ozet/02-karar-defteri.md#k-24--tasarım-dili) · [K-25](../00-ozet/02-karar-defteri.md#k-25--i̇lkeler) · [K-29](../00-ozet/02-karar-defteri.md#k-29--mobil-arayüz-kitaplıkları) · [K-41](../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme) · [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) · [K-55](../00-ozet/02-karar-defteri.md#k-55--tasarım-jetonları-ve-tasarım-vitrini-a22)
 
 Bu dosya "Sade Osmanlı" tasarım dilinin jetonlarını, tipografisini, ölçeklerini, hareket kurallarını, bileşenlerini, motif ve simge kurallarını, erişilebilirlik kontrol listesini ve jetonların koda nasıl aktığını tanımlar. Brifteki ve rapordaki değerler aynen kullanılır; bu dosyanın eklediği değerler "öneri" diye işaretlidir. Kontrast oranları WCAG formülüyle hesaplandı; rapordaki değerler yeniden hesaplanınca aynı çıktı.
 
@@ -44,6 +44,7 @@ Değerler brifte ve raporda tanımlıdır. Parantez içi oran temanın yüzeyine
 | `secim` | Seçim zemini | #D3DFF0 (metin 12,8:1) | #D2D9DE (11,2:1) | #24395A (9,0:1) |
 | `ses-ayet` | Çalan âyet zemini | #D7EEEC (14,3:1)³ | #DCE3CC (12,1:1) | #1F3B3C (9,3:1)³ |
 | `baglanti-ustu` | Dolu çini düğme üstündeki metin | #FFFFFF (8,17:1) | #FFFFFF (8,17:1) | #14181D (8,37:1) |
+| `isaret-ustu` | `isaret` zemininin üstündeki metin ([K-55](../00-ozet/02-karar-defteri.md#k-55--tasarım-jetonları-ve-tasarım-vitrini-a22) madde 3) | #FFFFFF (7,02:1) | #FFFFFF (7,60:1) | #14181D (6,09:1) |
 | `perde` | Pencere arkası örtü | `metin` %32 | `metin` %32 | #000000 %50 |
 
 ³ Araştırma notundaki değer. Diğerleri bu dosyada hesaplandı.
@@ -78,7 +79,7 @@ Hesaplanan değerler: metnin zemine karşı kontrastı Kâğıt'ta en az 13,0:1,
 - `sus` açık temalarda metin için kullanılmaz (2,96:1 ve 3,33:1).
 - Tecvid renkleri (QPC V4) yazı tipine gömülüdür; her tema yüzeyine karşı ayrıca ölçülür (v1.x).
 - Mod B'nin boyanan ya da ters çevrilen sayfa görselleri Gece temasında okunurluk için elle denetlenir.
-- Her jeton çifti `packages/ui-tokens` derlemesinde test edilir (bölüm 10).
+- Her jeton çifti `packages/ui-tokens` derlemesinde test edilir (bölüm 10). 4,5:1 altında kalan metin ve zemin çiftleri yasaktır; `tokens.json` içinde listelenir ve uygulamada kullanılmaz ([K-55](../00-ozet/02-karar-defteri.md#k-55--tasarım-jetonları-ve-tasarım-vitrini-a22) madde 7).
 
 ## 3. Tipografi
 
@@ -125,7 +126,7 @@ Okuma rolleri uygulama içi kaydırıcıyla, arayüz rolleri işletim sisteminin
 | Türkçe (pt) | 14 | 15 | 16 | 17 | **18** | 20 | 22 | 26 | 30 | 36 |
 | Arapça (pt) | 22 | 24 | 26 | 28 | **30** | 34 | 38 | 44 | 52 | 60 |
 
-Okuma metni kademe × sistem ölçeğiyle çizilir. Arayüz metni sistem ölçeğini `maxFontSizeMultiplier` sınırına kadar izler.
+Okuma metni kademe × sistem ölçeğiyle çizilir. Arayüz metni sistem ölçeğini `maxFontSizeMultiplier` sınırına kadar izler. Ölçek React Native'indir; kod boyutu `fontScale` ile ayrıca çarpmaz ([K-55](../00-ozet/02-karar-defteri.md#k-55--tasarım-jetonları-ve-tasarım-vitrini-a22) madde 5). Sınır arayüzde 2,0 (öneri), sekme etiketinde 1,3'tür; okuma rollerinde sınır yoktur. Android sınırı satır yüksekliğine uygulamadığı için sınırlı metnin satır yüksekliği `sınır / fontScale` oranıyla düşürülür ([A22](../10-claude-code/asamalar/A22-tasarim-vitrini.md) A22.4).
 
 ### 3.3 Karışık yön ve Türkçe kuralları
 
@@ -146,7 +147,7 @@ Okuma metni kademe × sistem ölçeğiyle çizilir. Arayüz metni sistem ölçe�
 |---|---|---|
 | 0 | Okuma yüzeyi | `yuzey`, gölge yok |
 | 1 | Liste ayracı, sayfa kenarı | `cizgi`, gölge yok |
-| 2 | Kart, alt sayfa, mini oynatıcı | `yuzey-ust` ve `cizgi`. Kâğıt ve Âhar'da hafif gölge (metin rengi %8, bulanıklık 12, y 2; öneri). Gece'de gölge yok; yüzey açılarak ayrılır. |
+| 2 | Kart, alt sayfa, mini oynatıcı, açılır pencere ve seçim listesi | `yuzey-ust` ve `cizgi`. Kâğıt ve Âhar'da hafif gölge (metin rengi %8, bulanıklık 12, y 2; öneri). Gece'de gölge yok; yüzey açılarak ayrılır. |
 | 3 | İletişim kutusu | `yuzey-ust` ve `perde` |
 
 ## 5. Hareket
@@ -162,7 +163,7 @@ Okuma metni kademe × sistem ölçeğiyle çizilir. Arayüz metni sistem ölçe�
 Eğri standart olarak `cubic-bezier(0.2, 0, 0, 1)` (öneri).
 
 Kurallar:
-- Hareket yalnız yapıyı anlatır: nereden gelindi, nereye gidildi. Süs amaçlı döngüsel animasyon yoktur.
+- Hareket yalnız yapıyı anlatır: nereden gelindi, nereye gidildi. Süs amaçlı döngüsel animasyon yoktur. Tek istisna yükleme göstergesidir (`Skeleton`): Reanimated ile yazılır, kaldırılınca animasyonunu iptal eder, Hareketi Azalt açıkken başlamaz ve ekran okuyucudan gizlidir ([K-55](../00-ozet/02-karar-defteri.md#k-55--tasarım-jetonları-ve-tasarım-vitrini-a22) madde 6).
 - Sayfa kıvrılma efekti, yaylı aşma ve paralaks yoktur.
 - Hareketi Azalt açıkken yatay ve dikey geçişler solmaya döner ya da anlık olur; takip kaydırması doğrudan atlar ([Apple HIG Erişilebilirlik](https://developer.apple.com/design/human-interface-guidelines/accessibility)).
 - Ebru durağandır; animasyonluysa Hareketi Azalt altında durur ve metnin arkasına hiç girmez.
@@ -194,7 +195,7 @@ Genel bileşenler React Native Reusables'tan gelir (düğme, iletişim kutusu, s
 | `HadithPair` | İki sütunlu hadis | Arapça · Türkçe · ikisi | |
 | `HatimGrid`, `HatimBar` | 30 cüz ızgarası, 604 sayfa çubuğu | | Değerler yazıyla da verilir |
 | `NoteLinkChip` | `[[q:2:255]]` bağlantısı | çözüldü · çözülmedi | |
-| `TezhipFrame`, `SectionDivider` | İnce SVG çerçeve; çizgi süsü | | `currentColor` ile temaya uyar |
+| `TezhipFrame`, `SectionDivider` | İnce SVG çerçeve; çizgi süsü | | Renk `useThemeTokens()`'tan açıkça verilir; `currentColor` kullanılmaz |
 
 Ortak yardımcılar: `EmptyState`, `Skeleton`, `Snackbar` ("Geri al"), `SettingsRow`, `SearchField`, `ScopeChips`, `ReaderTopBar`, `PageNavButtons`, `TabBar`.
 
@@ -202,7 +203,7 @@ Ortak yardımcılar: `EmptyState`, `Skeleton`, `Snackbar` ("Geri al"), `Settings
 
 | Yapılır | Yapılmaz |
 |---|---|
-| Tezhip yalnız sure başlıklarında, cüz işaretlerinde, kitap kapaklarında ve hatim tamamlama ekranında; tek renkli ince SVG çerçeve, `currentColor` ile temaya uyar | Tezhibi metnin arkasına koymak |
+| Tezhip yalnız sure başlıklarında, cüz işaretlerinde, kitap kapaklarında ve hatim tamamlama ekranında; tek renkli ince SVG çerçeve; rengi jetondan açıkça verilir (`currentColor` kullanılmaz; `Defs` içinde Android çökme kaydı açık) | Tezhibi metnin arkasına koymak |
 | Hat yalnız anlam taşıdığı yerde: sure adları, besmele, uygulama işareti | Süs amaçlı sahte Arapça |
 | Çini paleti ve ara sıra saz yaprağı ya da dört çiçek üslubunda çizgi süsleri, bölüm ayracı olarak | Laleyi her yerde kullanmak; aşırı kullanılmış bir "Türk" işaretidir |
 | Ebru yalnız açılış, tanıtım, boş durum ve kitap kapaklarında | Ebruyu metnin altında ya da animasyonlu arka plan olarak kullanmak |
@@ -212,7 +213,7 @@ Kaynak: araştırma raporu ve tasarım notu ([Kaynakça](../09-kaynakca.md)).
 
 ## 8. İkonografi
 
-- Tek bir çizgi simge takımı kullanılır: 24 pt ızgara, 1,5 pt çizgi, yuvarlak uçlar; IBM Plex Sans'ın ağırlığına uyar. Takım seçimi Doğrulanacak: Expo SDK 56'dan beri `@expo/vector-icons` yerini `@react-native-vector-icons/*` paketlerine bırakıyor ([Expo SDK 56](https://expo.dev/changelog/sdk-56)); React Native Reusables'ın kullandığı takım ayrıca okunmalı.
+- Tek bir çizgi simge takımı kullanılır: 24 pt ızgara, 1,5 pt çizgi, yuvarlak uçlar; IBM Plex Sans'ın ağırlığına uyar. Takım seçimi: Çözüldü (22 Aralık 2026): `lucide-react-native` ([K-55](../00-ozet/02-karar-defteri.md#k-55--tasarım-jetonları-ve-tasarım-vitrini-a22) madde 1; [belge](https://lucide.dev/guide/react-native)); 1,5 pt için `strokeWidth` verilir. Seçimden önceki not: Expo SDK 56'dan beri `@expo/vector-icons` yerini `@react-native-vector-icons/*` paketlerine bırakıyor ([Expo SDK 56](https://expo.dev/changelog/sdk-56)); React Native Reusables'ın kullandığı takım ayrıca okunmalı.
 - Alana özgü simgeler ayrıca çizilir: mushaf, meal, tefsir, hadis, Risale, kök, iktibas, âyet sonu, secde, cüz, okuyucu, hatim, lügat, bağlantı, geri dönüş.
 - Sekme simgeleri her zaman yazılı etiketle görünür. Yalnız simgeden oluşan düğme erişilebilirlik etiketi taşır.
 - Anlamlı simgeler yazı boyutuyla büyür ([Apple HIG Tipografi](https://developer.apple.com/design/human-interface-guidelines/typography)).
@@ -260,14 +261,18 @@ Renkler, tip ölçeği, boşluk, köşe ve hareket tek JSON kaynaktan hem mobil 
 packages/ui-tokens/
 ├─ src/tokens.json            tek kaynak
 ├─ src/schema.json            JSON Şeması; derlemede doğrulanır
-├─ src/build.ts               üreteç
-├─ test/contrast.test.ts      eşik altındaki çift derlemeyi durdurur
+├─ src/build.ts               dist/ temizler ve çıktıları yazar (çıktıya girmez)
+├─ src/generate.ts            üreteç (şema, kontrast, çıktılar)
+├─ test/contrast.test.ts      yasak listesi dışındaki eşik altı çift derlemeyi durdurur
 └─ dist/                      üretilir
-   ├─ tokens.ts               tipli nesne: SVG, Reanimated, alt sayfa gibi ham renk isteyen yerler
-   ├─ nativewind-preset.js    NativeWind v4 ön ayarı (mobil)
+   ├─ index.js, index.d.ts    paketin ana girişi
+   ├─ tokens.js, tokens.d.ts  tipli nesne: SVG, Reanimated, alt sayfa gibi ham renk isteyen yerler
+   ├─ nativewind-preset.cjs   NativeWind v4 ön ayarı (mobil; tipi .d.cts)
    ├─ tailwind.css            Tailwind v4 @theme ve tema değişkenleri (web, editör)
    └─ kontrast.md             derlemede hesaplanan kontrast tablosu
 ```
+
+Tüketiciler `dist/` yolunu değil dışa aktarma adlarını kullanır: `@mutalaa/ui-tokens`, `@mutalaa/ui-tokens/tokens`, `@mutalaa/ui-tokens/nativewind-preset` ve `@mutalaa/ui-tokens/tailwind.css`.
 
 ```json
 {
@@ -278,20 +283,26 @@ packages/ui-tokens/
     "metin":    { "kagit": "#1F1A14", "ahar": "#2A2017", "gece": "#E8E2D4" },
     "baglanti": { "kagit": "#1E4F8F", "ahar": "#1E4F8F", "gece": "#8FB4E8" },
     "etkin":    { "kagit": "#0B6E72", "ahar": "#6E5426", "gece": "#5CC4C0" },
-    "sus":      { "kagit": "#B38B3F", "ahar": "#9A7A3A", "gece": "#D6B46A", "yalnizSus": true },
+    "sus":      { "kagit": "#B38B3F", "ahar": "#9A7A3A", "gece": "#D6B46A" },
+    "isaret":      { "kagit": "#A2302A", "ahar": "#9A2C26", "gece": "#E07A6E" },
+    "isaret-ustu": { "kagit": "#FFFFFF", "ahar": "#FFFFFF", "gece": "#14181D" },
     "vurgu": {
       "onemli": { "zemin": { "kagit": "#F3E4B5", "ahar": "#EDD9A2", "gece": "#45391B" },
                   "isaret": { "kagit": "#8A6A2B", "ahar": "#7A5D24", "gece": "#D6B46A" } }
     }
   },
+  "yalnizSus": ["sus"],
+  "yasak": [
+    { "on": "metin-soluk", "arka": "secim", "temalar": ["gece"] }
+  ],
   "kontrast": [
     { "on": "metin", "arka": "yuzey", "enAz": 4.5 },
     { "on": "cizgi-guclu", "arka": "yuzey", "enAz": 3.0 },
     { "on": "metin", "arka": "vurgu.*.zemin", "enAz": 4.5 }
   ],
   "yazi": {
-    "okuma-tr":       { "aile": "Literata",   "boyut": 18, "satir": 1.65, "agirlik": 400, "olcek": "turkce" },
-    "okuma-ar-kuran": { "aile": "AmiriQuran", "boyut": 30, "satir": 2.2,  "agirlik": 400, "olcek": "arapca" }
+    "okuma-tr":       { "aile": "literata",    "boyut": 18, "satirOrani": 1.65, "agirlik": 400, "olcek": "turkce" },
+    "okuma-ar-kuran": { "aile": "amiri-quran", "boyut": 30, "satirOrani": 2.2,  "agirlik": 400, "olcek": "arapca" }
   },
   "kademe": { "turkce": [14,15,16,17,18,20,22,26,30,36], "arapca": [22,24,26,28,30,34,38,44,52,60], "varsayilan": 5 },
   "bosluk": { "0.5": 2, "1": 4, "2": 8, "3": 12, "4": 16, "5": 20, "6": 24, "8": 32, "10": 40, "12": 48, "16": 64 },
@@ -300,13 +311,15 @@ packages/ui-tokens/
 }
 ```
 
-**Mobil (NativeWind v4).** NativeWind v4 kararlı sürümdür; v5 ön sürüm ve "üretim için değil" ([NativeWind v5](https://www.nativewind.dev/v5/getting-started/installation)). Ön ayar renkleri CSS değişkeni olarak tanımlar (`yuzey: 'rgb(var(--yuzey) / <alpha-value>)'`). Kökteki tema sağlayıcısı etkin temanın değişkenlerini NativeWind'in `vars()` yardımcısıyla uygular; sınıflar `bg-yuzey text-metin` biçimindedir. NativeWind v4'ün Tailwind v3 yapılandırma biçimini kullandığı ve `vars()` imzası Doğrulanacak.
+Örnek kısaltılmıştır; tam alan listesi `schema.json` dosyasındadır. `yasak` alanı eşik altında kalan metin ve zemin çiftlerini, geçerli olduğu temalarla listeler ([K-55](../00-ozet/02-karar-defteri.md#k-55--tasarım-jetonları-ve-tasarım-vitrini-a22) madde 7).
 
-**Web ve editör (Tailwind v4).** `tailwind.css` jetonları `@theme` içinde değişkene bağlar ve her tema için `[data-theme="gece"]` gibi bir değişken bloğu üretir. Editör paneli (K-13) ve web (K-14) aynı dosyayı içe aktarır.
+**Mobil (NativeWind v4).** NativeWind v4 kararlı sürümdür; v5 ön sürüm ve "üretim için değil" ([NativeWind v5](https://www.nativewind.dev/v5/getting-started/installation)). Ön ayar renkleri CSS değişkeni olarak tanımlar (`yuzey: 'rgb(var(--yuzey) / <alpha-value>)'`). Değişkenler RGB kanalıdır (ör. `30 79 143`) ve alfa taşır ([K-55](../00-ozet/02-karar-defteri.md#k-55--tasarım-jetonları-ve-tasarım-vitrini-a22) madde 4). Kökteki tema sağlayıcısı etkin temanın değişkenlerini NativeWind'in `vars()` yardımcısıyla bir `View` üstünde uygular; bu `View` `PortalHost`'u da sarar. Sınıflar `bg-yuzey text-metin` biçimindedir. Mobilde `dark:` sınıfı kullanılmaz. Çözüldü (22 Aralık 2026): NativeWind 4.2.7, `tailwindcss` 3.4.19 ile Tailwind v3 yapılandırma biçimini kullanır; `vars()` imzası [belgesinde](https://www.nativewind.dev/docs/api/vars) okundu. Çalışması A22.4 testiyle kanıtlanır.
+
+**Web ve editör (Tailwind v4).** `tailwind.css` jetonları `@theme` içinde değişkene bağlar ve her tema için `[data-theme="gece"]` gibi bir değişken bloğu üretir. Tema kimlikleri her platformda `kagit`, `ahar`, `gece`'dir; `dark` varyantı `[data-theme="gece"]` seçicisine bağlanır ([K-55](../00-ozet/02-karar-defteri.md#k-55--tasarım-jetonları-ve-tasarım-vitrini-a22) madde 2). Editör paneli (K-13) ve web (K-14) aynı dosyayı içe aktarır.
 
 **Kurallar**
 - Uygulama kodunda onaltılık renk yazılmaz. ESLint kuralı `#` ile başlayan renk dizgesini `packages/ui-tokens` dışında yakalar (öneri).
-- `kontrast` listesindeki her çift üç temada hesaplanır. Eşik altı bir çift derlemeyi durdurur; sonuç `kontrast.md` dosyasına yazılır.
+- Derleme bütün metin × zemin × tema birleşimlerini hesaplar. `yasak` listesinde olmayan eşik altı çift ya da artık eşiği geçen yasak satırı derlemeyi durdurur. Eşik ham değerle uygulanır; sonuç `kontrast.md` dosyasına yazılır.
 - Jeton değişikliği bir sürüm artışıdır; Tasarım vitrini ekran görüntüleri yeniden alınır.
 
 ## 11. Tasarım vitrini
@@ -314,9 +327,12 @@ packages/ui-tokens/
 Ekranlardan önce kurulan, yalnız geliştirici derlemelerinde görünen bir ekrandır; rapor görsel kararların ekranlar yazılmadan gözden geçirilmesi için önerir ([araştırma raporu](../09-kaynakca.md)).
 
 - **Rota:** `src/app/(tabs)/ayarlar/gelistirici/vitrin.tsx`. `tasarimVitrini` bayrağı `dev` ve `internal` derlemede açık, `public` derlemede kapalıdır; orada rota Ayarlar'a yönlendirilir ([Mobil mimari §10](../06-mobil/01-mobil-mimari.md#10-derleme-türleri-ve-özellik-bayrakları)).
-- **Denetimler:** tema, yazı boyutu (varsayılan, kademe 8, %200), Hareketi Azalt, sayfa çevirme yönü, dokunma alanlarını gösteren katman.
+- **İçerik:** `src/features/vitrin/`; `public` paketine girmez.
+- **Denetimler:** tema, yazı boyutu (varsayılan, kademe 8, %200), Hareketi Azalt, sayfa çevirme yönü, dokunma alanlarını gösteren katman. Parametreler: `tema`, `boyut=varsayilan|8|200`, `bolum`, `hareket=azalt`, `denetim=gizli` (denetimleri gizler), `hedefler=acik` (dokunma alanı katmanı). `200`, sistem ölçeği 2,0'ın benzetimidir.
 - **Bölümler:** renkler (değer ve çalışma anında hesaplanan kontrast; eşik altı çift `isaret` çerçevesiyle işaretlenir) · tipografi (bütün roller, â î û içeren Türkçe örnek, Fâtiha'nın ilk âyeti, karışık yönlü meal paragrafı) · okuyucu parçaları (Fâtiha sayfası C ile, `AyahMarker` durumları, `WordCard`, bütün güven etiketleriyle `LinkResult`, `ChipSlot`, `MiniPlayer`, `PlayerSheet`) · genel bileşenler · motifler.
 - **Örnek metin:** Kur'an örnekleri Tanzil metninden, meal örnekleri kaynak dosyasından alınmış parçalardan gelir; Risale katmanları açıkça sentetik metinle gösterilir ("Deneme paragrafı 1 …"). Metin hafızadan yazılmaz.
+- **Arapça alan:** A24'e kadar "Örnek metin `core` bağlanınca görünür" der; metin yazılmaz.
+- **Görsel kabul:** İ-31 ([İnsan adımları](../10-claude-code/06-insan-adimlari.md)); görüntüleri kullanıcı `apps/mobile/scripts/vitrin-screenshots.mjs` ile alır.
 - **Kullanım:** her jeton ya da bileşen değişikliğinden sonra üç tema ve üç boyutta ekran görüntüsü alınıp karşılaştırılır ([Test stratejisi](../07-yayin/03-test-stratejisi.md)).
 
 ## 12. Açık sorular
@@ -325,12 +341,12 @@ Ekranlardan önce kurulan, yalnız geliştirici derlemelerinde görünen bir ekr
 |---|---|---|
 | TS-1 | Arayüz yazı tipi: brif IBM Plex Sans der, rapor Inter önerir. Seçim karar defterine işlenmeli. Kapsam ölçümü çözüldü (21 Aralık 2026, A21.0): IBM Plex Sans'ta Türkçe harf kapsamı %100. | Proje sahibi |
 | TS-2 | Sure adı hattı için yazı tipi | [Kaynaklar](../04-icerik/01-kaynaklar.md) |
-| TS-3 | Simge takımı | Bu dosya, sonraki sürüm |
+| TS-3 | ~~Simge takımı~~ Çözüldü (22 Aralık 2026): `lucide-react-native` ([K-55](../00-ozet/02-karar-defteri.md#k-55--tasarım-jetonları-ve-tasarım-vitrini-a22) madde 1) | Karar defteri |
 | TS-4 | Ek rol jetonlarının, vurgu renklerinin ve `bolum-risale` zümrüdünün onayı | Proje sahibi |
 | TS-5 | Tecvid renklerinin (V4) üç temada kontrastı | v1.x |
 | TS-6 | Mod B görsellerinin Gece temasında boyanması ya da ters çevrilmesi | [Mobil mimari](../06-mobil/01-mobil-mimari.md) (MM-7) |
 | TS-7 | Uygulama işareti tasarımı | Proje sahibi |
-| TS-8 | NativeWind v4 tema değişkeni yöntemi (`vars()`) ve Tailwind sürüm uyumu | Prototip |
+| TS-8 | ~~NativeWind v4 tema değişkeni yöntemi (`vars()`) ve Tailwind sürüm uyumu~~ Çözüldü (22 Aralık 2026): `vars()` ve RGB kanalı; mobilde `tailwindcss` 3.4.19, web ve editörde 4.3.5 ([K-55](../00-ozet/02-karar-defteri.md#k-55--tasarım-jetonları-ve-tasarım-vitrini-a22) madde 4). Çalışması A22.4 testiyle kanıtlanır | [A22](../10-claude-code/asamalar/A22-tasarim-vitrini.md) |
 
 ## İlgili dosyalar
 

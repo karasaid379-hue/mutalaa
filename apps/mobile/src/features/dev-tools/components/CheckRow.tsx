@@ -27,8 +27,8 @@ export function CheckRow({
       className="min-h-[48px] justify-center border-b py-1"
       style={{ borderColor: colors.border }}
     >
-      <ThemedText className="text-base">{status}</ThemedText>
-      {result?.detail ? <ThemedText className="text-sm">{result.detail}</ThemedText> : null}
+      <ThemedText>{status}</ThemedText>
+      {result?.detail ? <ThemedText rol="aciklama">{result.detail}</ThemedText> : null}
     </View>
   );
 }
