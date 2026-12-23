@@ -30,3 +30,6 @@ packages/content-schema/test/fixtures/imza/
 # A15: written by `pnpm --filter @mutalaa/editor gen:api` (openapi-typescript); CI compares it byte for byte
 # ("Editor API client is current"), so Prettier must not reformat it.
 apps/editor/src/api/schema.d.ts
+# A23: drizzle-kit writes the migrations, gen-manifest-validator.mjs writes the manifest validator
+apps/mobile/src/db/migrations/
+apps/mobile/src/packs/manifest-schema.generated.js
