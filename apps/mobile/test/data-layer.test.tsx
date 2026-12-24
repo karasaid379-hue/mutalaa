@@ -1,8 +1,9 @@
 // Tests for the "Veri katmani" screen and the device test (A23.6). The databases are real ones of node:sqlite; the
 // answers of the SQLite build of a phone come from İ-32.
 import { afterAll, afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { onlineManager } from '@tanstack/react-query';
 import { fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
-import { useColorScheme } from 'react-native';
+import { AccessibilityInfo, useColorScheme } from 'react-native';
 
 import { mockEnv, mockGate } from './router-setup';
 
@@ -14,6 +15,7 @@ import type { Databases } from '../src/db/open';
 import { PackConnections } from '../src/db/packs';
 import { packFile, packRelativePath, packsDir } from '../src/db/paths';
 import { openUserDb } from '../src/db/user';
+import { networkText } from '../src/features/dev-tools/data-layer';
 import { DEVICE_CHECKS, runDeviceTest } from '../src/features/dev-tools/device-test';
 import { texts } from '../src/features/dev-tools/texts';
 import { AppError } from '../src/lib/errors';
@@ -66,7 +68,14 @@ const manifest = {
   signature: { alg: 'ed25519', kid: 'dev-2026-1', value: '' },
 };
 
+let announce: jest.SpiedFunction<typeof AccessibilityInfo.announceForAccessibilityWithOptions>;
+const said = () => announce.mock.calls.map(([text]) => text);
+
 beforeEach(async () => {
+  announce = jest
+    .spyOn(AccessibilityInfo, 'announceForAccessibilityWithOptions')
+    .mockImplementation(() => undefined);
+  announce.mockClear(); // React Native's Jest setup has made it a mock already, shared by the tests
   mockEnv.flavor = 'dev';
   mockEnv.manifestUrl = 'http://127.0.0.1/manifest.json';
   mockInfo.fixture = false;
@@ -140,6 +149,15 @@ describe('device test', () => {
     expect(await failedIds()).toEqual([]);
   });
 
+  it('gives a second call during a run the result of that run', async () => {
+    const [first, second] = await Promise.all([
+      runDeviceTest(CORE.version),
+      runDeviceTest(CORE.version),
+    ]);
+    expect(second).toBe(first);
+    expect(first.every(({ status }) => status === 'tamam')).toBe(true);
+  });
+
   it('notices a build that lets a write through', async () => {
     const getAll = SQLiteDatabase.prototype.getAllAsync;
     jest.spyOn(SQLiteDatabase.prototype, 'getAllAsync').mockImplementation(async function (
@@ -199,15 +217,13 @@ describe('data layer screen', () => {
     expect(nameOf('veri-sema')).toBe('Bağlı ek paket sayısı: 0');
     await waitFor(() =>
       expect(nameOf('denetim-manifest')).toBe(
-        'Son manifestin imzası: tamam, dev-2026-1, 2026-12-02T10:00:00Z, core 2026.12.1',
+        'Son manifest: tamam, imza geçerli, dev-2026-1, 2026-12-02T10:00:00Z, core 2026.12.1',
       ),
     );
     expect(nameOf('denetim-rastgele')).toBe(
-      'Rastgele kaynak: tamam, getRandomValues; getRandomBytes: expo-crypto',
+      'Rastgele sayı kaynağı: tamam, kullanılan: getRandomValues; kullanılmayan getRandomBytes: expo-crypto',
     );
-    expect(nameOf('veri-ag')).toBe(
-      'Ağ durumu: çevrimiçi; WIFI, isConnected: true, isInternetReachable: true',
-    );
+    expect(nameOf('veri-ag')).toBe('Ağ durumu: çevrimiçi; WIFI, bağlı: evet, internet: evet');
     expect(screen.queryByTestId('yer-tutucu-uyarisi')).toBeNull();
   });
 
@@ -233,13 +249,58 @@ describe('data layer screen', () => {
     );
     await open();
     await waitFor(() =>
-      expect(nameOf('denetim-manifest')).toBe(
-        'Son manifestin imzası: hata, manifest_invalid (imza_gecersiz)',
-      ),
+      expect(nameOf('denetim-manifest')).toBe('Son manifest: hata, reddedildi (imza_gecersiz)'),
     );
+    expect(announce).not.toHaveBeenCalled(); // only the button asks for an announcement
     mockFetchManifest.mockResolvedValue(manifest);
     await fireEvent.press(screen.getByTestId('manifest-denetle'));
-    await waitFor(() => expect(nameOf('denetim-manifest')).toContain(': tamam, dev-2026-1'));
+    await waitFor(() => expect(nameOf('denetim-manifest')).toContain(': tamam, imza geçerli'));
+    expect(said()).toEqual([expect.stringMatching(/^Son manifest: tamam, imza geçerli/)]);
+  });
+
+  it('does not call a rejected manifest good while it asks again', async () => {
+    await open();
+    await waitFor(() => expect(nameOf('denetim-manifest')).toContain(': tamam'));
+    mockFetchManifest.mockRejectedValue(new AppError('http', { status: 503, url: '' }));
+    await fireEvent.press(screen.getByTestId('manifest-denetle'));
+    const kept = 'son geçerli: 2026-12-02T10:00:00Z';
+    await waitFor(() =>
+      expect(nameOf('denetim-manifest')).toBe(
+        `Son manifest: hata, sunucu hatası (http 503); ${kept}`,
+      ),
+    );
+
+    let answer!: (value: unknown) => void;
+    mockFetchManifest.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    await fireEvent.press(screen.getByTestId('manifest-denetle'));
+    await waitFor(() =>
+      expect(nameOf('denetim-manifest')).toBe(`Son manifest: bekliyor, denetleniyor; ${kept}`),
+    );
+    answer(manifest);
+    await waitFor(() => expect(nameOf('denetim-manifest')).toContain(': tamam'));
+  });
+
+  it('says that the manifest could not be checked offline, next to the last good one', async () => {
+    await open();
+    await waitFor(() => expect(nameOf('denetim-manifest')).toContain(': tamam'));
+    onlineManager.setOnline(false);
+    try {
+      await fireEvent.press(screen.getByTestId('manifest-denetle'));
+      const line =
+        'Son manifest: hata, çevrimdışı, denetlenemedi; son geçerli: 2026-12-02T10:00:00Z';
+      await waitFor(() => expect(nameOf('denetim-manifest')).toBe(line));
+      expect(said()).toEqual([line]);
+    } finally {
+      onlineManager.setOnline(true);
+    }
+    await waitFor(() => expect(nameOf('denetim-manifest')).toContain(': tamam'));
+  });
+
+  it('does not call an unread network state offline', () => {
+    expect(networkText({})).toBe('bilinmiyor');
+    expect(
+      networkText({ isConnected: true, isInternetReachable: false, type: 'WIFI' as never }),
+    ).toBe('çevrimdışı; WIFI, bağlı: evet, internet: hayır');
   });
 
   it('runs the device test and copies its report', async () => {
@@ -248,15 +309,19 @@ describe('data layer screen', () => {
     await fireEvent.press(screen.getByTestId('sinama-calistir'));
     await waitFor(
       () =>
-        expect(screen.getByTestId('sinama-durumu')).toHaveTextContent('Sınama bitti: 8/8 tamam'),
+        expect(screen.getByTestId('sinama-durumu')).toHaveTextContent(
+          'Sınama bitti: 8 tamam, 0 hata.',
+        ),
       { timeout: 20_000 },
     );
+    expect(said()).toEqual(['Sınama bitti: 8 tamam, 0 hata.']);
     expect(nameOf('denetim-attach')).toBe(`${texts.veri.denetim.attach}: tamam, main + 8 paket`);
 
     await fireEvent.press(screen.getByTestId('rapor-kopyala'));
     await waitFor(() =>
       expect(screen.getByTestId('rapor-durumu')).toHaveTextContent(texts.veri.kopyalandi),
     );
+    expect(said().at(-1)).toBe(texts.veri.kopyalandi);
     const report = JSON.parse(mockCopy.mock.calls[0]![0]) as Record<string, unknown>;
     expect(report).toMatchObject({
       rapor: 'cihaz-sinamasi',

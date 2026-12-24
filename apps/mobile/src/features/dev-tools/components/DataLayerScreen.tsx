@@ -1,21 +1,21 @@
 import { useQuery } from '@tanstack/react-query';
 import { setStringAsync } from 'expo-clipboard';
 import { useTheme } from 'expo-router';
-import { useEffect, useState, type ReactNode } from 'react';
-import { ScrollView, View } from 'react-native';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { AccessibilityInfo, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useDatabases } from '@/db/DbGate';
 import { manifestUrl } from '@/lib/env';
 import { isAppError } from '@/lib/errors';
-import { isOnline, useNetworkState } from '@/lib/network';
+import { useNetworkState } from '@/lib/network';
 import { Button, ThemedText } from '@/lib/ui';
 import { manifestQuery } from '@/packs/manifest';
 
 import {
   checkRandomSource,
   deviceReport,
-  networkDetail,
+  networkText,
   readDataLayer,
   type DataLayerInfo,
 } from '../data-layer';
@@ -43,42 +43,76 @@ function InfoRow({ id, label, value }: { id: string; label: string; value: strin
   );
 }
 
-/** Signature state of the last manifest. The stored copy was verified when it came. */
+/** A live region says nothing on iOS and seldom on Android when it is new on the screen (lib/ui/Snackbar.tsx). */
+function announce(text: string): void {
+  AccessibilityInfo.announceForAccessibilityWithOptions(text, { queue: true });
+}
+
+function manifestProblem(error: Error): string {
+  if (isAppError(error, 'offline')) return `${t.ulasilamadi} (${error.code})`;
+  if (isAppError(error, 'http')) return `${t.sunucuHatasi} (http ${error.detail.status})`;
+  if (isAppError(error, 'manifest_invalid')) return `${t.reddedildi} (${error.detail.reason})`;
+  return error.message;
+}
+
+/** State of the last manifest. The stored copy was verified when it came; it never hides how the last request ended. */
 function ManifestRow() {
   const { data, error, fetchStatus, refetch } = useQuery(manifestQuery);
+  const kept = data ? `; ${t.sonGecerli}: ${data.generated_at}` : '';
   let result: CheckResult | undefined;
   if (manifestUrl === null) {
     result = { status: 'hata', detail: t.manifestAdresiYok };
-  } else if (error !== null && fetchStatus !== 'fetching') {
-    const reason = isAppError(error, 'manifest_invalid') ? ` (${error.detail.reason})` : '';
-    const kept = data ? `; ${t.sonGecerli}: ${data.generated_at}` : '';
-    result = { status: 'hata', detail: `${error.message}${reason}${kept}` };
-  } else if (data) {
+  } else if (fetchStatus === 'paused') {
+    result = { status: 'hata', detail: `${t.denetlenemedi}${kept}` };
+  } else if (fetchStatus === 'idle' && error !== null) {
+    result = { status: 'hata', detail: `${manifestProblem(error)}${kept}` };
+  } else if (fetchStatus === 'idle' && data) {
     const core = data.packs.find((pack) => pack.pack_id === 'core');
     result = {
       status: 'tamam',
-      detail: `${data.signature.kid}, ${data.generated_at}, core ${core?.version ?? '-'}`,
+      detail: `${t.imzaGecerli}, ${data.signature.kid}, ${data.generated_at}, core ${core?.version ?? '-'}`,
     };
-  } else if (fetchStatus === 'paused') {
-    result = { status: 'hata', detail: t.cevrimdisi };
   }
+
+  // Only a check that the button started is announced.
+  const asked = useRef(false);
+  const outcome = result ? `${t.manifest}: ${texts.durum[result.status]}, ${result.detail}` : null;
+  useEffect(() => {
+    if (!asked.current || outcome === null) return;
+    asked.current = false;
+    announce(outcome);
+  }, [fetchStatus, outcome]);
+
   return (
     <>
-      <CheckRow id="manifest" label={t.manifest} result={result} />
+      <CheckRow
+        id="manifest"
+        label={t.manifest}
+        result={result}
+        waiting={`${t.denetleniyor}${kept}`}
+      />
       <Button
         testID="manifest-denetle"
         label={t.manifestDenetle}
-        disabled={manifestUrl === null || fetchStatus === 'fetching'}
-        onPress={() => void refetch()}
+        // A paused request goes on by itself when the network is back.
+        disabled={manifestUrl === null || fetchStatus !== 'idle'}
+        onPress={() => {
+          asked.current = true;
+          void refetch();
+        }}
       />
     </>
   );
 }
 
 function NetworkRow() {
-  const state = useNetworkState();
-  const label = isOnline(state) ? t.cevrimici : t.cevrimdisi;
-  return <InfoRow id="ag" label={t.ag} value={`${label}; ${networkDetail(state)}`} />;
+  return <InfoRow id="ag" label={t.ag} value={networkText(useNetworkState())} />;
+}
+
+/** "Sınama bitti: 7 tamam, 1 hata." */
+function summary(results: readonly DeviceCheckResult[]): string {
+  const passed = results.filter(({ status }) => status === 'tamam').length;
+  return `${t.sinamaSonucu}: ${passed} ${texts.durum.tamam}, ${results.length - passed} ${texts.durum.hata}.`;
 }
 
 function DeviceTest({ info }: { info: DataLayerInfo }) {
@@ -91,20 +125,18 @@ function DeviceTest({ info }: { info: DataLayerInfo }) {
     setResults(null);
     setCopied(null);
     // runDeviceTest does not throw.
-    setResults(await runDeviceTest(info.core?.version ?? ''));
+    const finished = await runDeviceTest(info.core?.version ?? '');
+    setResults(finished);
     setRunning(false);
+    announce(summary(finished));
   };
   const copy = async (report: string) => {
     const done = await setStringAsync(report).catch(() => false);
-    setCopied(done ? 'kopyalandi' : 'kopyalanamadi');
+    const outcome = done ? 'kopyalandi' : 'kopyalanamadi';
+    setCopied(outcome);
+    announce(t[outcome]);
   };
 
-  const passed = results?.filter(({ status }) => status === 'tamam').length ?? 0;
-  const status = running
-    ? t.sinamaSuruyor
-    : results
-      ? `${t.sinamaSonucu}: ${passed}/${DEVICE_CHECKS.length} ${texts.durum.tamam}`
-      : t.sinamaBekliyor;
   return (
     <View className="gap-3">
       <ThemedText rol="alt-baslik" accessibilityRole="header">
@@ -116,8 +148,8 @@ function DeviceTest({ info }: { info: DataLayerInfo }) {
         disabled={running}
         onPress={() => void run()}
       />
-      <ThemedText testID="sinama-durumu" accessibilityLiveRegion="polite">
-        {status}
+      <ThemedText testID="sinama-durumu">
+        {running ? t.sinamaSuruyor : results ? summary(results) : t.sinamaBekliyor}
       </ThemedText>
       {DEVICE_CHECKS.map((id) => (
         <CheckRow
@@ -134,11 +166,7 @@ function DeviceTest({ info }: { info: DataLayerInfo }) {
           onPress={() => void copy(deviceReport(info, results))}
         />
       ) : null}
-      {copied ? (
-        <ThemedText testID="rapor-durumu" accessibilityLiveRegion="polite">
-          {t[copied]}
-        </ThemedText>
-      ) : null}
+      {copied ? <ThemedText testID="rapor-durumu">{t[copied]}</ThemedText> : null}
     </View>
   );
 }
@@ -170,7 +198,7 @@ export function DataLayerScreen(): ReactNode {
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
       <ScrollView testID="ekran-veri-katmani">
         <View className="gap-3 p-4">
-          <ThemedText rol="alt-baslik" accessibilityRole="header">
+          <ThemedText rol="baslik" accessibilityRole="header">
             {t.baslik}
           </ThemedText>
           {info?.fixture ? (
@@ -185,8 +213,9 @@ export function DataLayerScreen(): ReactNode {
             </View>
           ) : null}
           {error ? (
-            <CheckRow id="veri" label={t.baslik} result={{ status: 'hata', detail: error }} />
+            <CheckRow id="veri" label={t.veritabani} result={{ status: 'hata', detail: error }} />
           ) : null}
+          {info === null && error === null ? <ThemedText>{t.okunuyor}</ThemedText> : null}
           {info ? (
             <>
               <InfoRow

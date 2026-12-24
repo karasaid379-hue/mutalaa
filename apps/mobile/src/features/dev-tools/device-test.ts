@@ -125,12 +125,12 @@ const checks: Record<DeviceCheck, Check> = {
   async detachQueryOnly(content) {
     const oldest = schemaOf(content.attachedPacks[0] ?? '');
     const absent = packs.find(({ packId }) => !content.attachedPacks.includes(packId));
-    expectThat(absent !== undefined, 'baglanmamis paket yok');
+    expectThat(absent !== undefined, 'bağlanmamış paket yok');
     expectThat((await attachedSchemas(content.sql)).includes(oldest), `${oldest} yok`);
     return content.use([absent!], async (sql) => {
       const value = await queryOnly(sql);
       expectThat(value === 1, `query_only = ${value}`);
-      expectThat(!(await attachedSchemas(sql)).includes(oldest), `${oldest} hala bagli`);
+      expectThat(!(await attachedSchemas(sql)).includes(oldest), `${oldest} hâlâ bağlı`);
       return `${oldest} gitti`;
     });
   },
@@ -145,7 +145,7 @@ const checks: Record<DeviceCheck, Check> = {
         message = messageOf(error);
       }
       const row = await sql.get<{ n: number }>(`SELECT count(*) AS n FROM ${schema(1)}.kayit`);
-      expectThat(message !== null && row?.n === 1, `INSERT gecti, ${row?.n} satir`);
+      expectThat(message !== null && row?.n === 1, `INSERT geçti, ${row?.n} satır`);
       // The text of SQLITE_READONLY.
       expectThat(/readonly/i.test(message!), message!);
       return message!;
@@ -188,15 +188,27 @@ const checks: Record<DeviceCheck, Check> = {
       return attachedSchemas(sql);
     });
     const [query, names] = await Promise.all([long, others]);
-    expectThat(query.n === LONG_QUERY_ROWS, `${query.n} satir`);
+    expectThat(query.n === LONG_QUERY_ROWS, `${query.n} satır`);
     expectThat(events.join() === 'sorgu,digerleri', events.join());
-    expectThat(!names.includes(schema(1)), `${schema(1)} hala bagli`);
+    expectThat(!names.includes(schema(1)), `${schema(1)} hâlâ bağlı`);
     return `sorgu ${query.ms} ms, sonra DETACH`;
   },
 };
 
-/** Runs the eight checks one after the other; `coreVersion` is the installed core. */
-export async function runDeviceTest(coreVersion: string): Promise<DeviceCheckResult[]> {
+let running: Promise<DeviceCheckResult[]> | null = null;
+
+/**
+ * Runs the eight checks one after the other; `coreVersion` is the installed core. A call during a run gets the result
+ * of that run: the screen can be left and opened again, and a second run would delete the packs of the first.
+ */
+export function runDeviceTest(coreVersion: string): Promise<DeviceCheckResult[]> {
+  running ??= run(coreVersion).finally(() => {
+    running = null;
+  });
+  return running;
+}
+
+async function run(coreVersion: string): Promise<DeviceCheckResult[]> {
   const results: DeviceCheckResult[] = [];
   let content: ContentDb | null = null;
   try {

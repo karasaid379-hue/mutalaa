@@ -10,10 +10,11 @@ import deviceMigrations from '@/db/migrations/device/migrations';
 import userMigrations from '@/db/migrations/user/migrations';
 import type { Databases } from '@/db/open';
 import { flavor } from '@/lib/env';
-import type { NetworkState } from '@/lib/network';
+import { isOnline, type NetworkState } from '@/lib/network';
 
 import type { DeviceCheckResult } from './device-test';
 import type { CheckResult } from './native-checks';
+import { texts } from './texts';
 
 export interface DataLayerInfo {
   core: { version: string; sha256: string; source: string; installedAt: string } | null;
@@ -81,15 +82,21 @@ export function checkRandomSource(): CheckResult {
     }
     return {
       status: varies ? 'tamam' : 'hata',
-      detail: `getRandomValues; getRandomBytes: ${fallback ? 'Math.random' : 'expo-crypto'}`,
+      detail: `kullanılan: getRandomValues; kullanılmayan getRandomBytes: ${fallback ? 'Math.random' : 'expo-crypto'}`,
     };
   } catch (error) {
     return { status: 'hata', detail: error instanceof Error ? error.message : String(error) };
   }
 }
 
-export function networkDetail(state: NetworkState): string {
-  return `${state.type ?? '?'}, isConnected: ${state.isConnected ?? '?'}, isInternetReachable: ${state.isInternetReachable ?? '?'}`;
+/** What the app makes of the network state, and the state itself. It is empty until it has been read. */
+export function networkText(state: NetworkState): string {
+  const t = texts.veri;
+  const answer = (value?: boolean) =>
+    value === undefined ? t.bilinmiyor : value ? t.evet : t.hayir;
+  if (state.isConnected === undefined) return t.bilinmiyor;
+  const online = isOnline(state) ? t.cevrimici : t.cevrimdisi;
+  return `${online}; ${state.type ?? '?'}, ${t.bagli}: ${answer(state.isConnected)}, ${t.internet}: ${answer(state.isInternetReachable)}`;
 }
 
 /** The report that is copied for İ-32. It holds nothing about the user. */
