@@ -1,6 +1,6 @@
 # A23 · Cihaz veri katmanı
 
-> **Sürüm:** 1.3 · **Tarih:** 23 Aralık 2026 · **Durum:** Taslak · **Bağlı kararlar:** [K-56](../../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) · [K-45](../../00-ozet/02-karar-defteri.md#k-45--manifest-imzası-ve-kanonik-json) · [K-46](../../00-ozet/02-karar-defteri.md#k-46--yayın-kaydı-içerik-özetleri-ve-fikstürler) · [K-55](../../00-ozet/02-karar-defteri.md#k-55--tasarım-jetonları-ve-tasarım-vitrini-a22) · [K-41](../../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme) · [K-42](../../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-15](../../00-ozet/02-karar-defteri.md#k-15--hesap-ve-senkron-v1xte) · [K-16](../../00-ozet/02-karar-defteri.md#k-16--senkron-çakışma-çözümü) · [K-21](../../00-ozet/02-karar-defteri.md#k-21--i̇çerik-dağıtımı) · [K-26](../../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-54](../../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21)
+> **Sürüm:** 1.4 · **Tarih:** 24 Aralık 2026 · **Durum:** Taslak · **Bağlı kararlar:** [K-56](../../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) · [K-45](../../00-ozet/02-karar-defteri.md#k-45--manifest-imzası-ve-kanonik-json) · [K-46](../../00-ozet/02-karar-defteri.md#k-46--yayın-kaydı-içerik-özetleri-ve-fikstürler) · [K-55](../../00-ozet/02-karar-defteri.md#k-55--tasarım-jetonları-ve-tasarım-vitrini-a22) · [K-41](../../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme) · [K-42](../../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-15](../../00-ozet/02-karar-defteri.md#k-15--hesap-ve-senkron-v1xte) · [K-16](../../00-ozet/02-karar-defteri.md#k-16--senkron-çakışma-çözümü) · [K-21](../../00-ozet/02-karar-defteri.md#k-21--i̇çerik-dağıtımı) · [K-26](../../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-54](../../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21)
 > **Faz:** 2 · Mobil v1 (iç test) · **Önkoşul:** [A13](./A13-yayinlayici-ve-kalite-kapisi.md) · [A21](./A21-mobil-iskelet.md) · **İnsan adımı:** [İ-32](../06-insan-adimlari.md) (cihaz kabulü; A23'ü bekletmez, A24'ü bekletir)
 > **Ajanlar:** `mobil-gelistirici` · `test-yazari` · `arastirmaci` · `inceleyici` · **Beceriler:** `paket-yayini` · `windows-sorun` · **Tahmini oturum:** 3–4
 > **Başlat:** `/asama A23`
@@ -14,7 +14,7 @@ Cihazdaki üç veri katmanı kurulur: gömülü `core` ve ATTACH edilen metin pa
 - [Kullanıcı verisi ve senkron](../../03-veri/04-kullanici-verisi-ve-senkron.md): §1–§3
 - [Depolama yöneticisi](../../06-mobil/03-depolama-yoneticisi.md): §2 `device.db`, §3 dosya düzeni, §5 bütünlük
 - [Proje yapısı](../../02-mimari/03-proje-yapisi.md): §1 (`apps/mobile`), §7 son paragraf (`fetch-core.mjs`)
-- [Yerel geliştirme](../../02-mimari/04-yerel-gelistirme.md): §6 adım 6–7, §10.3
+- [Yerel geliştirme](../../02-mimari/04-yerel-gelistirme.md): §3, §6 adım 6–7, §10.3
 - [Test stratejisi](../../07-yayin/03-test-stratejisi.md): §6 · [Yayın süreci](../../07-yayin/01-yayin-sureci.md): §3 Derleme türleri ve görünürlük, §4.2 Manifest imzası, §4.3 Uygulamadaki ikinci kontrol
 
 ## Kapsam
@@ -72,12 +72,12 @@ Kendimiz yapacağımız işler: `ContentDb` (ATTACH yönetimi, kiralama, LRU) ve
 - **Bitti sayılır:** doğrulama sonuçları kaynak bağlantısıyla belgelerde; açık kalan maddeler İ-32'ye bağlı.
 
 ### A23.2 · Şemalar, göçler, HLC ve yazma yardımcısı
-- `packages/content-schema/src/user/`: `columns.ts` (`syncColumns`: `id`, `hlc`, `updated_at`, `deleted_at`, `base_version`, `device_id`) ve [Kullanıcı verisi](../../03-veri/04-kullanici-verisi-ve-senkron.md) §2'deki tablolar: `bookmark`, `highlight`, `note`, `reading_position`, `hatim`, `hatim_page`, `collection`, `setting`, `vocab` (v1.x tablosu, şema şimdiden), yalnız yerel `outbox` ve `sync_state`. Dizinler ve `CHECK` kısıtları DDL'deki gibidir. Paketin `exports` alanı `./user`, `./manifest.schema.json` ve `./sql/*` yollarını açar.
+- `packages/content-schema/src/user/`: `columns.ts` (`syncColumns()`: `id`, `hlc`, `updated_at`, `deleted_at`, `base_version`, `device_id`) ve [Kullanıcı verisi](../../03-veri/04-kullanici-verisi-ve-senkron.md) §2'deki tablolar: `bookmark`, `highlight`, `note`, `reading_position`, `hatim`, `hatim_page`, `collection`, `setting`, `vocab` (v1.x tablosu, şema şimdiden), yalnız yerel `outbox` ve `sync_state`. Dizinler ve `CHECK` kısıtları DDL'deki gibidir. Paketin `exports` alanı `./user`, `./manifest.schema.json` ve `./sql/*` yollarını açar.
 - `apps/mobile/src/db/device/schema.ts`: Depolama yöneticisi §2'deki `installed_pack`, `download_job`, `audio_file` (`audio_file` anahtarı `(kayit, sure, dosya_surumu)`, K-41).
-- Göçler drizzle-kit ile `apps/mobile/src/db/migrations/user/` ve `.../device/` altına üretilir; uygulanmış göç değiştirilmez.
-- `packages/reader-core` açılır: içerik sorguları için SQL yürütücü arayüzü (platform kodu içeri verilir) ve `src/sync/hlc.ts`. HLC işlevleri saftır: `tick(last, now, node)`, `recv(last, remote, now, node)`, `parse`, `format`; modül durumu yoktur. Biçim 12 hane Unix milisaniyesi, 4 hane sayaç, 16 hane düğümdür (küçük harf onaltılık; düğüm `device_id` değerinin tiresiz ilk 16 hanesi). Sayaç `ffff` değerini aşarsa fiziksel kısım 1 artar.
+- Göçler drizzle-kit ile `apps/mobile/src/db/migrations/user/` ve `.../device/` altına üretilir (`pnpm --filter @mutalaa/mobile run db:generate`); uygulanmış göç değiştirilmez.
+- `packages/reader-core` açılır: içerik sorguları için SQL yürütücü arayüzü (`src/sql.ts`, `SqlExecutor`; platform kodu içeri verilir) ve `src/sync/hlc.ts`. HLC işlevleri saftır: `tick(last, now, node)`, `recv(last, remote, now, node)`, `parseHlc`, `formatHlc`, `nodeOfDevice`; modül durumu yoktur. Biçim 12 hane Unix milisaniyesi, 4 hane sayaç, 16 hane düğümdür (küçük harf onaltılık; düğüm `device_id` değerinin tiresiz ilk 16 hanesi). Sayaç `ffff` değerini aşarsa fiziksel kısım 1 artar.
 - Ortak vektör `shared/test-vectors/hlc/hlc.jsonl`: `tick`, `recv`, taşma, saat geri alma, bozuk girdi. TypeScript koşar; C# ve Python açıkça atlar (A35, A36).
-- Yazma yardımcısı `apps/mobile/src/db/write.ts` (K-56 madde 6): tek eşzamanlı işlemde `sync_state.hlc_last` okunur, HLC hesaplanır, `hlc_last` ve satır yazılır; hata ikisini de geri alır.
+- Yazma yardımcısı `apps/mobile/src/db/write.ts` (K-56 madde 6): tek eşzamanlı işlemde `sync_state.hlc_last` okunur, HLC hesaplanır, `hlc_last` ve satır yazılır; hata ikisini de geri alır. `writeUser(db, görev)` görevi eşzamanlıdır; `Promise` döndüren görev reddedilir ve işlem geri alınır.
   - Satır kimliği `uuid` `v7({ random })`; `random` değeri `expo-crypto` `getRandomValues(new Uint8Array(16))` çıktısıdır.
   - `updated_at` HLC'nin fiziksel kısmıdır.
   - `base_version` yalnız eklemede 0 olur; güncelleme ve yumuşak silme ona dokunmaz.
@@ -87,28 +87,28 @@ Kendimiz yapacağımız işler: `ContentDb` (ATTACH yönetimi, kiralama, LRU) ve
 ### A23.3 · Bağlantılar, açılış sırası ve paket doğrulaması
 - `src/db/paths.ts`: `Paths.document/mutalaa/db/`, `.../packs/`, `.../tmp/`. Paket yolu yalnız `(pack_id, sürüm)` çiftinden üretilir: `packs/<pack_id>/<sürüm>/pack.db`; `core` dahil (BÇ-101). Dışarıdan yol kabul edilmez.
 - `src/db/user.ts` ve `src/db/device.ts`: WAL ve `foreign_keys`; `user.db` `enableChangeListener: true` ile.
-- `src/db/content.ts` (`ContentDb`, Mobil mimari §6.3): `core` bağlantının `main` şemasıdır; ona ek en çok 8 paket `ATTACH DATABASE ? AS p_…` ile bağlanır. Dosya yolu her zaman parametredir. Açmadan ve bağlamadan önce dosyanın varlığı ve boyutu denetlenir. `use(packIds, fn)` paketleri sorgu boyunca kiralar; LRU yalnız kiralanmamış paketi ayırır; süren sorgu bitmeden DETACH yoktur. Bağlantı her açılışta `PRAGMA query_only = ON` uygular ve değeri geri okur.
-- `src/db/packs.ts`: mushaf ve ses paketleri ATTACH edilmez; yazması kapalı ayrı bağlantılar, LRU (A26 ve A27 kullanır).
-- `DbGate` (A21'deki yer tutucu) Mobil mimari §6.2 sırasını uygular: MMKV'den eşzamanlı tema, mod ve son konum; gömülü `core` içe aktarımı (ilk açılışta ya da yeni gömülü sürümde); `user.db` ve `device.db` göçleri; içerik bağlantısı. Göçler bitmeden ekran çizilmez.
-- `src/db/embedded-core.ts` (K-56 madde 7): `assets/db/core.db` ve `assets/db/core.json` sabit `require()` ile okunur; `app.config.ts` ikisini de okumaz. Varlık `.part` dosyasına kopyalanır, sha256 değeri `core.json` ile karşılaştırılır, sonra `packs/core/<sürüm>/pack.db` adını alır. Özet tutmazsa veritabanı açılmaz (`core_missing`). `installed_pack` satırı `source = embedded` ile yazılır; indirilmiş `core` daha yeniyse o kalır.
-- `metro.config.js`: `assetExts` listesine `db`, `sourceExts` listesine `sql`; yer tutucu yönlendirmesi A23.5'tedir. Jest eşlemesi aynı değişikliktedir.
-- Açılış uzlaştırmasının kuyruktan bağımsız maddeleri burada yazılır (Depolama yöneticisi §3, madde 1, 2 ve 6): dosyası olmayan `installed_pack` satırı `broken` (`missing_file`) olur, kaydı olmayan sürüm klasörü silinir, gömülü `core` sürümü değiştiyse içe aktarılır. Kuyruk ve sesle ilgili 3, 4, 5 ve 7. maddeler A29'dadır.
-- `validatePack()` İçerik paketleri §8 adım 5'i uygular: dosyanın varlığı ve boyutu; `PRAGMA user_version` `[PACK_SCHEMA_MIN, PACK_SCHEMA_MAX]` içinde; `pack_meta` içindeki `pack_id`, `version`, `flavor` ve `normalizer_version` (`major.minor`) beklenen değerde; `pack_source` derleme türüne uygun (`isPackVisible`, A23.4); `PRAGMA quick_check`; paket türüne göre koşullu: `unit` taşıyan türlerde (`core`, `tefsir-elmalili`, `hadis-*`, `risale-{kitap}`) `unit` sayısı `unit_count` ile aynı, `unit_fts` taşıyan türlerde (`core`, `tefsir-elmalili`, `hadis-*`, `risale-dizin`) FTS yoklaması: paketten alınan bir satırın sözcüğüyle `MATCH` çalışır ve o satır sonuçta bulunur (tür tabloları `sql/paketler.json`'dadır; öteki türlerde bu iki denetim atlanır); `min_app_version` uygulamadan büyükse paket açılmaz. Paket DDL'inde yabancı anahtar olmadığı için `foreign_key_check` yapılmaz.
-- `src/lib/errors.ts`: hata kodları `AppErrorCode` dizgi birleşimidir; `AppError` bu kodu (`code`) ve koda göre türlü `detail` alanını taşıyan sınıftır (Mobil mimari §11). Dosyayı A21 açtı; A23 genişletir. Telemetri yalnız `code` gönderir.
+- `src/db/content.ts` (`ContentDb`, Mobil mimari §6.3): `core` bağlantının `main` şemasıdır; ona ek en çok 8 paket `ATTACH DATABASE ? AS p_…` ile bağlanır. Dosya yolu her zaman parametredir. Açmadan ve bağlamadan önce dosyanın var ve dolu olduğu denetlenir (`src/db/readonly.ts`). `use(packs, (sql, schemas) => …)` paketleri sorgu boyunca kiralar; LRU yalnız kiralanmamış paketi ayırır; süren sorgu bitmeden DETACH yoktur. Kiralama `src/db/lease-pool.ts` içindedir. Bağlantı her açılışta `PRAGMA query_only = ON` uygular ve değeri geri okur.
+- `src/db/packs.ts`: mushaf ve ses paketleri ATTACH edilmez; yazması kapalı ayrı bağlantılar, aynı anda en çok 3, LRU (A26 ve A27 kullanır).
+- `DbGate` Mobil mimari §6.2 sırasını uygular (`src/db/open.ts`): `user.db` göçleri; `device.db` göçleri; gömülü `core` içe aktarımı (ilk açılışta ya da yeni gömülü sürümde); içerik bağlantısı. Bunlar bitmeden ekran çizilmez ve açılış ekranı durur. Kapı kalkınca veritabanları kapanır; yeni açılış önceki kapanışı en çok 5 saniye bekler.
+- Gömülü `core` (K-56 madde 7): `src/db/core-asset.ts` `assets/db/core.db` ve `assets/db/core.json` dosyalarını sabit `require()` ile okur; `app.config.ts` ikisini de okumaz. `src/db/embedded-core.ts` varlığı `tmp/core-gomulu.part` dosyasına kopyalar, boyutunu ve sha256 değerini `core.json` ile karşılaştırır, dosyayı `validatePack` ile doğrular, sonra `packs/core/<sürüm>/pack.db` adını verir. Bir adım geçmezse uygulama açılmaz (`core_missing`). `installed_pack` satırı `source = embedded` ile yazılır; indirilmiş `core` daha yeniyse o kalır.
+- `metro.config.js`: `assetExts` listesine `db`, `sourceExts` listesine `sql`; yer tutucu yönlendirmesi A23.5'tedir. `.sql` göçlerini `babel-plugin-inline-import` metne çevirir. Jest gömülü `core` çiftini test sahtelerine eşler; temiz klonda ve CI'da dosya gerekmez.
+- Açılış uzlaştırmasının kuyruktan bağımsız maddeleri burada yazılır (`src/db/reconcile.ts`; Depolama yöneticisi §3, madde 1, 2 ve 6): dosyası olmayan `installed_pack` satırı `broken` (`missing_file`), boyutu tutmayan satır `broken` (`integrity`) olur; kaydı olmayan sürüm klasörü ve boş kalan paket klasörü silinir; gömülü `core` sürümü değiştiyse içe aktarılır. Kuyruk ve sesle ilgili 3, 4, 5 ve 7. maddeler A29'dadır.
+- `validatePack()` İçerik paketleri §8 adım 5'in tablosunu uygular ve `{ ok: true }` ya da `{ ok: false, problem, detail }` döndürür; `problem` `installed_pack.state_reason` değerlerinden biridir. sha256'yı çağıran denetler. Sıra: dosyanın varlığı ve boyutu; `min_app_version` (verildiyse) uygulama sürümünden büyük değil; paket türü `paketler.json` içinde; `PRAGMA user_version` `[PACK_SCHEMA_MIN, PACK_SCHEMA_MAX]` içinde; `pack_meta` içindeki `pack_id`, `version` ve `normalizer_version` (`major.minor`) beklenen değerde; `pack_source` dolu; paket görünürlüğü ve derleme türü (`isPackVisible`, A23.4); `PRAGMA quick_check(1)`; paket türüne göre koşullu: `unit` taşıyan türlerde (`core`, `tefsir-elmalili`, `hadis-*`, `risale-{kitap}`) `unit` sayısı `unit_count` ile aynı, `unit_fts` taşıyan türlerde (`core`, `tefsir-elmalili`, `hadis-*`, `risale-dizin`) FTS yoklaması: paketten alınan bir satırın sözcüğüyle `MATCH` çalışır ve o satır sonuçta bulunur (tür tabloları `sql/paketler.json`'dadır; öteki türlerde bu iki denetim atlanır). Sözcük `unit_search` tablosundan, içeriksiz indekste (`risale-dizin`) geçici bir `fts5vocab` tablosundan gelir. Paket DDL'inde yabancı anahtar olmadığı için `foreign_key_check` yapılmaz.
+- `src/lib/errors.ts`: hata kodları `AppErrorCode` dizgi birleşimidir; `AppError` bu kodu (`code`) ve koda göre türlü `detail` alanını taşıyan sınıftır (Mobil mimari §11). Telemetri yalnız `code` gönderir.
 - `src/lib/network.ts`: çevrimiçi sayılma koşulu `isConnected === true && isInternetReachable !== false`; TanStack Query `onlineManager` her zaman kesin boolean alır.
 - **Bitti sayılır:** `ContentDb` testleri (dokuzuncu ek pakette kiralanmamış en eski ayrılır, kiralı paket ayrılmaz, yol değişince yeniden bağlanır, takma ad temizlenir), her başarısızlık nedeni için birer `validatePack` testi, gömülü `core` testleri ve altı ağ durumu testi yeşil.
 
 ### A23.4 · Manifest, imza ve görünürlük
 - Doğrulamanın tek yeri `src/packs/manifest-verify.ts` modülüdür; uygulama ve `fetch-core.mjs` aynı dosyayı kullanır. Expo içe aktarmaz; tipleri silinebilir TypeScript'tir (`enum`, parametre özelliği ve yol takma adı yok). Sıra (K-56 madde 3):
   1. Ham baytlar katı UTF-8 ile çözülür (kendi çözücümüz; `TextDecoder` `fatal` ile eşdeğerliği Node testinde korpusla kanıtlanır).
-  2. `JSON.parse` ile ayrıştırılır, ardından sözcük tarayıcısı yinelenen anahtarı (değeri aynı olsa da), güvenli aralık dışı tamsayıyı ve sonlu olmayan sayıyı reddeder (desen `[0-9]`).
-  3. Bütün dizgi değerleri ve anahtarlar eşleşmemiş vekil için taranır.
+  2. `JSON.parse` ile ayrıştırılır, ardından tek geçişli sözcük tarayıcısı (`findJsonProblem`) yinelenen anahtarı (değeri aynı olsa da), güvenli aralık dışı tamsayıyı ve sonlu olmayan sayıyı reddeder (desen `[0-9]`).
+  3. Aynı tarama bütün dizgi değerlerinde ve anahtarlarda eşleşmemiş vekil arar.
   4. `signature` denetlenir: tam üç alan; `alg` tam `ed25519`; `kid` uygulamanın kendi derleme türünün listesinde; `value` kanonik Base64 ve tam 64 bayt.
   5. `signature` çıkarılır; kalan nesne RFC 8785 ile baytlara çevrilir (`canonicalize`; K-45 madde 2).
   6. Ed25519 imzası doğrulanır (`@noble/ed25519`).
-  7. Biçim, üretilmiş Ajv doğrulayıcısıyla denetlenir; `generated_at` katı ayrıştırılır.
-  8. İş kuralları: `flavor`, tekil `pack_id`, `depends_on`, adres şeması, geri oynatma.
-- **Geri oynatma (K-56 madde 4).** Son kabul edilen manifestin `generated_at` değeri ve kanonik özeti (JCS baytlarının SHA-256'sı) saklanır; taban gömülü `core`'un manifestidir (`core.json`). Zamanlar ayrıştırılmış UTC değeri olarak karşılaştırılır:
+  7. Biçim, üretilmiş Ajv doğrulayıcısıyla denetlenir; `generated_at` katı ayrıştırılır (`parseUtc`): takvimde var olmayan tarih ya da saat reddedilir; saniye 60 yalnız 23:59'da geçerlidir ve ertesi günün ilk saniyesi sayılır.
+  8. İş kuralları: `flavor`, tekil `pack_id`, `depends_on` (yalnız manifestteki başka paketler), adres şeması (`dev` dışında `https`), geri oynatma.
+- **Geri oynatma (K-56 madde 4).** Son kabul edilen manifestin `generated_at` değeri ve kanonik özeti (JCS baytlarının SHA-256'sı) saklanır; taban gömülü `core`'un manifestidir (`core.json`). Saklanan manifest tabandan eskiyse ya da aynı zamanlı ama farklı özetliyse yok sayılır. Zamanlar ayrıştırılmış UTC değeri olarak karşılaştırılır:
 
   | Gelen manifest | Sonuç |
   |---|---|
@@ -117,31 +117,31 @@ Kendimiz yapacağımız işler: `ContentDb` (ATTACH yönetimi, kiralama, LRU) ve
   | Aynı zaman, farklı özet | Ret (`manifest_invalid`, neden `cakisma`) |
   | Daha yeni zaman | Kabul |
 
-- `scripts/gen-manifest-validator.mjs` `packages/content-schema/manifest.schema.json` dosyasından `src/packs/manifest-schema.generated.js` üretir; Node testi dosyanın güncel olduğunu bayt bayt doğrular. Elle yazılmış ikinci şema tutulmaz (K-56 madde 5).
+- `scripts/gen-manifest-validator.mjs` (`gen:manifest-validator` betiği) `packages/content-schema/manifest.schema.json` dosyasından `src/packs/manifest-schema.generated.js` üretir; dosya depoda durur ve Node testi dosyanın güncel olduğunu bayt bayt doğrular. Elle yazılmış ikinci şema tutulmaz (K-56 madde 5).
 - Ortak korpus `shared/test-vectors/manifest/schema.jsonl`: geçerli ve geçersiz manifestler, tarih durumları dahil. TypeScript ve C# koşar (C# tarafı yalnız test dosyasıdır; Yayınlayıcı kodu değişmez); Python açıkça atlar.
 - Açık anahtarlar `src/packs/keys.json` dosyasındadır: `dev` listesinde `dev-2026-1`; `internal` ve `public` listeleri boştur ve boş liste her manifesti reddeder. Test anahtarı bu dosyaya girmez.
 - `src/packs/manifest.ts`: `{flavor}/manifest.json` `ETag` ile istenir (`ETag` yalnız önbellek içindir); son geçerli kopya, zamanı ve özeti MMKV'dedir; sorgu anahtarı `qk.manifest(flavor)`. Reddedilen manifest `manifest_invalid` hatasıdır (`imzasiz`, `imza_gecersiz`, `bicim`, `eski`, `cakisma`); uygulama son geçerli manifestle ve yüklü paketlerle sürer (K-21, İçerik paketleri §5).
 - `src/packs/visibility.ts`: `isPackVisible({ flavor, source_ids }, flavor)` paket görünürlüğü ve derleme türü denetimidir (Mobil mimari §10): paketin `pack_meta.flavor` değeri uygulamanın derleme türüyle aynı olmalıdır; `dev` hepsini açar; `internal` yalnız `test-kucuk` ve `test-ses` kaynaklarını açar, başka `test-` önekli kaynak taşıyan paketi açmaz; `public` hiçbir `test-` önekli kaynağı açmaz (P-12). Manifest paket satırı kaynak bilgisi taşımadığı için girdi, indirilen ya da cihazdaki paket dosyasının `pack_meta` ve `pack_source` tablolarından okunur (Yayın süreci §4.3). Birimin onay durumu paket üretilirken Yayınlayıcı'da uygulanır (P-08, P-10).
-- A21'deki bayrak işlevinin `'paket'` kuralı `isPackVisible` ve manifestle çalışır.
+- Bayrakların `'paket'` kuralı (`src/lib/flags.ts`, `isFlagPackVisible`) son kabul edilen manifeste bakar: manifest bu derleme türünün olmalı ve bayrağın paketini listelemelidir. Paket dosyası açılmadan önce ayrıca `isPackVisible` ile denetlenir.
 - **Bitti sayılır:** görünürlük matrisi testi Mobil mimari §10 ile aynı; doğrulama testleri yeşil: geçerli, imzasız, değiştirilmiş, bilinmeyen `kid`, başka derleme türünün `kid` değeri, yinelenen alan, bozuk UTF-8, eşleşmemiş vekil (değerde ve anahtarda), geçersiz ve kanonik olmayan Base64, 64 bayt olmayan imza, dört geri oynatma durumu, A13 fikstürü, gerçek `dev` manifestinin depoya alınmış kopyası, altı RFC 8785 çifti.
 
 ### A23.5 · `scripts/fetch-core.mjs`, yer tutucu `core` ve EAS kancası
-- `fetchCore({ keys, fs, … })` dışa aktarılır; komut satırı girişi yalnız gömülü anahtarları kullanır. Betik `MANIFEST_URL` değerinden manifesti okur, A23.4 modülüyle doğrular, `flavor` alanını `APP_FLAVOR` ile karşılaştırır ve `core` girişini bulur. `flavor` uymuyorsa indirmeden durur.
+- `fetchCore({ keys, fs, … })` dışa aktarılır; komut satırı girişi yalnız gömülü anahtarları kullanır. Betik `MANIFEST_URL` değerinden manifesti okur, A23.4 modülüyle doğrular, `flavor` alanını `APP_FLAVOR` ile karşılaştırır ve `core` girişini bulur. `flavor` uymuyorsa indirmeden durur. Paket adresi `dev`'de `MANIFEST_URL` sunucusundan istenir, çünkü manifest bilgisayarın eski LAN adresini taşıyabilir; içeriği imzalı sha256 korur. Öteki türlerde adres `https` olmalı ve manifestin kökü altında kalmalıdır.
 - Sıra: başlangıçta onarım; `core.db.part` indirme (zaman aşımı, `size_bytes` üstünde kesme, yönlendirme reddi; `dev` dışında HTTPS ve aynı kök); sha256; `core.json.part` yazımı; `core.db` yerine koyma; son dosyanın özetini yeniden hesaplama; `core.json` yerine koyma.
-- Onarım: `core.json.part` varsa ve `core.db` özeti onunla tutuyorsa ileri sarılır; `core.json` `core.db` ile tutuyorsa artık dosyalar silinir; hiçbiri tutmuyorsa çift silinir ve baştan indirilir. Betik tutmayan çiftle 0 koduyla bitmez; her hatada sıfırdan farklı kodla çıkar.
+- Onarım: `core.json.part` varsa ve `core.db` özeti onunla tutuyorsa ileri sarılır; `core.json` `core.db` ile tutuyorsa artık dosyalar silinir; hiçbiri tutmuyorsa çift silinir ve baştan indirilir. Betik tutmayan çiftle 0 koduyla bitmez; her hatada sıfırdan farklı kodla çıkar (1 denetim ya da indirme hatası, 2 kullanım hatası). Başka derleme türünün çifti geri oynatma tabanı sayılmaz; yenisi tamamlanana kadar yerinde kalır. Aynı `core` daha yeni bir manifestte ise yalnız `core.json` değişir.
 - `core.json` alanları: `version`, `sha256`, `size_bytes`, `manifest_generated_at`, `manifest_digest`, `fixture` (K-56 madde 7).
-- Sınama için manifest yerel dosyadan da okunabilir: `MANIFEST_FILE` ortam değişkeni (öneri). Betik göreli yolları depo köküne göre çözer (`pnpm-workspace.yaml` dosyasının olduğu klasör; öneri), çünkü `pnpm --filter … exec` çalışma dizinini `apps/mobile` yapar.
-- **Kanca.** `apps/mobile/package.json` içindeki `eas-build-post-install` betiği `fetch-core.mjs` komutunu çağırır; kanca `expo prebuild`'den sonra çalışır. `APP_FLAVOR=dev` iken indirme yapmaz, çünkü EAS bulutu yerel SeaweedFS'e ulaşamaz: geliştirme derlemesinde `core` yerel Metro'dan gelir; EAS sunucusunda dosya yoksa kanca sentetik yer tutucuyu yazar (BÇ-11). `MANIFEST_URL` EAS ortam değişkeni bu aşamada tanımlanır; uygulama onu yalnız `src/lib/env.ts` üzerinden okur.
+- Sınama için manifest yerel dosyadan da okunabilir: `MANIFEST_FILE` ortam değişkeni. Yol deponun içinde olmalıdır; betik göreli yolu depo köküne göre çözer, çünkü `pnpm --filter … exec` çalışma dizinini `apps/mobile` yapar.
+- **Kanca.** `apps/mobile/package.json` içindeki `eas-build-post-install` betiği `fetch-core.mjs --eas` komutunu çağırır; kanca `expo prebuild`'den sonra çalışır. `APP_FLAVOR=dev` iken indirme yapmaz, çünkü EAS bulutu yerel SeaweedFS'e ulaşamaz: geliştirme derlemesinde `core` yerel Metro'dan gelir; EAS sunucusunda dosya yoksa kanca sentetik yer tutucuyu yazar (BÇ-11). `dev` kancası `MANIFEST_URL` istemez. Değişken EAS'ta bu aşamada tanımlanmaz: `internal` ve `public` depoları canlı depoyla gelir (İ-18). Uygulama onu yalnız `src/lib/env.ts` üzerinden okur.
 - **Yer tutucu.** `scripts/make-fixture-core.mjs` sentetik paketi `apps/mobile/test/fixtures/core/` altına üretir (git dışı; "Deneme paragrafı 1 …", kaynak `test-yer-tutucu`, `fixture: true`). `verify.mjs` dışa aktarım adımlarına `MUTALAA_FIXTURE_CORE=1` verir; `metro.config.js` yalnız bu bayrakla `assets/db/core.*` isteklerini o klasöre yönlendirir. `verify` üç derleme türünü de dışa aktarır ve `assets/db/` klasörüne dokunmaz.
-- **Koruma.** Bayrak yokken ve derleme türü `dev` değilken `assets/db/core.json` `fixture: true` ise `metro.config.js` hata verir; uygulama da `internal` ve `public` türünde yer tutucuyu açılışta reddeder. `eas.json` bayrağı taşımaz (Node testi kilitler).
-- `core.db` paketleme anında çözüldüğü için dosya yokken Metro paketleyemez: `pnpm dev:mobile` ve yerel derlemeden önce `fetch-core.mjs` çalışır.
+- **Koruma.** Bayrak yokken ve derleme türü `dev` değilken `assets/db/core.json` `fixture: true` ise `metro.config.js` hata verir; uygulama da `internal` ve `public` türünde yer tutucuyu açılışta reddeder. Metro ayrıca `core.db` içindeki `pack_meta.flavor` derleme türüyle tutmuyorsa durur (`scripts/lib/core-flavor.cjs`). `eas.json` bayrağı taşımaz (Node testi kilitler).
+- `core.db` paketleme anında çözüldüğü için dosya yokken Metro paketleyemez ve bunu bir uyarıyla söyler: `pnpm dev:mobile` ve yerel derlemeden önce `fetch-core.mjs` çalışır.
 - `apps/mobile/assets/db/` altındaki `core.db`, `core.json`, `.part` dosyaları ve `apps/mobile/test/fixtures/core/` kökteki `.gitignore`'a eklenir (A02 kuralı: yalnız ekleme).
 - **Bitti sayılır:** yerel `dev` manifestiyle betik 0 koduyla biter ve dosyanın sha256'sı manifesttekine eşittir; imzası bozulmuş kopyada ve `flavor` değeri uymayan manifestte sıfırdan farklı kodla durur. Hata testleri (yerel `node:http`) yeşil: 404, zaman aşımı, imza, `flavor`, sha256, büyük dosya, yarıda kesilme, yazma hatası, veritabanı taşındıktan sonra `core.json` taşınamaması; her birinde ya eski çift bayt bayt aynıdır ya da sonraki koşu çifti onarır.
 
 ### A23.6 · Göç testleri, Veri katmanı ekranı ve İ-32 hazırlığı
-- `user.db` ve `device.db` için ilk şema sürümünden fikstür veritabanı üretilir (`apps/mobile/test/fixtures/`); satırlar sentetiktir ("Deneme notu 1"). Test bütün göçleri Node'da bu fikstüre uygular, satır sayısının ve değerlerin korunduğunu doğrular (Test stratejisi §6). Bilerek bozuk göçte şema, satırlar ve göç tablosu değişmeden kalır (`migration_failed`). Her yeni şema sürümü bir fikstür ekler.
-- Geliştirici › Veri katmanı ekranı: `core` sürümü, uygulanan göçler, bağlı şema sayısı, son manifestin imza durumu, rastgele kaynak satırı; `fixture: true` iken görünür "Sentetik yer tutucu" uyarısı. Kontrol listesi için iki satır daha önerilir: ağ durumu ve `core` içe aktarım zamanı (`installed_pack.installed_at`).
-- "Cihaz sınaması" eylemi geçici sentetik veritabanlarıyla aşağıdaki sekiz denetimi koşar ve kopyalanabilir JSON rapor verir.
+- `user.db` ve `device.db` için her şema sürümünün SQL dökümü `apps/mobile/test/fixtures/db/{user,device}-<göç etiketi>.sql` dosyasındadır (bugün `0000_init`); satırlar sentetiktir ("Deneme notu 1"). `test/db-migrations.test.ts` bütün göçleri Node'da bu fikstüre uygular; satırların korunduğunu ve şemanın yeni kurulumla aynı olduğunu doğrular (Test stratejisi §6). Bilerek bozuk göçte şema, satırlar ve göç tablosu değişmeden kalır (`migration_failed`). Her yeni şema sürümü bir fikstür ekler.
+- Geliştirici › Veri katmanı ekranı (`/ayarlar/gelistirici/veri-katmani`; rota `src/app/(tabs)/ayarlar/gelistirici/veri-katmani.tsx`). Satırları: "Core paketi", "Core içe aktarım zamanı (UTC)" (`installed_pack.installed_at`), "user.db göçleri", "device.db göçleri", "Bağlı ek paket sayısı", "Son manifest" (imza durumu; "Manifesti yeniden denetle" düğmesiyle), "Rastgele sayı kaynağı", "Ağ durumu". `fixture: true` iken "Sentetik yer tutucu" uyarısı görünür.
+- "Cihaz sınamasını çalıştır" eylemi gerçek `ContentDb` ve dokuz sentetik paketle (`test-sinama-N`) aşağıdaki sekiz denetimi koşar; "JSON raporunu kopyala" raporu panoya alır.
 - `test-yazari` testleri gözden geçirir. `inceleyici` `isPackVisible`, `pack_source` denetimi ve `fetch-core.mjs`'nin `flavor` kuralını Mobil mimari §10 ve Yayın süreci §4.3 ile karşılaştırır.
 - **Bitti sayılır:** göç testleri yeşil; Veri katmanı ekranı ve "Cihaz sınaması" kodda ve birim testinde hazır; İ-32 listesi aşağıda.
 
@@ -158,8 +158,8 @@ Hazırlık: yerel yığın açık, `fetch-core.mjs` çalışmış, `pnpm dev:mob
   6. INSERT `SQLITE_READONLY` ile reddediliyor.
   7. Şema nitelemeli FTS5 `MATCH` doğru satırı veriyor.
   8. Uzun sorgu sürerken DETACH sorgunun bitmesini bekliyor.
-- [ ] `core` sürümü yerel `dev` manifestindekiyle aynı; imza durumu geçerli; "Sentetik yer tutucu" uyarısı yok.
-- [ ] Rastgele kaynak satırına bakıldı ve yazdığı değer bildirildi.
+- [ ] "Core paketi" sürümü yerel `dev` manifestindekiyle aynı; "Son manifest" satırında "imza geçerli" yazıyor; "Sentetik yer tutucu" uyarısı yok.
+- [ ] "Rastgele sayı kaynağı" satırına bakıldı ve yazdığı değer bildirildi.
 - [ ] Ağ durumları doğru görünüyor: internet var; Wi-Fi var, internet yok; mobil veri; uçak modu; bağlantı geri gelince.
 - [ ] Uygulama kapatılıp açılınca `core` yeniden içe aktarılmıyor.
 
@@ -167,36 +167,36 @@ Hazırlık: yerel yığın açık, `fetch-core.mjs` çalışmış, `pnpm dev:mob
 iOS derlemesi olunca yürütülür. A24'ü bekletmez; iOS'ta okuyucu desteği ilan edilmeden önce şarttır (K-56 madde 1).
 
 - [ ] Veri katmanı ekranı açılıyor; "Cihaz sınaması"nın aynı sekiz denetimi geçiyor ve JSON raporu bildirildi.
-- [ ] `core` sürümü, imza durumu ve rastgele kaynak satırına bakıldı.
+- [ ] "Core paketi", "Son manifest" ve "Rastgele sayı kaynağı" satırlarına bakıldı.
 - [ ] Aynı ağ durumları doğru görünüyor.
 - [ ] Uygulama kapatılıp açılınca `core` yeniden içe aktarılmıyor.
 
 ## Kabul ölçütleri
-- [ ] A23.0: kitaplık sürümleri `pnpm-lock.yaml` içinde sabit ve Tedarik tablosundakiyle aynı; ölçümler sayıyla yazılı.
-- [ ] `pnpm --filter @mutalaa/content-schema test` ve `pnpm --filter @mutalaa/reader-core test` yeşil (ortak sütunlar, HLC).
-- [ ] `pnpm --filter @mutalaa/mobile test` yeşil: `ContentDb`, `validatePack`, görünürlük matrisi, imza, göç fikstürü.
-- [ ] Dokuzuncu ek pakette LRU'daki kiralanmamış en eski paket ayrılır (test).
-- [ ] `isPackVisible`: derleme türü uymayan paket hiçbir derlemede açılmaz; `dev` hepsini açar; `internal` yalnız `test-kucuk` ve `test-ses` kaynaklarını açar; `public` hiçbir `test-` önekli kaynağı açmaz (test).
-- [ ] Uzlaştırma testleri (dosyası olmayan kayıt `broken`, kayıtsız sürüm klasörü silinir, yeni gömülü `core` içe aktarılır) yeşil.
-- [ ] İmzasız ya da değiştirilmiş manifest reddedilir ve son geçerli manifest kalır (test).
-- [ ] `fetch-core.mjs` yerel manifestle 0, bozuk imzalı kopyayla ve derleme türüne uymayan `flavor` ile sıfırdan farklı kodla çıkar; indirilen dosyanın sha256'sı manifesttekiyle aynı (gözle karşılaştırma).
-- [ ] `git check-ignore` `apps/mobile/assets/db/core.db` ve `core.json` dosyalarını git dışı gösterir.
-- [ ] A23.1 doğrulamaları belgelere işlendi; seçilen noble sürümleri K-45 madde 2'de.
-- [ ] `inceleyici` raporunda engelleyici bulgu yok; Geliştirici › Veri katmanı ekranı kodda ve birim testinde hazır.
-- [ ] UUIDv7 `getRandomValues` ile üretilir; yazma yardımcısında `getRandomBytes` yok (test).
-- [ ] HLC ve satır aynı işlemde yazılır; hata ikisini de geri alır; `base_version` güncellemede korunur; `updated_at` HLC'nin fiziksel kısmıdır ve saat geri alınınca küçülmez (test).
-- [ ] Yinelenen anahtar, bozuk UTF-8, eşleşmemiş vekil, kanonik olmayan Base64 ve 64 bayt olmayan imza reddedilir; hiçbiri imza doğrulamasına ulaşmaz (test).
-- [ ] `parseNumber` çıktısı altı RFC 8785 çiftinde JCS ile bayt bayt aynı (test).
-- [ ] Üretilmiş doğrulayıcı güncel; ortak korpusta C# ve TypeScript aynı kabul ve ret sonucunu verir (test).
-- [ ] `public` uygulama `dev` anahtarıyla imzalı manifesti reddeder (test).
-- [ ] Dört geri oynatma durumu, aynı zamanlı farklı manifest dahil (test).
-- [ ] `verify` sonrası `assets/db/` içeriği koşudan öncekiyle aynı (test); `internal` ve `public` yer tutucuyu reddeder (test).
-- [ ] Veritabanı ile `core.json` arasında kesinti: tutmayan çift açılmaz, sonraki koşu onarır (test).
-- [ ] `onlineManager` her durumda kesin boolean alır (test).
-- [ ] `ContentDb`: `core` `main`, en çok 8 ek paket, kiralı paket ayrılmaz (test).
+- [x] A23.0: kitaplık sürümleri `pnpm-lock.yaml` içinde sabit ve Tedarik tablosundakiyle aynı; ölçümler sayıyla yazılı.
+- [x] `pnpm --filter @mutalaa/content-schema test` ve `pnpm --filter @mutalaa/reader-core test` yeşil (ortak sütunlar, HLC).
+- [x] `pnpm --filter @mutalaa/mobile test` yeşil: `ContentDb`, `validatePack`, görünürlük matrisi, imza, göç fikstürü.
+- [x] Dokuzuncu ek pakette LRU'daki kiralanmamış en eski paket ayrılır (test).
+- [x] `isPackVisible`: derleme türü uymayan paket hiçbir derlemede açılmaz; `dev` hepsini açar; `internal` yalnız `test-kucuk` ve `test-ses` kaynaklarını açar; `public` hiçbir `test-` önekli kaynağı açmaz (test).
+- [x] Uzlaştırma testleri (dosyası olmayan kayıt `broken`, kayıtsız sürüm klasörü silinir, yeni gömülü `core` içe aktarılır) yeşil.
+- [x] İmzasız ya da değiştirilmiş manifest reddedilir ve son geçerli manifest kalır (test).
+- [x] `fetch-core.mjs` yerel manifestle 0, bozuk imzalı kopyayla ve derleme türüne uymayan `flavor` ile sıfırdan farklı kodla çıkar; indirilen dosyanın sha256'sı manifesttekiyle aynı (gözle karşılaştırma).
+- [x] `git check-ignore` `apps/mobile/assets/db/core.db` ve `core.json` dosyalarını git dışı gösterir.
+- [x] A23.1 doğrulamaları belgelere işlendi; seçilen noble sürümleri K-45 madde 2'de.
+- [x] `inceleyici` raporunda engelleyici bulgu yok; Geliştirici › Veri katmanı ekranı kodda ve birim testinde hazır.
+- [x] UUIDv7 `getRandomValues` ile üretilir; yazma yardımcısında `getRandomBytes` yok (test).
+- [x] HLC ve satır aynı işlemde yazılır; hata ikisini de geri alır; `base_version` güncellemede korunur; `updated_at` HLC'nin fiziksel kısmıdır ve saat geri alınınca küçülmez (test).
+- [x] Yinelenen anahtar, bozuk UTF-8, eşleşmemiş vekil, kanonik olmayan Base64 ve 64 bayt olmayan imza reddedilir; hiçbiri imza doğrulamasına ulaşmaz (test).
+- [x] Ayrıştırılan değerin JCS çıktısı altı RFC 8785 çiftinde beklenen baytlarla aynı; güvenli aralık dışı tamsayı ve sonlu olmayan sayı reddedilir (test).
+- [x] Üretilmiş doğrulayıcı güncel; ortak korpusta C# ve TypeScript aynı kabul ve ret sonucunu verir (test).
+- [x] `public` uygulama `dev` anahtarıyla imzalı manifesti reddeder (test).
+- [x] Dört geri oynatma durumu, aynı zamanlı farklı manifest dahil (test).
+- [x] `verify` sonrası `assets/db/` içeriği koşudan öncekiyle aynı (test); `internal` ve `public` yer tutucuyu reddeder (test).
+- [x] Veritabanı ile `core.json` arasında kesinti: tutmayan çift açılmaz, sonraki koşu onarır (test).
+- [x] `onlineManager` her durumda kesin boolean alır (test).
+- [x] `ContentDb`: `core` `main`, en çok 8 ek paket, kiralı paket ayrılmaz (test).
 - [ ] `app.config.ts` `core.json` okumaz; EAS arşivi A23 commit'ini temsil eder ve HEAD ile aynıdır (`build:inspect`, temiz ağaçta).
-- [ ] `content-schema` ve `reader-core` `typecheck` yeşil.
-- [ ] İ-32 kontrol listesi hazır; A24 başlığında önkoşul.
+- [x] `content-schema` ve `reader-core` `typecheck` yeşil.
+- [x] İ-32 kontrol listesi hazır; A24 başlığında önkoşul.
 
 ## Doğrulama
 ```bash
@@ -227,9 +227,9 @@ git status --short && git rev-parse --short HEAD
 pnpm --filter @mutalaa/mobile exec eas build:inspect --platform android --stage archive --output ../../.tmp/a23/eas-archive --force
 pnpm --filter @mutalaa/mobile exec node scripts/check-eas-archive.mjs ../../.tmp/a23/eas-archive
 ```
-Cihaz kabulü İ-32'dir (A23.6 listesi). Geliştirme derlemesi açıkken kullanıcı Geliştirici ekranını şöyle açabilir:
+Cihaz kabulü İ-32'dir (A23.6 listesi). Geliştirme derlemesi açıkken kullanıcı Veri katmanı ekranını şöyle açabilir:
 ```bash
-adb shell am start -W -a android.intent.action.VIEW -d "mutalaa-dev://ayarlar/gelistirici"
+adb shell am start -W -a android.intent.action.VIEW -d "mutalaa-dev://ayarlar/gelistirici/veri-katmani"
 ```
 PowerShell karşılığı: `$env:MANIFEST_URL = "http://localhost:8333/mutalaa/dev/manifest.json"; pnpm --filter @mutalaa/mobile exec node scripts/fetch-core.mjs`. Önce yerel yığın çalışır olmalıdır: `docker compose up -d` ve `dotnet run --project server/Mutalaa.Publisher -- publish --flavor dev`.
 
@@ -253,12 +253,12 @@ PowerShell karşılığı: `$env:MANIFEST_URL = "http://localhost:8333/mutalaa/d
 
 ## Çıktılar
 - `packages/content-schema/src/user/` (Drizzle şeması, `columns.ts`), testler
-- `packages/reader-core/` iskeleti: SQL yürütücü arayüzü, `src/sync/hlc.ts`, testler
-- `apps/mobile/src/db/`: `paths.ts`, `user.ts`, `device.ts`, `device/schema.ts`, `write.ts`, `content.ts`, `packs.ts`, `embedded-core.ts`, `migrations/`, `DbGate`
-- `apps/mobile/src/packs/`: `manifest.ts`, `manifest-verify.ts`, `manifest-schema.generated.js`, `keys.json`, `visibility.ts`, `validate.ts`
-- `apps/mobile/src/lib/errors.ts`, `network.ts`, `mutex.ts`; `apps/mobile/scripts/`: `fetch-core.mjs`, `gen-manifest-validator.mjs`, `make-fixture-core.mjs`; `package.json` kancası; `metro.config.js` eki; `.gitignore` eki
+- `packages/reader-core/` iskeleti: SQL yürütücü arayüzü (`src/sql.ts`), `src/sync/hlc.ts`, testler
+- `apps/mobile/src/db/`: `DbGate`, `open.ts`, `paths.ts`, `user.ts`, `device.ts`, `device/schema.ts`, `migrate.ts`, `migrations/`, `write.ts`, `content.ts`, `packs.ts`, `lease-pool.ts`, `readonly.ts`, `core-asset.ts`, `embedded-core.ts`, `reconcile.ts`
+- `apps/mobile/src/packs/`: `manifest.ts`, `last-manifest.ts`, `manifest-verify.ts`, `manifest-schema.generated.js`, `keys.json`, `version.ts`, `visibility.ts`, `validate.ts`
+- `apps/mobile/src/lib/errors.ts`, `network.ts`, `mutex.ts`, `query.ts`; `apps/mobile/scripts/`: `fetch-core.mjs`, `gen-manifest-validator.mjs`, `make-fixture-core.mjs`, `lib/core-flavor.cjs`; `drizzle.user.config.ts` ve `drizzle.device.config.ts`; `package.json` kancası; `metro.config.js` eki; `.gitignore` eki
 - `shared/test-vectors/hlc/hlc.jsonl`, `shared/test-vectors/manifest/schema.jsonl`
-- `apps/mobile/test/fixtures/` göç fikstürleri; Geliştirici › Veri katmanı ekranı; İ-32 ve iOS kontrol listeleri
+- `apps/mobile/test/fixtures/db/` göç fikstürleri; Geliştirici › Veri katmanı ekranı; İ-32 ve iOS kontrol listeleri
 - `pnpm-lock.yaml` içinde sabitlenen kitaplık sürümleri; Tedarik tablosunda ölçüm sonuçları
 
 ## Elle başlatma istemi

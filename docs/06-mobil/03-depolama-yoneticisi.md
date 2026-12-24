@@ -1,6 +1,6 @@
 # Depolama yöneticisi
 
-> **Sürüm:** 1.5 · **Tarih:** 23 Aralık 2026 · **Durum:** Taslak
+> **Sürüm:** 1.6 · **Tarih:** 24 Aralık 2026 · **Durum:** Taslak
 > **Bağlı kararlar:** [K-56](../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) · [K-18](../00-ozet/02-karar-defteri.md#k-18--depolama-yöneticisi-v1de) · [K-21](../00-ozet/02-karar-defteri.md#k-21--i̇çerik-dağıtımı) · [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-26](../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-15](../00-ozet/02-karar-defteri.md#k-15--hesap-ve-senkron-v1xte) · [K-28](../00-ozet/02-karar-defteri.md#k-28--ses) · [K-41](../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme) · [K-49](../00-ozet/02-karar-defteri.md#k-49--elmalılı-mealleri-hazır-metin-yolu-ve-ocrın-proje-sonuna-ertelenmesi)
 
 [K-18](../00-ozet/02-karar-defteri.md#k-18--depolama-yöneticisi-v1de) proje sahibinin önerisidir (18 Ekim 2026): Ayarlar › Depolama ekranı v1'de bulunur; paket listesi, boyut, sürüm, tek dokunuşla silme, okuyucu başına ses silme, yalnız Wi-Fi ile indirme ve duraklatılabilir indirme kuyruğu içerir. Bu dosya ekranı, yerel tabloları, kuyruğu, eşikleri, otomatik temizliği, manifest güncellemelerini ve kenar durumları tanımlar. Kod `src/features/storage` ve `src/packs` içindedir ([Mobil mimari](./01-mobil-mimari.md)). Paket biçimleri [İçerik paketleri](../03-veri/03-icerik-paketleri.md) dosyasında kesinleşir.
@@ -96,12 +96,12 @@ Sabitlenen paket ya da kayıt otomatik temizliğe ve yer önerilerine girmez; g�
 
 ## 2. Yerel tablolar (`device.db`)
 
-Bu tablolar `user.db` içinde durmaz. Cihaza özgüdür, senkrona girmez ve diskten yeniden kurulabilir ([Mobil mimari](./01-mobil-mimari.md), bölüm 6). Drizzle şeması bu DDL'i izler; göçler drizzle-kit ile üretilir. Zamanlar epoch milisaniyedir.
+Bu tablolar `user.db` içinde durmaz. Cihaza özgüdür, senkrona girmez ve diskten yeniden kurulabilir ([Mobil mimari](./01-mobil-mimari.md), bölüm 6). Drizzle şeması (`apps/mobile/src/db/device/schema.ts`) bu DDL'i izler; göçler drizzle-kit ile üretilir. Zamanlar epoch milisaniyedir.
 
 ```sql
 CREATE TABLE installed_pack (
   pack_id           TEXT PRIMARY KEY,           -- 'core', 'tefsir-elmalili', 'mushaf-a-cuz-05', 'ses-katalog', 'ses-zaman-alafasy-murattal'
-  kind              TEXT NOT NULL,              -- core | tefsir | hadis | risale | kelime_kok | mushaf_a | mushaf_b | ses
+  kind              TEXT NOT NULL,              -- core | tefsir | hadis | risale | kelime_kok | mushaf_a | mushaf_b | ses | test ('test-' önekli fikstür paketi)
   version           TEXT NOT NULL,
   sha256            TEXT NOT NULL,              -- doğrulanan dosyanın özeti
   size_bytes        INTEGER NOT NULL,           -- manifestteki boyut
@@ -168,7 +168,7 @@ Paths.document/mutalaa/
 ├─ db/user.db, db/device.db
 ├─ packs/<pack_id>/<sürüm>/pack.db        her sürüm ayrı klasörde; gömülü `core` dahil (K-56)
 ├─ audio/<kayit>/<dosya_surumu>/<sss>.mp3   sure başına tek dosya (K-41)
-└─ tmp/<iş_id>.part
+└─ tmp/<iş_id>.part                       gömülü `core` aktarımı: tmp/core-gomulu.part
 Paths.cache/mutalaa/
 ├─ qpc/        Mod A için çıkarılmış sayfa fontları
 └─ prefetch/   akışta ön yüklenen sesler
@@ -194,9 +194,9 @@ sequenceDiagram
   end
 ```
 
-Açılıştaki uzlaştırma (ilk kareden sonra, boşta):
-1. Dosyası olmayan `installed_pack` satırı `broken` (`missing_file`) olur; Depolama "Yeniden indir" önerir.
-2. Kaydı olmayan sürüm klasörü (yarım kurulum) silinir.
+Açılıştaki uzlaştırma (ilk kareden sonra, boşta). 1. ve 2. madde `src/db/reconcile.ts`, 6. madde `src/db/embedded-core.ts` içindedir; 3, 4, 5 ve 7. maddeler A29'da yazılır:
+1. Dosyası olmayan `installed_pack` satırı `broken` (`missing_file`), dosyasının boyutu `size_bytes` değerini tutmayan satır `broken` (`integrity`) olur; Depolama "Yeniden indir" önerir.
+2. Kaydı olmayan sürüm klasörü (yarım kurulum, eski sürüm) ve boş kalan paket klasörü silinir.
 3. İşe bağlı olmayan `.part` dosyası ve 7 günden uzun duraklatılmış işin yarım dosyası silinir.
 4. `running` işler `queued` olur; `resume_data` korunur.
 5. `pending_delete` paketler silinir.
@@ -306,7 +306,7 @@ flowchart TD
 ```
 
 - Manifestten tamamen kalkan kurulu paketin ne olacağı Açık soru (DY-3). `public` derlemede ihtiyatla devre dışı bırakılması önerilir: paket `disabled` (`not_visible`) olur, içerik gizlenir, ses durur, dosyalar silinmek üzere işaretlenir ve `storage.notVisible` bir kez gösterilir. Notlar ve vurgular kalır. Yayınlayıcı kaynak kaydı olmayan içeriği hiçbir pakete yazmadığı için (P-01) paket bu yolla kalkabilir.
-- İndirilen paket uygulamadaki ikinci kontrolü geçmezse (bölüm 5) kurulmaz ve listelenmez; aynı `storage.notVisible` metni gösterilir.
+- İndirilen paket uygulamadaki paket görünürlüğü ve derleme türü denetimini geçmezse (bölüm 5) kurulmaz ve listelenmez; aynı `storage.notVisible` metni gösterilir.
 - `min_app_version` uymuyorsa paket indirilmez; mağaza bağlantılı `storage.needsApp` gösterilir.
 - Sürüm biçimi ve karşılaştırması [İçerik paketleri](../03-veri/03-icerik-paketleri.md) dosyasında kesinleşir (Açık soru). Daha düşük sürüme dönüş yalnız yayınlayıcının açık işaretiyle yapılır.
 - **Çapa denetimi.** Güncellemeden sonra o paketteki çapalara bağlı vurgu ve notların `content_hash` değeri yeni birimle karşılaştırılır. Değişenler Defterim'de "Metin güncellendi, vurgunun yerini kontrol et" etiketi alır ([Çapa şeması](../03-veri/01-capa-semasi.md); [K-26](../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması)).

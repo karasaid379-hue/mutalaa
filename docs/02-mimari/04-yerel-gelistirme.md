@@ -1,6 +1,6 @@
 # Yerel geliştirme
 
-> **Sürüm:** 1.12 · **Tarih:** 23 Aralık 2026 · **Durum:** Taslak
+> **Sürüm:** 1.13 · **Tarih:** 24 Aralık 2026 · **Durum:** Taslak
 > **Bağlı kararlar:** [K-56](../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) · [K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) · [K-48](../00-ozet/02-karar-defteri.md#k-48--editör-api-kuralları-inceleme-kararı-ikinci-onay-eşzamanlılık-yayın-talebi-ve-sayfa-görseli) · [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-37](../00-ozet/02-karar-defteri.md#k-37--editoryal-şema-ayrıntıları) · [K-09](../00-ozet/02-karar-defteri.md#k-09--mobil-teknoloji) · [K-10](../00-ozet/02-karar-defteri.md#k-10--arka-uç) · [K-11](../00-ozet/02-karar-defteri.md#k-11--veritabanı-postgresql-18) · [K-12](../00-ozet/02-karar-defteri.md#k-12--i̇çerik-hattı-python) · [K-20](../00-ozet/02-karar-defteri.md#k-20--barındırma) · [K-21](../00-ozet/02-karar-defteri.md#k-21--i̇çerik-dağıtımı) · [K-32](../00-ozet/02-karar-defteri.md#k-32--pnpm-kurulumu-sürüm-sabitleme-ve-düzen) · [K-35](../00-ozet/02-karar-defteri.md#k-35--çapa-api-ayrıntıları) · [K-49](../00-ozet/02-karar-defteri.md#k-49--elmalılı-mealleri-hazır-metin-yolu-ve-ocrın-proje-sonuna-ertelenmesi)
 
 Geliştirme ekibin kendi Windows bilgisayarında yapılır ([K-20](../00-ozet/02-karar-defteri.md#k-20--barındırma)). PostgreSQL ve S3 deposu Docker'da çalışır. API, editör ve Yayınlayıcı isteğe bağlı olarak Docker'da ya da doğrudan ana makinede çalışır. Node, .NET ve Python araçları ana makinededir. Uygulama telefonda ya da Android emülatöründe geliştirme derlemesiyle açılır.
@@ -93,6 +93,8 @@ dotnet tool restore
 dotnet restore server\Mutalaa.slnx
 cd pipeline; uv sync --frozen --extra arapca; cd ..
 ```
+
+Temiz kurulumda `apps/mobile/assets/db/` boştur. Mobil uygulama paketlenmeden önce (`pnpm dev:mobile`, yerel derleme) `fetch-core.mjs` bir kez çalıştırılır (bölüm 6 adım 7). `pnpm test`, `pnpm lint` ve `verify` bu dosyaları istemez.
 
 API ve Yayınlayıcı ana makinede çalışacaksa bağlantı dizesi .NET kullanıcı sırlarına yazılır; parola depoya girmez:
 
@@ -329,7 +331,7 @@ PYTHONUTF8=1
 
 `.env`, `.env.local`, `pipeline/.env` ve `infra/local/s3.json` dosyaları `.gitignore` içindedir. `MANIFEST_URL` ve `SENTRY_DSN` uygulama paketine girer; bu dosyaya gizli değer yazılmaz.
 
-EAS derlemeleri `.env.local` okumaz. Değişkenler EAS ortamında tutulur: `MANIFEST_URL` (A23), `SENTRY_DSN`, `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_URL` ve gizli `SENTRY_AUTH_TOKEN`. `APP_FLAVOR` yalnız `eas.json` `env` alanındadır ([A21](../10-claude-code/asamalar/A21-mobil-iskelet.md)).
+EAS derlemeleri `.env.local` okumaz. Değişkenler EAS ortamında tutulur: `MANIFEST_URL`, `SENTRY_DSN`, `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_URL` ve gizli `SENTRY_AUTH_TOKEN`. `MANIFEST_URL` orada canlı depoyla ([İ-18](../10-claude-code/06-insan-adimlari.md)) tanımlanır; `development` profili istemez. `APP_FLAVOR` yalnız `eas.json` `env` alanındadır ([A21](../10-claude-code/asamalar/A21-mobil-iskelet.md)).
 
 ## 6. İlk çalıştırma
 
@@ -369,17 +371,18 @@ EAS derlemeleri `.env.local` okumaz. Değişkenler EAS ortamında tutulur: `MANI
    pnpm dev:editor                                   # http://127.0.0.1:5173 (ayrı terminal; önce anchors ve search derlenir)
    ```
    `launchSettings.json` `http` profili API'yi `http://127.0.0.1:5080` ve `Development` ortamıyla açar; `Development` dışında Scalar ve OpenAPI uçları eşlenmez. `Mutalaa:Auth:DevAutoLogin` açıksa (bölüm 3) `Development`'ta geri döngü adresinden gelen istekler seed yöneticisiyle oturum açar; sağlık denetimi: `curl.exe http://127.0.0.1:5080/health/ready`.
-6. **İmza anahtarı üretip paketleri yayımlayın.** Anahtar bir kez üretilir; özel anahtar kullanıcı sırlarına yazılır, açık anahtar `apps/mobile/src/packs/keys.json` içindeki `dev` listesine eklenir (dosya A23'te yazılır).
+6. **İmza anahtarı üretip paketleri yayımlayın.** Anahtar bir kez üretilir; özel anahtar kullanıcı sırlarına yazılır, açık anahtar `apps/mobile/src/packs/keys.json` içindeki `dev` listesindedir. Yeni anahtar üretilirse liste onunla güncellenir.
    ```powershell
    dotnet run --project server/Mutalaa.Publisher -- keys generate --flavor dev
    dotnet run --project server/Mutalaa.Publisher -- publish --flavor dev
    curl.exe http://localhost:8333/mutalaa/dev/manifest.json
    ```
-7. **Gömülü `core` paketini alın** (A23'ten sonra; A21'de `fetch-core.mjs` yoktur). Betik manifest imzasını ve paketin sha256 değerini doğrular, `apps/mobile/assets/db/core.db` ve `core.json` dosyalarını yazar ([K-56](../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) madde 7). İki dosya da git dışıdır. Metro onları paketleme anında çözdüğü için bu adım `pnpm dev:mobile` komutundan önce yapılır; geliştirme derlemesi `core`'u yerel Metro'dan alır.
+7. **Gömülü `core` paketini alın.** Betik manifest imzasını ve paketin sha256 değerini doğrular, `apps/mobile/assets/db/core.db` ve `core.json` dosyalarını yazar ([K-56](../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) madde 7). İki dosya da git dışıdır. Metro onları paketleme anında çözdüğü için bu adım `pnpm dev:mobile` komutundan önce yapılır; geliştirme derlemesi `core`'u yerel Metro'dan alır.
    ```powershell
    $env:MANIFEST_URL = "http://localhost:8333/mutalaa/dev/manifest.json"
-   pnpm --filter @mutalaa/mobile exec node scripts/fetch-core.mjs
+   pnpm --filter @mutalaa/mobile run fetch:core
    ```
+   Betik `.env.local` okumaz; adres ortam değişkeniyle verilir. `dev` derleme türünde paket, manifestte yazan sunucudan değil `MANIFEST_URL` sunucusundan istenir: manifest eski bir LAN IP adresi taşısa da indirme çalışır, içeriği imzalı sha256 korur. `internal` ve `public` türlerinde adresler `https` olmalı ve manifestin kökü altında kalmalıdır. Deneme için manifest dosyadan da okunur (`MANIFEST_FILE`, depo köküne göre yol).
 8. **Geliştirme derlemesini kurun.** Bulut derlemesi ücretli olabilir; başlatmadan önce onay alınır (CLAUDE.md kural 11).
    - Android, bulutta: `pnpm --filter @mutalaa/mobile exec pnpm dlx eas-cli@28.5.0 build --profile development --platform android`; çıkan APK telefona ya da emülatöre `adb install -r <apk>` ile kurulur.
    - Android, yerelde (isteğe bağlı): `pnpm --filter @mutalaa/mobile exec expo run:android`.
@@ -388,12 +391,12 @@ EAS derlemeleri `.env.local` okumaz. Değişkenler EAS ortamında tutulur: `MANI
    ```powershell
    powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/lan-ip.ps1
    $env:REACT_NATIVE_PACKAGER_HOSTNAME = "192.168.1.50"   # birden çok ağ bağdaştırıcısı varsa
-   pnpm dev:mobile                                        # expo start --dev-client; açılınca "a" emülatörü açar
+   pnpm dev:mobile                                        # önce çalışma alanı paketlerini derler, sonra expo start --dev-client; "a" emülatörü açar
    ```
    Bağlanamazsa `adb reverse tcp:8081 tcp:8081` çalıştırılır ve `exp+mutalaa://?__expo_url=http%3A%2F%2F127.0.0.1%3A8081` bağlantısı açılır.
    `lan-ip.ps1` bilgisayarın IPv4 adresini yazar. `-InterfaceAlias` parametresi bağdaştırıcı adını verir; varsayılanı `"Wi-Fi"`'dir (ör. `-InterfaceAlias "Ethernet"`). `169.254.*` (otomatik özel) adresleri atlanır. Bağdaştırıcıda adres bulunamazsa betik 1 koduyla çıkar ve IPv4 adresi olan bağdaştırıcıları listeler.
    Telefondaki geliştirme derlemesi QR kodla Metro'ya bağlanır. Emülatör bilgisayarın LAN IP adresine de ulaşır; manifestteki paket adresleri bu IP'yi taşıdığı için emülatörde de LAN IP kullanılır. Metro'ya emülatörden `10.0.2.2:8081`, USB ile bağlı Android cihazdan `adb reverse tcp:8081 tcp:8081` sonrası `localhost:8081` ile de bağlanılır.
-10. **Doğrulayın.** Ayarlar › Depolama ekranı `dev` manifestindeki paketleri listeler (A23'ten sonra). Derin bağlantı Oku sekmesinde 2:255'i açar (A25'ten sonra):
+10. **Doğrulayın.** Ayarlar › Geliştirici › Veri katmanı ekranı `core` sürümünü, göçleri ve son manifesti gösterir. Ayarlar › Depolama ekranı `dev` manifestindeki paketleri listeler (A29'dan sonra). Derin bağlantı Oku sekmesinde 2:255'i açar (A25'ten sonra):
     ```powershell
     adb shell am start -W -a android.intent.action.VIEW -d "mutalaa-dev://q/2/255"
     ```
@@ -411,6 +414,7 @@ EAS derlemeleri `.env.local` okumaz. Değişkenler EAS ortamında tutulur: `MANI
 | Editör | `pnpm dev:editor` |
 | Mobil | `pnpm dev:mobile` |
 | Paketleri yenile | `dotnet run --project server/Mutalaa.Publisher -- publish --flavor dev` ya da editörde "Yayınla" + `docker compose --profile app up -d publisher` |
+| Gömülü `core`'u yenile | `pnpm --filter @mutalaa/mobile run fetch:core` (bölüm 6 adım 7), sonra Metro'yu yeniden başlatın |
 | Tüm denetimler | `pnpm lint; pnpm typecheck; pnpm test; dotnet test --solution server/Mutalaa.slnx; cd pipeline; uv run pytest` |
 | Durdur | `docker compose down` (birimler kalır). `docker compose down -v` birimleri ve veritabanını siler; önce yedek alın |
 
@@ -572,7 +576,8 @@ Kurallar:
 | `bind: An attempt was made to access a socket in a way forbidden…` | Hyper-V ya da WSL ayrılmış port aralığı | `netsh interface ipv4 show excludedportrange protocol=tcp` ile bakın; `.env` içinde portu değiştirin |
 | 5432 kullanımda | Bilgisayarda kurulu PostgreSQL servisi | Servisi durdurun ya da `POSTGRES_PORT=5433` |
 | Telefon Metro'ya bağlanamıyor | Ağ "Ortak", güvenlik duvarı, yanlış bağdaştırıcı IP'si, VPN, misafir ağında istemci yalıtımı | Ağı Özel yapın; kuralları ekleyin; `REACT_NATIVE_PACKAGER_HOSTNAME` verin; VPN'i kapatın; USB'de `adb reverse` |
-| Uygulama manifesti ya da paketi indiremiyor | `MANIFEST_URL` içinde `localhost`; LAN IP değişti | LAN IP kullanın; IP değiştiyse `Storage:PublicBaseUrl` güncellenir ve `publish` yeniden çalıştırılır |
+| Metro `assets/db/core.json yok` uyarısı veriyor ve paketleyemiyor | Gömülü `core` alınmamış | Bölüm 6 adım 7 |
+| Uygulama manifesti ya da paketi indiremiyor | `MANIFEST_URL` içinde `localhost`; LAN IP değişti | LAN IP kullanın; IP değiştiyse `Storage:PublicBaseUrl` güncellenir ve `publish` yeniden çalıştırılır (`dev`'de `fetch-core.mjs` bundan etkilenmez) |
 | Uygulama manifesti reddediyor | İmza tutmuyor; uygulamadaki `dev` açık anahtarı eski | `keys.json` içindeki açık anahtarı `keys generate` çıktısıyla karşılaştırın |
 | S3 isteği `RequestTimeTooSkewed` ile reddediliyor | Uykudan sonra WSL2 saati kayar; bilinen sorundur ([microsoft/WSL#10006](https://github.com/microsoft/WSL/issues/10006)). SeaweedFS saat farkında 403 `RequestTimeTooSkewed` üretir. Docker Desktop'a özgü resmî çözüm bulunamadı | Topluluk önerisi: `wsl --shutdown`, ardından Docker Desktop'ı yeniden başlatın |
 | PowerShell'de `curl` farklı davranıyor | Windows PowerShell'de `curl` başka bir komutun takma adıdır | `curl.exe` yazın |

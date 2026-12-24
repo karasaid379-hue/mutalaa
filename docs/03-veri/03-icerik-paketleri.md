@@ -1,6 +1,6 @@
 # İçerik Paketleri
 
-> **Sürüm:** 1.21 · **Tarih:** 23 Aralık 2026 · **Durum:** Taslak
+> **Sürüm:** 1.22 · **Tarih:** 24 Aralık 2026 · **Durum:** Taslak
 > **Bağlı kararlar:** [K-56](../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) · [K-53](../00-ozet/02-karar-defteri.md#k-53--hadis-hatları-metin-değişmezliği-kalıcı-hadis-kimliği-ve-arapça--türkçe-eşleme) · [K-52](../00-ozet/02-karar-defteri.md#k-52--risale-altyapısı-kapsam-metin-baskı-sayfası-ve-onay-yolu) · [K-51](../00-ozet/02-karar-defteri.md#k-51--bağlantı-katmanı-ofsetli-tabloların-korunması-otomatik-türkçe--kök-onayı-değerlendirme-setleri-ve-yayın-kapısı) · [K-50](../00-ozet/02-karar-defteri.md#k-50--yapay-zekâ-işlerinin-proje-sonuna-ertelenmesi-hazır-anlam-adayları-qac-sözlüğü-ve-kelime-anlamı-görünürlüğü) · [K-46](../00-ozet/02-karar-defteri.md#k-46--yayın-kaydı-içerik-özetleri-ve-fikstürler) · [K-45](../00-ozet/02-karar-defteri.md#k-45--manifest-imzası-ve-kanonik-json) · K-21 ([karar defteri](../00-ozet/02-karar-defteri.md)) · [K-44](../00-ozet/02-karar-defteri.md#k-44--arama-indeksi-ve-paket-şeması-cihaz-gövdeleyicisi-simple-clean-paket-tabloları) · [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-18](../00-ozet/02-karar-defteri.md#k-18--depolama-yöneticisi-v1de) · [K-07](../00-ozet/02-karar-defteri.md#k-07--mushaf-görünümü-üç-seçenek) · [K-27](../00-ozet/02-karar-defteri.md#k-27--tek-bağlantı-tablosu) · [K-41](../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme) · [K-43](../00-ozet/02-karar-defteri.md#k-43--kuran-yapı-verisi-kelime-numarası-işaret-tablosu-ve-aday-satırları) · [K-49](../00-ozet/02-karar-defteri.md#k-49--elmalılı-mealleri-hazır-metin-yolu-ve-ocrın-proje-sonuna-ertelenmesi)
 
 İçerik cihaza sürümlü SQLite paketleri olarak iner. Yerelde SeaweedFS'in S3 API'si ([Yerel geliştirme](../02-mimari/04-yerel-gelistirme.md)), canlıda S3 uyumlu bir depo kullanılır; öneri Cloudflare R2'dir (depolama 0,015 $/GB-ay, veri çıkışı ücretsiz; [R2 fiyatlandırma](https://developers.cloudflare.com/r2/pricing)). Yayınlayıcı (`Mutalaa.Publisher`) editoryal veritabanından her derleme türü için ayrı paketler ve ayrı, imzalı bir manifest üretir ([Editoryal veritabanı](./02-editoryal-veritabani.md); [Yayın süreci](../07-yayin/01-yayin-sureci.md)).
@@ -41,12 +41,12 @@ SQLite bir bağlantıya varsayılan olarak en çok 10 veritabanı bağlar (`SQLI
 | Şema | Paket | Ne zaman |
 |---|---|---|
 | `main` | `core` | Her zaman |
-| `p_kelime_kok` | `kelime-kok` | Kuruluysa açılışta |
-| `p_tefsir_elmalili`, `p_hadis_tecrid`, `p_hadis_kutub_i_sitte` | Metin paketleri | Kuruluysa açılışta |
-| `p_risale_dizin` | Risale indeksi | Bir Risale kitabı kuruluysa |
+| `p_kelime_kok` | `kelime-kok` | Kuruluysa, bir sorgu isteyince |
+| `p_tefsir_elmalili`, `p_hadis_tecrid`, `p_hadis_kutub_i_sitte` | Metin paketleri | Kuruluysa, bir sorgu isteyince |
+| `p_risale_dizin` | Risale indeksi | Bir Risale kitabı kuruluysa, bir sorgu isteyince |
 | `p_risale_{kitap}` | Okunan ya da sonuçta görünen kitaplar | İstek anında, en çok 3 (LRU) |
 
-`main` dışında bağlı paket sayısı en çok 8'dir. Mushaf ve ses paketleri ATTACH edilmez; yazması kapalı kendi bağlantılarıyla açılır. Gelecekte çok paketli başka bir aile (diğer tefsirler, kitaplar) aynı yolla bir `-dizin` paketi alır.
+`main` dışında bağlı paket sayısı en çok 8'dir. Bağlanan paket, yeri gerekene kadar bağlı kalır; önce en uzun süredir kullanılmayan ayrılır ([Mobil mimari](../06-mobil/01-mobil-mimari.md) §6.3). Mushaf ve ses paketleri ATTACH edilmez; yazması kapalı kendi bağlantılarıyla açılır. Gelecekte çok paketli başka bir aile (diğer tefsirler, kitaplar) aynı yolla bir `-dizin` paketi alır.
 
 ## 3. Paket içi SQLite şeması
 
@@ -301,15 +301,17 @@ Aşağıdaki örnek `dev` derlemenin manifestidir; `dev` manifesti yerel Seaweed
 **Uygulamadaki doğrulama sırası** ([K-56](../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) madde 3). `fetch-core.mjs` aynı sırayı kullanır; bir adım geçmezse sonrakine geçilmez:
 
 1. Ham baytlar katı UTF-8 olarak çözülür.
-2. JSON ayrıştırılır; yinelenen anahtar reddedilir.
-3. Dizgi değerleri ve anahtarlar eşleşmemiş vekil için taranır.
-4. `signature` denetlenir: `alg` `ed25519`, `kid` uygulamanın kendi derleme türünün anahtar listesinde, `value` kanonik Base64 ve tam 64 bayt.
+2. JSON ayrıştırılır; yinelenen anahtar, güvenli aralığın dışındaki tamsayı ve sonlu olmayan sayı reddedilir.
+3. Dizgi değerleri ve anahtarlar eşleşmemiş vekil için taranır (2. adımla aynı taramada).
+4. `signature` denetlenir: yalnız `alg`, `kid` ve `value` alanları; `alg` `ed25519`, `kid` uygulamanın kendi derleme türünün anahtar listesinde, `value` kanonik Base64 ve tam 64 bayt.
 5. `signature` çıkarılır; kalan nesne RFC 8785 baytlarına çevrilir.
 6. Ed25519 imzası doğrulanır.
-7. Biçim denetlenir. Tek kaynak `packages/content-schema/manifest.schema.json` dosyasıdır; cihaz doğrulayıcısı ondan derleme anında üretilir (K-56 madde 5).
-8. İş kuralları: `flavor`, tekil `pack_id`, `depends_on`, adres şeması, geri oynatma.
+7. Biçim denetlenir. Tek kaynak `packages/content-schema/manifest.schema.json` dosyasıdır; cihaz doğrulayıcısı ondan üretilir, depoda durur ve güncelliğini test denetler (K-56 madde 5). `generated_at` UTC'dir ve takvimde var olan bir an olmalıdır. Saniye 60 (artık saniye) yalnız 23:59'da geçerlidir ve ertesi günün ilk saniyesi sayılır.
+8. İş kuralları: `flavor` uygulamanınkiyle aynı; `pack_id` tekil; `depends_on` yalnız manifestteki başka paketleri gösterir; `dev` dışında adresler `https`; geri oynatma.
 
-**Geri oynatma** (K-56 madde 4). İmza manifestin yayıncıdan geldiğini gösterir, güncel olduğunu göstermez. Uygulama son kabul ettiği manifestin `generated_at` değerini ve kanonik özetini (RFC 8785 baytlarının SHA-256'sı) saklar; taban gömülü `core`'un manifestidir. Zamanlar ayrıştırılmış UTC değeri olarak karşılaştırılır.
+Ret nedenleri: `signature` yoksa `imzasiz`; 4. ve 6. adım `imza_gecersiz`; geri oynatma `eski` ya da `cakisma`; öteki adımlar `bicim`.
+
+**Geri oynatma** (K-56 madde 4). İmza manifestin yayıncıdan geldiğini gösterir, güncel olduğunu göstermez. Uygulama son kabul ettiği manifestin `generated_at` değerini ve kanonik özetini (RFC 8785 baytlarının SHA-256'sı) saklar; taban gömülü `core`'un manifestidir. Saklanan manifest bu tabandan eskiyse ya da aynı zamanlı ama farklı özetliyse (uygulama güncellemesi başka bir `core` getirdiyse) yok sayılır. Zamanlar ayrıştırılmış UTC değeri olarak karşılaştırılır.
 
 | Gelen manifest | Sonuç |
 |---|---|
@@ -362,11 +364,11 @@ Derleme türleri EAS profillerine şöyle bağlanır: `dev` → `development`, `
 
 ```mermaid
 flowchart TD
-  A["Açılış"] --> B["Uzlaştırma: device.db ile packs/ klasörü"]
-  B --> C{"Gömülü core yeni mi?"}
+  A["Açılış: user.db ve device.db göçleri"] --> C{"Gömülü core yeni mi?"}
   C -- Evet --> D["Gömülü core içe aktarılır"] --> E
-  C -- Hayır --> E["İçerik bağlantısı açılır, paketler ATTACH edilir"]
-  E --> F{"Son denetimden 6 saat geçti mi, Depolama açıldı mı ya da elle mi istendi?"}
+  C -- Hayır --> E["İçerik bağlantısı açılır; paket, sorgu isteyince ATTACH edilir"]
+  E --> B["İlk kareden sonra uzlaştırma: device.db ile packs/ klasörü"]
+  B --> F{"Son denetimden 6 saat geçti mi, Depolama açıldı mı ya da elle mi istendi?"}
   F -- Evet --> G["Manifest indirilir, bölüm 5 sırasıyla doğrulanır"]
   G --> H{"Görünür ve yeni sürüm var mı?"}
   H -- Evet --> I["download_job; varsayılan yalnız Wi-Fi"]
@@ -379,11 +381,27 @@ flowchart TD
   M --> N["Eski sürüm DETACH, yeni sürüm ATTACH, eski klasör silinir"]
 ```
 
-1. **Uzlaştırma ve gömülü çekirdek.** Açılışta `device.db` ile disk karşılaştırılır; yarım kurulumlar ve sahipsiz `.part` dosyaları silinir. Gömülü `core` uygulama varlıklarında `apps/mobile/assets/db/core.db` ve `core.json` çifti olarak durur; ilk açılışta ya da yeni gömülü sürümde sha256 denetiminden sonra `packs/core/<sürüm>/pack.db` yoluna aktarılır ([K-56](../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) madde 7; mobil mimari §6.2); indirilmiş `core` daha yeniyse o kalır ([Depolama yöneticisi](../06-mobil/03-depolama-yoneticisi.md)).
+1. **Gömülü çekirdek ve uzlaştırma.** Gömülü `core` uygulama varlıklarında `apps/mobile/assets/db/core.db` ve `core.json` çifti olarak durur; ilk açılışta ya da yeni gömülü sürümde boyut, sha256 ve 5. adımın denetimlerinden sonra, içerik bağlantısı açılmadan `packs/core/<sürüm>/pack.db` yoluna aktarılır ([K-56](../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) madde 7; mobil mimari §6.2); indirilmiş `core` daha yeniyse o kalır. İlk kareden sonra `device.db` ile disk karşılaştırılır; yarım kurulumlar ve sahipsiz `.part` dosyaları silinir ([Depolama yöneticisi](../06-mobil/03-depolama-yoneticisi.md) §3).
 2. **Güncelleme denetimi.** Uygulama öne geldiğinde en fazla 6 saatte bir, Ayarlar › Depolama açılınca ve "Güncellemeleri denetle" ile yapılır ([Depolama yöneticisi](../06-mobil/03-depolama-yoneticisi.md) §8). Manifest `ETag` ile istenir; değişiklik yoksa sunucu 304 döner.
 3. **Görünürlük.** Uygulama paket görünürlüğünü ve derleme türünü denetler ([Yayın süreci](../07-yayin/01-yayin-sureci.md) §4.3): manifesti doğrular (bölüm 5); paketin derleme türü (`pack_meta.flavor`) ve kaynakları (`pack_source`) uygulamanın derleme türüne uygun olmalıdır. `public` derlemede `test-` önekli kaynak taşıyan paket, `internal` derlemede `test-kucuk` ve `test-ses` dışında `test-` önekli kaynak taşıyan paket açılmaz ve listelenmez. Süzmenin kendisi paket üretilirken yapılır (bölüm 7).
 4. **İndirme.** Kuyruk `download_job` tablosundadır; duraklatılabilir ve varsayılan olarak yalnız Wi-Fi ile çalışır (K-18). Büyük dosyada akışlı SHA-256 için kitaplık seçimi Doğrulanacak.
-5. **Doğrulama.** Önce dosyanın varlığı ve boyutu denetlenir; dosya yazması kapalı açılır (`PRAGMA query_only`): `PRAGMA user_version` desteklenen aralıkta; `pack_meta` içindeki `pack_id`, `version`, `flavor` ve `normalizer_version` beklenen değerlerde; `pack_source` derleme türüne uygun; `PRAGMA quick_check` geçer. Son iki denetim paket türüne göre koşulludur ve yalnız ilgili tabloyu taşıyan türlerde yapılır: `unit` taşıyan türlerde (`core`, `tefsir-elmalili`, `hadis-*`, `risale-{kitap}`) `SELECT count(*) FROM unit` sonucu `pack_meta.unit_count` ile eşleşir; `unit_fts` taşıyan türlerde (`core`, `tefsir-elmalili`, `hadis-*`, `risale-dizin`) bir FTS yoklaması yapılır: paketten alınan bir satırın sözcüğüyle `MATCH` çalışır ve o satır sonuçta bulunur. `risale-{kitap}` paketinde FTS sorgusu, `risale-dizin`, `kelime-kok`, `mushaf-*` ve `ses-*` paketlerinde `unit` sayımı yapılmaz; bu türlerde yalnız öteki denetimler uygulanır. Hangi türün hangi tabloları taşıdığı `packages/content-schema/sql/paketler.json` dosyasındadır (Backend API §10.4).
+5. **Doğrulama.** sha256 değerini çağıran denetler; `validatePack` (`apps/mobile/src/packs/validate.ts`) sonra sırayla şunlara bakar ve ilk geçmeyen denetimde durur:
+
+   | Denetim | Geçmezse |
+   |---|---|
+   | Dosya var | `missing_file` |
+   | Dosya dolu ve boyutu beklenen değerde | `integrity` |
+   | `min_app_version` uygulama sürümünden büyük değil (değeri manifest verir) | `app_version` |
+   | Paket türü `paketler.json` içinde tanımlı | `integrity` |
+   | `PRAGMA user_version` desteklenen aralıkta | Küçükse `integrity`, büyükse `app_version` |
+   | `pack_meta` içindeki `pack_id`, `version`, `normalizer_version` beklenen değerlerde | `integrity` |
+   | `pack_source` dolu | `integrity` |
+   | Paket görünürlüğü ve derleme türü (3. adım) | `not_visible` |
+   | `PRAGMA quick_check(1)` | `integrity` |
+   | `unit` taşıyan türlerde birim sayısı `pack_meta.unit_count` ile aynı | `integrity` |
+   | FTS taşıyan türlerde FTS yoklaması | `integrity` |
+
+   Sonuç değerleri `installed_pack.state_reason` değerleridir. Dosya kendi bağlantısıyla ve yazması kapalı açılır (`PRAGMA query_only`); açılamayan ya da okunamayan dosya `integrity` olur. `unit` sayımı `core`, `tefsir-elmalili`, `hadis-*` ve `risale-{kitap}`; FTS yoklaması `core`, `tefsir-elmalili`, `hadis-*` ve `risale-dizin` paketlerinde yapılır. Yoklamada paketten alınan bir satırın sözcüğüyle `MATCH` çalışır ve o satır sonuçta bulunur. Sözcük `unit_search` tablosundan, içeriksiz indekste (`risale-dizin`) geçici bir `fts5vocab` tablosundan gelir. `risale-{kitap}` paketinde FTS sorgusu, `risale-dizin`, `kelime-kok`, `mushaf-*` ve `ses-*` paketlerinde `unit` sayımı yapılmaz; bu türlerde yalnız öteki denetimler uygulanır. Hangi türün hangi tabloları taşıdığı `packages/content-schema/sql/paketler.json` dosyasındadır (Backend API §10.4).
 6. **Kurulum.** Dosya kendi sürüm klasörüne taşınır ve `installed_pack` satırı tek işlemde güncellenir. Taşımanın atomikliği belgede yazmadığı için kurulum sürüm klasörü, tek işlem ve açılış uzlaştırmasıyla çökmeye dayanıklı kurulur (depolama yöneticisi).
 7. **Bağlama ve geri dönüş.** İçerik bağlantısı süren sorgular bitince eski şemayı ayırır, yenisini bağlar. 5–7. adımlardan biri başarısız olursa yeni dosya silinir, önceki sürüm etkin kalır ve kişisel veri içermeyen bir hata kaydı gönderilir.
 8. **Uyumsuz şema.** Paket şeması uygulamanın üst sınırından büyükse paket "Uygulamayı güncelleyin" notuyla listelenir ve indirilmez; normalde `min_app_version` bunu baştan önler.
