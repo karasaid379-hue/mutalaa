@@ -67,9 +67,14 @@ export function startDatabaseSession(): DatabaseSession {
   return {
     ready,
     end: () => {
-      const closed = ready.then(closeDatabases).catch(() => undefined);
-      const limit = new Promise((resolve) => setTimeout(resolve, CLOSE_LIMIT_MS));
-      previous = Promise.race([closed, limit]);
+      // The limit starts when the opening is over: a second opening next to a slow first one would write the same
+      // part file of the core.
+      previous = ready
+        .then((databases) => {
+          const limit = new Promise((resolve) => setTimeout(resolve, CLOSE_LIMIT_MS));
+          return Promise.race([closeDatabases(databases), limit]);
+        })
+        .catch(() => undefined);
     },
   };
 }

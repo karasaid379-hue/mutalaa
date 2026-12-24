@@ -178,6 +178,30 @@ describe('DbGate', () => {
     await waitFor(() => expect(openConnections()).toEqual([]));
   });
 
+  it('waits for an opening that takes longer than the limit', async () => {
+    const release = holdImport();
+    const limits: (() => void)[] = [];
+    const real = globalThis.setTimeout;
+    jest
+      .spyOn(globalThis, 'setTimeout')
+      .mockImplementation(((task: () => void, ms?: number) =>
+        ms === 5_000 ? limits.push(task) : real(task, ms)) as unknown as typeof setTimeout);
+    await render(gate);
+    await waitFor(() => expect(openConnections()).toHaveLength(2));
+    await screen.unmount();
+    await render(gate);
+    await flush();
+    for (const limit of limits) limit();
+    await flush();
+    // A second opening next to the first would share the part file of the core.
+    expect(openConnections()).toHaveLength(2);
+    release();
+    await screen.findByTestId('icerik');
+    expect(openConnections()).toHaveLength(3);
+    await screen.unmount();
+    await waitFor(() => expect(openConnections()).toEqual([]));
+  });
+
   it('closes what is still being opened when it goes away', async () => {
     const release = holdImport();
     await render(gate);
