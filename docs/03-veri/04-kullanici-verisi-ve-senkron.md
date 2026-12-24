@@ -1,6 +1,6 @@
 # Kullanıcı Verisi ve Senkron
 
-> **Sürüm:** 1.5 · **Tarih:** 24 Aralık 2026 · **Durum:** Taslak
+> **Sürüm:** 1.6 · **Tarih:** 24 Aralık 2026 · **Durum:** Taslak
 > **Bağlı kararlar:** [K-56](../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) · [K-15](../00-ozet/02-karar-defteri.md#k-15--hesap-ve-senkron-v1xte) · [K-16](../00-ozet/02-karar-defteri.md#k-16--senkron-çakışma-çözümü) · [K-26](../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-25](../00-ozet/02-karar-defteri.md#k-25--i̇lkeler) · [K-10](../00-ozet/02-karar-defteri.md#k-10--arka-uç)
 
 v1 hesapsız ve çevrimdışı tam çalışır; notlar, vurgular ve ilerleme cihazda kalır. Hesap ve cihazlar arası senkron v1.x'te gelir. Yerel veritabanı v1'den itibaren senkrona hazır şemayla kurulur; v1.x'te göç gerekmez (K-15). Rapor, tek kullanıcılı ve çakışması az bu veri için yerel giden kutusu, "imleçten bu yana değişiklikler" sorgusu ve yumuşak silmeyle basit bir senkronu yeterli görür ([React Native Relay](https://reactnativerelay.com/article/building-offline-first-react-native-apps-2026-expo-sqlite-drizzle-orm-sync-strategies)).
@@ -18,7 +18,7 @@ v1 hesapsız ve çevrimdışı tam çalışır; notlar, vurgular ve ilerleme cih
 
 ## 2. Şema (`user.db`)
 
-Şemanın tek tanımı `packages/content-schema/src/user/` klasöründeki Drizzle tablolarıdır; göçler `apps/mobile/src/db/migrations/user/` altına üretilir (`db:generate`). Aşağıdaki DDL onun okunur hâlidir. `UNIQUE` kısıtları göçte benzersiz dizin olarak üretilir.
+Şemanın tek tanımı `packages/content-schema/src/user/` klasöründeki Drizzle tablolarıdır; göçler `apps/mobile/src/db/migrations/user/` altına üretilir (`db:generate`). Aşağıdaki DDL onun okunur hâlidir. Tekillik, yalnız silinmemiş satırları kapsayan benzersiz dizinlerle sağlanır.
 
 Her senkron tablosu şu ortak sütunları taşır:
 
@@ -92,16 +92,17 @@ CREATE TABLE reading_position (
   anchor        TEXT NOT NULL,
   offset_ratio  REAL NOT NULL DEFAULT 0,   -- birim içinde 0–1; yazı boyutuna ve döndürmeye dayanıklı
   view          TEXT NOT NULL,     -- mushaf-a | mushaf-b | mushaf-c | meal | tefsir | risale | hadis
-  page          INTEGER,
-  UNIQUE (device_id, context)      /* + ortak */
+  page          INTEGER            /* + ortak */
 );
+CREATE UNIQUE INDEX reading_position_device_context ON reading_position(device_id, context) WHERE deleted_at IS NULL;
 
 CREATE TABLE hatim (name TEXT NOT NULL, layout TEXT NOT NULL DEFAULT 'medine-604',
                     started_at INTEGER NOT NULL, target_date INTEGER, completed_at INTEGER /* + ortak */);
 CREATE TABLE hatim_page (hatim_id TEXT NOT NULL, page INTEGER NOT NULL, read_at INTEGER NOT NULL /* + ortak */);
 CREATE INDEX hatim_page_live ON hatim_page(hatim_id, page) WHERE deleted_at IS NULL;
 
-CREATE TABLE setting (key TEXT NOT NULL UNIQUE, value TEXT NOT NULL CHECK (json_valid(value)) /* + ortak */);
+CREATE TABLE setting (key TEXT NOT NULL, value TEXT NOT NULL CHECK (json_valid(value)) /* + ortak */);
+CREATE UNIQUE INDEX setting_key ON setting(key) WHERE deleted_at IS NULL;
 
 CREATE TABLE vocab (               -- v1.x kelime defteri
   lang TEXT NOT NULL CHECK (lang IN ('ar','ota','tr')), key TEXT NOT NULL, display TEXT NOT NULL,
@@ -127,6 +128,7 @@ CREATE TABLE anchor_resolution (record_tbl TEXT NOT NULL, record_id TEXT NOT NUL
 - **Paket silinince.** `label`, `excerpt` ve `content_hash` kayıtla birlikte saklandığı için paketi silinmiş içerikteki yer imi, vurgu ve not Defterim'de okunur kalır ([İçerik paketleri](./03-icerik-paketleri.md)).
 - **Birden çok birim.** Paragraf sınırını aşan seçim ve âyet aralığı vurgusu birim başına satıra bölünür; satırlar `group_id` ile bağlanır.
 - **Renkler.** `color` 1–5 arası yuvadır. Renk değeri ve ad tasarım sistemindedir; renk tek başına anlam taşımaz ([Tasarım sistemi](../01-urun/04-tasarim-sistemi.md)).
+- **Tekillik.** Silme yumuşak olduğu için tekil dizinler yalnız silinmemiş satırları kapsar; silinen ayar ve okuma konumu yeni `id` ile yeniden eklenebilir ([K-56](../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) madde 6).
 - **Yazma.** Satırları yalnız `apps/mobile/src/db/write.ts` yazar. Her kullanıcı değişikliği tek işlemdir: `sync_state.hlc_last` okunur, yeni HLC hesaplanır, `hlc_last` ve satır (`hlc`, `updated_at`, `device_id`) birlikte yazılır; hata ikisini de geri alır ([K-56](../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) madde 6). Hesap bağlıysa aynı işlemde `outbox` satırı eklenir. v1'de `outbox` yazılmaz; hesap bağlanınca bütün satırlar bir kez kuyruğa alınır (bölüm 8).
 
 ## 3. Hibrit mantıksal saat (HLC)

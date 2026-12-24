@@ -1,6 +1,6 @@
 # Yayın süreci
 
-> **Sürüm:** 1.17 · **Tarih:** 24 Aralık 2026 · **Durum:** Taslak
+> **Sürüm:** 1.18 · **Tarih:** 24 Aralık 2026 · **Durum:** Taslak
 > **Bağlı kararlar:** [K-56](../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) · [K-53](../00-ozet/02-karar-defteri.md#k-53--hadis-hatları-metin-değişmezliği-kalıcı-hadis-kimliği-ve-arapça--türkçe-eşleme) · [K-52](../00-ozet/02-karar-defteri.md#k-52--risale-altyapısı-kapsam-metin-baskı-sayfası-ve-onay-yolu) · [K-51](../00-ozet/02-karar-defteri.md#k-51--bağlantı-katmanı-ofsetli-tabloların-korunması-otomatik-türkçe--kök-onayı-değerlendirme-setleri-ve-yayın-kapısı) · [K-50](../00-ozet/02-karar-defteri.md#k-50--yapay-zekâ-işlerinin-proje-sonuna-ertelenmesi-hazır-anlam-adayları-qac-sözlüğü-ve-kelime-anlamı-görünürlüğü) · [K-47](../00-ozet/02-karar-defteri.md#k-47--yayın-kapsamı-tutarlılığı-sarkan-bağlantı-ve-çapa-sürekliliği) · [K-46](../00-ozet/02-karar-defteri.md#k-46--yayın-kaydı-içerik-özetleri-ve-fikstürler) · [K-45](../00-ozet/02-karar-defteri.md#k-45--manifest-imzası-ve-kanonik-json) · [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-41](../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme) · [K-21](../00-ozet/02-karar-defteri.md#k-21--i̇çerik-dağıtımı) · [K-27](../00-ozet/02-karar-defteri.md#k-27--tek-bağlantı-tablosu) · [K-38](../00-ozet/02-karar-defteri.md#k-38--kaynak-edinimi-dijital-öncelikli-kanıtla-yükseltme) · [K-25](../00-ozet/02-karar-defteri.md#k-25--i̇lkeler) · [K-19](../00-ozet/02-karar-defteri.md#k-19--kuran-kelime-anlamları) · [K-39](../00-ozet/02-karar-defteri.md#k-39--tanzil-alımı-simple-cleanin-yeri-kanonik-kaynakta-hat-yazma-kuralı-kilit) · [K-49](../00-ozet/02-karar-defteri.md#k-49--elmalılı-mealleri-hazır-metin-yolu-ve-ocrın-proje-sonuna-ertelenmesi)
 
 Bu dosya `Mutalaa.Publisher` içindeki kalite kapısını, derleme türlerini ve görünürlük kurallarını, **Kaynaklar** ekranını ve yayın adımlarını (iç test, `promote`, mağaza formları, geri alma) tanımlar. Görünürlük editoryal kaliteye bağlıdır: onaylı içerik her derlemeye girer, onaysız birim ve yapay zekâ taslağı yalnız iç derlemelere "doğrulanmamış" işaretiyle girer ([K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) madde 5).
@@ -99,7 +99,7 @@ Kural kodları sabittir; yeniden numaralanmaz. Kapı raporu her paket ve kaynak 
 }
 ```
 
-Paket sürümü CalVer `YYYY.M.N` biçimindedir; `min_app_version` uygulamanın sürümüdür. Kaynak ve atıf bilgisi manifestte değil, paketin `pack_source` ve `attribution` tablolarında durur; içerik özeti paketin `pack_meta.content_digest` alanındadır. Manifest düzeyindeki alanlar (`signature` dahil) ve kesin biçim [İçerik paketleri](../03-veri/03-icerik-paketleri.md) §5'tedir.
+Paket sürümü CalVer `YYYY.M.N` biçimindedir; `min_app_version` paketi okuyabilen en eski uygulama sürümüdür; uygulama 0.0.0 iken 0.0.0 yazılır, mağaza sürümünden önce ikisi birlikte 1.0.0 olur ([K-56](../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) madde 12; A34). Kaynak ve atıf bilgisi manifestte değil, paketin `pack_source` ve `attribution` tablolarında durur; içerik özeti paketin `pack_meta.content_digest` alanındadır. Manifest düzeyindeki alanlar (`signature` dahil) ve kesin biçim [İçerik paketleri](../03-veri/03-icerik-paketleri.md) §5'tedir.
 
 ### 4.2 Manifest imzası
 
@@ -181,7 +181,7 @@ Mağazaların teknik yayın şartları şunlardır: App Privacy ve Veri güvenli
 | Arayüz ve hata düzeltmeleri (içeriğe dokunmayan) | EAS Update (yalnız JavaScript); içerik özetini değiştirmez |
 
 - Kanonik metin hiçbir yerde elle düzeltilmez. Yeni Tanzil sürümü kilit dosyası güncellenerek ve `/karar` ile alınır ([K-39](../00-ozet/02-karar-defteri.md#k-39--tanzil-alımı-simple-cleanin-yeri-kanonik-kaynakta-hat-yazma-kuralı-kilit) madde 4).
-- Kullanıcı yayınlanmış sürümde kalır. EAS Update içerik taşımaz; içerik yalnız paketle gelir. Gömülü `core` EAS Update ile değişmez; yeni içerik yeni ikiliyle ya da imzalı manifestle gelir.
+- Kullanıcı yayınlanmış sürümde kalır. EAS Update içerik dağıtmak için kullanılmaz; içerik yalnız paketle gelir. Gömülü `core` EAS Update ile değişmez: özeti `runtimeVersion` hesabına girer, `core` değişince eski ikililer güncellemeyi almaz ([K-56](../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) madde 10; A33). Yeni içerik yeni ikiliyle ya da imzalı manifestle gelir.
 - Düzeltmeler biriktirilip tek bir yayın olarak terfi edebilir; aynı yol her düzeltme için geçerlidir.
 
 ### 7.4 Geri alma

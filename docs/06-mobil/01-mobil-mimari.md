@@ -1,6 +1,6 @@
 # Mobil mimari
 
-> **Sürüm:** 1.8 · **Tarih:** 24 Aralık 2026 · **Durum:** Taslak
+> **Sürüm:** 1.9 · **Tarih:** 24 Aralık 2026 · **Durum:** Taslak
 > **Bağlı kararlar:** [K-56](../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) · [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-07](../00-ozet/02-karar-defteri.md#k-07--mushaf-görünümü-üç-seçenek) · [K-09](../00-ozet/02-karar-defteri.md#k-09--mobil-teknoloji) · [K-15](../00-ozet/02-karar-defteri.md#k-15--hesap-ve-senkron-v1xte) · [K-17](../00-ozet/02-karar-defteri.md#k-17--arama-sqlite-fts5) · [K-21](../00-ozet/02-karar-defteri.md#k-21--i̇çerik-dağıtımı) · [K-26](../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-35](../00-ozet/02-karar-defteri.md#k-35--çapa-api-ayrıntıları) · [K-28](../00-ozet/02-karar-defteri.md#k-28--ses) · [K-29](../00-ozet/02-karar-defteri.md#k-29--mobil-arayüz-kitaplıkları) · [K-30](../00-ozet/02-karar-defteri.md#k-30--eski-plandan-çıkarılanlar) · [K-41](../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme) · [K-49](../00-ozet/02-karar-defteri.md#k-49--elmalılı-mealleri-hazır-metin-yolu-ve-ocrın-proje-sonuna-ertelenmesi) · [K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) · [K-55](../00-ozet/02-karar-defteri.md#k-55--tasarım-jetonları-ve-tasarım-vitrini-a22)
 
 Bu dosya Expo uygulamasının iç yapısını tanımlar: klasörler, rotalar, durum yönetimi, veri erişimi, üç mushaf modunun çizimi, sağdan sola sayfalayıcı, performans bütçeleri, derleme türleri, hata yönetimi, hata izleme, erişilebilirlik ve dil. Ses ayrıntısı [Ses sistemi](./02-ses-sistemi.md), paket indirme ve silme ayrıntısı [Depolama yöneticisi](./03-depolama-yoneticisi.md) dosyasındadır. Ekranların görünüşü [Mobil ekranlar](../01-urun/03-mobil-ekranlar.md), okuma akışı [Okuma deneyimi](../01-urun/02-okuma-deneyimi.md) dosyasında anlatılır.
@@ -802,7 +802,7 @@ const MATRIX = {
 
 Kurallar:
 - Bayraklar derleme anında sabitlenir. v1'de uzaktan bayrak servisi yoktur.
-- EAS Update yalnız JavaScript taşır. Gömülü `core` veritabanı EAS Update ile değiştirilmez; yeni içerik ya yeni ikiliyle ya da kalite kapısından geçen imzalı manifest güncellemesiyle gelir. Gömülü `core` her `public` sürümde Yayınlayıcının `verify --flavor public --embedded-core` komutuyla denetlenir; EAS Update bu denetimin dışında kalacağı için kural zorunludur ([Yayın süreci](../07-yayin/01-yayin-sureci.md)).
+- EAS Update yalnız JavaScript değişikliği için kullanılır. Gömülü `core` veritabanı EAS Update ile değiştirilmez; yeni içerik ya yeni ikiliyle ya da kalite kapısından geçen imzalı manifest güncellemesiyle gelir. `eas update` varlıkları da taşıdığı için kural kendiliğinden sağlanmaz: `core`'un özeti git'te izlenir ve `runtimeVersion` hesabına girer ([K-56](../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) madde 10; A33). İlk `eas update` bu önlemden önce çalıştırılmaz. Gömülü `core` her `public` sürümde Yayınlayıcının `verify --flavor public --embedded-core` komutuyla denetlenir; EAS Update bu denetimin dışında kalacağı için kural zorunludur ([Yayın süreci](../07-yayin/01-yayin-sureci.md)).
 - Kütüphane sekmesi Elmalılı tefsiri, hadis ve Risale bölümlerini paket görünürlüğüne göre gösterir.
 
 ## 11. Hata ve çevrimdışı davranış

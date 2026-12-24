@@ -1,6 +1,6 @@
 # İçerik Paketleri
 
-> **Sürüm:** 1.22 · **Tarih:** 24 Aralık 2026 · **Durum:** Taslak
+> **Sürüm:** 1.23 · **Tarih:** 24 Aralık 2026 · **Durum:** Taslak
 > **Bağlı kararlar:** [K-56](../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) · [K-53](../00-ozet/02-karar-defteri.md#k-53--hadis-hatları-metin-değişmezliği-kalıcı-hadis-kimliği-ve-arapça--türkçe-eşleme) · [K-52](../00-ozet/02-karar-defteri.md#k-52--risale-altyapısı-kapsam-metin-baskı-sayfası-ve-onay-yolu) · [K-51](../00-ozet/02-karar-defteri.md#k-51--bağlantı-katmanı-ofsetli-tabloların-korunması-otomatik-türkçe--kök-onayı-değerlendirme-setleri-ve-yayın-kapısı) · [K-50](../00-ozet/02-karar-defteri.md#k-50--yapay-zekâ-işlerinin-proje-sonuna-ertelenmesi-hazır-anlam-adayları-qac-sözlüğü-ve-kelime-anlamı-görünürlüğü) · [K-46](../00-ozet/02-karar-defteri.md#k-46--yayın-kaydı-içerik-özetleri-ve-fikstürler) · [K-45](../00-ozet/02-karar-defteri.md#k-45--manifest-imzası-ve-kanonik-json) · K-21 ([karar defteri](../00-ozet/02-karar-defteri.md)) · [K-44](../00-ozet/02-karar-defteri.md#k-44--arama-indeksi-ve-paket-şeması-cihaz-gövdeleyicisi-simple-clean-paket-tabloları) · [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-18](../00-ozet/02-karar-defteri.md#k-18--depolama-yöneticisi-v1de) · [K-07](../00-ozet/02-karar-defteri.md#k-07--mushaf-görünümü-üç-seçenek) · [K-27](../00-ozet/02-karar-defteri.md#k-27--tek-bağlantı-tablosu) · [K-41](../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme) · [K-43](../00-ozet/02-karar-defteri.md#k-43--kuran-yapı-verisi-kelime-numarası-işaret-tablosu-ve-aday-satırları) · [K-49](../00-ozet/02-karar-defteri.md#k-49--elmalılı-mealleri-hazır-metin-yolu-ve-ocrın-proje-sonuna-ertelenmesi)
 
 İçerik cihaza sürümlü SQLite paketleri olarak iner. Yerelde SeaweedFS'in S3 API'si ([Yerel geliştirme](../02-mimari/04-yerel-gelistirme.md)), canlıda S3 uyumlu bir depo kullanılır; öneri Cloudflare R2'dir (depolama 0,015 $/GB-ay, veri çıkışı ücretsiz; [R2 fiyatlandırma](https://developers.cloudflare.com/r2/pricing)). Yayınlayıcı (`Mutalaa.Publisher`) editoryal veritabanından her derleme türü için ayrı paketler ve ayrı, imzalı bir manifest üretir ([Editoryal veritabanı](./02-editoryal-veritabani.md); [Yayın süreci](../07-yayin/01-yayin-sureci.md)).
@@ -44,7 +44,7 @@ SQLite bir bağlantıya varsayılan olarak en çok 10 veritabanı bağlar (`SQLI
 | `p_kelime_kok` | `kelime-kok` | Kuruluysa, bir sorgu isteyince |
 | `p_tefsir_elmalili`, `p_hadis_tecrid`, `p_hadis_kutub_i_sitte` | Metin paketleri | Kuruluysa, bir sorgu isteyince |
 | `p_risale_dizin` | Risale indeksi | Bir Risale kitabı kuruluysa, bir sorgu isteyince |
-| `p_risale_{kitap}` | Okunan ya da sonuçta görünen kitaplar | İstek anında, en çok 3 (LRU) |
+| `p_risale_{kitap}` | Okunan ya da sonuçta görünen kitaplar | İstek anında; arama en çok üçerli gruplarla ister (bağlantı katmanı ayrıca sınır tutmaz) |
 
 `main` dışında bağlı paket sayısı en çok 8'dir. Bağlanan paket, yeri gerekene kadar bağlı kalır; önce en uzun süredir kullanılmayan ayrılır ([Mobil mimari](../06-mobil/01-mobil-mimari.md) §6.3). Mushaf ve ses paketleri ATTACH edilmez; yazması kapalı kendi bağlantılarıyla açılır. Gelecekte çok paketli başka bir aile (diğer tefsirler, kitaplar) aynı yolla bir `-dizin` paketi alır.
 
@@ -234,7 +234,7 @@ Aşağıdaki örnek `dev` derlemenin manifestidir; `dev` manifesti yerel Seaweed
       "version": "2026.11.0",
       "sha256": "4f6c1d0e9b2a73c5e8d1f0a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1b0c9",
       "size_bytes": 20971520,
-      "min_app_version": "1.0.0",
+      "min_app_version": "0.0.0",
       "depends_on": [],
       "url": "http://192.168.1.50:8333/mutalaa/packs/dev/core/2026.11.0/core-2026.11.0.db",
       "schema_version": 1,
@@ -246,7 +246,7 @@ Aşağıdaki örnek `dev` derlemenin manifestidir; `dev` manifesti yerel Seaweed
       "version": "2026.11.0",
       "sha256": "7d2e9f0a1b3c4d5e6f708192a3b4c5d67d2e9f0a1b3c4d5e6f708192a3b4c5d6",
       "size_bytes": 9437184,
-      "min_app_version": "1.0.0",
+      "min_app_version": "0.0.0",
       "depends_on": ["core"],
       "url": "http://192.168.1.50:8333/mutalaa/packs/dev/kelime-kok/2026.11.0/kelime-kok-2026.11.0.db",
       "schema_version": 1,
@@ -257,7 +257,7 @@ Aşağıdaki örnek `dev` derlemenin manifestidir; `dev` manifesti yerel Seaweed
       "version": "2026.11.0",
       "sha256": "9a8b7c6d5e4f30211203f4e5d6c7b8a99a8b7c6d5e4f30211203f4e5d6c7b8a9",
       "size_bytes": 41943040,
-      "min_app_version": "1.0.0",
+      "min_app_version": "0.0.0",
       "depends_on": ["core"],
       "url": "http://192.168.1.50:8333/mutalaa/packs/dev/tefsir-elmalili/2026.11.0/tefsir-elmalili-2026.11.0.db",
       "schema_version": 1,
@@ -268,7 +268,7 @@ Aşağıdaki örnek `dev` derlemenin manifestidir; `dev` manifesti yerel Seaweed
       "version": "2026.11.0",
       "sha256": "0b1c2d3e4f5a69788796a5b4c3d2e1f00b1c2d3e4f5a69788796a5b4c3d2e1f0",
       "size_bytes": 12582912,
-      "min_app_version": "1.0.0",
+      "min_app_version": "0.0.0",
       "depends_on": ["core"],
       "url": "http://192.168.1.50:8333/mutalaa/packs/dev/hadis-tecrid/2026.11.0/hadis-tecrid-2026.11.0.db",
       "schema_version": 1,
@@ -279,7 +279,7 @@ Aşağıdaki örnek `dev` derlemenin manifestidir; `dev` manifesti yerel Seaweed
       "version": "2026.11.0",
       "sha256": "e5f60718293a4b5c6d7e8f9a0b1c2d3ee5f60718293a4b5c6d7e8f9a0b1c2d3e",
       "size_bytes": 1048576,
-      "min_app_version": "1.0.0",
+      "min_app_version": "0.0.0",
       "depends_on": ["core"],
       "url": "http://192.168.1.50:8333/mutalaa/packs/dev/ses-katalog/2026.11.0/ses-katalog-2026.11.0.db",
       "schema_version": 1,
@@ -294,7 +294,7 @@ Aşağıdaki örnek `dev` derlemenin manifestidir; `dev` manifesti yerel Seaweed
 |---|---|
 | `version` | CalVer `YYYY.M.N`. Paket özeti (`content_digest`) değişmedikçe yeni sürüm üretilmez. |
 | `sha256`, `size_bytes` | `url` adresindeki baytların özeti ve boyutu |
-| `min_app_version` | Uygulamanın yerel sürümüyle karşılaştırılır; EAS Update yalnız JavaScript taşır |
+| `min_app_version` | Paketi okuyabilen en eski uygulama sürümü; uygulamanın yerel sürümüyle karşılaştırılır. Uygulama 0.0.0 iken 0.0.0 yazılır, mağaza sürümünden önce 1.0.0 olur ([K-56](../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) madde 12) |
 | `depends_on` | Önce kurulması gereken paketler |
 | `signature` | Her derleme türünde zorunludur (K-21, K-42); imzasız ya da imzası tutmayan manifest yayımlanmaz, `verify` onu reddeder (çıkış 3) ve uygulama okumaz. Biçim `{alg: "ed25519", kid: "{derleme}-{YYYY}-{n}", value: base64(64 bayt)}`. İmza girdisi, `signature` alanı çıkarılmış manifestin RFC 8785 (JCS) baytlarıdır. Algoritma Ed25519'dur (NSec 26.4.0); açık anahtar 32 bayt, imza 64 bayttır. Her derleme türünün ayrı anahtarı vardır; açık anahtarlar uygulamaya gömülür ve `kid` anahtar değişimine izin verir. Depodaki örnek manifestler RFC 8032 §7.1 TEST 1 anahtarıyla imzalanır (`kid` `test-` ile başlar; anahtar herkese açık bir test vektörüdür) (K-45). |
 
@@ -333,7 +333,7 @@ Doğrulama geçmezse uygulama manifesti yok sayar, kurulu paketlerle çalışır
   - **Paket özeti** (`pack_meta.content_digest`, `release.ozetler.paketler`). `schema_version`, `normalizer_version`, `flavor` ve `pack_id` başlık satırları (kapı özeti olan pakette ek olarak `gate_summary` başlık satırı) ile pakete yazılan her satırın RFC 8785 JSON dizisi (`[tablo, değerler…]`) dizilir; tablolar sabit sırada (`PackTables.Order`: `pack_source`, `attribution`, `unit`, `unit_ref`, `unit_search`, `xref_idx`, `quran_word`, `quran_marker`, `page_map`, `sure`, `tr_root_index`; `kelime-kok` tabloları `tr_root_index`'ten sonra bu sırayla gelir: `word_morph`, `root`, `lemma`, `lemma_gloss`, `tr_form`; `lugat` en sondadır), satırlar anahtar bayt sırasındadır. `unit_ref` (yalnız `risale-dizin`) `unit`'ten hemen sonra gelir; dizinde `unit_search` satırları içeriği olmayan `unit_fts` ve `unit_tri` tablolarına yazılır. `unit_ref` ve `lugat` satırı olmayan paketlerin özeti değişmez; bu yüzden eski paketlerin özeti sabit kalır ([K-46](../00-ozet/02-karar-defteri.md#k-46--yayın-kaydı-içerik-özetleri-ve-fikstürler) madde 1: "sabit tablo sırası" ayrıntısı bu bölümdedir). `lugat` satırları anahtar `(basliksoz, kaynak, anlam_no)` ile sıralanır (`basliksoz` ve `kaynak` UTF-8 bayt sırasında, `anlam_no` sayısal). `version`, `built_at`, `data_version` ve `content_digest` girmez. Gerçek sayılar (`score`, `confidence`) `float` değerinin kısa onlu gösterimiyle yazılır. Özet güncel yayının paketinkiyle aynıysa paket yeni sürüm almaz (SQLite dosyasının sha256 değeri bu karşılaştırmada kullanılmaz).
 - `normalizer_version` (`major.minor`) uygulamadaki normalleştiriciyle aynı olmalıdır. Arama kuralı değişirse bütün metin paketleri yeniden üretilir ([Arama](./05-arama-fts5.md)).
 - Geri çekme: yayınlayıcı önceki sürümü gösteren yeni imzalı bir manifest (yeni `generated_at`) yayımlar ve uygulama ona iner. Kullanıcı kayıtları çapa ve `content_hash` ile yeniden çapalanır ([Çapa şeması](./01-capa-semasi.md)).
-- Gömülü `core` EAS Update ile değişmez; yeni içerik yeni ikiliyle ya da manifestle gelir.
+- Gömülü `core` EAS Update ile değişmez ([K-56](../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) madde 10); yeni içerik yeni ikiliyle ya da manifestle gelir.
 
 ## 7. Derleme türüne göre süzme
 
@@ -378,7 +378,7 @@ flowchart TD
   K -- Evet --> L{"Şema, meta, pack_source ve duman testi geçti mi?"}
   L -- Hayır --> R
   L -- Evet --> M["packs/paket/sürüm/pack.db altına taşı, installed_pack güncelle"]
-  M --> N["Eski sürüm DETACH, yeni sürüm ATTACH, eski klasör silinir"]
+  M --> N["Eski sürüm DETACH, yeni sürüm ATTACH, eski sürüm yedek kalır"]
 ```
 
 1. **Gömülü çekirdek ve uzlaştırma.** Gömülü `core` uygulama varlıklarında `apps/mobile/assets/db/core.db` ve `core.json` çifti olarak durur; ilk açılışta ya da yeni gömülü sürümde boyut, sha256 ve 5. adımın denetimlerinden sonra, içerik bağlantısı açılmadan `packs/core/<sürüm>/pack.db` yoluna aktarılır ([K-56](../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) madde 7; mobil mimari §6.2); indirilmiş `core` daha yeniyse o kalır. İlk kareden sonra `device.db` ile disk karşılaştırılır; yarım kurulumlar ve sahipsiz `.part` dosyaları silinir ([Depolama yöneticisi](../06-mobil/03-depolama-yoneticisi.md) §3).

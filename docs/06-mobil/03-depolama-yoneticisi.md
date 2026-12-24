@@ -1,6 +1,6 @@
 # Depolama yöneticisi
 
-> **Sürüm:** 1.6 · **Tarih:** 24 Aralık 2026 · **Durum:** Taslak
+> **Sürüm:** 1.7 · **Tarih:** 24 Aralık 2026 · **Durum:** Taslak
 > **Bağlı kararlar:** [K-56](../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) · [K-18](../00-ozet/02-karar-defteri.md#k-18--depolama-yöneticisi-v1de) · [K-21](../00-ozet/02-karar-defteri.md#k-21--i̇çerik-dağıtımı) · [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-26](../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-15](../00-ozet/02-karar-defteri.md#k-15--hesap-ve-senkron-v1xte) · [K-28](../00-ozet/02-karar-defteri.md#k-28--ses) · [K-41](../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme) · [K-49](../00-ozet/02-karar-defteri.md#k-49--elmalılı-mealleri-hazır-metin-yolu-ve-ocrın-proje-sonuna-ertelenmesi)
 
 [K-18](../00-ozet/02-karar-defteri.md#k-18--depolama-yöneticisi-v1de) proje sahibinin önerisidir (18 Ekim 2026): Ayarlar › Depolama ekranı v1'de bulunur; paket listesi, boyut, sürüm, tek dokunuşla silme, okuyucu başına ses silme, yalnız Wi-Fi ile indirme ve duraklatılabilir indirme kuyruğu içerir. Bu dosya ekranı, yerel tabloları, kuyruğu, eşikleri, otomatik temizliği, manifest güncellemelerini ve kenar durumları tanımlar. Kod `src/features/storage` ve `src/packs` içindedir ([Mobil mimari](./01-mobil-mimari.md)). Paket biçimleri [İçerik paketleri](../03-veri/03-icerik-paketleri.md) dosyasında kesinleşir.
@@ -188,15 +188,15 @@ sequenceDiagram
     Q->>FS: .part sil, iş baştan
   else özet tuttu
     Q->>FS: packs/<paket>/<sürüm>/ altına taşı
-    Q->>D: installed_pack güncelle, iş done (tek işlem)
+    Q->>D: installed_pack güncelle, eski sürümü yedek yaz, iş done (tek işlem)
     Q->>C: eski sürümü DETACH, yenisini ATTACH
-    Q->>FS: eski sürüm klasörünü sil
+    Note over FS,D: eski sürüm sonraki başarılı açılışta silinir
   end
 ```
 
 Açılıştaki uzlaştırma (ilk kareden sonra, boşta). 1. ve 2. madde `src/db/reconcile.ts`, 6. madde `src/db/embedded-core.ts` içindedir; 3, 4, 5 ve 7. maddeler A29'da yazılır:
 1. Dosyası olmayan `installed_pack` satırı `broken` (`missing_file`), dosyasının boyutu `size_bytes` değerini tutmayan satır `broken` (`integrity`) olur; Depolama "Yeniden indir" önerir.
-2. Kaydı olmayan sürüm klasörü (yarım kurulum, eski sürüm) ve boş kalan paket klasörü silinir.
+2. Kaydı olmayan sürüm klasörü (yarım kurulum) ve boş kalan paket klasörü silinir. Yedek olarak kayıtlı eski sürüm, yeni sürüm başarıyla açıldıktan sonra silinir; yeni sürüm hata verirse yedeğe dönülür ([K-56](../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) madde 11). Yedek kaydı `device.db`'ye A29'da eklenir; o zamana kadar eski sürüm kayıtsız sayılır.
 3. İşe bağlı olmayan `.part` dosyası ve 7 günden uzun duraklatılmış işin yarım dosyası silinir.
 4. `running` işler `queued` olur; `resume_data` korunur.
 5. `pending_delete` paketler silinir.
