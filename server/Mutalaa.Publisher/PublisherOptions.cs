@@ -24,7 +24,8 @@ public sealed class PublisherOptions
     /// <summary>Onceki yayinin paketleri depodan buraya inip acilir (git disi gecici klasor).</summary>
     public string TempDir { get; init; } = ".tmp/publisher";
 
-    public string MinAppVersion { get; init; } = "1.0.0";
+    /// <summary>Paketi okuyabilen en eski uygulama surumu. Uygulama 0.0.0 iken yukseltilmez: uygulama paketi reddeder (A34).</summary>
+    public string MinAppVersion { get; init; } = "0.0.0";
 
     /// <summary>manifest.schema.json yolu; bos ise {SchemaDir}/../manifest.schema.json.</summary>
     public string? ManifestSchemaPath { get; init; }
