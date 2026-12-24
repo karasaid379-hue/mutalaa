@@ -22,7 +22,7 @@ Bu dosya her katmanın teknolojisini, sürümünü, seçilme nedenini ve reddedi
 | Derleme ve dağıtım | EAS Build, EAS Update | Bulutta iOS derlemesi, iç dağıtım, yalnız JavaScript güncellemesi | Geliştirme bilgisayarı Windows; iOS yerelde derlenemez | Yerel Xcode: Mac gerekir |
 | Uçtan uca test | Maestro CLI; sürüm kurulum günü yazılır, Windows kurulumu Doğrulanacak | Mobil akışlar (`apps/mobile/e2e/*.yaml`) | Test stratejisinin aracı ([Test stratejisi](../07-yayin/03-test-stratejisi.md) §9); iOS koşusunun yeri Açık soru (aynı dosya §14 madde 7) | — |
 | Arka uç | ASP.NET Core 10 LTS Minimal API; son yama 10.0.16 (8 Aralık 2026; GHSA-47j5-f64q-w7xc ve GHSA-fq9x-gv3c-8fxr giderildi; kilit dosyasında EF Core paketleri ve `dotnet-ef` aynı sürümdedir); destek 14 Kasım 2028 ([.NET destek politikası](https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core)) | Editör uçları, yayın; v1.x'te hesap ve senkron | K-10; .NET 8 ve 9'un desteği 10 Kasım 2026'da biter | Supabase, Cloudflare Workers + D1, güncellenmiş Azure (K-10). .NET 11: kısa süreli destek (STS) |
-| ORM | EF Core 10.0.16 + Npgsql EF Core 10.0.3 (A07, 27 Ekim 2026) | Editoryal veritabanı erişimi, göçler | K-10 | DbUp ile karma göç (eski plan): iki göç yolu bakım yükü getirir |
+| ORM | EF Core 10.0.16 + Npgsql EF Core 10.0.4 (A07, 27 Ekim 2026; son yükseltme 24 Aralık 2026) | Editoryal veritabanı erişimi, göçler | K-10 | DbUp ile karma göç (eski plan): iki göç yolu bakım yükü getirir |
 | Veritabanı | PostgreSQL 18 (Docker `postgres:18`) | Editoryal veri; v1.x'te kullanıcı verisi | K-11; hazır `turkish` ve `arabic` Snowball yapılandırmaları ([PostgreSQL 18](https://docs.w3cub.com/postgresql~18/textsearch-psql)) | MSSQL (K-11). PostgreSQL 19: RC1 15 Ekim 2026'da çıktı ([PG 19](https://www.postgresql.org/docs/19/release-19.html)); kararlı sürüm ve eklenti desteğinden sonra |
 | Kimlik | ASP.NET Core Identity | v1'de editör rolleri, v1.x'te okur hesabı | Ek servis gerektirmez | Azure AD B2C: 1 Mayıs 2025'ten beri yeni müşteriye satılmıyor ([Microsoft Learn](https://learn.microsoft.com/en-my/azUre/active-directory-b2c/faq)) |
 | İçerik hattı | Python 3.13 + uv | OCR ve düzeltme, Arapça NLP, gömme, toplu etiketleme | K-12 | .NET 10 + ZemberekDotNet; TypeScript (K-12) |
@@ -76,7 +76,7 @@ Veri erişimi paketleri `Mutalaa.Infrastructure` projesindedir (`Microsoft.Entit
 | `Microsoft.EntityFrameworkCore.Design` (Api) | `dotnet ef` tasarım zamanı | 10.0.16 (`dotnet-ef` aracı da 10.0.16) |
 | `Microsoft.AspNetCore.Identity.EntityFrameworkCore` (Infrastructure) | Editör ve (v1.x) okur kimliği | 10.0.16 (güvenlik yaması) |
 | `Microsoft.Extensions.Identity.Core` (geçişli, Infrastructure) | Kimlik çekirdeği | 10.0.16 (güvenlik yaması; `Directory.Packages.props` içinde sabitlenir) |
-| `Npgsql.EntityFrameworkCore.PostgreSQL` (Infrastructure) | EF Core sağlayıcısı | 10.0.3 |
+| `Npgsql.EntityFrameworkCore.PostgreSQL` (Infrastructure) | EF Core sağlayıcısı | 10.0.4 |
 | `EFCore.NamingConventions` (Infrastructure) | snake_case tablo ve sütun adları | 10.0.1 |
 | `Microsoft.AspNetCore.OpenApi` (Api) | Yerleşik OpenAPI belgesi (OpenAPI 3.1) | 10.0.16 (A14; `Microsoft.OpenApi` `[2.13.0, 3.0.0)` aralığıyla gelir, doğrudan başvuru yok) |
 | `Microsoft.Extensions.ApiDescription.Server` (Api, `PrivateAssets=all`) | Derlemede `openapi/v1.json` üretimi (yalnız `Release`) | 10.0.16 (A14) |
