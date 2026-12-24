@@ -5,6 +5,7 @@ import { ContentDb, MAX_ATTACHED, schemaOf } from '../src/db/content';
 import { PackConnections } from '../src/db/packs';
 import { nativePath, packFile, packRelativePath, type PackRef } from '../src/db/paths';
 import { newDocumentRoot, removeDocumentRoots } from './support/expo-file-system';
+import { openConnections, SQLiteDatabase } from './support/expo-sqlite';
 import { buildPack } from './support/packs';
 
 jest.mock('expo-file-system', () => jest.requireActual('./support/expo-file-system'));
@@ -171,6 +172,18 @@ describe('ContentDb', () => {
     await expect(run([ref('core')])).rejects.toThrow('main');
     await expect(run([hadis(1), ref('hadis-deneme-1', '2026.12.2')])).rejects.toThrow('iki kez');
     await expect(run([1, 2, 3, 4, 5, 6, 7, 8, 9].map(hadis))).rejects.toThrow('en cok 8');
+  });
+
+  it('closes the connection even when a pack cannot be detached', async () => {
+    install(hadis(1));
+    await content.use([hadis(1)], async () => {});
+    const open = openConnections().length;
+    const run = jest
+      .spyOn(SQLiteDatabase.prototype, 'runAsync')
+      .mockRejectedValueOnce(new Error('Deneme hatasi'));
+    await expect(content.close()).rejects.toThrow('Deneme hatasi');
+    expect(openConnections()).toHaveLength(open - 1);
+    run.mockRestore();
   });
 });
 

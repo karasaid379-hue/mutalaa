@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 import { openUserDb, type UserDb } from '../src/db/user';
-import { ensureDeviceId, writeUser } from '../src/db/write';
+import { ensureDeviceId, writeUser, type UserWriter } from '../src/db/write';
 import { newDocumentRoot, removeDocumentRoots } from './support/expo-file-system';
 
 jest.mock('expo-file-system', () => jest.requireActual('./support/expo-file-system'));
@@ -136,5 +136,20 @@ describe('writeUser', () => {
     expect(db.select().from(note).all()).toHaveLength(1);
     expect(db.select().from(setting).all()).toHaveLength(0);
     expect(state(SYNC_STATE_KEYS.hlcLast)).toBe(before);
+  });
+
+  it('refuses an asynchronous task and takes back what it wrote', async () => {
+    const clock = state(SYNC_STATE_KEYS.hlcLast);
+    let late: Promise<unknown> | undefined;
+    const task = (w: UserWriter) =>
+      (late = (async () => {
+        w.insert('note', { body: 'Deneme notu 1' });
+        await Promise.resolve();
+        w.insert('note', { body: 'Deneme notu 2' }); // the transaction is over
+      })());
+    expect(() => writeUser(db, task)).toThrow('eszamanli');
+    await expect(late).rejects.toThrow('eszamanli');
+    expect(db.select().from(note).all()).toEqual([]);
+    expect(state(SYNC_STATE_KEYS.hlcLast)).toBe(clock);
   });
 });

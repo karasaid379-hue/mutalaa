@@ -69,7 +69,10 @@ export class ContentDb {
   }
 
   async close(): Promise<void> {
-    await this.#attached.closeAll();
-    await this.#db.closeAsync();
+    try {
+      await this.#attached.closeAll();
+    } finally {
+      await this.#db.closeAsync();
+    }
   }
 }

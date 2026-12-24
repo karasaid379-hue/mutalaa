@@ -1,5 +1,7 @@
+import { hide as hideSplashScreen } from 'expo-splash-screen';
 import { createContext, use, useEffect, useState, type ReactNode } from 'react';
-import { openDatabases, type Databases } from './open';
+import { captureError } from '@/lib/telemetry';
+import { startDatabaseSession, type Databases } from './open';
 import { reconcilePacks } from './reconcile';
 
 const DatabasesContext = createContext<Databases | null>(null);
@@ -14,15 +16,17 @@ export function useDatabases(): Databases {
 type State = { databases: Databases } | { error: unknown } | null;
 
 /**
- * Opens the databases and draws nothing before they are ready: the splash screen stays. An error goes to the error
- * boundary of the root layout; its "retry" mounts the gate again, which opens everything from the start.
+ * Opens the databases and draws nothing before they are ready: the splash screen, which features/startup holds, stays
+ * until then. An error goes to the error boundary of the root layout, which takes the splash screen away itself; its
+ * "retry" mounts the gate again, which opens everything from the start.
  */
 export function DbGate({ children }: { children: ReactNode }) {
   const [state, setState] = useState<State>(null);
 
   useEffect(() => {
     let mounted = true;
-    openDatabases().then(
+    const session = startDatabaseSession();
+    session.ready.then(
       (databases) => {
         if (mounted) setState({ databases });
       },
@@ -32,14 +36,22 @@ export function DbGate({ children }: { children: ReactNode }) {
     );
     return () => {
       mounted = false;
+      session.end();
     };
   }, []);
 
   const databases = state && 'databases' in state ? state.databases : null;
   useEffect(() => {
     if (databases === null) return;
-    // After the first frame, when the app is idle.
-    const handle = requestIdleCallback(() => reconcilePacks(databases.device));
+    hideSplashScreen();
+    // After the first frame, when the app is idle. An error here must not stop the app: the next start tries again.
+    const handle = requestIdleCallback(() => {
+      try {
+        reconcilePacks(databases.device);
+      } catch (error) {
+        captureError(error, { errorKind: 'uzlastirma' });
+      }
+    });
     return () => cancelIdleCallback(handle);
   }, [databases]);
 

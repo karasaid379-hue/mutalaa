@@ -1,5 +1,7 @@
 import { reloadAppAsync } from 'expo';
 import { router, type ErrorBoundaryProps } from 'expo-router';
+import { hide as hideSplashScreen } from 'expo-splash-screen';
+import { useEffect } from 'react';
 
 import { t } from '@/lib/i18n';
 import { Button, Screen, ThemedText } from '@/lib/ui';
@@ -12,6 +14,8 @@ import { useErrorReport } from '../useErrorReport';
  */
 export function RootErrorScreen({ error, retry }: ErrorBoundaryProps) {
   useErrorReport(error, 'kok_siniri');
+  // The error can come before the app has drawn anything.
+  useEffect(() => hideSplashScreen(), []);
   return (
     <Screen testID="hata-kok">
       <ThemedText rol="alt-baslik" accessibilityRole="header">

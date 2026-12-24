@@ -41,7 +41,7 @@ function writeState(db: UserDb | Tx, key: string, value: string): void {
     .run();
 }
 
-/** Id of this device (UUIDv4); made at the first start. It is not in a backup, so a restored device makes its own. */
+/** Id of this device (UUIDv4); made at the first start. The backup file of the app (A30) leaves it out. */
 export function ensureDeviceId(db: UserDb): string {
   return db.transaction(
     (tx) => {
@@ -58,7 +58,10 @@ export function ensureDeviceId(db: UserDb): string {
 // getRandomValues, not getRandomBytes: the latter can fall back to Math.random in a development bundle.
 const newId = () => uuidv7({ random: getRandomValues(new Uint8Array(16)) });
 
-/** Runs `task` in one transaction; every change in it gets a clock value of its own. `task` must be synchronous. */
+/**
+ * Runs `task` in one transaction; every change in it gets a clock value of its own. `task` must be synchronous: the
+ * transaction ends when it returns, so a promise is an error and a later call of the writer too.
+ */
 export function writeUser<R>(
   db: UserDb,
   task: (writer: UserWriter) => R,
@@ -69,9 +72,11 @@ export function writeUser<R>(
       const deviceId = readState(tx, SYNC_STATE_KEYS.deviceId);
       if (deviceId === null) throw new Error('Cihaz kimligi yok; once ensureDeviceId cagrilir.');
       const node = nodeOfDevice(deviceId);
+      let ended = false;
 
       /** The columns that every change sets; `base_version` is not among them. */
       const stamp = () => {
+        if (ended) throw new Error('writeUser islemi bitti; yazma gorevi eszamanli olmali.');
         const hlc = tick(readState(tx, SYNC_STATE_KEYS.hlcLast), now(), node);
         writeState(tx, SYNC_STATE_KEYS.hlcLast, hlc);
         return { hlc, updatedAt: parseHlc(hlc).ms, deviceId };
@@ -87,7 +92,7 @@ export function writeUser<R>(
         return changes > 0;
       };
 
-      return task({
+      const result = task({
         insert(name, row) {
           const table = syncedTables[name] as (typeof syncedTables)['note'];
           const id = newId();
@@ -103,6 +108,12 @@ export function writeUser<R>(
           return change(name, id, { ...columns, deletedAt: columns.updatedAt });
         },
       });
+      ended = true;
+      if (typeof (result as PromiseLike<unknown> | null)?.then === 'function') {
+        Promise.resolve(result).catch(() => undefined); // the error below says what is wrong
+        throw new Error('writeUser gorevi Promise dondurdu; eszamanli olmali.');
+      }
+      return result;
     },
     { behavior: 'immediate' },
   );

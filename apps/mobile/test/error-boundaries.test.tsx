@@ -57,6 +57,12 @@ jest.mock('expo', () => ({
   reloadAppAsync: jest.fn(async () => {}),
 }));
 
+const mockHideSplash = jest.fn();
+jest.mock('expo-splash-screen', () => ({
+  preventAutoHideAsync: async () => true,
+  hide: () => mockHideSplash(),
+}));
+
 beforeEach(() => {
   jest.clearAllMocks();
   for (const key of Object.keys(mockBroken) as (keyof typeof mockBroken)[]) mockBroken[key] = false;
@@ -136,6 +142,8 @@ describe('root error boundary', () => {
     mockBroken.gate = true;
     await renderRouter(APP_DIR, { initialUrl: '/ara' });
     expect(screen.getByTestId('hata-kok')).toBeOnTheScreen();
+    // Nothing else takes it away: the gate has not drawn anything.
+    expect(mockHideSplash).toHaveBeenCalled();
     expect(captureError).toHaveBeenCalledWith(
       expect.objectContaining({ message: 'Deneme hatasi: gate' }),
       { errorKind: 'kok_siniri' },

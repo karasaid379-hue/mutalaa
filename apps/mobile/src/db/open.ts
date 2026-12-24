@@ -39,3 +39,32 @@ export async function openDatabases(): Promise<Databases> {
     throw error;
   }
 }
+
+async function closeDatabases({ user, device, content, packs }: Databases): Promise<void> {
+  // Each one is closed even when another one fails.
+  await Promise.allSettled([content.close(), packs.close()]);
+  try {
+    device.$client.closeSync();
+  } finally {
+    user.$client.closeSync();
+  }
+}
+
+let previous: Promise<unknown> = Promise.resolve();
+
+export interface DatabaseSession {
+  ready: Promise<Databases>;
+  /** Closes the databases, also when they are still being opened. */
+  end: () => void;
+}
+
+/** Opens the databases for one mount of DbGate, after those of the mount before it are closed. */
+export function startDatabaseSession(): DatabaseSession {
+  const ready = previous.then(openDatabases);
+  return {
+    ready,
+    end: () => {
+      previous = ready.then(closeDatabases).catch(() => undefined);
+    },
+  };
+}
