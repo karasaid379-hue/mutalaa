@@ -224,7 +224,7 @@ git check-ignore -v apps/mobile/assets/db/core.db apps/mobile/assets/db/core.jso
 Arşiv denetimi son commit'ten sonra ve temiz ağaçta koşar (`requireCommit`: yalnız HEAD incelenir); rapora incelenen commit kimliği yazılır:
 ```bash
 git status --short && git rev-parse --short HEAD
-pnpm --filter @mutalaa/mobile exec eas build:inspect --platform android --stage archive --output ../../.tmp/a23/eas-archive --force
+pnpm --filter @mutalaa/mobile exec pnpm dlx eas-cli@28.5.0 build:inspect --platform android --stage archive --output ../../.tmp/a23/eas-archive --force
 pnpm --filter @mutalaa/mobile exec node scripts/check-eas-archive.mjs ../../.tmp/a23/eas-archive
 ```
 Cihaz kabulü İ-32'dir (A23.6 listesi). Geliştirme derlemesi açıkken kullanıcı Veri katmanı ekranını şöyle açabilir:
