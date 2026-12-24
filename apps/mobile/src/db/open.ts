@@ -50,6 +50,9 @@ async function closeDatabases({ user, device, content, packs }: Databases): Prom
   }
 }
 
+/** A query that never ends must not keep the app from opening again. */
+const CLOSE_LIMIT_MS = 5_000;
+
 let previous: Promise<unknown> = Promise.resolve();
 
 export interface DatabaseSession {
@@ -58,13 +61,15 @@ export interface DatabaseSession {
   end: () => void;
 }
 
-/** Opens the databases for one mount of DbGate, after those of the mount before it are closed. */
+/** Opens the databases for one mount of DbGate, after those of the mount before it are closed (or CLOSE_LIMIT_MS). */
 export function startDatabaseSession(): DatabaseSession {
   const ready = previous.then(openDatabases);
   return {
     ready,
     end: () => {
-      previous = ready.then(closeDatabases).catch(() => undefined);
+      const closed = ready.then(closeDatabases).catch(() => undefined);
+      const limit = new Promise((resolve) => setTimeout(resolve, CLOSE_LIMIT_MS));
+      previous = Promise.race([closed, limit]);
     },
   };
 }

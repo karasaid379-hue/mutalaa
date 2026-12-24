@@ -118,6 +118,24 @@ describe('fetchManifest', () => {
     }
   });
 
+  it('keeps a stored manifest of the same time as the embedded core only when it is the same one', async () => {
+    const before = { ...mockCore };
+    answer(200, at('2026-12-01T00:00:00Z'), '"e1"');
+    await load().fetchManifest();
+    const { digest } = readLastManifest()!;
+    try {
+      Object.assign(mockCore, {
+        manifest_generated_at: '2026-12-01T00:00:00Z',
+        manifest_digest: digest,
+      });
+      expect(readLastManifest()).toMatchObject({ digest });
+      mockCore.manifest_digest = 'f'.repeat(64);
+      expect(readLastManifest()).toBeNull();
+    } finally {
+      Object.assign(mockCore, before);
+    }
+  });
+
   it('reports HTTP errors and a lost connection', async () => {
     answer(404);
     await expect(load().fetchManifest()).rejects.toMatchObject({

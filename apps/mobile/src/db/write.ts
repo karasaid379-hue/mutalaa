@@ -92,7 +92,7 @@ export function writeUser<R>(
         return changes > 0;
       };
 
-      const result = task({
+      const writer: UserWriter = {
         insert(name, row) {
           const table = syncedTables[name] as (typeof syncedTables)['note'];
           const id = newId();
@@ -107,8 +107,13 @@ export function writeUser<R>(
           const columns = stamp();
           return change(name, id, { ...columns, deletedAt: columns.updatedAt });
         },
-      });
-      ended = true;
+      };
+      let result: R;
+      try {
+        result = task(writer);
+      } finally {
+        ended = true;
+      }
       if (typeof (result as PromiseLike<unknown> | null)?.then === 'function') {
         Promise.resolve(result).catch(() => undefined); // the error below says what is wrong
         throw new Error('writeUser gorevi Promise dondurdu; eszamanli olmali.');

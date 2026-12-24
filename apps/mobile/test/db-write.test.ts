@@ -138,6 +138,18 @@ describe('writeUser', () => {
     expect(state(SYNC_STATE_KEYS.hlcLast)).toBe(before);
   });
 
+  it('does not let the writer be used after a task that failed', () => {
+    let leaked: UserWriter | undefined;
+    expect(() =>
+      writeUser(db, (w) => {
+        leaked = w;
+        throw new Error('Deneme hatasi');
+      }),
+    ).toThrow('Deneme hatasi');
+    expect(() => leaked!.insert('note', { body: 'Deneme notu 1' })).toThrow('eszamanli');
+    expect(db.select().from(note).all()).toEqual([]);
+  });
+
   it('refuses an asynchronous task and takes back what it wrote', async () => {
     const clock = state(SYNC_STATE_KEYS.hlcLast);
     let late: Promise<unknown> | undefined;

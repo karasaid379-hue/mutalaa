@@ -101,6 +101,18 @@ function holdImport(): () => void {
   return release;
 }
 
+const flush = async () => {
+  for (let n = 0; n < 5; n += 1) await new Promise((done) => setImmediate(done));
+};
+
+/** Keeps a pack of the open set leased until `until` is settled. */
+function leaseKucuk(until: Promise<void>): Promise<void> {
+  const ref = { packId: 'test-kucuk', version: '2026.12.1' };
+  const path = join(root, 'mutalaa', 'packs', ref.packId, ref.version, 'pack.db');
+  buildPack(path, ref);
+  return seen.at(-1)!.content.use([ref], () => until);
+}
+
 describe('DbGate', () => {
   it('draws nothing and keeps the splash screen until the databases are open', async () => {
     const release = holdImport();
@@ -121,12 +133,47 @@ describe('DbGate', () => {
     await render(gate);
     await screen.findByTestId('icerik');
     expect(openConnections()).toHaveLength(3);
+    const first = seen.at(-1);
+    let finish!: () => void;
+    const query = leaseKucuk(new Promise<void>((resolve) => (finish = resolve)));
     await screen.unmount();
 
+    // A query of the first set is still running: nothing may be opened next to it.
+    await render(gate);
+    await flush();
+    expect(openConnections()).toHaveLength(3);
+    expect(screen.queryByTestId('icerik')).toBeNull();
+    finish();
+    await query;
+    await screen.findByTestId('icerik');
+    expect(openConnections()).toHaveLength(3);
+    expect(seen.at(-1)).not.toBe(first);
+    await screen.unmount();
+    await waitFor(() => expect(openConnections()).toEqual([]));
+  });
+
+  it('does not wait for ever for a query that never ends', async () => {
     await render(gate);
     await screen.findByTestId('icerik');
-    // The first set is closed: nothing is open twice.
-    expect(openConnections()).toHaveLength(3);
+    let finish!: () => void;
+    const query = leaseKucuk(new Promise<void>((resolve) => (finish = resolve)));
+    const limits: (() => void)[] = [];
+    const timer = jest
+      .spyOn(globalThis, 'setTimeout')
+      .mockImplementation(((task: () => void) =>
+        limits.push(task)) as unknown as typeof setTimeout);
+    await screen.unmount();
+    await flush();
+    timer.mockRestore();
+    expect(limits).not.toEqual([]);
+
+    await render(gate);
+    await flush();
+    expect(screen.queryByTestId('icerik')).toBeNull();
+    for (const limit of limits) limit();
+    await screen.findByTestId('icerik');
+    finish();
+    await query;
     await screen.unmount();
     await waitFor(() => expect(openConnections()).toEqual([]));
   });
@@ -141,14 +188,22 @@ describe('DbGate', () => {
     expect(mockHide).not.toHaveBeenCalled();
   });
 
-  it('hands an error to the boundary, and leaves nothing open', async () => {
+  it('hands an error to the boundary, leaves nothing open and can be tried again', async () => {
     jest.spyOn(console, 'error').mockImplementation(() => {});
+    const sound = mockInfo.sha256;
     mockInfo.sha256 = 'f'.repeat(64);
     await render(gate);
     expect(await screen.findByTestId('hata')).toHaveTextContent('core_missing');
     expect(openConnections()).toEqual([]);
     expect(mockHide).not.toHaveBeenCalled(); // the root error screen does it
     await screen.unmount();
+
+    // "Retry" mounts the gate again.
+    mockInfo.sha256 = sound;
+    await render(gate);
+    await screen.findByTestId('icerik');
+    await screen.unmount();
+    await waitFor(() => expect(openConnections()).toEqual([]));
   });
 
   it('reconciles the packs when the app is idle, and survives an error there', async () => {
