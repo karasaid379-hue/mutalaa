@@ -156,5 +156,6 @@ describe('texts of the developer screen', () => {
 describe('empty module of a public build', () => {
   it('draws nothing', () => {
     expect(empty.DeveloperScreen()).toBeNull();
+    expect(empty.DatabaseScreen()).toBeNull();
   });
 });

@@ -45,6 +45,8 @@ function needles() {
   const texts = [
     marker('dev-tools', 'DEV_TOOLS_MARKER'),
     'DevToolsScreen',
+    'DataLayerScreen',
+    featureText('dev-tools', 'sinamaCalistir'),
     featureText('dev-tools', 'animasyonOynat'),
     featureText('dev-tools', 'moduller'),
     marker('vitrin', 'SHOWCASE_MARKER'),

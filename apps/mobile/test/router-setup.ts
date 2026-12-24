@@ -1,7 +1,12 @@
 // Fakes shared by the tests that draw the real route tree (src/app): MMKV and the build values. Import it first.
 import { jest } from '@jest/globals';
 
-export const mockEnv: { flavor: 'dev' | 'internal' | 'public' } = { flavor: 'dev' };
+import type { Databases } from '../src/db/open';
+
+export const mockEnv: { flavor: 'dev' | 'internal' | 'public'; manifestUrl: string | null } = {
+  flavor: 'dev',
+  manifestUrl: null,
+};
 
 jest.mock('react-native-mmkv', () => {
   const records = new Map<string, string>();
@@ -18,7 +23,10 @@ jest.mock('../src/lib/env', () => ({
   get flavor() {
     return jest.requireActual<typeof import('./router-setup')>('./router-setup').mockEnv.flavor;
   },
-  manifestUrl: null,
+  get manifestUrl() {
+    return jest.requireActual<typeof import('./router-setup')>('./router-setup').mockEnv
+      .manifestUrl;
+  },
   sentryDsn: null,
 }));
 
@@ -28,8 +36,11 @@ jest.mock('expo-network', () => ({
   useNetworkState: () => ({ isConnected: true, isInternetReachable: true, type: 'WIFI' }),
 }));
 
-/** Makes the gate of the data layer fail while it is on. */
-export const mockGate = { broken: false };
+/** `broken` makes the gate of the data layer fail; `databases` is what the screens below it get. */
+export const mockGate: { broken: boolean; databases: Databases | null } = {
+  broken: false,
+  databases: null,
+};
 
 // The data layer has tests of its own; the screens are drawn without databases.
 jest.mock('../src/db/DbGate', () => ({
@@ -39,4 +50,6 @@ jest.mock('../src/db/DbGate', () => ({
     if (gate.broken) throw new Error('Deneme hatasi: gate');
     return children;
   },
+  useDatabases: () =>
+    jest.requireActual<typeof import('./router-setup')>('./router-setup').mockGate.databases,
 }));
