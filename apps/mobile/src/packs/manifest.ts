@@ -3,8 +3,9 @@
 import { queryOptions } from '@tanstack/react-query';
 import { embeddedCoreInfo } from '@/db/core-asset';
 import { flavor, manifestUrl } from '@/lib/env';
-import { AppError } from '@/lib/errors';
+import { AppError, isAppError } from '@/lib/errors';
 import { qk } from '@/lib/query';
+import { captureError } from '@/lib/telemetry';
 import keys from './keys.json';
 import { readLastManifest, writeLastManifest } from './last-manifest';
 import { verifyManifest, type Manifest, type ManifestMark } from './manifest-verify';
@@ -57,7 +58,9 @@ export async function fetchManifest(): Promise<Manifest> {
   const result = verifyManifest(body, { flavor, keys: keys[flavor], accepted: newestAccepted() });
   if (!result.ok) {
     if (__DEV__) console.warn(`Manifest reddedildi (${result.reason}): ${result.detail}`);
-    throw new AppError('manifest_invalid', { reason: result.reason });
+    const error = new AppError('manifest_invalid', { reason: result.reason });
+    captureError(error, { errorKind: 'manifest' });
+    throw error;
   }
   writeLastManifest({ manifest: result.manifest, digest: result.digest, etag });
   return result.manifest;
@@ -68,6 +71,8 @@ export const manifestQuery = queryOptions({
   queryKey: qk.manifest(flavor),
   queryFn: fetchManifest,
   enabled: manifestUrl !== null,
+  // A rejected manifest is asked for again at the next check, not at once (Mobil mimari 11).
+  retry: (failures, error) => failures < 2 && !isAppError(error, 'manifest_invalid'),
   initialData: () => readLastManifest()?.manifest,
   initialDataUpdatedAt: 0,
 });

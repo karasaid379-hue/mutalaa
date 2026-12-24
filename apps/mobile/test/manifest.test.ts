@@ -21,6 +21,10 @@ jest.mock('expo-network', () => ({
   addNetworkStateListener: () => ({ remove: () => {} }),
   getNetworkStateAsync: async () => ({ isConnected: true }),
 }));
+const mockCapture = jest.fn();
+jest.mock('../src/lib/telemetry', () => ({
+  captureError: (...report: unknown[]) => mockCapture(...report),
+}));
 const mockCore = { manifest_generated_at: '2026-01-01T00:00:00Z', manifest_digest: '0'.repeat(64) };
 jest.mock('../src/db/core-asset', () => ({ embeddedCoreInfo: mockCore }));
 jest.mock('../src/packs/keys.json', () => {
@@ -51,6 +55,7 @@ beforeEach(() => {
   mockEnv.flavor = 'dev';
   mockEnv.manifestUrl = URL_;
   request.mockReset();
+  mockCapture.mockReset();
   globalThis.fetch = request as typeof fetch;
   jest.spyOn(console, 'warn').mockImplementation(() => {});
 });
@@ -84,6 +89,22 @@ describe('fetchManifest', () => {
       detail: { reason },
     });
     expect(readLastManifest()).toEqual(before);
+    expect(mockCapture.mock.calls).toEqual([
+      [expect.objectContaining({ code: 'manifest_invalid' }), { errorKind: 'manifest' }],
+    ]);
+  });
+
+  it('does not ask again at once after a rejection, unlike after a lost connection', () => {
+    const { retry } = load().manifestQuery;
+    if (typeof retry !== 'function') throw new Error('retry');
+    const { AppError } =
+      jest.requireActual<typeof import('../src/lib/errors')>('../src/lib/errors');
+    expect(retry(0, new AppError('manifest_invalid', { reason: 'eski' }))).toBe(false);
+    expect([0, 1, 2].map((failures) => retry(failures, new AppError('offline')))).toEqual([
+      true,
+      true,
+      false,
+    ]);
   });
 
   it('measures the first manifest against the one of the embedded core', async () => {
@@ -136,7 +157,7 @@ describe('fetchManifest', () => {
     }
   });
 
-  it('reports HTTP errors and a lost connection', async () => {
+  it('throws HTTP errors and a lost connection', async () => {
     answer(404);
     await expect(load().fetchManifest()).rejects.toMatchObject({
       code: 'http',

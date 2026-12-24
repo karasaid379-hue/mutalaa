@@ -41,7 +41,10 @@ function writeState(db: UserDb | Tx, key: string, value: string): void {
     .run();
 }
 
-/** Id of this device (UUIDv4); made at the first start. The backup file of the app (A30) leaves it out. */
+/**
+ * Id of this device (UUIDv4); made at the first start. The backup file (A30) names the device that wrote it, but a
+ * device that restores the file keeps an id of its own.
+ */
 export function ensureDeviceId(db: UserDb): string {
   return db.transaction(
     (tx) => {
