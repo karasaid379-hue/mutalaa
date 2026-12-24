@@ -21,7 +21,7 @@ Bu dosya her katmanın teknolojisini, sürümünü, seçilme nedenini ve reddedi
 | Hata izleme | Sentry (`@sentry/react-native` 8.28.1) | Hata kaydı; yalnız JavaScript katmanı gönderir ([K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21)); `dev` derlemede kapalı | Expo eklentisi var ([Mobil mimari](../06-mobil/01-mobil-mimari.md)) | Application Insights (K-30) |
 | Derleme ve dağıtım | EAS Build, EAS Update | Bulutta iOS derlemesi, iç dağıtım, yalnız JavaScript güncellemesi | Geliştirme bilgisayarı Windows; iOS yerelde derlenemez | Yerel Xcode: Mac gerekir |
 | Uçtan uca test | Maestro CLI; sürüm kurulum günü yazılır, Windows kurulumu Doğrulanacak | Mobil akışlar (`apps/mobile/e2e/*.yaml`) | Test stratejisinin aracı ([Test stratejisi](../07-yayin/03-test-stratejisi.md) §9); iOS koşusunun yeri Açık soru (aynı dosya §14 madde 7) | — |
-| Arka uç | ASP.NET Core 10 LTS Minimal API; son yama 10.0.16 (GHSA-47j5-f64q-w7xc ve GHSA-fq9x-gv3c-8fxr giderildi; kilit dosyasında EF Core paketleri ve `dotnet-ef` aynı sürümdedir); destek 14 Kasım 2028 ([.NET destek politikası](https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core)) | Editör uçları, yayın; v1.x'te hesap ve senkron | K-10; .NET 8 ve 9'un desteği 10 Kasım 2026'da biter | Supabase, Cloudflare Workers + D1, güncellenmiş Azure (K-10). .NET 11: kısa süreli destek (STS) |
+| Arka uç | ASP.NET Core 10 LTS Minimal API; son yama 10.0.16 (8 Aralık 2026; GHSA-47j5-f64q-w7xc ve GHSA-fq9x-gv3c-8fxr giderildi; kilit dosyasında EF Core paketleri ve `dotnet-ef` aynı sürümdedir); destek 14 Kasım 2028 ([.NET destek politikası](https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core)) | Editör uçları, yayın; v1.x'te hesap ve senkron | K-10; .NET 8 ve 9'un desteği 10 Kasım 2026'da biter | Supabase, Cloudflare Workers + D1, güncellenmiş Azure (K-10). .NET 11: kısa süreli destek (STS) |
 | ORM | EF Core 10.0.16 + Npgsql EF Core 10.0.3 (A07, 27 Ekim 2026) | Editoryal veritabanı erişimi, göçler | K-10 | DbUp ile karma göç (eski plan): iki göç yolu bakım yükü getirir |
 | Veritabanı | PostgreSQL 18 (Docker `postgres:18`) | Editoryal veri; v1.x'te kullanıcı verisi | K-11; hazır `turkish` ve `arabic` Snowball yapılandırmaları ([PostgreSQL 18](https://docs.w3cub.com/postgresql~18/textsearch-psql)) | MSSQL (K-11). PostgreSQL 19: RC1 15 Ekim 2026'da çıktı ([PG 19](https://www.postgresql.org/docs/19/release-19.html)); kararlı sürüm ve eklenti desteğinden sonra |
 | Kimlik | ASP.NET Core Identity | v1'de editör rolleri, v1.x'te okur hesabı | Ek servis gerektirmez | Azure AD B2C: 1 Mayıs 2025'ten beri yeni müşteriye satılmıyor ([Microsoft Learn](https://learn.microsoft.com/en-my/azUre/active-directory-b2c/faq)) |
@@ -78,16 +78,16 @@ Veri erişimi paketleri `Mutalaa.Infrastructure` projesindedir (`Microsoft.Entit
 | `Microsoft.Extensions.Identity.Core` (geçişli, Infrastructure) | Kimlik çekirdeği | 10.0.16 (güvenlik yaması; `Directory.Packages.props` içinde sabitlenir) |
 | `Npgsql.EntityFrameworkCore.PostgreSQL` (Infrastructure) | EF Core sağlayıcısı | 10.0.3 |
 | `EFCore.NamingConventions` (Infrastructure) | snake_case tablo ve sütun adları | 10.0.1 |
-| `Microsoft.AspNetCore.OpenApi` (Api) | Yerleşik OpenAPI belgesi (OpenAPI 3.1) | 10.0.14 (A14; `Microsoft.OpenApi` `[2.12.2, 3.0.0)` aralığıyla gelir, doğrudan başvuru yok) |
-| `Microsoft.Extensions.ApiDescription.Server` (Api, `PrivateAssets=all`) | Derlemede `openapi/v1.json` üretimi (yalnız `Release`) | 10.0.14 (A14) |
+| `Microsoft.AspNetCore.OpenApi` (Api) | Yerleşik OpenAPI belgesi (OpenAPI 3.1) | 10.0.16 (A14; `Microsoft.OpenApi` `[2.13.0, 3.0.0)` aralığıyla gelir, doğrudan başvuru yok) |
+| `Microsoft.Extensions.ApiDescription.Server` (Api, `PrivateAssets=all`) | Derlemede `openapi/v1.json` üretimi (yalnız `Release`) | 10.0.16 (A14) |
 | `Scalar.AspNetCore` (Api) | OpenAPI arayüzü (yalnız `Development`) | 2.19.0 (A14; NuGet kaydındaki son kararlı, 5 Kasım 2026) |
 | `Serilog.AspNetCore` (Api) | Yapılandırılmış günlük | 10.0.0 (A14) |
-| `Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore` (Api) | `/health/ready` (`AddDbContextCheck`) | 10.0.14 (A14) |
-| `Microsoft.Extensions.Validation` | Minimal API girdi doğrulaması (`AddValidation()`) | 10.0.14; Web SDK çatısıyla gelir, paket başvurusu yoktur |
+| `Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore` (Api) | `/health/ready` (`AddDbContextCheck`) | 10.0.16 (A14) |
+| `Microsoft.Extensions.Validation` | Minimal API girdi doğrulaması (`AddValidation()`) | 10.0.16; Web SDK çatısıyla gelir, paket başvurusu yoktur |
 | `OpenTelemetry.Extensions.Hosting`, `OpenTelemetry.Instrumentation.AspNetCore`, `OpenTelemetry.Exporter.OpenTelemetryProtocol`, `Npgsql.OpenTelemetry` | İz ve ölçü | A14 dışında; canlı sunucuya geçişte eklenir ([K-48](../00-ozet/02-karar-defteri.md#k-48--editör-api-kuralları-inceleme-kararı-ikinci-onay-eşzamanlılık-yayın-talebi-ve-sayfa-görseli) madde 11); şimdilik paket yok |
 | `xunit.v3` | Birim ve tümleşik test | 4.0.2 (A07 sürümü korunur; kayıttaki 4.0.3 A14'te yükseltilmedi) |
 | `Testcontainers.PostgreSql` | Test kabı (`postgres:18.6-trixie`; yalnız test) | 4.16.0 |
-| `Microsoft.AspNetCore.Mvc.Testing` (yalnız Api.Tests) | Uç, yetki matrisi ve akış testleri (`WebApplicationFactory`) | 10.0.14 (A14) |
+| `Microsoft.AspNetCore.Mvc.Testing` (yalnız Api.Tests) | Uç, yetki matrisi ve akış testleri (`WebApplicationFactory`) | 10.0.16 (A14) |
 
 `Testcontainers.PostgreSql` geçişli bağımlılıkları (`Docker.DotNet.Enhanced`, `SSH.NET`, `BouncyCastle`, `SharpZipLib`) yalnız test projesine girer, dağıtılan ürüne girmez.
 
@@ -99,10 +99,10 @@ Sürümler `server/Directory.Packages.props` içinde sabittir. Sürümler NuGet 
 
 | Paket | Görev | Sürüm ve durum |
 |---|---|---|
-| `Microsoft.Data.Sqlite` (SQLitePCLRaw e_sqlite3 ile) | Paket yazımı | 10.0.14. `ENABLE_FTS5` derleme seçeneği ölçüldü ve var; yine de açılışta `PRAGMA compile_options` ile denetlenir |
+| `Microsoft.Data.Sqlite` (SQLitePCLRaw e_sqlite3 ile) | Paket yazımı | 10.0.16. `ENABLE_FTS5` derleme seçeneği ölçüldü ve var; yine de açılışta `PRAGMA compile_options` ile denetlenir |
 | `AWSSDK.S3` | S3 uyumlu depoya yükleme | 4.0.104.11 (`AWSSDK.Core` [4.0.102.19, 5.0.0) ile gelir). Çözüldü (9 Kasım 2026): SeaweedFS 4.48 ile varsayılan (`WHEN_SUPPORTED`) ve `WHEN_REQUIRED` bütünlük sağlaması ikisi de HTTP'de çalıştı; ürün `WHEN_REQUIRED` kullanır (https, gerçek S3 ve büyük gövde sınanmadı). Ayrıntı: [A13](../10-claude-code/asamalar/A13-yayinlayici-ve-kalite-kapisi.md) Tedarik › SeaweedFS ölçüm sonuçları |
 | `System.CommandLine` | Komut satırı | 2.0.14 (kararlı hat; [K-45](../00-ozet/02-karar-defteri.md#k-45--manifest-imzası-ve-kanonik-json) madde 6) |
-| `Microsoft.Extensions.Hosting` | .NET genel ana bilgisayarı (`Host.CreateApplicationBuilder`; yapılandırma, kullanıcı sırları, günlük) | 10.0.14 |
+| `Microsoft.Extensions.Hosting` | .NET genel ana bilgisayarı (`Host.CreateApplicationBuilder`; yapılandırma, kullanıcı sırları, günlük) | 10.0.16 |
 | `NSec.Cryptography` | Manifest imzası (Ed25519) | 26.4.0. Ölçüm: RFC 8032 §7.1 TEST 1 açık anahtarını ve imzasını bayt bayt üretti; BouncyCastle ile aynı imzayı verdi. Yedek: `BouncyCastle.Cryptography` 2.7.0 ([K-45](../00-ozet/02-karar-defteri.md#k-45--manifest-imzası-ve-kanonik-json)) |
 | `MackySoft.Json.Canonicalization` | Manifestin RFC 8785 (JCS) baytları | 0.1.0. Ölçüm: `cyberphone/json-canonicalization` @32a4819 altı girdi/çıktı çifti bayt bayt aynı. Yedek: `Jcs.Net` 0.1.1, aynı altı çiftte aynı çıktı ([K-45](../00-ozet/02-karar-defteri.md#k-45--manifest-imzası-ve-kanonik-json)) |
 | `JsonSchema.Net` | Manifest şema doğrulaması (`verify` komutu ve testler) | 9.6.0 |

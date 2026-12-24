@@ -1,6 +1,6 @@
 # A07 · Editoryal veritabanı (EF Core 10 + PostgreSQL 18)
 
-> **Sürüm:** 1.2 · **Tarih:** 1 Kasım 2026 · **Durum:** Taslak · **Bağlı kararlar:** [K-10](../../00-ozet/02-karar-defteri.md#k-10--arka-uç) · [K-11](../../00-ozet/02-karar-defteri.md#k-11--veritabanı-postgresql-18) · [K-42](../../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-27](../../00-ozet/02-karar-defteri.md#k-27--tek-bağlantı-tablosu) · [K-33](../../00-ozet/02-karar-defteri.md#k-33--net-test-çalıştırıcısı-xunitv3--microsofttestingplatform)
+> **Sürüm:** 1.3 · **Tarih:** 24 Aralık 2026 · **Durum:** Taslak · **Bağlı kararlar:** [K-10](../../00-ozet/02-karar-defteri.md#k-10--arka-uç) · [K-11](../../00-ozet/02-karar-defteri.md#k-11--veritabanı-postgresql-18) · [K-42](../../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-27](../../00-ozet/02-karar-defteri.md#k-27--tek-bağlantı-tablosu) · [K-33](../../00-ozet/02-karar-defteri.md#k-33--net-test-çalıştırıcısı-xunitv3--microsofttestingplatform)
 > **Faz:** 0 · Hazırlık · **Önkoşul:** [A03](./A03-yerel-altyapi.md) · [A04](./A04-capa-ve-test-vektorleri.md) · [A06](./A06-kaynak-kayitlari-ve-enumlar.md) · **İnsan adımı:** —
 > **Ajanlar:** `sunucu-gelistirici` · `test-yazari` · `arastirmaci` · `inceleyici` · **Beceriler:** `ef-goc` · **Tahmini oturum:** 2–3
 > **Başlat:** `/asama A07`
@@ -30,8 +30,8 @@
 ## Tedarik
 | Gerekli yapı | Seçilen kaynak (ad, adres, sürüm ya da commit, biçim) | Alma yolu | Eksiksizlik kanıtı | Yedek aday |
 |---|---|---|---|---|
-| EF Core 10, Npgsql sağlayıcısı ve göç aracı | `Microsoft.EntityFrameworkCore` 10.0.14 (`.Relational` ve `.Design` dahil); `Npgsql.EntityFrameworkCore.PostgreSQL` 10.0.3; `dotnet-ef` 10.0.14 (yerel araç); sürüm okumaları aşağıdaki "A07.1 doğrulamaları" tablosundadır | NuGet; sürümler yalnız `server/Directory.Packages.props` içinde, araç `.config/dotnet-tools.json` içinde | `dotnet build` uyarısız; `dotnet ef migrations has-pending-model-changes` fark bildirmiyor | — |
-| Adlandırma ve editör kimliği | `EFCore.NamingConventions` 10.0.1 (snake_case); `Microsoft.AspNetCore.Identity.EntityFrameworkCore` 10.0.14 | NuGet (`Directory.Packages.props`) | `ModelNamingTests`; `kimlik` şemasında 7 tablo | — |
+| EF Core 10, Npgsql sağlayıcısı ve göç aracı | `Microsoft.EntityFrameworkCore` 10.0.16 (`.Relational` ve `.Design` dahil); `Npgsql.EntityFrameworkCore.PostgreSQL` 10.0.3; `dotnet-ef` 10.0.16 (yerel araç); sürüm okumaları aşağıdaki "A07.1 doğrulamaları" tablosundadır | NuGet; sürümler yalnız `server/Directory.Packages.props` içinde, araç `.config/dotnet-tools.json` içinde | `dotnet build` uyarısız; `dotnet ef migrations has-pending-model-changes` fark bildirmiyor | — |
+| Adlandırma ve editör kimliği | `EFCore.NamingConventions` 10.0.1 (snake_case); `Microsoft.AspNetCore.Identity.EntityFrameworkCore` 10.0.16 | NuGet (`Directory.Packages.props`) | `ModelNamingTests`; `kimlik` şemasında 7 tablo | — |
 | Veritabanı testi altyapısı | `Testcontainers.PostgreSql` 4.16.0 (imaj `postgres:18.6-trixie`); `xunit.v3` 4.0.2 | NuGet; imaj Docker Hub | `MigrationTests`, `PostgresEnumTests` ve şema dökümü testi yeşil | — |
 | Şema belirtimi | [Editoryal veritabanı](../../03-veri/02-editoryal-veritabani.md) DDL'i (19 tablo, 10 enum türü, `source` için 16 sütun) ve `packages/content-schema/enums.json` (10 tür) | Depo içi belge ve JSON; dışarıdan yapı alınmaz | `ModelDdlTests` ve `EnumDocumentTests`: belge, model ve JSON aynı küme | — |
 
@@ -144,7 +144,7 @@ Plan kararları (2026-10-26): BÇ-05 `review.yz_kaydi jsonb` olarak çözüldü;
 
 | Madde | Sonuç ve kaynak |
 |---|---|
-| EF Core 10 sürümü | 10.0.14 (25 Ekim, plan dışı güvenlik sürümü), `dotnet-ef` 10.0.14; araç eskiyse yalnız uyarı çıkar ([OperationExecutor.cs](https://raw.githubusercontent.com/dotnet/efcore/release/10.0/src/EFCore.Design/Design/OperationExecutor.cs)). Kodda 10.0.14 sabitlendi |
+| EF Core 10 sürümü | 10.0.16 (8 Aralık 2026, güvenlik sürümü), `dotnet-ef` 10.0.16; araç eskiyse yalnız uyarı çıkar ([OperationExecutor.cs](https://raw.githubusercontent.com/dotnet/efcore/release/10.0/src/EFCore.Design/Design/OperationExecutor.cs)). Kodda 10.0.16 sabitlidir (24 Aralık 2026'da yükseltildi; [GHSA-47j5-f64q-w7xc](https://github.com/advisories/GHSA-47j5-f64q-w7xc), [GHSA-fq9x-gv3c-8fxr](https://github.com/advisories/GHSA-fq9x-gv3c-8fxr)) |
 | Npgsql EF 10.0.3 `MapEnum` | Etiketleri alfabetik dizer, tasarım gereği ([efcore.pg #3390](https://github.com/npgsql/efcore.pg/issues/3390), [#3667](https://github.com/npgsql/efcore.pg/issues/3667)); açık `HasPostgresEnum` ile sıra korunur. `SetPostgresVersion(18, 0)` gerekir ([NpgsqlDbContextOptionsBuilder.cs](https://raw.githubusercontent.com/npgsql/efcore.pg/v10.0.3/src/EFCore.PG/Infrastructure/NpgsqlDbContextOptionsBuilder.cs)) |
 | `EFCore.NamingConventions` | 10.0.1 EF Core 10 destekler; kültür verilmezse Invariant; açık adları ezmez ([nuspec](https://api.nuget.org/v3-flatcontainer/efcore.namingconventions/10.0.1/efcore.namingconventions.nuspec)) |
 | `xmin` | `uint` + `IsRowVersion()` -> `xid`, sütun adı `xmin`; göçte sütun üretilmez, gölge özellik çalışır ([Npgsql eşzamanlılık](https://www.npgsql.org/efcore/modeling/concurrency.html)); `DbUpdateConcurrencyException` testle doğrulandı |
@@ -152,7 +152,7 @@ Plan kararları (2026-10-26): BÇ-05 `review.yz_kaydi jsonb` olarak çözüldü;
 | Üretilen sütun varsayılanı | VIRTUAL; sanal sütun dizinlenemez, bu yüzden `STORED` açık yazılır ([sql-createtable](https://www.postgresql.org/docs/18/sql-createtable.html), [ddl-generated-columns](https://www.postgresql.org/docs/18/ddl-generated-columns.html)) |
 | `pg_dump` değişken satırlar | `\restrict` ve `\unrestrict` rastgele anahtar taşır; sürüm yorumları ara sürümle değişir ([app-pgdump](https://www.postgresql.org/docs/18/app-pgdump.html), [CVE-2025-8714](https://www.postgresql.org/support/security/CVE-2025-8714/)); dört satır ayıklanır |
 | Testcontainers | `Testcontainers.PostgreSql` 4.16.0; parametresiz `PostgreSqlBuilder()` `[Obsolete]` ([NuGet](https://www.nuget.org/packages/Testcontainers.PostgreSql)); imaj `postgres:18.6-trixie` |
-| Identity EF | 10.0.14; çerçeve başvurusu istemez; şema sürümü varsayılanı V1 (passkey tablosu yok, `kimlik` 7 tablo); model `IdentityOptions`'ı DI'dan okur ([IdentityUserContext.cs](https://raw.githubusercontent.com/dotnet/aspnetcore/release/10.0/src/Identity/EntityFrameworkCore/src/IdentityUserContext.cs)) |
+| Identity EF | 10.0.16; çerçeve başvurusu istemez; şema sürümü varsayılanı V1 (passkey tablosu yok, `kimlik` 7 tablo); model `IdentityOptions`'ı DI'dan okur ([IdentityUserContext.cs](https://raw.githubusercontent.com/dotnet/aspnetcore/release/10.0/src/Identity/EntityFrameworkCore/src/IdentityUserContext.cs)) |
 
 ### Kabul ölçütleri ve kanıt
 
