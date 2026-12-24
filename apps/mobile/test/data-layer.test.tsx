@@ -212,7 +212,7 @@ describe('data layer screen', () => {
     await open();
     expect(nameOf('veri-core')).toMatch(/^Core paketi: 2026\.12\.1, embedded, [0-9a-f]{12}$/);
     expect(nameOf('veri-core-zamani')).toContain('2026-12-24T08:30:00.000Z');
-    expect(nameOf('veri-goc-user')).toBe('user.db göçleri: 0000_init (1/1)');
+    expect(nameOf('veri-goc-user')).toBe('user.db göçleri: 0001_live_row_uniqueness (2/2)');
     expect(nameOf('veri-goc-device')).toBe('device.db göçleri: 0000_init (1/1)');
     expect(nameOf('veri-sema')).toBe('Bağlı ek paket sayısı: 0');
     await waitFor(() =>

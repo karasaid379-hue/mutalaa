@@ -104,6 +104,24 @@ describe('writeUser', () => {
     expect(readNote(id).body).toBe('Deneme notu 1');
   });
 
+  it('lets a deleted setting and reading position be added again, but not twice', () => {
+    const add = {
+      setting: (w: UserWriter) => w.insert('setting', { key: 'deneme.ayar', value: '1' }),
+      reading_position: (w: UserWriter) =>
+        w.insert('reading_position', {
+          context: 'risale:test',
+          anchor: 'rn:test:p1',
+          view: 'deneme',
+        }),
+    };
+    for (const name of ['setting', 'reading_position'] as const) {
+      const first = writeUser(db, add[name]);
+      expect(() => writeUser(db, add[name])).toThrow();
+      expect(writeUser(db, (w) => w.remove(name, first))).toBe(true);
+      expect(writeUser(db, add[name])).not.toBe(first);
+    }
+  });
+
   it('never moves updated_at back when the clock of the device does', () => {
     const first = readNote(addNote('Deneme notu 1', T));
     const second = readNote(addNote('Deneme notu 2', T - 86_400_000));

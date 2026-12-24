@@ -33,6 +33,21 @@ describe('user.db schema', () => {
     expect(columns.get('device_id')!.notNull).toBe(true);
   });
 
+  it('applies every unique index to the rows that are not deleted', () => {
+    const unique = Object.values(syncedTables).flatMap((table) => {
+      const { columns, indexes, uniqueConstraints } = getTableConfig(table);
+      expect(uniqueConstraints).toEqual([]);
+      expect(columns.filter((column) => column.isUnique)).toEqual([]);
+      return indexes.filter((index) => index.config.unique);
+    });
+    expect(unique.map((index) => index.config.name).sort()).toEqual([
+      'reading_position_device_context',
+      'setting_key',
+      'vocab_key',
+    ]);
+    for (const index of unique) expect(index.config.where).toBeDefined();
+  });
+
   it('keeps the local tables free of sync columns', () => {
     for (const table of [outbox, syncState]) {
       const names = getTableConfig(table).columns.map((column) => column.name);

@@ -7,7 +7,6 @@ import {
   real,
   sqliteTable,
   text,
-  unique,
   uniqueIndex,
 } from 'drizzle-orm/sqlite-core';
 import { syncColumns } from './columns.js';
@@ -119,7 +118,12 @@ export const readingPosition = sqliteTable(
     view: text('view').notNull(),
     page: integer('page'),
   },
-  (t) => [unique('reading_position_device_context').on(t.deviceId, t.context)],
+  // Deletes are soft: a deleted row does not hold its place against a new one.
+  (t) => [
+    uniqueIndex('reading_position_device_context')
+      .on(t.deviceId, t.context)
+      .where(sql`deleted_at IS NULL`),
+  ],
 );
 
 export const hatim = sqliteTable('hatim', {
@@ -150,11 +154,16 @@ export const setting = sqliteTable(
   'setting',
   {
     ...syncColumns(),
-    key: text('key').notNull().unique(),
+    key: text('key').notNull(),
     /** JSON value. */
     value: text('value').notNull(),
   },
-  () => [check('setting_value_json', sql`json_valid(value)`)],
+  (t) => [
+    uniqueIndex('setting_key')
+      .on(t.key)
+      .where(sql`deleted_at IS NULL`),
+    check('setting_value_json', sql`json_valid(value)`),
+  ],
 );
 
 /** Word book of v1.x; the table exists from the first version. */

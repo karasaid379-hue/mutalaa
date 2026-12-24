@@ -56,6 +56,13 @@ function snapshot(db: SQLiteDatabase) {
   };
 }
 
+/** The indexes as SQLite wrote them down, with their conditions. */
+const indexesOf = (db: SQLiteDatabase) =>
+  all(
+    db,
+    "SELECT name, sql FROM sqlite_master WHERE type = 'index' AND sql IS NOT NULL ORDER BY name",
+  );
+
 const columnsOf = (db: SQLiteDatabase) =>
   Object.fromEntries(
     all(
@@ -95,11 +102,13 @@ describe.each(NAMES)('%s.db', (name) => {
     }
     expect(after.__drizzle_migrations).toHaveLength(tags.length);
     const columns = columnsOf(upgraded);
+    const indexes = indexesOf(upgraded);
     upgraded.closeSync();
 
     newDocumentRoot();
     const fresh = (await open()).$client;
     expect(columns).toEqual(columnsOf(fresh));
+    expect(indexes).toEqual(indexesOf(fresh));
     fresh.closeSync();
   });
 
