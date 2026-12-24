@@ -98,6 +98,8 @@ async function checkContent(
     flavor: meta.get('flavor') ?? '',
     source_ids: sources.map((row) => row.source_id),
   };
+  // Without its sources nobody can say whether the pack may be shown; the Publisher always writes them.
+  if (sources.length === 0) return failed('integrity', 'pack_source bos');
   if (!isPackVisible(origin, flavor)) return failed('not_visible', `flavor ${origin.flavor}`);
 
   const check = await db.getFirstAsync<{ quick_check: string }>('PRAGMA quick_check(1);');

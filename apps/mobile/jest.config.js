@@ -7,6 +7,9 @@ module.exports = {
   resolver: '<rootDir>/test/jest-resolver.js',
   moduleNameMapper: {
     '\\.css$': '<rootDir>/test/style-mock.js',
+    // The embedded core is not in git, so a fresh clone (CI) has none.
+    '/assets/db/core\\.json$': '<rootDir>/test/support/core.json',
+    '/assets/db/core\\.db$': '<rootDir>/test/support/core-db.js',
     // Jest does not transform the ES modules of lucide; its CommonJS build holds the same icons.
     '^lucide-react-native/icons/(.*)$':
       '<rootDir>/node_modules/lucide-react-native/dist/cjs/icons/$1.js',

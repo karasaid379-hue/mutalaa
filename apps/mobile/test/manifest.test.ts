@@ -101,6 +101,23 @@ describe('fetchManifest', () => {
     await expect(load().fetchManifest()).rejects.toMatchObject({ detail: { reason: 'eski' } });
   });
 
+  it('forgets a stored manifest, and its ETag, that is older than the embedded core', async () => {
+    const before = mockCore.manifest_generated_at;
+    answer(200, at('2026-12-01T00:00:00Z'), '"e1"');
+    await load().fetchManifest();
+    try {
+      mockCore.manifest_generated_at = '2026-12-02T00:00:00Z'; // an app update
+      expect(readLastManifest()).toBeNull();
+      answer(200, at('2026-12-03T00:00:00Z'), '"e2"');
+      await load().fetchManifest();
+      // Without the ETag of the old manifest a server cannot answer "304, the old one is still right".
+      expect(request.mock.calls.at(-1)?.[1]?.headers).toEqual({});
+      expect(readLastManifest()).toMatchObject({ etag: '"e2"' });
+    } finally {
+      mockCore.manifest_generated_at = before;
+    }
+  });
+
   it('reports HTTP errors and a lost connection', async () => {
     answer(404);
     await expect(load().fetchManifest()).rejects.toMatchObject({

@@ -1,8 +1,9 @@
 // The last manifest that passed every check (K-21, K-56 item 4). Only manifest.ts writes it, after the verification;
 // so a rejected manifest never replaces a good one and the app goes on with the last good one.
+import { embeddedCoreInfo } from '@/db/core-asset';
 import { kv } from '@/lib/kv';
 import { KV_KEYS } from '@/lib/kv-keys';
-import type { Manifest } from './manifest-verify';
+import { compareUtc, type Manifest } from './manifest-verify';
 
 export interface StoredManifest {
   manifest: Manifest;
@@ -12,11 +13,17 @@ export interface StoredManifest {
   etag: string | null;
 }
 
+/**
+ * Null when there is none, and when an app update brought a core from a newer manifest: the stored one is then older
+ * than the base of the replay check, so neither its packs nor its ETag count.
+ */
 export function readLastManifest(): StoredManifest | null {
   const text = kv.getString(KV_KEYS.manifest);
   if (text === undefined) return null;
   try {
-    return JSON.parse(text) as StoredManifest;
+    const stored = JSON.parse(text) as StoredManifest;
+    const base = embeddedCoreInfo.manifest_generated_at;
+    return compareUtc(stored.manifest.generated_at, base) >= 0 ? stored : null;
   } catch {
     return null; // A damaged record is like none: the next manifest is measured against the embedded core.
   }

@@ -115,6 +115,10 @@ describe('validatePack', () => {
     expect(await check(pack, {}, { ...APP, flavor: 'internal' })).toEqual({ ok: true });
   });
 
+  it('rejects a pack that does not say where it comes from', async () => {
+    expect(await check({ sources: [] })).toMatchObject({ problem: 'integrity' });
+  });
+
   it('does not open a pack with a hidden source', async () => {
     const pack = { flavor: 'public', sources: ['test-kucuk'] };
     expect(await check(pack, {}, { ...APP, flavor: 'public' })).toMatchObject({

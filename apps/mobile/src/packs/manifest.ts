@@ -7,20 +7,20 @@ import { AppError } from '@/lib/errors';
 import { qk } from '@/lib/query';
 import keys from './keys.json';
 import { readLastManifest, writeLastManifest } from './last-manifest';
-import { compareUtc, verifyManifest, type Manifest, type ManifestMark } from './manifest-verify';
+import { verifyManifest, type Manifest, type ManifestMark } from './manifest-verify';
 
 const TIMEOUT_MS = 15_000;
 
 /** The newest accepted manifest: the stored one, or the one that the embedded core came from. */
 function newestAccepted(): ManifestMark {
-  const embedded = {
+  const stored = readLastManifest();
+  if (stored !== null) {
+    return { generated_at: stored.manifest.generated_at, digest: stored.digest };
+  }
+  return {
     generated_at: embeddedCoreInfo.manifest_generated_at,
     digest: embeddedCoreInfo.manifest_digest,
   };
-  const stored = readLastManifest();
-  if (stored === null) return embedded;
-  const last = { generated_at: stored.manifest.generated_at, digest: stored.digest };
-  return compareUtc(last.generated_at, embedded.generated_at) >= 0 ? last : embedded;
 }
 
 async function request(url: string, etag: string | null) {

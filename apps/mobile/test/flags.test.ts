@@ -88,7 +88,10 @@ describe('flags.ts', () => {
     const open = () => flags.filter((flag) => isFlagEnabled(flag, { flavor: 'dev' }));
     expect(open()).toEqual([]);
     const packs = ['core', 'mushaf-a-cuz-30', 'kelime-kok'].map((pack_id) => ({ pack_id }));
-    mockStore.set('paketler.manifest', JSON.stringify({ manifest: { flavor: 'dev', packs } }));
+    mockStore.set(
+      'paketler.manifest',
+      JSON.stringify({ manifest: { flavor: 'dev', generated_at: '2026-12-01T00:00:00Z', packs } }),
+    );
     expect(open()).toEqual(['mushafA', 'kelimeKok']);
     expect(isFlagPackVisible('mushafA', 'public')).toBe(false);
     mockStore.set('paketler.manifest', 'bozuk');
