@@ -9,6 +9,7 @@ const { existsSync, readFileSync } = require('node:fs');
 const path = require('node:path');
 const { getSentryExpoConfig } = require('@sentry/react-native/metro');
 const { withNativeWind } = require('nativewind/metro');
+const { coreFlavor } = require('./scripts/lib/core-flavor.cjs');
 
 const config = getSentryExpoConfig(__dirname);
 // Embedded core database (src/db/core-asset.ts) and Drizzle migrations (babel.config.js turns them into text).
@@ -46,13 +47,17 @@ if (fixtureCore) {
   };
 } else {
   const info = path.join(__dirname, 'assets', 'db', 'core.json');
+  const flavor = process.env.APP_FLAVOR ?? 'dev';
   if (!existsSync(info)) {
     console.warn('assets/db/core.json yok: once scripts/fetch-core.mjs calistirin.');
-  } else if (
-    (process.env.APP_FLAVOR ?? 'dev') !== 'dev' &&
-    JSON.parse(readFileSync(info, 'utf8')).fixture !== false
-  ) {
+  } else if (flavor !== 'dev' && JSON.parse(readFileSync(info, 'utf8')).fixture !== false) {
     throw new Error('Sentetik yer tutucu core yalniz dev derlemesinde kullanilir (K-56 madde 7).');
+  } else {
+    // The app would refuse the pack at every start.
+    const found = coreFlavor(path.join(path.dirname(info), 'core.db'));
+    if (found !== null && found !== flavor) {
+      throw new Error(`assets/db/core.db ${found} derlemesinin paketi, bu derleme ${flavor}.`);
+    }
   }
 }
 

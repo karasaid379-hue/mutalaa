@@ -33,31 +33,49 @@ test('app.config.ts does not read the core', () => {
   assert.doesNotMatch(read('app.config.ts').toString('utf8'), /core\.(json|db)|assets\/db/);
 });
 
-test('metro.config.js stops an internal or public bundle that would hold the placeholder', () => {
-  // The check reads assets/db, which must not be touched here: fs is replaced in the child process.
+/** Loads metro.config.js as if assets/db held a core with this core.json and build type; the folder is not touched. */
+function loadMetro({ flavor, flag = '', fixture, found }) {
   const code = `
     const fs = require('node:fs');
     const { existsSync, readFileSync } = fs;
     const isInfo = (path) => /assets.db.core\\.json$/.test(String(path));
     fs.existsSync = (path) => isInfo(path) || existsSync(path);
     fs.readFileSync = (path, ...rest) =>
-      isInfo(path) ? JSON.stringify({ fixture: true }) : readFileSync(path, ...rest);
+      isInfo(path) ? JSON.stringify({ fixture: ${fixture} }) : readFileSync(path, ...rest);
+    require('./scripts/lib/core-flavor.cjs').coreFlavor = () => ${JSON.stringify(found)};
     require('./metro.config.js');
   `;
-  const load = (flavor, flag) =>
-    spawnSync(process.execPath, ['-e', code], {
-      cwd: mobileDir,
-      encoding: 'utf8',
-      env: { ...process.env, APP_FLAVOR: flavor, [FLAG]: flag },
-    });
+  return spawnSync(process.execPath, ['-e', code], {
+    cwd: mobileDir,
+    encoding: 'utf8',
+    env: { ...process.env, APP_FLAVOR: flavor, [FLAG]: flag },
+  });
+}
+
+test('metro.config.js stops an internal or public bundle that would hold the placeholder', () => {
+  const placeholder = { fixture: true, found: 'dev' };
   for (const flavor of ['internal', 'public']) {
-    const refused = load(flavor, '');
+    const refused = loadMetro({ flavor, ...placeholder });
     assert.notEqual(refused.status, 0, flavor);
     assert.match(refused.stderr, /yalniz dev derlemesinde/);
-    assert.equal(load(flavor, '1').status, 0, `${flavor} with the flag`);
+    assert.equal(loadMetro({ flavor, flag: '1', ...placeholder }).status, 0, `${flavor}, flag`);
   }
-  const dev = load('dev', '');
+  const dev = loadMetro({ flavor: 'dev', ...placeholder });
   assert.equal(dev.status, 0, dev.stderr);
+});
+
+test('metro.config.js stops a bundle with the core of another build type', () => {
+  for (const [flavor, found] of [
+    ['public', 'dev'],
+    ['internal', 'public'],
+    ['dev', 'public'],
+  ]) {
+    const refused = loadMetro({ flavor, fixture: false, found });
+    assert.notEqual(refused.status, 0, `${flavor} with ${found}`);
+    assert.match(refused.stderr, new RegExp(`${found} derlemesinin paketi`));
+  }
+  const own = loadMetro({ flavor: 'public', fixture: false, found: 'public' });
+  assert.equal(own.status, 0, own.stderr);
 });
 
 test('the EAS hook runs fetch-core.mjs', () => {

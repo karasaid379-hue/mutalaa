@@ -215,8 +215,8 @@ export default defineConfig([
   { ignores: ['**/src/db/migrations/**', '**/*.generated.js'] },
   reactHooks.configs.flat.recommended,
   {
-    // babel.config.js, metro.config.js and tailwind.config.js are CommonJS files that Node loads.
-    files: ['**/*.js'],
+    // babel.config.js, metro.config.js, tailwind.config.js and what they load are CommonJS files that Node loads.
+    files: ['**/*.js', '**/*.cjs'],
     languageOptions: { sourceType: 'commonjs' },
     rules: { '@typescript-eslint/no-require-imports': 'off' },
   },

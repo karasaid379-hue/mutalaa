@@ -6,8 +6,10 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } fro
 import * as realFs from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import { after, before, beforeEach, test } from 'node:test';
 import { fetchCore } from '../../scripts/fetch-core.mjs';
+import { coreFlavor } from '../../scripts/lib/core-flavor.cjs';
 import { writeFixtureCore } from '../../scripts/make-fixture-core.mjs';
 import { signManifest, TEST_KEY, unsignedManifest } from '../support/manifests.ts';
 import { tempDir } from './temp-dir.mjs';
@@ -122,6 +124,40 @@ test('replaces an older pair, and downloads the same database only once', async 
   assertPair(2);
   assert.equal(infoOnDisk().manifest_generated_at, '2026-12-05T00:00:00Z');
   assert.deepEqual(requests, ['/mutalaa/dev/manifest.json']);
+});
+
+test('does not measure a manifest against the pair of another build type', async () => {
+  // A real pack, so that its build type can be read; its manifest is newer than the one that is published.
+  const info = writeFixtureCore(dir);
+  const database_ = new DatabaseSync(join(dir, 'core.db'));
+  database_.exec("UPDATE pack_meta SET value = 'internal' WHERE key = 'flavor'");
+  database_.close();
+  const other = {
+    ...info,
+    sha256: sha256(readFileSync(join(dir, 'core.db'))),
+    manifest_generated_at: '2027-01-01T00:00:00Z',
+  };
+  writeFileSync(join(dir, 'core.json'), JSON.stringify(other));
+  assert.equal(coreFlavor(join(dir, 'core.db')), 'internal');
+
+  publish(1);
+  routes.delete(PACK);
+  const before = state();
+  await assert.rejects(run(), /HTTP 404/); // accepted the manifest; the old pair stays until the new one is complete
+  assert.deepEqual(state(), before);
+  publish(1);
+  await run();
+  assertPair(1);
+});
+
+test('replaces a pair whose core.json misses a field', async () => {
+  publish(1);
+  const info = await run();
+  delete info.manifest_generated_at;
+  writeFileSync(join(dir, 'core.json'), JSON.stringify(info));
+  await run();
+  assertPair(1);
+  assert.equal(infoOnDisk().manifest_generated_at, '2026-12-01T00:00:00Z');
 });
 
 const FAILURES = {

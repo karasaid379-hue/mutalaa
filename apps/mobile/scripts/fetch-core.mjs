@@ -13,6 +13,7 @@ import * as nodeFs from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { verifyManifest } from '../src/packs/manifest-verify.ts';
+import { coreFlavor } from './lib/core-flavor.cjs';
 import {
   CheckError,
   isMain,
@@ -36,12 +37,14 @@ async function hashFile(path) {
   return hash.digest('hex');
 }
 
+const INFO_TEXTS = ['version', 'sha256', 'manifest_generated_at', 'manifest_digest'];
+
 async function readInfo(path) {
   try {
     const info = JSON.parse(await nodeFs.readFile(path, 'utf8'));
-    return typeof info?.sha256 === 'string' ? info : null;
+    return INFO_TEXTS.every((key) => typeof info?.[key] === 'string') ? info : null;
   } catch {
-    return null; // missing or half-written
+    return null; // missing, half-written or without a field
   }
 }
 
@@ -137,7 +140,9 @@ export async function fetchCore({
 }) {
   const files = filesOf(dir);
   await fs.mkdir(dir, { recursive: true });
-  const present = await repair(dir, fs);
+  const pair = await repair(dir, fs);
+  // The pair of another build type is no base for the replay check. It stays until the new one is complete.
+  const present = [null, flavor].includes(coreFlavor(files.db)) ? pair : null;
 
   if (flavor !== 'dev' && manifestUrl !== undefined && !manifestUrl.startsWith('https://')) {
     throw new CheckError('MANIFEST_URL https olmali.');
