@@ -194,7 +194,7 @@ iOS derlemesi olunca yürütülür. A24'ü bekletmez; iOS'ta okuyucu desteği il
 - [x] Veritabanı ile `core.json` arasında kesinti: tutmayan çift açılmaz, sonraki koşu onarır (test).
 - [x] `onlineManager` her durumda kesin boolean alır (test).
 - [x] `ContentDb`: `core` `main`, en çok 8 ek paket, kiralı paket ayrılmaz (test).
-- [ ] `app.config.ts` `core.json` okumaz; EAS arşivi A23 commit'ini temsil eder ve HEAD ile aynıdır (`build:inspect`, temiz ağaçta).
+- [x] `app.config.ts` `core.json` okumaz; EAS arşivi A23 commit'ini temsil eder ve HEAD ile aynıdır (`build:inspect`, temiz ağaçta). Kanıt: commit `78690b5`, 1848 dosya, "Arsiv denetimi temiz".
 - [x] `content-schema` ve `reader-core` `typecheck` yeşil.
 - [x] İ-32 kontrol listesi hazır; A24 başlığında önkoşul.
 
