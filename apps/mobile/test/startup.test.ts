@@ -32,6 +32,10 @@ jest.mock('../src/lib/env', () => ({
   },
 }));
 
+jest.mock('expo-splash-screen', () => ({
+  preventAutoHideAsync: async () => mockCalls.push('acilis ekrani tutuldu'),
+}));
+
 jest.mock('expo-application', () => ({
   applicationId: 'app.mutalaa.internal',
   nativeApplicationVersion: '0.0.0',
@@ -125,7 +129,7 @@ describe('app start', () => {
       jest.requireActual('../src/features/startup');
     });
     expect(init).toHaveBeenCalledTimes(1);
-    expect(mockCalls).toEqual(['kayit okundu', 'init yuklendi false']);
+    expect(mockCalls).toEqual(['kayit okundu', 'acilis ekrani tutuldu', 'init yuklendi false']);
   });
 
   it('starts reporting on a first install of an internal build', () => {

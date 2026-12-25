@@ -90,6 +90,15 @@ test('imports that follow the layer direction are allowed', async () => {
   await accepts('src/features/search/a.ts', use('@mutalaa/search'));
 });
 
+test('the network state is read through lib/network only, and never through NetInfo', async () => {
+  await rejects('[tek-sahip]', 'src/lib/query.ts', use('expo-network'));
+  await rejects('[tek-sahip]', 'src/features/search/a.ts', use('expo-network'));
+  await accepts('src/lib/network.ts', use('expo-network'));
+  for (const file of ['src/lib/network.ts', 'src/lib/a.ts', 'src/app/a.tsx', 'test/a.test.ts']) {
+    await rejects('[ag]', file, use('@react-native-community/netinfo'));
+  }
+});
+
 test('hex color codes are rejected in source, routes included', async () => {
   for (const color of ['#fff', '#ffff', '#1a2B3c', '#1a2B3c80']) {
     await rejects('[renk]', 'src/lib/a.ts', `export const c = '${color}';\n`);

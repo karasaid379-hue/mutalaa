@@ -1,7 +1,7 @@
 # Mobil mimari
 
-> **Sürüm:** 1.6 · **Tarih:** 22 Aralık 2026 · **Durum:** Taslak
-> **Bağlı kararlar:** [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-07](../00-ozet/02-karar-defteri.md#k-07--mushaf-görünümü-üç-seçenek) · [K-09](../00-ozet/02-karar-defteri.md#k-09--mobil-teknoloji) · [K-15](../00-ozet/02-karar-defteri.md#k-15--hesap-ve-senkron-v1xte) · [K-17](../00-ozet/02-karar-defteri.md#k-17--arama-sqlite-fts5) · [K-21](../00-ozet/02-karar-defteri.md#k-21--i̇çerik-dağıtımı) · [K-26](../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-35](../00-ozet/02-karar-defteri.md#k-35--çapa-api-ayrıntıları) · [K-28](../00-ozet/02-karar-defteri.md#k-28--ses) · [K-29](../00-ozet/02-karar-defteri.md#k-29--mobil-arayüz-kitaplıkları) · [K-30](../00-ozet/02-karar-defteri.md#k-30--eski-plandan-çıkarılanlar) · [K-41](../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme) · [K-49](../00-ozet/02-karar-defteri.md#k-49--elmalılı-mealleri-hazır-metin-yolu-ve-ocrın-proje-sonuna-ertelenmesi) · [K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) · [K-55](../00-ozet/02-karar-defteri.md#k-55--tasarım-jetonları-ve-tasarım-vitrini-a22)
+> **Sürüm:** 1.9 · **Tarih:** 24 Aralık 2026 · **Durum:** Taslak
+> **Bağlı kararlar:** [K-56](../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) · [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-07](../00-ozet/02-karar-defteri.md#k-07--mushaf-görünümü-üç-seçenek) · [K-09](../00-ozet/02-karar-defteri.md#k-09--mobil-teknoloji) · [K-15](../00-ozet/02-karar-defteri.md#k-15--hesap-ve-senkron-v1xte) · [K-17](../00-ozet/02-karar-defteri.md#k-17--arama-sqlite-fts5) · [K-21](../00-ozet/02-karar-defteri.md#k-21--i̇çerik-dağıtımı) · [K-26](../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-35](../00-ozet/02-karar-defteri.md#k-35--çapa-api-ayrıntıları) · [K-28](../00-ozet/02-karar-defteri.md#k-28--ses) · [K-29](../00-ozet/02-karar-defteri.md#k-29--mobil-arayüz-kitaplıkları) · [K-30](../00-ozet/02-karar-defteri.md#k-30--eski-plandan-çıkarılanlar) · [K-41](../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme) · [K-49](../00-ozet/02-karar-defteri.md#k-49--elmalılı-mealleri-hazır-metin-yolu-ve-ocrın-proje-sonuna-ertelenmesi) · [K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) · [K-55](../00-ozet/02-karar-defteri.md#k-55--tasarım-jetonları-ve-tasarım-vitrini-a22)
 
 Bu dosya Expo uygulamasının iç yapısını tanımlar: klasörler, rotalar, durum yönetimi, veri erişimi, üç mushaf modunun çizimi, sağdan sola sayfalayıcı, performans bütçeleri, derleme türleri, hata yönetimi, hata izleme, erişilebilirlik ve dil. Ses ayrıntısı [Ses sistemi](./02-ses-sistemi.md), paket indirme ve silme ayrıntısı [Depolama yöneticisi](./03-depolama-yoneticisi.md) dosyasındadır. Ekranların görünüşü [Mobil ekranlar](../01-urun/03-mobil-ekranlar.md), okuma akışı [Okuma deneyimi](../01-urun/02-okuma-deneyimi.md) dosyasında anlatılır.
 
@@ -13,7 +13,7 @@ Kod örnekleri yön gösterir. Kitaplık API adları ilgili belgelerden alındı
 
 1. **Çevrimdışı önce.** Uygulama ilk açılıştan itibaren gömülü `core` paketiyle internetsiz çalışır. Ağ yalnız manifest, paket ve ses için kullanılır.
 2. **İçerik salt okunur, kullanıcı verisi ayrı.** İçerik paketleri değişmeyen dosyalardır. Kullanıcının yazdığı her şey ayrı veritabanında durur ve içeriğe yalnız çapa ile bağlanır ([K-26](../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması)).
-3. **Kalite kapısı istemcide de çalışır.** Yayınlayıcı her derleme türü için ayrı paket ve ayrı, imzalı manifest üretir; kalite kapısını paket üretilmeden önce uygular. Uygulama paketin derleme türünü ve kaynaklarını ikinci kez denetler ([K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) madde 5, bölüm 10).
+3. **Görünürlük istemcide de denetlenir.** Yayınlayıcı her derleme türü için ayrı paket ve ayrı, imzalı manifest üretir; kalite kapısını paket üretilmeden önce uygular. Uygulama kalite kapısını yinelemez; paketin derleme türünü ve kaynaklarını denetler ([K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) madde 5, bölüm 10).
 4. **Tek oynatıcı.** Ses tek bir durum makinesinden yönetilir ([K-28](../00-ozet/02-karar-defteri.md#k-28--ses)).
 5. **Kişisel veri ve okuma içeriği telemetriye girmez** (bölüm 12).
 6. **Mod değişse de veri kopmaz.** Üç mushaf modu aynı çapaları kullanır; vurgu ve notlar her modda görünür ([K-07](../00-ozet/02-karar-defteri.md#k-07--mushaf-görünümü-üç-seçenek)).
@@ -22,7 +22,7 @@ Kod örnekleri yön gösterir. Kitaplık API adları ilgili belgelerden alındı
 
 | Konu | Değer | Kaynak |
 |---|---|---|
-| SDK | Expo SDK 58 (`expo` 58.1.4; React Native 0.88.2, React 19.3.0). Alt sınır `expo` ≥ 58.1.4; SDK 59 betası kullanılmaz | [K-09](../00-ozet/02-karar-defteri.md#k-09--mobil-teknoloji), [Expo SDK 58](https://expo.dev/changelog/sdk-58) |
+| SDK | Expo SDK 58 (`expo` 58.1.5; React Native 0.88.2, React 19.3.0). Alt sınır `expo` ≥ 58.1.4; SDK 59 betası kullanılmaz | [K-09](../00-ozet/02-karar-defteri.md#k-09--mobil-teknoloji), [Expo SDK 58](https://expo.dev/changelog/sdk-58) |
 | Mimari | Yalnız Yeni Mimari (React Native 0.82'den beri) | [RN 0.82](https://reactnative.dev/blog/2025/10/08/react-native-0.82) |
 | JS motoru | Hermes V1 (SDK 56'dan beri varsayılan) | [Expo SDK 56](https://expo.dev/changelog/sdk-56) |
 | Asgari iOS | 16.4; iPhone 7, 6s ve ilk SE desteklenmez | [Expo SDK 56](https://expo.dev/changelog/sdk-56) |
@@ -52,14 +52,15 @@ Uygulama tek depodaki `apps/mobile` klasöründedir ([Proje yapısı](../02-mima
 apps/mobile/
 ├─ app.config.ts            derleme türüne göre ad, kimlik, eklentiler (bölüm 10)
 ├─ eas.json                 derleme ve güncelleme profilleri
-├─ metro.config.js          Sentry, NativeWind, `public`'te geliştirici kodunu (A22 ile vitrini de) çıkaran çözücü (`.db` uzantısı A23'te)
+├─ metro.config.js          Sentry, NativeWind, `.db` ve `.sql` uzantıları, `public`'te geliştirici kodunu ve vitrini çıkaran çözücü, gömülü `core` denetimi
+├─ drizzle.*.config.ts      `user.db` ve `device.db` göç üretimi (`db:generate`)
 ├─ eslint.config.mjs        katman kuralları (aşağıda)
 ├─ assets/
-│  ├─ db/core-<sürüm>.db    gömülü çekirdek paket (A23; git dışı; `scripts/fetch-core.mjs` kanal manifestinden indirir)
+│  ├─ db/core.db, core.json gömülü çekirdek paket ve künyesi (git dışı; `scripts/fetch-core.mjs` imzalı manifestten indirir)
 │  ├─ fonts/                altı aile, 23 statik TTF (dosya adı PostScript adı) ve `notices/` bildirimleri
 │  └─ images/
-├─ scripts/                 `verify.mjs`, `with-flavor.mjs`, prebuild ve EAS arşivi denetimleri
-├─ test/                    Jest testleri ve `test/node/` Node testleri
+├─ scripts/                 `fetch-core.mjs`, `verify.mjs`, `with-flavor.mjs`, üreteçler, prebuild ve EAS arşivi denetimleri (bölüm 3.1)
+├─ test/                    Jest testleri, `test/node/` Node testleri ve `test/fixtures/` (göç, manifest, yer tutucu `core`)
 └─ src/
    ├─ app/                  Expo Router rotaları; yalnız ekran ve yönlendirme
    ├─ features/
@@ -74,11 +75,11 @@ apps/mobile/
    │  ├─ onboarding/        İlk açılış
    │  ├─ errors/            bulunamadı ve hata sınırı ekranları
    │  ├─ startup/           açılış sırası: MMKV, ayarlar, telemetri
-   │  ├─ dev-tools/         geliştirici ekranı (`public` paketine girmez)
+   │  ├─ dev-tools/         Geliştirici ve Veri katmanı ekranları (`public` paketine girmez)
    │  └─ vitrin/            Tasarım vitrini (A22; `public` paketine girmez)
-   ├─ db/                   `DbGate`; A23'te bağlantılar, ATTACH yöneticisi, device.db Drizzle şeması, göçler (user.db şeması packages/content-schema'da)
-   ├─ packs/                manifest istemcisi, görünürlük kuralı, kurulum, doğrulama, uzlaştırma (A23)
-   └─ lib/                  `env`, `flags`, `fonts`, `errors`, `kv`, `query`, `i18n/`, `telemetry/`, `theme/`, `ui/` (`ui/reusables/` A22'de; ağ modülü A23'te)
+   ├─ db/                   `DbGate`, açılış sırası, bağlantılar, ATTACH yöneticisi, yazma yardımcısı, uzlaştırma, device.db Drizzle şeması, göçler (user.db şeması packages/content-schema'da)
+   ├─ packs/                manifest istemcisi ve doğrulaması, açık anahtarlar, görünürlük kuralı, paket doğrulaması (indirme ve kurulum A29'da)
+   └─ lib/                  `env`, `flags`, `fonts`, `errors`, `network`, `mutex`, `kv`, `query`, `i18n/`, `telemetry/`, `theme/`, `ui/` (`ui/reusables/` dahil)
 ```
 
 Her özellik klasörü aynı iç düzeni izler:
@@ -100,7 +101,7 @@ Kurallar:
 - `src/app/` iş mantığı tutmaz. Rota dosyası bir özellik bileşenini çağırır.
 - Özellikler birbirini yalnız `index.ts` üzerinden kullanır.
 - Bağımlılık yönü `src/app → features → (db, packs, lib) → packages/*` şeklindedir. Ters yön ESLint `no-restricted-imports` ve `no-restricted-syntax` kurallarıyla engellenir ([K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) madde 9).
-- Bazı kitaplıkların tek sahibi vardır: `react-native-mmkv` yalnız `src/lib/kv.ts`, `@sentry/*` yalnız `src/lib/telemetry/` içinden kullanılır. `process.env` ve `extra` yalnız `src/lib/env.ts` içinden okunur. Sabit renk kodu ve ekrana sabit yazılmış metin de ESLint ile yakalanır.
+- Bazı kitaplıkların tek sahibi vardır: `react-native-mmkv` yalnız `src/lib/kv.ts`, `@sentry/*` yalnız `src/lib/telemetry/`, `expo-network` yalnız `src/lib/network.ts` içinden kullanılır; `@react-native-community/netinfo` hiç içe aktarılmaz. `process.env` ve `extra` yalnız `src/lib/env.ts` içinden okunur. Sabit renk kodu ve ekrana sabit yazılmış metin de ESLint ile yakalanır.
 - Platformdan bağımsız mantık `packages/*` içinde durur; web sonra aynı kodu kullanır.
 
 | Paylaşılan paket | Mobildeki görevi |
@@ -108,7 +109,7 @@ Kurallar:
 | `packages/anchors` | Çapa ayrıştırma, biçimlendirme, doğrulama; derin bağlantı çözümü |
 | `packages/content-schema` | Paket tablo tipleri; kullanıcı veritabanının Drizzle şeması |
 | `packages/search` | Türkçe ve Arapça normalleştirme, FTS5 sorgu kurucu ([Arama](../03-veri/05-arama-fts5.md)) |
-| `packages/reader-core` | Sayfa, satır, kelime modelleri; seçim aralığı hesabı; sayfa ↔ âyet eşlemesi; içerik sorguları |
+| `packages/reader-core` | SQL yürütücü arayüzü (`SqlExecutor`) ve HLC; A24'ten itibaren sayfa, satır, kelime modelleri, seçim aralığı hesabı, sayfa ↔ âyet eşlemesi ve içerik sorguları |
 | `packages/player` | XState oynatıcı makinesi ve motor arayüzü ([Ses sistemi](./02-ses-sistemi.md)) |
 | `packages/ui-tokens` | Renk, tip ölçeği ve boşluk jetonları ([Tasarım sistemi](../01-urun/04-tasarim-sistemi.md)) |
 
@@ -130,6 +131,19 @@ flowchart TD
   F --> N4[expo-font, expo-image]
   F --> K[packages]
 ```
+
+### 3.1 Betikler
+
+`apps/mobile/package.json` içindeki betikler `pnpm --filter @mutalaa/mobile run <betik>` ile çalışır.
+
+| Betik | İş |
+|---|---|
+| `packages` | Mobilin bağlı olduğu çalışma alanı paketlerini derler. `postinstall`, `start`, `export:dev` ve `export:public` önce bunu çalıştırır |
+| `fetch:core` | `scripts/fetch-core.mjs`: imzalı manifestten gömülü `core` çiftini alır ([Yerel geliştirme](../02-mimari/04-yerel-gelistirme.md) §6 adım 7) |
+| `eas-build-post-install` | EAS kancası: `fetch-core.mjs --eas` ([Proje yapısı](../02-mimari/03-proje-yapisi.md) §7) |
+| `gen:manifest-validator` | `manifest.schema.json` dosyasından `src/packs/manifest-schema.generated.js` üretir. Çıktı depodadır; güncel olduğunu Node testi bayt bayt denetler |
+| `db:generate` | `user.db` ve `device.db` göçlerini drizzle-kit ile üretir; uygulanmış göç değiştirilmez |
+| `verify` | Yer tutucu `core` ile `dev`, `internal` ve `public` paketlerini dışa aktarır, sonra Node testlerini koşar |
 
 ## 4. Rotalar (Expo Router)
 
@@ -153,7 +167,8 @@ src/app/
 │  ├─ ayarlar/okuyucu.tsx
 │  ├─ ayarlar/depolama/index.tsx       Depolama yöneticisi
 │  ├─ ayarlar/depolama/[packId].tsx    paket ya da okuyucu kaydı ayrıntısı
-│  └─ ayarlar/kaynaklar.tsx            Kaynaklar: atıf satırları ve açık kaynak bağımlılık listesi
+│  ├─ ayarlar/kaynaklar.tsx            Kaynaklar: atıf satırları ve açık kaynak bağımlılık listesi
+│  └─ ayarlar/gelistirici/             yalnız dev ve internal: index, vitrin, veri-katmani
 ├─ not/[id].tsx                        not düzenleyici; kök düzeyinde tam ekran modal
 ├─ [...capa].tsx                       derin bağlantı, tek yakalayıcı rota: mutalaa://q/2/255, mutalaa://q/2/255/3-7 …
 └─ onboarding/index.tsx
@@ -161,8 +176,8 @@ src/app/
 
 Ağacın tamamı ve eklemeleri (Fihrist, Oku içindeki tefsir, hatim modalı, diğer çapa türlerinin derin bağlantıları) [Mobil ekranlar §2](../01-urun/03-mobil-ekranlar.md#2-rota-ağacı) dosyasındadır. Not düzenleyici kök düzeyinde modal olduğu için okuyucudan açılınca sekme değişmez.
 
-- **Kök sağlayıcı sırası:** `GestureHandlerRootView` → `SafeAreaProvider` → `ThemeProvider` (NativeWind değişkenleri) → `QueryClientProvider` → `DbGate` → `Stack`. `PortalHost` `Stack`'ten sonradır. A22'de `ThemeProvider` `vars()` taşıyan bir `View` çizer; bu `View` `PortalHost`'u da sarar, yoksa Dialog, Select ve Popover tema renklerini alamaz. `DbGate` A23'te veritabanları ve göçler hazır olmadan ekran çizdirmez; bugün geçirgendir. `BottomSheetModalProvider` yoktur; alt sayfa sağlayıcısı A24'te, seçilen kitaplıkla eklenir.
-- **Açılış sırası:** `src/features/startup` modülü kök düzenin ilk içe aktarmasıdır. MMKV açılır, ayarlar okunur, ayarlar okunabildiyse ve hata raporu açıksa telemetri başlar (bölüm 12), sonra ayar değişikliği dinlenir. Sağlayıcılar bundan sonra çizilir.
+- **Kök sağlayıcı sırası:** `GestureHandlerRootView` → `SafeAreaProvider` → `ThemeProvider` (NativeWind değişkenleri) → `QueryClientProvider` → `DbGate` → `Stack`. `PortalHost` `Stack`'ten sonradır. A22'de `ThemeProvider` `vars()` taşıyan bir `View` çizer; bu `View` `PortalHost`'u da sarar, yoksa Dialog, Select ve Popover tema renklerini alamaz. `DbGate` veritabanları açılıp göçler bitmeden ekran çizdirmez (bölüm 6.2). `BottomSheetModalProvider` yoktur; alt sayfa sağlayıcısı A24'te, seçilen kitaplıkla eklenir.
+- **Açılış sırası:** `src/features/startup` modülü kök düzenin ilk içe aktarmasıdır. MMKV açılır, ayarlar okunur, ayarlar okunabildiyse ve hata raporu açıksa telemetri başlar (bölüm 12), sonra ayar değişikliği dinlenir. Sağlayıcılar bundan sonra çizilir. Aynı modül açılış ekranını tutar; onu `DbGate` veritabanları açılınca, kök hata ekranı da çizilince kaldırır.
 - **Kök yığın:** `unstable_settings.anchor` değeri `(tabs)`'tir. `not/[id]` tam ekran modal, `hatim/yeni` modaldır. İç yığınlarda `anchor` yoktur.
 - **Derin bağlantı:** Kök düzeyindeki tek yakalayıcı rota `[...capa].tsx` yolu `fromRoute` ile çapaya çevirir (`q/2/255/3-7` → `q:2:255:3-7`) ve `packages/anchors` ile doğrular; karakter aralığı `?aralik=` sorgusundadır ([Çapa şeması §11](../03-veri/01-capa-semasi.md#11-packagesanchors-api)). Derin bağlantı bir atlamadır: bulunulan konum önce geri dönüş yığınına başlangıç olarak yazılır, sonra hedef okuyucu deposuna yazılır ve `router.replace('/oku')` çağrılır. Geçersiz ya da aralık dışı adres en yakın âyete yuvarlanmaz; Oku sekmesi açılır ve "Bağlantı geçersiz" uyarısı görünür. Diğer çapa türlerinin (`tf/…`, `rn/…`, `h/…`) çözümü aynı rotaya, hedef ekranlarıyla eklenir; biçim Çapa şemasının önerisidir ve MM-14 kapanınca kesinleşir ([Mobil ekranlar §7](../01-urun/03-mobil-ekranlar.md#7-derin-bağlantılar)). `fromRoute` bugün yalnız üç yerel şemayı (`mutalaa`, `mutalaa-internal`, `mutalaa-dev`) çözer ([K-35](../00-ozet/02-karar-defteri.md#k-35--çapa-api-ayrıntıları)). Web gelince `/kuran/2/255` biçiminin bu çözücüye nasıl bağlanacağı web rotalarıyla birlikte A38'de kesinleşir ([belge çelişkileri](../10-claude-code/07-belge-celiskileri.md) BÇ-36).
 - **Hata sınırı:** Kök düzen Expo Router'ın `ErrorBoundary` dışa aktarımını verir ("Yeniden dene", "Okumaya dön", "Uygulamayı yeniden yükle"). Ekran düzeyindeki sınır `(tabs)/_layout` ve `oku/_layout` içinde `unstable_settings.screenErrorBoundary` ile kurulur; Oku'daki ikinci düğme "Kütüphane'ye git"tir. Ekranlar kendi `ErrorBoundary`'sini vermez. "Yeniden dene" yalnız hata durumunu temizler. API `unstable` olduğu için davranış testle kilitlidir.
@@ -212,30 +227,30 @@ Zustand `persist` kendi depolama sarmalayıcısıyla kullanılır (`createJSONSt
 
 MMKV yalnız `src/lib/kv.ts` içinden kullanılır. Çözüldü (22 Aralık 2026): örnek `createMMKV({ id: 'mmkv.default', recoveryStrategy: 'recover-on-error' })` ile oluşturulur ([react-native-mmkv](https://github.com/mrousavy/react-native-mmkv)). Kitaplığın varsayılanı bozuk dosyayı atar; bu, kapatılmış hata raporunu yeniden açardı. Kalan risk: dosya 4 bayttan küçükse ya da kurtarma başarısız olursa veri kaybolur ve `hataRaporlari` yeniden açık olabilir.
 
-A21'deki `query.ts` yalnız odak yöneticisini ve varsayılanları kurar. `onlineManager` A23'te ağ modülüyle bağlanır. `contentQuery` ve `qk` A23'ün tasarımıdır.
+`query.ts` tek `QueryClient`'ı kurar, odak yöneticisini `AppState`'e, `onlineManager`'ı ağ modülüne (bölüm 11) bağlar. İçerik sorgusu `contentQuery` seçeneklerini kullanır ve anahtarı paket sürümüyle biter. Okuyucunun sorgu anahtarları A24'te `qk`'ye eklenir.
 
 ```ts
-// src/lib/query.ts (A23 ile tamamlanmış hali)
-import { QueryClient, onlineManager, focusManager } from '@tanstack/react-query';
+// src/lib/query.ts
+import { focusManager, QueryClient } from '@tanstack/react-query';
 import { AppState } from 'react-native';
-import { network } from '@/lib/network';
+import { bindOnlineManager } from './network';
 
-onlineManager.setEventListener((setOnline) => network.subscribe((s) => setOnline(s.isConnected)));
-AppState.addEventListener('change', (s) => focusManager.setFocused(s === 'active'));
-
-export const queryClient = new QueryClient({
-  defaultOptions: { queries: { retry: 2, staleTime: 5 * 60_000 } },
-});
+AppState.addEventListener('change', (state) => focusManager.setFocused(state === 'active'));
+bindOnlineManager();
 
 // İçerik sorguları ağ beklemez ve paket sürümü değişene kadar bayatlamaz.
 export const contentQuery = { networkMode: 'always', staleTime: Infinity, gcTime: 10 * 60_000 } as const;
 
 export const qk = {
   manifest: (flavor: string) => ['manifest', flavor] as const,
-  page: (page: number, coreVersion: string) => ['page', page, coreVersion] as const,
-  pageMeal: (page: number, coreVersion: string) => ['pageMeal', page, coreVersion] as const,
 };
+
+export const queryClient = new QueryClient({
+  defaultOptions: { queries: { retry: 2, staleTime: 5 * 60_000 } },
+});
 ```
+
+Manifest sorgusu `src/packs/manifest.ts` içindeki `manifestQuery`'dir. MMKV'deki son geçerli kopyayla başlar; yeni manifest reddedilince ya da cihaz çevrimdışıyken o kopya kalır.
 
 Oynatıcı aktörü kökte bir kez oluşur ve gezinmeden etkilenmez. Bileşenler `@xstate/react` `useSelector` ile yalnız ihtiyaç duydukları alanı okur. Ayrıntı [Ses sistemi](./02-ses-sistemi.md) dosyasında.
 
@@ -245,9 +260,9 @@ Oynatıcı aktörü kökte bir kez oluşur ve gezinmeden etkilenmez. Bileşenler
 
 | Dosya | İçerik | Bağlantı | Yazma | Konum |
 |---|---|---|---|---|
-| `core-<sürüm>.db` ve ATTACH edilen metin paketleri | Kur'an, meal, bağlantı indeksleri; `tefsir-elmalili`, `hadis-*`, `risale-*`, `kelime-kok` (QAC kaynaklı kök ve lemma ile Türkçe kelime anlamları) | Tek içerik bağlantısı | Yok (`PRAGMA query_only`) | `Paths.document/mutalaa/packs/` |
-| `mushaf-a-cuz-NN`, `mushaf-b`, `ses-katalog`, `ses-zaman-{kayit}` paketleri | Font, görsel, ses kataloğu, âyet ve kelime zamanlaması (ses dosyaları paket dışında, aynadan) | Paket başına ayrı salt okunur bağlantı (LRU) | Yok | Aynı |
-| `user.db` | `bookmark`, `highlight`, `note`, `reading_position`, `hatim`, `hatim_page`, `collection`, `setting` | Drizzle | Var; WAL | `Paths.document/mutalaa/db/` |
+| `core` (`packs/core/<sürüm>/pack.db`) ve ATTACH edilen metin paketleri | Kur'an, meal, bağlantı indeksleri; `tefsir-elmalili`, `hadis-*`, `risale-*`, `kelime-kok` (QAC kaynaklı kök ve lemma ile Türkçe kelime anlamları) | Tek içerik bağlantısı; `core` `main` şemadır | Yok (`PRAGMA query_only`: uygulama düzeyinde engel) | `Paths.document/mutalaa/packs/` |
+| `mushaf-a-cuz-NN`, `mushaf-b`, `ses-katalog`, `ses-zaman-{kayit}` paketleri | Font, görsel, ses kataloğu, âyet ve kelime zamanlaması (ses dosyaları paket dışında, aynadan) | Paket başına ayrı, yazması kapalı bağlantı (LRU, en çok 3) | Yok | Aynı |
+| `user.db` | `bookmark`, `highlight`, `note`, `reading_position`, `hatim`, `hatim_page`, `collection`, `setting`, `vocab`; yalnız yerel `outbox`, `sync_state` | Drizzle | Var; WAL | `Paths.document/mutalaa/db/` |
 | `device.db` | `installed_pack`, `download_job`, `audio_file` | Drizzle | Var; WAL | Aynı |
 
 `device.db` cihaza özgü kayıtları tutar. Senkrona girmez ve yedekten geri dönüldüğünde diskle uzlaştırılır ([Depolama yöneticisi](./03-depolama-yoneticisi.md)). Kullanıcı veritabanı v1'den itibaren senkrona hazır şemayla kurulur ([K-15](../00-ozet/02-karar-defteri.md#k-15--hesap-ve-senkron-v1xte)).
@@ -264,97 +279,77 @@ sequenceDiagram
   participant UI as Oku
   participant P as src/packs
   A->>K: tema, mod, son konum (eşzamanlı okuma)
-  A->>DB: core içe aktarımı (yalnız ilk açılışta ya da yeni gömülü sürümde)
   A->>DB: user.db ve device.db göçleri
+  A->>DB: core içe aktarımı (yalnız ilk açılışta ya da yeni gömülü sürümde)
   A->>DB: içerik bağlantısını aç, query_only
   A->>UI: son sayfayı çiz, açılış ekranını kaldır
   UI-->>P: boşta: uzlaştırma, manifest kontrolü, kuyruğu sürdürme
 ```
 
-Gömülü `core` paketi için expo-sqlite'ın `SQLiteProvider` `assetSource` özelliği kullanılabilir. Bu özellik paket içindeki veritabanını yerel dosyaya aktarır; `forceOverwrite` varsayılan olarak kapalıdır ([expo-sqlite](https://docs.expo.dev/versions/v58.0.0/sdk/sqlite.md)). Dosya adı sürüm taşır (`core-2026.10.0.db`). Yeni ikili yeni bir ad getirdiği için eski kopya üzerine yazma sorunu doğmaz; eskisi uzlaştırmada silinir. Üç veritabanını tek sağlayıcıyla yönetmek yerine `expo-asset` ile elle kopyalamak daha sade olabilir. Seçim Doğrulanacak. `.db` uzantısı Metro varlık listesine eklenir.
+Sıra `src/db/open.ts` içindedir. `DbGate` hatayı kök hata sınırına verir; "Yeniden dene" kapıyı yeniden kurar ve her şeyi baştan açar. Yeni açılış, önceki bağlantılar kapandıktan sonra başlar; bitmeyen bir sorgu için en çok 5 saniye beklenir. Uzlaştırma (`src/db/reconcile.ts`) ilk kareden sonra koşar; hatası bildirilir ve uygulamayı durdurmaz. Manifestin ne zaman isteneceği ve kuyruk A29'dadır.
+
+**Gömülü `core`** ([K-56](../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) madde 7). Varlık `assets/db/core.db` ve `assets/db/core.json` çiftidir. `core.json` `version`, `sha256`, `size_bytes`, `manifest_generated_at`, `manifest_digest` ve `fixture` alanlarını taşır. Uygulama ikisini `src/db/core-asset.ts` içinde sabit `require()` ile okur; `app.config.ts` okumaz. İçe aktarım `src/db/embedded-core.ts` içindedir ve `expo-asset` ile elle yapılır: varlık `tmp/core-gomulu.part` dosyasına kopyalanır, boyutu ve sha256 değeri `core.json` ile karşılaştırılır, dosya `validatePack` denetiminden geçer, sonra `packs/core/<sürüm>/pack.db` adını alır ve `installed_pack` satırı yazılır. Bir adım geçmezse uygulama açılmaz (`core_missing`). Kurulu `core` sağlamsa ve aynı sürüm ile özetteyse ya da indirilmiş ve daha yeniyse kopyalama yapılmaz. Yeni sürüm kendi klasörüne yazılır; eskisi uzlaştırmada silinir. `SQLiteProvider` `assetSource` kullanılmaz: sürümlü yol ve özet denetimi vermez. `.db` uzantısı Metro varlık listesine eklenir.
+
+`dev` derleme türünde dosya yoksa EAS kancası sentetik yer tutucu yazar (`fixture: true`). `internal` ve `public` yer tutucuyu paketleme anında ve açılışta reddeder. Metro ayrıca başka derleme türünün `core` paketini paketlemez (`pack_meta.flavor`).
 
 ### 6.3 İçerik bağlantısı ve ATTACH yöneticisi
 
 Metin paketleri tek bağlantıda ATTACH edilir, böylece arama ve bağlantı sorguları paketler arasında birlikte çalışır ([Sözlük](../00-ozet/03-sozluk.md)). expo-sqlite belgesi ATTACH ile açılan şemaların değişiklik olaylarında ayrı adla göründüğünü yazar ([expo-sqlite](https://docs.expo.dev/versions/v58.0.0/sdk/sqlite.md)).
 
+Kurallar ([K-56](../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) madde 2):
+- `core` bağlantının `main` şemasıdır; ona ek olarak en çok 8 metin paketi ATTACH edilir.
+- `PRAGMA query_only` uygulama düzeyinde yazma engelidir; gerçek salt okunurluk değildir ([SQLite](https://www.sqlite.org/pragma.html#pragma_query_only)). Bağlantı her açılışta değeri uygular ve geri okur.
+- Dosya yolu yalnız `(pack_id, sürüm)` çiftinden üretilir (`src/db/paths.ts`); dışarıdan yol kabul edilmez. SQLite olmayan dosyayı oluşturduğu için açmadan ve bağlamadan önce dosyanın var ve dolu olduğu denetlenir (`src/db/readonly.ts`).
+- `use(packs, (sql, schemas) => …)` paketleri sorgu boyunca kiralar. LRU yalnız kiralanmamış paketi ayırır; süren sorgu bitmeden DETACH yapılmaz.
+- Paketlerin hepsi kiralıysa sıradaki sorgu bir kira bitene kadar bekler. Aynı paketin yeni sürümü istenirse eski sürümün sorguları biter, eskisi ayrılır, yenisi bağlanır.
+- Bir sorgu en çok 8 paket ister, `core`'u ve aynı paketi iki kez istemez; daha çok paket gruplar hâlinde sorgulanır. `use` iç içe çağrılmaz: kendi kirasını bekler.
+
 ```ts
-// src/db/content.ts
-import * as SQLite from 'expo-sqlite';
-import { Mutex } from '@/lib/mutex';
+// src/db/content.ts (dışa açık yüz)
+export const MAX_ATTACHED = 8;     // `main` (core) dışında; SQLite'ın varsayılan sınırı 10'dur
 
-// SQLite'ın varsayılan ATTACH sınırı 10'dur; expo-sqlite derlemesindeki değer Doğrulanacak.
-// Gerekirse yapılandırmadaki customBuildFlags ile yükseltilir.
-const MAX_ATTACHED = 8;
-
-type Attached = { alias: string; path: string; lastUsed: number };
+/** Şema adı parametre olamaz; yalnız denetlenmiş paket kimliğinden üretilir: 'kelime-kok' → 'p_kelime_kok'. */
+export function schemaOf(packId: string): string;
 
 export class ContentDb {
-  private db!: SQLite.SQLiteDatabase;
-  private attached = new Map<string, Attached>();
-  private lock = new Mutex();
-
-  async open(coreFile: string, dir: string) {
-    this.db = await SQLite.openDatabaseAsync(coreFile, { useNewConnection: true }, dir);
-    // query_only ATTACH'ı engellememeli; Doğrulanacak.
-    await this.db.execAsync('PRAGMA query_only = ON;');
-  }
-
-  /** Paketi bağlar ve SQL'de kullanılacak şema adını döndürür. */
-  async ensure(packId: string, path: string): Promise<string> {
-    return this.lock.run(async () => {
-      const hit = this.attached.get(packId);
-      if (hit?.path === path) { hit.lastUsed = Date.now(); return hit.alias; }
-      if (hit) await this.detachLocked(packId);
-      if (this.attached.size >= MAX_ATTACHED) await this.detachLocked(this.leastRecent());
-      const alias = 'p_' + packId.replace(/[^a-z0-9]/g, '_');   // tanımlayıcı bağlanamaz, temizlenir
-      await this.db.runAsync(`ATTACH DATABASE ? AS ${alias}`, path); // dosya yolu parametredir
-      this.attached.set(packId, { alias, path, lastUsed: Date.now() });
-      return alias;
-    });
-  }
-
-  /** Paket güncellenince ya da silinince çağrılır. Süren sorgular bitmeden DETACH yapılmaz. */
-  async detach(packId: string) { return this.lock.run(() => this.detachLocked(packId)); }
-
-  async all<T>(sql: string, params: SQLite.SQLiteBindParams = []): Promise<T[]> {
-    return this.lock.shared(() => this.db.getAllAsync<T>(sql, params));
-  }
-
-  private async detachLocked(packId: string) {
-    const a = this.attached.get(packId);
-    if (!a) return;
-    await this.db.execAsync(`DETACH DATABASE ${a.alias}`);
-    this.attached.delete(packId);
-  }
-
-  private leastRecent(): string {
-    return [...this.attached.entries()].sort((x, y) => x[1].lastUsed - y[1].lastUsed)[0][0];
-  }
+  static open(coreVersion: string): Promise<ContentDb>;
+  readonly sql: SqlExecutor;       // yalnız `core` (`main`) isteyen sorgular; arayüz packages/reader-core'dadır
+  get attachedPacks(): string[];   // `core` hariç; en uzun süredir kullanılmayan önce
+  use<R>(
+    packs: readonly PackRef[],     // { packId, version }
+    query: (sql: SqlExecutor, schemas: string[]) => Promise<R>,   // `schemas` `packs` sırasındadır
+  ): Promise<R>;
+  close(): Promise<void>;
 }
 ```
 
-- Mushaf ve ses paketleri ATTACH edilmez. Aramaya ve birleştirmeye girmedikleri için kendi salt okunur bağlantılarıyla, en fazla birkaç tane açık tutularak (LRU) kullanılır.
+- Kiralama ve LRU `src/db/lease-pool.ts` (`LeasePool`) içindedir. `ContentDb` ve `PackConnections` aynı sınıfı kullanır.
+- Mushaf ve ses paketleri ATTACH edilmez. Aramaya ve birleştirmeye girmedikleri için `src/db/packs.ts` (`PackConnections`) onları yazması kapalı kendi bağlantılarıyla açar; aynı anda en çok 3 paket açık kalır (LRU).
 - Risale kitap başına paket olduğunda (`risale-{kitap}`) metin paketi sayısı ATTACH sınırını aşabilir. Arama bu durumda paketleri gruplar hâlinde sorgulayıp sonuçları birleştirir. Bu maliyet Açık soru; [Arama](../03-veri/05-arama-fts5.md) dosyasıyla birlikte ölçülecek.
 - İçerik sorguları `packages/reader-core` içinde parametreli SQL olarak yazılır. Drizzle'ın SQLite tablo tanımında ATTACH şema öneki desteği görünmüyor (Doğrulanacak); bu yüzden Drizzle yalnız `user.db` ve `device.db` için kullanılır.
-- Salt okunur açmanın daha sıkı yolu URI biçimli dosya adıdır (`mode=ro`, `immutable=1`). expo-sqlite derlemesinde URI desteği Doğrulanacak.
+- Salt okunur açmanın daha sıkı yolu URI biçimli dosya adıdır (`mode=ro`, `immutable=1`). Çözüldü (23 Aralık 2026): expo-sqlite'ın yerel derlemesinde URI desteği yoktur; bu kısıt bilinerek kabul edilir ([K-56](../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) madde 2, [A23 Tedarik](../10-claude-code/asamalar/A23-cihaz-veri-katmani.md#tedarik)).
 
 ### 6.4 Kullanıcı ve cihaz veritabanı
 
 ```ts
-// src/db/user.ts
-import { openDatabaseSync } from 'expo-sqlite';
-import { drizzle } from 'drizzle-orm/expo-sqlite';
+// src/db/user.ts (özet)
 import * as schema from '@mutalaa/content-schema/user';
-import { DB_DIR } from './paths';
 
-const sqlite = openDatabaseSync('user.db', { enableChangeListener: true }, DB_DIR);
-sqlite.execSync('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
-export const userDb = drizzle(sqlite, { schema });
+export async function openUserDb(): Promise<UserDb> {
+  const client = openDatabaseSync('user.db', { enableChangeListener: true }, nativePath(dbDir()));
+  client.execSync('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
+  const db = drizzle(client, { schema });
+  await applyMigrations(db, migrations, 'user');   // src/db/migrate.ts
+  ensureDeviceId(db);                              // sync_state.device_id, ilk açılışta
+  return db;                                       // hata olursa bağlantı kapatılır
+}
 ```
 
-- `useLiveQuery` canlı sorgu için `enableChangeListener: true` ister. `useMigrations` göç kapısı tablo eksikliği çökmelerini önler. `.sql` göçleri Babel ve Metro ayarı ister ([React Native Relay](https://reactnativerelay.com/article/building-offline-first-react-native-apps-2026-expo-sqlite-drizzle-orm-sync-strategies)).
-- Yazmalar işlem (transaction) içinde ve hazırlanmış deyimlerle yapılır. Bir karşılaştırmaya göre WAL ve toplu işlem, kitaplık seçiminden daha çok fark yaratır ([PowerSync](https://powersync.com/blog/react-native-database-performance-comparison)); expo-sqlite belgesi de yeni veritabanlarında WAL önerir.
-- `device.db` aynı kalıpla açılır. Şeması [Depolama yöneticisi](./03-depolama-yoneticisi.md) dosyasındadır.
+- **Göçler** ekran çizilmeden önce `src/db/migrate.ts` içinde uygulanır; `useMigrations` kullanılmaz. Bekleyen göçler tek işlemdedir: biri hata verirse şema, satırlar ve göç tablosu değişmeden kalır ve `migration_failed` doğar.
+- **Yazma** yalnız `src/db/write.ts` ile yapılır: `writeUser(db, (writer) => …)`. `writer` `insert`, `update` ve `remove` (yumuşak silme) verir; HLC ve ortak sütunlar aynı işlemde yazılır ([Kullanıcı verisi ve senkron](../03-veri/04-kullanici-verisi-ve-senkron.md) §2). Görev eşzamanlıdır; `Promise` döndüren görev hatadır ve işlem geri alınır.
+- `useLiveQuery` canlı sorgu için `enableChangeListener: true` ister. `.sql` göçleri metin olarak içe aktarılır: Babel'de `inline-import`, Metro'da `sourceExts` ([React Native Relay](https://reactnativerelay.com/article/building-offline-first-react-native-apps-2026-expo-sqlite-drizzle-orm-sync-strategies)).
+- Bir karşılaştırmaya göre WAL ve toplu işlem, kitaplık seçiminden daha çok fark yaratır ([PowerSync](https://powersync.com/blog/react-native-database-performance-comparison)); expo-sqlite belgesi de yeni veritabanlarında WAL önerir.
+- `device.db` aynı kalıpla, değişiklik dinleyicisi olmadan açılır (`src/db/device.ts`). Şeması [Depolama yöneticisi](./03-depolama-yoneticisi.md) dosyasındadır.
 - Kullanıcı kaydı içeriğe çapa ve `content_hash` ile bağlanır. Okuma konumu her sayfa değişiminde değil, sayfa durduktan 1 saniye sonra yazılır. Atlama zinciri açıkken (`useReader` geri dönüş yığını boş değilken) `reading_position` ve MMKV kopyası yazılmaz. "Burada kal" zinciri bitirir ve bulunulan yeri yazar; "↩ Okuduğun yere dön" başlangıca döner ([Okuma deneyimi §9](../01-urun/02-okuma-deneyimi.md#9-atla-ve-dön)).
 
 ## 7. Mushaf çizimi
@@ -758,37 +753,40 @@ Uygulama ses kaydetmez. `recordAudioAndroid: false` yalnız izni eklemez; başka
 }
 ```
 
-`APP_FLAVOR` yalnız `eas.json` `env` alanında tanımlanır; yerelde varsayılan `dev`'dir ve yerel betikler `scripts/with-flavor.mjs` ile ayarlar. EAS ortam değişkenleri `MANIFEST_URL` (A23), `SENTRY_DSN`, `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_URL` ve `SENTRY_AUTH_TOKEN` olarak adlandırılır; aynı ad iki yerde tanımlanmaz.
+`APP_FLAVOR` yalnız `eas.json` `env` alanında tanımlanır; yerelde varsayılan `dev`'dir ve yerel betikler `scripts/with-flavor.mjs` ile ayarlar. EAS ortam değişkenleri `MANIFEST_URL`, `SENTRY_DSN`, `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_URL` ve `SENTRY_AUTH_TOKEN` olarak adlandırılır; aynı ad iki yerde tanımlanmaz. `MANIFEST_URL` EAS'ta henüz tanımlı değildir: `internal` ve `public` depoları canlı depoyu ([İ-18](../10-claude-code/06-insan-adimlari.md)) bekler, `dev` kancası adres istemez.
 
-**Geliştirici kodu `public`'te yoktur** ([K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) madde 5). `ayarlar/gelistirici` rotası bayrak kapalıysa `/ayarlar`'a yönlendirir. `metro.config.js` de `APP_FLAVOR=public` iken `src/features/dev-tools` içindeki her modülü boş bir modülle değiştirir. Kanıt gerçek paket testidir (`verify`). A22 aynı kuralı `src/features/vitrin` klasörüne ve `tasarimVitrini` bayrağına uygular. Dikkat: bu, ortam değişkenine bağlıdır; `eas update` `APP_FLAVOR` verilmeden çalışırsa geliştirici kodu pakete girer (A33 ve A34).
+**Geliştirici kodu `public`'te yoktur** ([K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) madde 5). `ayarlar/gelistirici` ve `ayarlar/gelistirici/veri-katmani` rotaları `gelistiriciMenusu` bayrağı kapalıysa `/ayarlar`'a yönlendirir. `metro.config.js` de `APP_FLAVOR=public` iken `src/features/dev-tools` içindeki her modülü boş bir modülle değiştirir. Kanıt gerçek paket testidir (`verify`). A22 aynı kuralı `src/features/vitrin` klasörüne ve `tasarimVitrini` bayrağına uygular. Dikkat: bu, ortam değişkenine bağlıdır; `eas update` `APP_FLAVOR` verilmeden çalışırsa geliştirici kodu pakete girer (A33 ve A34).
 
 ```ts
 // src/packs/visibility.ts
 import type { Flavor } from '@/lib/env';
 
 // internal derlemeye girebilen tek `test-` önekli kaynaklar: uçtan uca fikstürler (P-12).
-const INTERNAL_FIXTURES = new Set(['test-kucuk', 'test-ses']);
+const INTERNAL_FIXTURES: ReadonlySet<string> = new Set(['test-kucuk', 'test-ses']);
 
-/** Uygulamadaki ikinci kontrol. Girdi paketin kendi üst verisidir: `pack_meta.flavor` ve `pack_source`. */
-export function isPackVisible(
-  p: { flavor: string; source_ids: readonly string[] },
-  flavor: Flavor,
-): boolean {
-  if (p.flavor !== flavor) return false;    // başka derleme türünün paketi açılmaz
+/** Paketin kendi üst verisi: `pack_meta.flavor` ve `pack_source`. */
+export interface PackOrigin {
+  flavor: string;
+  source_ids: readonly string[];
+}
+
+/** Paket görünürlüğü ve derleme türü denetimi. */
+export function isPackVisible(pack: PackOrigin, flavor: Flavor): boolean {
+  if (pack.flavor !== flavor) return false; // başka derleme türünün paketi açılmaz
   if (flavor === 'dev') return true;        // dev: `test-` önekli kaynaklar dahil hepsi
-  return p.source_ids.every(                // internal: yalnız fikstürler; public: hiçbiri
+  return pack.source_ids.every(             // internal: yalnız fikstürler; public: hiçbiri
     (id) => !id.startsWith('test-') || (flavor === 'internal' && INTERNAL_FIXTURES.has(id)),
   );
 }
 ```
 
-Manifest paket satırı kaynak bilgisi taşımaz (alanlar [İçerik paketleri](../03-veri/03-icerik-paketleri.md) §5'tedir). Bu yüzden kontrol paket doğrulamasının bir adımıdır ve indirilen dosyanın `pack_meta` ile `pack_source` tablolarından okunur ([İçerik paketleri](../03-veri/03-icerik-paketleri.md) §8). Ölçüt yalnız derleme türü ve kaynak önekidir; birimin onay durumu paket üretilirken Yayınlayıcıda uygulanır (P-08, P-10). Manifest her derleme türünde imzalıdır. Uygulama imzayı gömülü açık anahtarla doğrular; imzasız ya da imzası tutmayan manifesti her derleme türünde reddeder ve son geçerli manifestle sürer. Bu kesin kuraldır ([Depolama yöneticisi](./03-depolama-yoneticisi.md), bölüm 5).
+Manifest paket satırı kaynak bilgisi taşımaz (alanlar [İçerik paketleri](../03-veri/03-icerik-paketleri.md) §5'tedir). Bu yüzden kontrol paket doğrulamasının bir adımıdır ve indirilen dosyanın `pack_meta` ile `pack_source` tablolarından okunur ([İçerik paketleri](../03-veri/03-icerik-paketleri.md) §8). Ölçüt yalnız derleme türü ve kaynak önekidir; birimin onay durumu paket üretilirken Yayınlayıcıda uygulanır (P-08, P-10). Manifest her derleme türünde imzalıdır. Uygulama imzayı gömülü açık anahtarla doğrular; imzasız ya da imzası tutmayan manifesti her derleme türünde reddeder ve son geçerli manifestle sürer. `kid` yalnız uygulamanın kendi derleme türünün anahtar listesinde aranır; doğrulama sırası ve geri oynatma kuralı [İçerik paketleri](../03-veri/03-icerik-paketleri.md) §5'tedir. Bu kesin kuraldır ([Depolama yöneticisi](./03-depolama-yoneticisi.md), bölüm 5).
 
-`src/packs/visibility.ts` A23'te yazılır (yukarıdaki örnek tasarımdır). O zamana kadar `flags.ts` içindeki `isFlagPackVisible` hep `false` döner; `'paket'` kurallı bayraklar kapalıdır.
+`'paket'` kurallı bayraklar paket dosyasına değil manifeste bakar: `flags.ts` içindeki `isFlagPackVisible`, son kabul edilen manifest (`src/packs/last-manifest.ts`, MMKV) bu derleme türünündür ve bayrağın paketini listeliyorsa `true` döner. Kabul edilmiş manifest yoksa bayrak kapalıdır. Dosyanın kendisi açılmadan önce ayrıca `isPackVisible` ile denetlenir.
 
 ```ts
 // src/lib/flags.ts
-type Rule = boolean | 'paket';   // 'paket': ilgili paket bu derlemede görünürse (isPackVisible) açık
+type Rule = boolean | 'paket';   // 'paket': son kabul edilen manifest paketi listeliyorsa (isFlagPackVisible) açık
 const MATRIX = {
   mushafA:           { dev: 'paket', internal: 'paket', public: 'paket' },
   mushafB:           { dev: 'paket', internal: 'paket', public: 'paket' },
@@ -804,29 +802,48 @@ const MATRIX = {
 
 Kurallar:
 - Bayraklar derleme anında sabitlenir. v1'de uzaktan bayrak servisi yoktur.
-- EAS Update yalnız JavaScript taşır. Gömülü `core` veritabanı EAS Update ile değiştirilmez; yeni içerik ya yeni ikiliyle ya da kalite kapısından geçen imzalı manifest güncellemesiyle gelir. Gömülü `core` her `public` sürümde Yayınlayıcının `verify --flavor public --embedded-core` komutuyla denetlenir; EAS Update bu denetimin dışında kalacağı için kural zorunludur ([Yayın süreci](../07-yayin/01-yayin-sureci.md)).
+- EAS Update yalnız JavaScript değişikliği için kullanılır. Gömülü `core` veritabanı EAS Update ile değiştirilmez; yeni içerik ya yeni ikiliyle ya da kalite kapısından geçen imzalı manifest güncellemesiyle gelir. `eas update` varlıkları da taşıdığı için kural kendiliğinden sağlanmaz: `core`'un özeti git'te izlenir ve `runtimeVersion` hesabına girer ([K-56](../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) madde 10; A33). İlk `eas update` bu önlemden önce çalıştırılmaz. Gömülü `core` her `public` sürümde Yayınlayıcının `verify --flavor public --embedded-core` komutuyla denetlenir; EAS Update bu denetimin dışında kalacağı için kural zorunludur ([Yayın süreci](../07-yayin/01-yayin-sureci.md)).
 - Kütüphane sekmesi Elmalılı tefsiri, hadis ve Risale bölümlerini paket görünürlüğüne göre gösterir.
 
 ## 11. Hata ve çevrimdışı davranış
 
-A21'de `src/lib/errors.ts` en küçük biçimindedir: `class AppError extends Error` ve `code` alanı (`settings_future_version`, `settings_invalid`). Hata raporuna bu koddan başka metin girmez. Aşağıdaki türler A23'ün tasarımıdır.
+Hata iki parçadır: `AppErrorCode` kod adlarının birleşimidir; `AppError` bu kodu ve koda göre türlü ayrıntıyı (`detail`) taşıyan sınıftır. Hata raporuna yalnız `code` girer; `detail` cihazdan çıkmaz. `isAppError(error, code)` bilinmeyen hatayı koda göre daraltır.
 
 ```ts
-// src/lib/errors.ts (A23 tasarımı)
-export type AppError =
-  | { kind: 'offline' }
-  | { kind: 'http'; status: number; url: string }
-  | { kind: 'integrity'; packId: string; expected: string; actual: string }
-  | { kind: 'storage_full'; neededBytes: number; freeBytes: number }
-  | { kind: 'pack_missing'; packId: string; anchor?: string }
-  | { kind: 'not_visible'; packId: string }
-  | { kind: 'manifest_invalid'; reason: 'imzasiz' | 'imza_gecersiz' | 'bicim' }
-  | { kind: 'db'; op: string; cause: unknown }
-  | { kind: 'audio'; code: string }
-  | { kind: 'unknown'; cause: unknown };
+// src/lib/errors.ts (özet)
+export const APP_ERROR_CODES = [     // telemetri yalnız bu listedeki kodu geçirir
+  'settings_future_version', 'settings_invalid',
+  'offline', 'http', 'integrity', 'storage_full',
+  'pack_missing', 'not_visible', 'manifest_invalid',
+  'core_missing', 'migration_failed',
+  'db', 'audio', 'unknown',
+] as const;
+export type AppErrorCode = (typeof APP_ERROR_CODES)[number];
+
+/** Listede olmayan kodun ayrıntısı yoktur. */
+export interface AppErrorDetails {
+  http: { status: number; url: string };
+  integrity: { packId: string; expected: string; actual: string };
+  storage_full: { neededBytes: number; freeBytes: number };
+  pack_missing: { packId: string; anchor?: string };
+  not_visible: { packId: string };
+  manifest_invalid: { reason: 'imzasiz' | 'imza_gecersiz' | 'bicim' | 'eski' | 'cakisma' };
+  core_missing: { reason: string };                               // 'dosya yok', 'yer tutucu', 'ozet tutmadi' …
+  migration_failed: { database: 'user' | 'device'; cause: unknown };
+  db: { op: string; cause?: unknown };
+  audio: { code: string };
+  unknown: { cause: unknown };
+}
+
+export class AppError<C extends AppErrorCode = AppErrorCode> extends Error {
+  override readonly name = 'AppError';
+  readonly code: C;
+  readonly detail: DetailOf<C>;
+  constructor(code: C, ...detail: DetailArgs<C>);   // ayrıntısı olmayan kodda ikinci değer verilmez; ileti yalnız koddur
+}
 ```
 
-| Tür | Kullanıcıya | Sentry | Yeniden deneme |
+| Kod | Kullanıcıya | Sentry | Yeniden deneme |
 |---|---|---|---|
 | `offline` | "İnternet bağlantısı yok. İndirilen içerik okunabilir." | Hayır | Bağlantı gelince otomatik |
 | `http` 5xx | "Sunucuya ulaşılamadı. Biraz sonra yeniden denenecek." | Hayır (sayaç) | Geri çekilmeli |
@@ -836,7 +853,7 @@ export type AppError =
 | `pack_missing` | "Bu içerik cihazda yok. İndir" | Hayır | Kullanıcı başlatır |
 | `not_visible` | "Bu içerik bu sürümde yok." | Hayır | Yok |
 | `manifest_invalid` | Gösterilmez; son geçerli katalog kullanılır | Evet | Sonraki denetimde |
-| `db`, `unknown` | "Bir sorun oluştu." + "Yeniden dene" | Evet | Kullanıcı başlatır |
+| `core_missing`, `migration_failed`, `db`, `unknown` | "Bir sorun oluştu." + "Yeniden dene" | Evet | Kullanıcı başlatır |
 | `audio` | [Ses sistemi](./02-ses-sistemi.md) | Evet (kodla) | Âyeti atla ya da yeniden dene |
 
 | Özellik | Çevrimdışı davranış |
@@ -850,7 +867,7 @@ export type AppError =
 | Ses | İndirilen sure ve cüzlerde tam; akış yok |
 | Manifest ve güncelleme | Son bilinen katalog gösterilir; kontrol bağlantı gelince |
 
-Ağ durumu tek bir `src/lib/network.ts` modülünden okunur (A23). Bağlantı türü (Wi-Fi, hücresel) ve ölçülü bağlantı bilgisi için `expo-network` ya da `@react-native-community/netinfo` kullanılır. İkisi de A21'de kuruludur; seçim A23.1'de yapılır ([A23](../10-claude-code/asamalar/A23-cihaz-veri-katmani.md)).
+Ağ durumu tek bir `src/lib/network.ts` modülünden okunur (`isOnline`, `useNetworkState`, `readNetworkState`, `bindOnlineManager`). Kaynak `expo-network`'tür ([K-56](../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) madde 9). Uygulama şu koşulda çevrimiçi sayılır: `isConnected === true && isInternetReachable !== false`. Erişilebilirlik bilinmiyorsa (`undefined`) bağlantı var sayılır; TanStack Query `onlineManager` her zaman kesin boolean alır. Durum hiç okunamazsa çevrimiçi varsayılır ve istek kendi hatasını verir. `@react-native-community/netinfo` kurulu kalır ama içe aktarılmaz.
 
 ## 12. Hata izleme (Sentry) ve gizlilik
 
@@ -937,8 +954,8 @@ export function trUpper(text: string): string {
 |---|---|---|---|
 | MM-3 | expo-font yerelde woff2 kabul ediyor mu; TTF ile cüz paketi boyutu | Doğrulanacak | Prototip |
 | MM-4 | expo-font ile font boşaltma; 604 sayfalık bellek ölçümü; gerekirse Skia | Doğrulanacak / Açık soru | Prototip, karar defteri |
-| MM-5 | ATTACH sınırı ve Risale kitap paketleriyle arama | Doğrulanacak | [Arama](../03-veri/05-arama-fts5.md) |
-| MM-6 | `PRAGMA query_only` ile ATTACH; URI dosya adı desteği | Doğrulanacak | Prototip |
+| MM-5 | ATTACH sınırı ve Risale kitap paketleriyle arama | Doğrulanacak: cihazda 8 ek paket İ-32'de denenir | [İnsan adımları](../10-claude-code/06-insan-adimlari.md) İ-32; [Arama](../03-veri/05-arama-fts5.md) |
+| MM-6 | `PRAGMA query_only` ile ATTACH; URI dosya adı desteği | URI Çözüldü (23 Aralık 2026): yerel derlemede yok ([K-56](../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) madde 2); `query_only` altında ATTACH cihazda Doğrulanacak | [İnsan adımları](../10-claude-code/06-insan-adimlari.md) İ-32 |
 | MM-7 | Mod B görsel biçimi (maske ve `tintColor` ya da ters çevirme filtresi) | Açık soru | A40: kaynak seçimi ve prototip |
 | MM-9 | Mini oynatıcının Expo Router sekmeleriyle yerleşimi | Çözüldü (22 Aralık 2026): `js-tabs` `tabBar` yuvası (bölüm 4) | [A21](../10-claude-code/asamalar/A21-mobil-iskelet.md); cihaz denemesi İ-30 |
 | MM-10 | Sayfalayıcı kitaplığı (FlatList, pager-view, FlashList) | Doğrulanacak | Prototip ölçümü |

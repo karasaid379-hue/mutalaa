@@ -2,8 +2,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 // Allowed workspace dependency graph (Proje yapisi 2). The only @mutalaa/* dev dependencies
-// allowed on top of this are @mutalaa/test-vectors (anchors, search, content-schema) and, for
-// the node:sqlite test harness of the pack DDL (A12.5), @mutalaa/search in content-schema.
+// allowed on top of this are @mutalaa/test-vectors (anchors, search, content-schema, reader-core) and,
+// for the node:sqlite test harness of the pack DDL (A12.5), @mutalaa/search in content-schema.
 const allowed: Record<string, string[]> = {
   anchors: [],
   search: [],
@@ -12,7 +12,7 @@ const allowed: Record<string, string[]> = {
   player: ['anchors'],
   'ui-tokens': [],
 };
-const withTestVectors = new Set(['anchors', 'search', 'content-schema']);
+const withTestVectors = new Set(['anchors', 'search', 'content-schema', 'reader-core']);
 // Test-only edges: must be devDependencies, never runtime ones.
 const devOnly: Record<string, string[]> = { 'content-schema': ['search'] };
 
@@ -45,7 +45,7 @@ describe('workspace dependency graph', () => {
     });
   }
 
-  it('test-vectors is a dev dependency of anchors, search and content-schema, never a runtime one', () => {
+  it('test-vectors is a dev dependency of the packages that run its vectors, never a runtime one', () => {
     for (const folder of withTestVectors) {
       const manifest = JSON.parse(
         readFileSync(new URL(`${folder}/package.json`, packagesDir), 'utf8'),

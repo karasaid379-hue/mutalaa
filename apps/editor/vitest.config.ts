@@ -13,5 +13,7 @@ export default defineConfig({
     globalSetup: ['./test/global-setup.ts'],
     setupFiles: ['./test/setup.ts'],
     css: false,
+    // `turbo run test` runs this suite next to the others; the default of 5 s is too short then.
+    testTimeout: 20_000,
   },
 });

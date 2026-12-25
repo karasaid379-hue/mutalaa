@@ -2,6 +2,7 @@
 // a value import of this folder would resolve to this file again.
 const empty = {
   DeveloperScreen: () => null,
+  DatabaseScreen: () => null,
 } satisfies typeof import('./index');
 
-export const { DeveloperScreen } = empty;
+export const { DeveloperScreen, DatabaseScreen } = empty;

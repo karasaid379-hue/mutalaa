@@ -60,6 +60,11 @@ export function DevToolsScreen(): ReactNode {
               onPress={() => router.push('/ayarlar/gelistirici/vitrin')}
             />
           ) : null}
+          <Button
+            testID="veri-katmani-ac"
+            label={texts.veriAc}
+            onPress={() => router.push('/ayarlar/gelistirici/veri-katmani')}
+          />
           <ThemedText rol="alt-baslik" accessibilityRole="header">
             {texts.moduller}
           </ThemedText>

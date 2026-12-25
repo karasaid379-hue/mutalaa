@@ -10,7 +10,13 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
-    }
+    },
+    "./user": {
+      "types": "./dist/user/index.d.ts",
+      "default": "./dist/user/index.js"
+    },
+    "./manifest.schema.json": "./manifest.schema.json",
+    "./sql/*": "./sql/*"
   },
   "files": [
     "dist",
@@ -25,7 +31,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@mutalaa/anchors": "workspace:*"
+    "@mutalaa/anchors": "workspace:*",
+    "drizzle-orm": "0.45.4"
   },
   "devDependencies": {
     "@mutalaa/search": "workspace:*",

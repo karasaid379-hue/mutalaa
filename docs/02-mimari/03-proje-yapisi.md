@@ -1,7 +1,7 @@
 # Proje yapısı
 
-> **Sürüm:** 1.14 · **Tarih:** 22 Aralık 2026 · **Durum:** Taslak
-> **Bağlı kararlar:** [K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) · [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-09](../00-ozet/02-karar-defteri.md#k-09--mobil-teknoloji) · [K-10](../00-ozet/02-karar-defteri.md#k-10--arka-uç) · [K-12](../00-ozet/02-karar-defteri.md#k-12--i̇çerik-hattı-python) · [K-13](../00-ozet/02-karar-defteri.md#k-13--editör-paneli) · [K-14](../00-ozet/02-karar-defteri.md#k-14--web) · [K-17](../00-ozet/02-karar-defteri.md#k-17--arama-sqlite-fts5) · [K-26](../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-35](../00-ozet/02-karar-defteri.md#k-35--çapa-api-ayrıntıları) · [K-36](../00-ozet/02-karar-defteri.md#k-36--arama-normalizasyonu-ayrıntıları) · [K-32](../00-ozet/02-karar-defteri.md#k-32--pnpm-kurulumu-sürüm-sabitleme-ve-düzen) · [K-33](../00-ozet/02-karar-defteri.md#k-33--net-test-çalıştırıcısı-xunitv3--microsofttestingplatform)
+> **Sürüm:** 1.16 · **Tarih:** 24 Aralık 2026 · **Durum:** Taslak
+> **Bağlı kararlar:** [K-56](../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) · [K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) · [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-09](../00-ozet/02-karar-defteri.md#k-09--mobil-teknoloji) · [K-10](../00-ozet/02-karar-defteri.md#k-10--arka-uç) · [K-12](../00-ozet/02-karar-defteri.md#k-12--i̇çerik-hattı-python) · [K-13](../00-ozet/02-karar-defteri.md#k-13--editör-paneli) · [K-14](../00-ozet/02-karar-defteri.md#k-14--web) · [K-17](../00-ozet/02-karar-defteri.md#k-17--arama-sqlite-fts5) · [K-26](../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-35](../00-ozet/02-karar-defteri.md#k-35--çapa-api-ayrıntıları) · [K-36](../00-ozet/02-karar-defteri.md#k-36--arama-normalizasyonu-ayrıntıları) · [K-32](../00-ozet/02-karar-defteri.md#k-32--pnpm-kurulumu-sürüm-sabitleme-ve-düzen) · [K-33](../00-ozet/02-karar-defteri.md#k-33--net-test-çalıştırıcısı-xunitv3--microsofttestingplatform)
 
 Kod tek depoda durur: TypeScript uygulamaları ve paketleri pnpm + Turborepo ile, .NET projeleri `server/` altındaki çözümle, Python içerik hattı `pipeline/` altında uv ile yönetilir. Bu dosya klasörleri, bağımlılık kurallarını, araçları, kod biçimini, Git kurallarını ve CI iş akışlarını tanımlar.
 
@@ -15,17 +15,17 @@ mutalaa/
 │  ├─ mobile/                    Expo uygulaması (ayrıntı: 06-mobil/01-mobil-mimari.md)
 │  │  ├─ src/app/                Expo Router rotaları; iş mantığı tutmaz
 │  │  ├─ src/features/           reader, crossref (planlı), audio, search, library, notebook,
-│  │  │                          settings, storage, onboarding, errors, startup, dev-tools
-│  │  ├─ src/db/                 DbGate; içerik bağlantısı, ATTACH, Drizzle bağlantıları ve göçler (user.db, device.db), device.db şeması (A23)
-│  │  ├─ src/packs/              manifest istemcisi, görünürlük, kurulum, doğrulama (A23)
-│  │  ├─ src/lib/                env, flags, fonts, errors, kv, query, i18n/, telemetry/, theme/, ui/ (ağ A23)
+│  │  │                          settings, storage, onboarding, errors, startup, dev-tools, vitrin
+│  │  ├─ src/db/                 DbGate, açılış sırası; içerik bağlantısı, ATTACH, Drizzle bağlantıları ve göçler (user.db, device.db), yazma yardımcısı, uzlaştırma, device.db şeması
+│  │  ├─ src/packs/              manifest istemcisi ve doğrulaması, açık anahtarlar, görünürlük, paket doğrulaması (kurulum A29)
+│  │  ├─ src/lib/                env, flags, fonts, errors, network, mutex, kv, query, i18n/, telemetry/, theme/, ui/
 │  │  ├─ assets/fonts/           statik TTF yazı tipleri ve notices/ bildirimleri
-│  │  ├─ assets/db/              gömülü core-<sürüm>.db (A23; git dışı; fetch-core indirir)
-│  │  ├─ scripts/                verify, with-flavor, prebuild ve EAS arşivi denetimleri (fetch-core.mjs A23'te:
-│  │  │                          core paketini kanal manifestinden indirir, sha256 doğrular)
-│  │  ├─ test/                   Jest testleri ve test/node/ Node testleri
+│  │  ├─ assets/db/              gömülü core.db ve core.json (git dışı; fetch-core yazar)
+│  │  ├─ scripts/                fetch-core (gömülü core'u imzalı manifestten alır), make-fixture-core, gen-manifest-validator,
+│  │  │                          verify, with-flavor, prebuild ve EAS arşivi denetimleri
+│  │  ├─ test/                   Jest testleri, test/node/ Node testleri, test/fixtures/ (göç, manifest, yer tutucu core)
 │  │  ├─ e2e/                    Maestro akışları (*.yaml; Test stratejisi §9, A33)
-│  │  └─ app.config.ts · eas.json · eslint.config.mjs · metro · babel · tailwind · jest yapılandırmaları
+│  │  └─ app.config.ts · eas.json · eslint.config.mjs · metro · babel · tailwind · jest · drizzle yapılandırmaları
 │  ├─ editor/                    editör paneli (React + Vite; A15)
 │  │  ├─ src/app/                yönlendirme (routes.tsx, sekiz rota), oturum, kabuk, QueryClient
 │  │  ├─ src/screens/            rota ekranları: ocr/, lemma/, baglanti/, sure-adi/, catalog/ (kaynaklar,
@@ -41,9 +41,9 @@ mutalaa/
 │  └─ web/                       Next.js 16; Faz 5'te açılır
 ├─ packages/
 │  ├─ anchors/                   çapa ayrıştırma, biçimlendirme, doğrulama; src/generated/ayet-sayilari.ts (üretilir, elle düzenlenmez)
-│  ├─ content-schema/            sql/ (paket DDL'i; sql/paketler.json tür→dosya listesi), manifest.schema.json, user.db Drizzle şeması; test/ (DDL duman testleri ve node:sqlite FTS5 düzeneği, yalnız devDependency)
+│  ├─ content-schema/            sql/ (paket DDL'i; sql/paketler.json tür→dosya listesi), manifest.schema.json, src/user/ (user.db Drizzle şeması); test/ (DDL duman testleri ve node:sqlite FTS5 düzeneği, yalnız devDependency)
 │  ├─ search/                    Türkçe ve Arapça normalizasyon (src/normalize.ts), Türkçe gövdeleyici (src/stem.ts, `stemTr`), FTS5 sorgu kurucu (src/fts-query.ts, `buildFtsQuery`); src/generated/ic-kesme.ts (üretilir, elle düzenlenmez)
-│  ├─ reader-core/               sayfa, satır, kelime modelleri; seçim; içerik sorguları
+│  ├─ reader-core/               SQL yürütücü arayüzü (src/sql.ts) ve HLC (src/sync/hlc.ts); sayfa, satır, kelime modelleri, seçim ve içerik sorguları A24'ten itibaren
 │  ├─ player/                    XState oynatıcı makinesi, motor arayüzü
 │  └─ ui-tokens/                 renk, tip ölçeği, boşluk jetonları
 ├─ server/
@@ -80,6 +80,8 @@ mutalaa/
 │  ├─ content-hash/              hash.jsonl
 │  ├─ offsets/                   offsets.jsonl (kod noktası ofsetleri, snapSpan)
 │  ├─ fts-query/                 query.jsonl
+│  ├─ hlc/                       hlc.jsonl (A23; TypeScript koşar, C# ve Python açıkça atlar)
+│  ├─ manifest/                  schema.jsonl (A23; TypeScript ve C# koşar, Python açıkça atlar)
 │  ├─ extract/                   meal.jsonl (`ex-`), risale-cumle.jsonl (`rc-`; sentetik Risale cümle sınırları); yalnız Python koşar
 │  └─ arama/                     olcum.jsonl (arama ölçüm kümesi; vektör koşucuları okumaz)
 ├─ shared/data/                  ayet-sayilari.json (114 eleman; Tanzil üst verisinden üretilir, A04; üç kopyası src/generated/ayet-sayilari.ts, anchor/ayet_sayilari.py, Anchors/AyetSayilari.g.cs)
@@ -123,9 +125,9 @@ Editörün sekiz rotası vardır ([K-13](../00-ozet/02-karar-defteri.md#k-13--ed
 
 ### 1.2 Test vektörü biçimi
 
-Her dosya JSONL'dir: UTF-8, BOM yok, LF satır sonu, satır başına bir JSON nesnesi. Python, TypeScript ve C# koşucuları aynı dosyaları okur; üç istisna vardır: `fts-query/query.jsonl` yalnız TypeScript'te koşar (sorgu kurucu `packages/search` içindedir; Python ve C# koşucuları dosyayı açıkça atlar), `normalize/tr-govde.jsonl` TypeScript ve Python'da koşar (C# gövdeleme yapmaz, açıkça atlar), `extract/` altındaki dosyalar yalnız Python'da koşar (çıkarım ve cümle sınırları yalnız hatta hesaplanır; `extract/meal.jsonl` K-49 madde 13, `extract/risale-cumle.jsonl` K-52 madde 8; TypeScript ve C# koşucuları gerekçeli atlama kaydıyla geçer, ör. `VectorCoverageTests.cs`). `extract/risale-cumle.jsonl` sentetik cümlelerden oluşur ve Risale cümle ayırıcısının (`anchor/cumle.py`, `CUMLE_SURUMU` 1.0) sınırlarını kodlar; kod noktası aralığı yarı açıktır. Atlama gerekçeli listede durur (`pipeline/tests/vektor_dosyalari.py`, `server/tests/Mutalaa.Domain.Tests/VectorCoverageTests.cs`); biçim denetimi (`shared/test-vectors/scripts/check-lib.mjs`) her dosyayı kendi türüne göre sınar. Listede olmayan yeni `.jsonl` dosyası pytest ve xUnit'i kırar. Vektörlerin hesaplanan alanları (`codepoints`, `utf16`, `cp_to_utf16`, `sha256`) ve sınır satırları `uv run mutalaa export test-vectors` ile üretilir; anlamsal beklentiler elle yazılır ve gözden geçirilir ([İçerik hattı](../04-icerik/02-icerik-hatti.md) §4). `--check` kipi diskle karşılaştırır. Âyet sayısı dizisi `uv run mutalaa export ayet-sayilari` ile üretilir (A04). Normalizasyon vektörlerinde (`normalize/tr.jsonl`, `normalize/ar.jsonl`) `expected` tamamen elle yazılır; üreteç yalnız biçimi, `\u` kaçışını ve kimlik düzenini denetler (A05). İstisna: `ar.jsonl` içindeki `ar-tz-NNNN` satırları [Arama](../03-veri/05-arama-fts5.md) §1.5 Arapça tablosunun Tanzil Uthmani dilimleridir ve `uv run mutalaa export test-vectors --tanzil-ornekleri` ile baştan üretilir (`input` Tanzil baytları, `expected` tablonun `ar` sütunu, `note` kaynak ve çapa; A10.7). `fts-query/query.jsonl` içindeki `fq-ar-NNNN` satırları [Arama](../03-veri/05-arama-fts5.md) §3 tablosunun Arapça sorgularıdır ve `uv run mutalaa export test-vectors --fts-ornekleri [--check]` ile baştan üretilir; `fq-NNNN` satırları elle yazılır ve bayt bayt korunur. `tr-govde.jsonl` gövdeleyici (`stemTr`, Snowball) çıktısını kilitler; `fts-query` vektörlerindeki gövdeler ise girdideki `stems` eşlemesinden gelen sabit yer tutuculardır. İç kesme listesi kopyaları `uv run mutalaa export ic-kesme [--check]` ile üretilir. Bir normalizasyon kuralı değişmeden önce o kuralı gösteren vektör eklenir.
+Her dosya JSONL'dir: UTF-8, BOM yok, LF satır sonu, satır başına bir JSON nesnesi. Python, TypeScript ve C# koşucuları aynı dosyaları okur. Bazı dosyalar her dilde koşmaz: `hlc/hlc.jsonl` yalnız TypeScript'te, `manifest/schema.jsonl` TypeScript ve C#'ta koşar; öteki koşucular açıkça atlar. `fts-query/query.jsonl` yalnız TypeScript'te koşar (sorgu kurucu `packages/search` içindedir; Python ve C# koşucuları dosyayı açıkça atlar), `normalize/tr-govde.jsonl` TypeScript ve Python'da koşar (C# gövdeleme yapmaz, açıkça atlar), `extract/` altındaki dosyalar yalnız Python'da koşar (çıkarım ve cümle sınırları yalnız hatta hesaplanır; `extract/meal.jsonl` K-49 madde 13, `extract/risale-cumle.jsonl` K-52 madde 8; TypeScript ve C# koşucuları gerekçeli atlama kaydıyla geçer, ör. `VectorCoverageTests.cs`). `extract/risale-cumle.jsonl` sentetik cümlelerden oluşur ve Risale cümle ayırıcısının (`anchor/cumle.py`, `CUMLE_SURUMU` 1.0) sınırlarını kodlar; kod noktası aralığı yarı açıktır. Atlama gerekçeli listede durur (`pipeline/tests/vektor_dosyalari.py`, `server/tests/Mutalaa.Domain.Tests/VectorCoverageTests.cs`); biçim denetimi (`shared/test-vectors/scripts/check-lib.mjs`) her dosyayı kendi türüne göre sınar. Listede olmayan yeni `.jsonl` dosyası pytest ve xUnit'i kırar. Vektörlerin hesaplanan alanları (`codepoints`, `utf16`, `cp_to_utf16`, `sha256`) ve sınır satırları `uv run mutalaa export test-vectors` ile üretilir; anlamsal beklentiler elle yazılır ve gözden geçirilir ([İçerik hattı](../04-icerik/02-icerik-hatti.md) §4). `--check` kipi diskle karşılaştırır. Âyet sayısı dizisi `uv run mutalaa export ayet-sayilari` ile üretilir (A04). Normalizasyon vektörlerinde (`normalize/tr.jsonl`, `normalize/ar.jsonl`) `expected` tamamen elle yazılır; üreteç yalnız biçimi, `\u` kaçışını ve kimlik düzenini denetler (A05). İstisna: `ar.jsonl` içindeki `ar-tz-NNNN` satırları [Arama](../03-veri/05-arama-fts5.md) §1.5 Arapça tablosunun Tanzil Uthmani dilimleridir ve `uv run mutalaa export test-vectors --tanzil-ornekleri` ile baştan üretilir (`input` Tanzil baytları, `expected` tablonun `ar` sütunu, `note` kaynak ve çapa; A10.7). `fts-query/query.jsonl` içindeki `fq-ar-NNNN` satırları [Arama](../03-veri/05-arama-fts5.md) §3 tablosunun Arapça sorgularıdır ve `uv run mutalaa export test-vectors --fts-ornekleri [--check]` ile baştan üretilir; `fq-NNNN` satırları elle yazılır ve bayt bayt korunur. `tr-govde.jsonl` gövdeleyici (`stemTr`, Snowball) çıktısını kilitler; `fts-query` vektörlerindeki gövdeler ise girdideki `stems` eşlemesinden gelen sabit yer tutuculardır. İç kesme listesi kopyaları `uv run mutalaa export ic-kesme [--check]` ile üretilir. Bir normalizasyon kuralı değişmeden önce o kuralı gösteren vektör eklenir.
 
-Kimlik önekleri: `tr-` ve `ar-` (`normalize/`, ayrı iki dizi; Tanzil'den kurulan Arapça satırlar `ar-tz-`); `an-` (`anchors/valid` ve `anchors/invalid` tek ortak dizi), `cm-` (`compare`), `ct-` (`contains`), `ro-` (`route`), `of-` (`offsets`), `ch-` (`content-hash`), `tg-` (`normalize/tr-govde`; TypeScript ve Python koşar, C# atlar), `fq-` (`fts-query`; yalnız TypeScript koşar; Arapça satırlar `fq-ar-`), `ex-` (`extract/meal.jsonl`; yalnız Python koşar), `rc-` (`extract/risale-cumle.jsonl`; yalnız Python koşar). Üretilen sınır satırları `an-s…` ve `an-u-…` kimliklidir. Hata önceliğini sınayan çok ihlalli satırlar `invalid` içindedir ([K-35](../00-ozet/02-karar-defteri.md#k-35--çapa-api-ayrıntıları)).
+Kimlik önekleri: `tr-` ve `ar-` (`normalize/`, ayrı iki dizi; Tanzil'den kurulan Arapça satırlar `ar-tz-`); `an-` (`anchors/valid` ve `anchors/invalid` tek ortak dizi), `cm-` (`compare`), `ct-` (`contains`), `ro-` (`route`), `of-` (`offsets`), `ch-` (`content-hash`), `tg-` (`normalize/tr-govde`; TypeScript ve Python koşar, C# atlar), `fq-` (`fts-query`; yalnız TypeScript koşar; Arapça satırlar `fq-ar-`), `ex-` (`extract/meal.jsonl`; yalnız Python koşar), `rc-` (`extract/risale-cumle.jsonl`; yalnız Python koşar), `hlc-` (`hlc/hlc.jsonl`; yalnız TypeScript koşar). `manifest/schema.jsonl` satırları numara yerine durumu anlatan ad taşır (ör. `gecerli-…`, `imza-…`). Üretilen sınır satırları `an-s…` ve `an-u-…` kimliklidir. Hata önceliğini sınayan çok ihlalli satırlar `invalid` içindedir ([K-35](../00-ozet/02-karar-defteri.md#k-35--çapa-api-ayrıntıları)).
 
 ```json
 {"id":"tr-0001","input":"Işık","expected":{"dar":"ışık","genis":"isik"},"note":"I → ı"}
@@ -144,6 +146,7 @@ flowchart LR
     MOB --> PL["player"]
     MOB --> UT["ui-tokens"]
     MOB --> CS["content-schema"]
+    MOB --> SE
     EDI["apps/editor"] --> AN["anchors"]
     EDI --> SE["search"]
     EDI --> UT
@@ -162,6 +165,7 @@ flowchart LR
   TV[("shared/test-vectors")] -.-> SE
   TV -.-> AN
   TV -.->|"yalnız devDependency (test)"| CS
+  TV -.->|"yalnız devDependency (test)"| RC
   TV -.-> DOM
   TV -.-> PY["pipeline"]
   CS -.->|"sql/ DDL"| PUB
@@ -169,7 +173,7 @@ flowchart LR
 
 1. `apps/*` paketlere bağlanır; paketler uygulamalara bağlanmaz. Uygulamalar birbirine bağlanmaz.
 2. `packages/*` içinde `react-native`, `expo-*`, `next` ve DOM API'si kullanılmaz. Platform işi arayüzle içeri verilir: `player` bir ses motoru arayüzü, `reader-core` bir SQL yürütücüsü alır.
-3. `anchors` ve `search` yaprak pakettir; başka iç pakete bağlanmaz. Yaprak olmayan paketlerin yaprağa bağlanması serbesttir; `search` hiçbir iç pakete bağlanmaz, yani `content-schema → search` kenarı bu kuralı bozmaz. Test-only kenarlar: `content-schema`, Node `node:sqlite` FTS5 deneme düzeneği (A12.5) için `@mutalaa/search` ve `@mutalaa/test-vectors` paketlerine yalnız `devDependencies` ile bağlanır; çalışma zamanı bağımlılığı olamaz ve `tsconfig.build.json` yalnız `src` derler. `packages/anchors/test/graph.test.ts` izin verilen kenar listesini kilitler.
+3. `anchors` ve `search` yaprak pakettir; başka iç pakete bağlanmaz. Yaprak olmayan paketlerin yaprağa bağlanması serbesttir; `search` hiçbir iç pakete bağlanmaz, yani `content-schema → search` kenarı bu kuralı bozmaz. Test-only kenarlar: `content-schema`, Node `node:sqlite` FTS5 deneme düzeneği (A12.5) için `@mutalaa/search` ve `@mutalaa/test-vectors` paketlerine yalnız `devDependencies` ile bağlanır; çalışma zamanı bağımlılığı olamaz ve `tsconfig.build.json` yalnız `src` derler. `reader-core`, HLC vektörleri için `@mutalaa/test-vectors` paketine yalnız `devDependencies` ile bağlanır. `packages/anchors/test/graph.test.ts` izin verilen kenar listesini kilitler.
 4. Döngüsel bağımlılık yasaktır.
 5. `Mutalaa.Domain` başka projeye ve altyapı paketine (EF Core, Npgsql, AWS) bağlanmaz. `Mutalaa.Api` ile `Mutalaa.Publisher` birbirine bağlanmaz.
 6. Hat modülleri veriyi `data/staged/` ve PostgreSQL üzerinden devreder. Ortak yardımcılar (`config`, `db`, `logs`) hat adımlarına bağlanmaz: yalnız yaprak modül `export/ortak.py` (hata türü, depo kökü, katı JSON) içe aktarılır ve `db` ayrıca `config`'e bağlanır. `normalize/` ve `anchor/` yaprak kitaplıktır (kural 3'ün Python karşılığı): kendi paketi dışında hiçbir hat modülünü (`export`, `cli`, `runctx`, `staged`, `zincir`, `adimlar`, `qa` …) içe aktarmaz. İki kural `tests/test_yaprak_kitapliklar.py` ile sınanır. Kaynağa özgü adım kodu `adimlar/` altındadır ve bu kitaplıkları kullanır. `staged.py` ve `zincir.py` yalnız `normalize`, `anchor` ve `qa` adımlarının ortak okuma ve zincir yardımcılarıdır; veritabanına dokunmaz. Ortak sabitler (`units.jsonl` ve `notice.txt` adları, SHA-256 ve `run_id` desenleri) yalnız `lineage.py` içinde tanımlıdır.
@@ -207,15 +211,18 @@ packages:
   - shared/test-vectors
 
 saveExact: true            # dış bağımlılıklar tam sürümle yazılır (editör testi kilitler)
+overrides:
+  'drizzle-orm>expo-sqlite': '-'
 peerDependencyRules:
   allowedVersions:
     'openapi-typescript>typescript': '6'
     'eslint-plugin-jsx-a11y>eslint': '10'
 minimumReleaseAgeExclude:
   - '@testing-library/user-event@14.6.9'
+  # … ve A22'de alınan Expo SDK 58 yamaları
 ```
 
-`saveExact` (A15) `pnpm add` komutunun `^` yazmasını önler; kilit dosyası yine tam sürümleri taşır. `peerDependencyRules.allowedVersions` iki eş bağımlılık uyarısını gerekçeyle kapatır: `openapi-typescript` 7.13.0 `typescript ^5.x` ister, depo `~6.0.3` kullanır (araç yalnız OpenAPI belgesini okur; `gen:api` ve CI "Editor API client is current" adımı sınar); `eslint-plugin-jsx-a11y` 6.10.2 eş bağımlılık olarak ESLint 9'a kadar yazar, depo ESLint 10 kullanır (kurallar A15.1'de ESLint 10'da çalıştı). `minimumReleaseAgeExclude` pnpm 12'nin yeni sürümleri bekleten `minimumReleaseAge` ayarına tek istisnadır: `@testing-library/user-event` 14.6.9'u pnpm kendisi ekledi (A15 Tedarik). Yeni istisna ve kural gerekçesiyle yazılır.
+`saveExact` (A15) `pnpm add` komutunun `^` yazmasını önler; kilit dosyası yine tam sürümleri taşır. `peerDependencyRules.allowedVersions` iki eş bağımlılık uyarısını gerekçeyle kapatır: `openapi-typescript` 7.13.0 `typescript ^5.x` ister, depo `~6.0.3` kullanır (araç yalnız OpenAPI belgesini okur; `gen:api` ve CI "Editor API client is current" adımı sınar); `eslint-plugin-jsx-a11y` 6.10.2 eş bağımlılık olarak ESLint 9'a kadar yazar, depo ESLint 10 kullanır (kurallar A15.1'de ESLint 10'da çalıştı). `overrides` `drizzle-orm`'un isteğe bağlı `expo-sqlite` eş bağımlılığını kaldırır; yoksa `content-schema` üzerinden ikinci bir `expo` ve `react-native` kopyası gelir (A23). `minimumReleaseAgeExclude` pnpm 12'nin yeni sürümleri bekleten `minimumReleaseAge` ayarının istisnalarıdır: `@testing-library/user-event` 14.6.9 (A15 Tedarik) ve 22 Aralık 2026 tarihli Expo SDK 58 yamaları (A22). Yeni istisna ve kural gerekçesiyle yazılır.
 
 `node_modules` düzeni pnpm'in izole varsayılanıdır ([K-32](../00-ozet/02-karar-defteri.md#k-32--pnpm-kurulumu-sürüm-sabitleme-ve-düzen)); Expo SDK 54'ten beri izole kurulumu destekler. Metro ile sembolik bağ sorunu çıkarsa yedek, `pnpm-workspace.yaml` içine `nodeLinker: hoisted` yazmaktır ve `/karar` ister. `nodeLinker` ayarı `.npmrc` dosyasından okunmaz. `.npmrc` yalnız kimlik doğrulama, kayıt defteri ya da sertifika gerekirse açılır. Paket adları `@mutalaa/<klasör>` biçimindedir; iç bağımlılıklar `workspace:*` ile yazılır.
 
@@ -259,7 +266,7 @@ pnpm npm ile kurulur, Corepack kullanılmaz. Sürüm kök `package.json` içinde
 
 `test` görevi `env: ["LANG", "LC_ALL"]` bildirir. Bildirilmezse yerel ayar karşıtı koşu önbellekten gelir: A08'de `--dry=json` özetleri eski `turbo.json`'da `C.UTF-8` ve `tr_TR.UTF-8` için aynı çıktı (`LANG` yerleşik geçiş listesindeydi ama önbellek anahtarına girmiyor, `LC_ALL` ise süzülüyordu), yenisinde farklı çıktı. Bu yüzden `globalEnv: ["LANG"]` önerisi kalktı. Ayrıntı: [A08 aşama kaydı](../10-claude-code/asamalar/A08-ci-is-akislari.md#aşama-kaydı-2026-10-27).
 
-`shared/test-vectors` bir çalışma alanı paketidir ve `build` görevi JSONL biçimini denetler. `search`, `anchors` ve `content-schema` bu pakete geliştirme bağımlılığı olarak bağlanır (`content-schema` ayrıca `search` paketine yalnız geliştirme bağımlılığı olarak bağlanır, kural 3). Böylece bir vektör değişince Turborepo bu paketlerin test önbelleğini geçersiz sayar.
+`shared/test-vectors` bir çalışma alanı paketidir ve `build` görevi JSONL biçimini denetler. `search`, `anchors`, `content-schema` ve `reader-core` bu pakete geliştirme bağımlılığı olarak bağlanır (`content-schema` ayrıca `search` paketine yalnız geliştirme bağımlılığı olarak bağlanır, kural 3). Böylece bir vektör değişince Turborepo bu paketlerin test önbelleğini geçersiz sayar.
 
 ### 4.2 .NET
 
@@ -434,7 +441,7 @@ Bağımlılık güncellemesi için [dependabot.yml](../../.github/dependabot.yml
 
 - Yalnız elle ya da `mobile-v*` etiketiyle başlar. Etiket itmek ücretli bir üretim derlemesi başlatır (profil girdisi yoksa `production`); CLAUDE.md kural 11 gereği bu kullanıcının kararıdır. `apps/mobile/package.json` yoksa iş, sırrı görecek adımdan önce durur. `eas-cli` 28.5.0 sabittir (`latest` yok; `eas.json` `cli.version` ile aynı); `EXPO_TOKEN` yalnız `secrets.EXPO_TOKEN` olarak geçer.
 
-Gömülü `core` denetimi EAS'in derleme kancasında çalışır (A23'te kurulur; A21'de `eas-build-post-install` ve `fetch-core.mjs` yoktur). `apps/mobile/package.json` içindeki `eas-build-post-install` betiği `node scripts/fetch-core.mjs` komutunu çağırır. Betik profilin `MANIFEST_URL` değerinden manifesti okur, imzasını derleme türünün açık anahtarıyla doğrular, `core` paketini indirir ve sha256'yı doğrular. İmzasız ya da imzası tutmayan manifestte derleme durur. `development` profilinde `MANIFEST_URL` yerel SeaweedFS'i gösterir ve EAS bulutu ona ulaşamaz; bu profilde kanca indirmeyi atlar, geliştirme derlemesinde `core` Metro üzerinden yerel `assets/db/` klasöründen gelir ([Yerel geliştirme](./04-yerel-gelistirme.md) §6 adım 7; öneri, A23'te doğrulanır ve `/karar` ile yazılır). CI aynı denetimi yapıt üzerinde `verify --flavor public --embedded-core …` ile yineler ([Yayın süreci](../07-yayin/01-yayin-sureci.md) §5). Mağazaya gönderim (`eas submit`) bu denetimler geçtikten sonra elle yapılır.
+Gömülü `core` denetimi EAS'in derleme kancasında çalışır. `apps/mobile/package.json` içindeki `eas-build-post-install` betiği `node scripts/fetch-core.mjs --eas` komutunu çağırır. `internal` ve `production` profillerinde betik profilin `MANIFEST_URL` değerinden manifesti okur, imzasını derleme türünün açık anahtarıyla doğrular, `core` paketini indirir, sha256'yı doğrular ve `assets/db/core.db` ile `assets/db/core.json` çiftini yazar. `MANIFEST_URL` yoksa ya da manifest imzasız veya imzası tutmuyorsa derleme durur; değer EAS'ta canlı depoyla ([İ-18](../10-claude-code/06-insan-adimlari.md)) tanımlanır. `development` profilinde (`APP_FLAVOR=dev`) `MANIFEST_URL` yerel SeaweedFS'i gösterir ve EAS bulutu ona ulaşamaz; kanca bu profilde indirme yapmaz, `core` yerel Metro'dan gelir ([Yerel geliştirme](./04-yerel-gelistirme.md) §6 adım 7), dosya yoksa sentetik yer tutucu yazılır ([K-56](../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) madde 7). Kanca `expo prebuild`'den sonra çalıştığı için `app.config.ts` bu dosyaları okumaz. `.easignore` yoktur ve `requireCommit: true` korunur: arşiv yalnız commit edilmiş içeriktir (K-56 madde 8). CI aynı denetimi yapıt üzerinde `verify --flavor public --embedded-core …` ile yineler ([Yayın süreci](../07-yayin/01-yayin-sureci.md) §5). Mağazaya gönderim (`eas submit`) bu denetimler geçtikten sonra elle yapılır.
 
 ## 8. Açık sorular
 

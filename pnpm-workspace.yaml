@@ -6,6 +6,12 @@ packages:
 # A15: external dependencies are written with an exact version (the editor panel test locks this).
 saveExact: true
 
+# A23: drizzle-orm lists expo-sqlite as an optional peer. packages/content-schema (user.db schema) uses only
+# drizzle-orm/sqlite-core, but pnpm fills the peer there too and brings a second expo, react and react-native.
+# Without the peer there is one drizzle-orm copy; drizzle-orm/expo-sqlite finds the only expo-sqlite in the store.
+overrides:
+  'drizzle-orm>expo-sqlite': '-'
+
 peerDependencyRules:
   allowedVersions:
     # openapi-typescript 7.13.0 asks for typescript ^5.x; the repository uses ~6.0.3 (typescript-eslint

@@ -74,6 +74,15 @@ const singleOwners = {
     regex: '^@sentry/',
     message: '[tek-sahip] @sentry/* yalniz src/lib/telemetry icinde kullanilir.',
   },
+  network: {
+    regex: '^expo-network(/|$)',
+    message: '[tek-sahip] expo-network yalniz src/lib/network.ts icinde kullanilir.',
+  },
+  // Installed, but it sends a request to a third party (K-56 item 9). No file lifts this one.
+  netinfo: {
+    regex: '^@react-native-community/netinfo(/|$)',
+    message: '[ag] NetInfo kullanilmaz; ag durumu src/lib/network.ts dosyasindan okunur.',
+  },
 };
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -191,14 +200,23 @@ function block(glob, { layer = [], allow = {} } = {}) {
 const FEATURE_DEPTHS = [1, 2, 3, 4, 5];
 /** Build scripts and tests run in Node or Jest: they may read the environment. */
 const TOOLING = { env: true };
-const TESTS = { env: true, color: true, textCase: true, uiText: true, mmkv: true, sentry: true };
+const TESTS = {
+  env: true,
+  color: true,
+  textCase: true,
+  uiText: true,
+  mmkv: true,
+  sentry: true,
+  network: true,
+};
 
 export default defineConfig([
   ...baseConfig,
+  { ignores: ['**/src/db/migrations/**', '**/*.generated.js'] },
   reactHooks.configs.flat.recommended,
   {
-    // babel.config.js, metro.config.js and tailwind.config.js are CommonJS files that Node loads.
-    files: ['**/*.js'],
+    // babel.config.js, metro.config.js, tailwind.config.js and what they load are CommonJS files that Node loads.
+    files: ['**/*.js', '**/*.cjs'],
     languageOptions: { sourceType: 'commonjs' },
     rules: { '@typescript-eslint/no-require-imports': 'off' },
   },
@@ -216,6 +234,7 @@ export default defineConfig([
   // The single owners.
   ...block('**/src/lib/env', { layer: lowerLayer, allow: { env: true } }),
   ...block('**/src/lib/kv', { layer: lowerLayer, allow: { mmkv: true } }),
+  ...block('**/src/lib/network', { layer: lowerLayer, allow: { network: true } }),
   ...block('**/src/lib/telemetry/**/*', { layer: lowerLayer, allow: { sentry: true } }),
 
   // Build configuration, scripts and tests.

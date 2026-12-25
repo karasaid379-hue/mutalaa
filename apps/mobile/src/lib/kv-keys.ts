@@ -2,6 +2,8 @@
 export const KV_KEYS = {
   /** Persisted record of useSettings. */
   settings: 'ayarlar.tercihler',
+  /** Last manifest that passed every check, with its digest and ETag (src/packs/last-manifest.ts). */
+  manifest: 'paketler.manifest',
   /** Written and removed again by the MMKV check of the developer screen. */
   developerCheck: 'gelistirici.denetim',
 } as const;

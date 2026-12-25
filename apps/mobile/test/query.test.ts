@@ -1,7 +1,12 @@
-// Tests for src/lib/query.ts (A21.4): defaults, focusManager on AppState, no onlineManager binding yet.
+// Tests for src/lib/query.ts (A21.4): defaults, focusManager on AppState, onlineManager on the network.
 import { describe, expect, it, jest } from '@jest/globals';
 import { focusManager, onlineManager } from '@tanstack/react-query';
 import { AppState, type AppStateStatus } from 'react-native';
+
+jest.mock('expo-network', () => ({
+  addNetworkStateListener: () => ({ remove: () => {} }),
+  getNetworkStateAsync: async () => ({ isConnected: true }),
+}));
 
 describe('query.ts', () => {
   const addListener = jest.spyOn(AppState, 'addEventListener');
@@ -22,7 +27,7 @@ describe('query.ts', () => {
     expect(focusManager.isFocused()).toBe(true);
   });
 
-  it('leaves onlineManager alone until the network module is chosen (A23)', () => {
-    expect(bindOnline).not.toHaveBeenCalled();
+  it('binds onlineManager once; network.test.ts covers the states', () => {
+    expect(bindOnline).toHaveBeenCalledTimes(1);
   });
 });

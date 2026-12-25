@@ -23,7 +23,10 @@
   },
   "dependencies": {
     "@mutalaa/anchors": "workspace:*",
-    "@mutalaa/search": "workspace:*",
-    "@mutalaa/content-schema": "workspace:*"
+    "@mutalaa/content-schema": "workspace:*",
+    "@mutalaa/search": "workspace:*"
+  },
+  "devDependencies": {
+    "@mutalaa/test-vectors": "workspace:*"
   }
 }

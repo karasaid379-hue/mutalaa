@@ -7,14 +7,25 @@ import { reloadAppAsync } from 'expo';
 import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 import { useColorScheme } from 'react-native';
 
-import './router-setup';
+import { mockGate } from './router-setup';
 
 import { captureError } from '../src/lib/telemetry';
 import { expectReadable } from './readable';
 
 const APP_DIR = './src/app';
 
-const mockBroken = { search: false, reader: false, fihrist: false, gate: false, tabBar: false };
+const mockBroken = {
+  search: false,
+  reader: false,
+  fihrist: false,
+  tabBar: false,
+  get gate() {
+    return mockGate.broken;
+  },
+  set gate(broken: boolean) {
+    mockGate.broken = broken;
+  },
+};
 
 function mockScreen(key: keyof typeof mockBroken, testID: string) {
   const { Text } = jest.requireActual<typeof import('react-native')>('react-native');
@@ -35,12 +46,6 @@ jest.mock('../src/features/audio', () => ({
     return null;
   },
 }));
-jest.mock('../src/db/DbGate', () => ({
-  DbGate: ({ children }: { children: React.ReactNode }) => {
-    if (mockBroken.gate) throw new Error('Deneme hatasi: gate');
-    return children;
-  },
-}));
 jest.mock('../src/lib/telemetry', () => ({
   init: jest.fn(),
   setEnabled: jest.fn(),
@@ -50,6 +55,12 @@ jest.mock('../src/lib/telemetry', () => ({
 jest.mock('expo', () => ({
   ...jest.requireActual<typeof import('expo')>('expo'),
   reloadAppAsync: jest.fn(async () => {}),
+}));
+
+const mockHideSplash = jest.fn();
+jest.mock('expo-splash-screen', () => ({
+  preventAutoHideAsync: async () => true,
+  hide: () => mockHideSplash(),
 }));
 
 beforeEach(() => {
@@ -131,6 +142,8 @@ describe('root error boundary', () => {
     mockBroken.gate = true;
     await renderRouter(APP_DIR, { initialUrl: '/ara' });
     expect(screen.getByTestId('hata-kok')).toBeOnTheScreen();
+    // Nothing else takes it away: the gate has not drawn anything.
+    expect(mockHideSplash).toHaveBeenCalled();
     expect(captureError).toHaveBeenCalledWith(
       expect.objectContaining({ message: 'Deneme hatasi: gate' }),
       { errorKind: 'kok_siniri' },

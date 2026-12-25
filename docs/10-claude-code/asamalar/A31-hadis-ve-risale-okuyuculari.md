@@ -1,6 +1,6 @@
 # A31 · Hadis ve Risale okuyucuları
 
-> **Sürüm:** 1.6 · **Tarih:** 22 Aralık 2026 · **Durum:** Taslak · **Bağlı kararlar:** [K-53](../../00-ozet/02-karar-defteri.md#k-53--hadis-hatları-metin-değişmezliği-kalıcı-hadis-kimliği-ve-arapça--türkçe-eşleme) · [K-04](../../00-ozet/02-karar-defteri.md#k-04--hadis-kaynakları) · [K-42](../../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-25](../../00-ozet/02-karar-defteri.md#k-25--i̇lkeler) · [K-26](../../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması)
+> **Sürüm:** 1.7 · **Tarih:** 24 Aralık 2026 · **Durum:** Taslak · **Bağlı kararlar:** [K-53](../../00-ozet/02-karar-defteri.md#k-53--hadis-hatları-metin-değişmezliği-kalıcı-hadis-kimliği-ve-arapça--türkçe-eşleme) · [K-04](../../00-ozet/02-karar-defteri.md#k-04--hadis-kaynakları) · [K-42](../../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-25](../../00-ozet/02-karar-defteri.md#k-25--i̇lkeler) · [K-26](../../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması)
 > **Faz:** 2 · Mobil v1 (iç test) · **Önkoşul:** [A25](./A25-secim-kelime-karti-baglantilar.md) · [A19](./A19-hadis-hatlari.md) · [A20](./A20-risale-altyapisi.md) · **İnsan adımı:** —
 > **Ajanlar:** `mobil-gelistirici` · `metin-denetcisi` · `hat-gelistirici` (fikstür gerekirse) · `arastirmaci` · `arayuz-denetcisi` · `inceleyici` · **Beceriler:** `mobil-ekran` · `icerik-hatti` · `capa-gramer` · `metin-butunlugu` · **Tahmini oturum:** 3–4
 > **Başlat:** `/asama A31`
@@ -85,7 +85,7 @@ Kendimiz yapacağımız işler: hadis ve Risale ekranları, `HadithPair`, lügat
 - Ayarlar › Okuma'da baskı seçilmişse kenarda "s. 61" işaretleri görünür (`page_map`); "Sayfaya git" o baskının sayfa numarasını kabul eder.
 - Lügat yoğunluğu Kapalı · Az* · Orta · Çok: kısa anlam kelimeden hemen sonra küçük punto ve ikincil renkle yazılır; metne eklenmez, kopyalanmaz, ofseti değiştirmez. Kelimeye dokunuş `LugatCard` açar (baş kelime, anlam, köken, varsa kök ve "Kur'an'da bu kök", Külliyat'tan örnek). Onaysız anlam "doğrulanmamış" rozetiyle görünür.
 - İbare kartı (Arapça diziye dokunuş): `xref_idx`'te seçimle örtüşen `iktibas` ya da `atif` varsa âyet adresi, `core`'dan Unicode metin, Elmalılı meali, "Âyete git" ve "Karşılaştır". Yoksa cihazdaki Kur'an trigram tablosu ("otomatik eşleşme" çipi), sonra yüklü hadis paketleri, sonra "Kaynak bulunamadı" ve Bağlantılar paneline geçiş (01-urun/02 §12; zincir 05-capraz-referans/01 §9).
-- Bölüm ağacı, kitap başına yüzde ve kaldığın yer (`reading_position`, `risale:{kitap}`). Kitap paketleri istek anında bağlanır, en çok 3 (LRU); `risale-dizin` bir Risale kitabı yüklüyken bağlıdır (03-veri/03 §2).
+- Bölüm ağacı, kitap başına yüzde ve kaldığın yer (`reading_position`, `risale:{kitap}`). Kitap paketleri istek anında `ContentDb.use` ile bağlanır; kitaplar için ayrı bir sınır tutulmaz (K-56 madde 2); `risale-dizin` bir Risale kitabı yüklüyken bağlıdır (03-veri/03 §2).
 - Uzun paragraf (ölçüm: Risale'de 1.000 kod noktasını aşan 522, 3.000'i aşan 1 satır) bir `unit` olarak tek öğe çizilir. Android'de yerleşim süresi `textBreakStrategy` (`simple`, `highQuality`, `balanced`) ile ayarlanabilir; seçim cihaz ölçümüyle yapılır (kullanıcıya bırakıldı).
 - **Bitti sayılır:** Gerçek `dev` paketleriyle ve sentetik fikstürle bütün katmanların testleri yeşil; emülatörde görüntü denetimi üç temada kullanıcıya bırakıldı.
 
@@ -130,7 +130,7 @@ adb exec-out screencap -p > .tmp/a31/risale-fikstur.png
 - Hadis Arapçası dağıtıldığı hâliyle gösterilir; okuyucu metni normalize etmez (K-26; `metin-butunlugu`).
 - Görünürlük kararı yalnız `isPackVisible`'dadır; ekran derleme türüne bakarak kendi kuralını yazmaz.
 - Tarafsızlık: yayınevi markası öne çıkarılmaz; baskılar eşit listelenir, okur seçer (K-25).
-- ATTACH sınırı 8 şemadır; Risale kitapları için aynı anda en çok 3 bağ (03-veri/03 §2). Derin bağlantı şeması `src/lib/env.ts`'den okunur, elle yazılmaz (A25).
+- ATTACH sınırı `core` dışında 8 pakettir; Risale kitapları için ayrı bir sınır yoktur (K-56 madde 2; 03-veri/03 §2). Derin bağlantı şeması `src/lib/env.ts`'den okunur, elle yazılmaz (A25).
 - Commit kapsamları: `mobile`, `anchors` (yalnız rota yardımcısı değişirse), `pipeline` (fikstür).
 
 ## İnsan adımları

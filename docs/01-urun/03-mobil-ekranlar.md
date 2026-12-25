@@ -1,6 +1,6 @@
 # Mobil Ekranlar
 
-> **Sürüm:** 1.6 · **Tarih:** 22 Aralık 2026 · **Durum:** Taslak
+> **Sürüm:** 1.7 · **Tarih:** 24 Aralık 2026 · **Durum:** Taslak
 > **Bağlı kararlar:** [K-53](../00-ozet/02-karar-defteri.md#k-53--hadis-hatları-metin-değişmezliği-kalıcı-hadis-kimliği-ve-arapça--türkçe-eşleme) · [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-07](../00-ozet/02-karar-defteri.md#k-07--mushaf-görünümü-üç-seçenek) · [K-09](../00-ozet/02-karar-defteri.md#k-09--mobil-teknoloji) · [K-15](../00-ozet/02-karar-defteri.md#k-15--hesap-ve-senkron-v1xte) · [K-18](../00-ozet/02-karar-defteri.md#k-18--depolama-yöneticisi-v1de) · [K-26](../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-35](../00-ozet/02-karar-defteri.md#k-35--çapa-api-ayrıntıları) · [K-29](../00-ozet/02-karar-defteri.md#k-29--mobil-arayüz-kitaplıkları) · [K-41](../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme) · [K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21)
 
 Bu dosya mobil uygulamanın sekmelerini, rotalarını, ekranlarını, alt sayfalarını, ilk açılışını, ayarlarını, derin bağlantılarını ve gezinme kurallarını tanımlar. Rota ağacının temeli [Mobil mimari §4](../06-mobil/01-mobil-mimari.md#4-rotalar-expo-router) dosyasıdır; bu dosya o ağaca yalnız ekleme yapar ve eklemeleri işaretler. Okuma davranışı [Okuma deneyimi](./02-okuma-deneyimi.md), görünüş [Tasarım sistemi](./04-tasarim-sistemi.md) dosyasındadır.
@@ -65,6 +65,7 @@ apps/mobile/src/app/
 │  ├─ ayarlar/hakkinda.tsx               +  sürüm, derleme türü, ilkeler
 │  ├─ ayarlar/gelistirici/index.tsx      +  yalnız dev ve internal
 │  ├─ ayarlar/gelistirici/vitrin.tsx     +  Tasarım vitrini
+│  ├─ ayarlar/gelistirici/veri-katmani.tsx + Veri katmanı ve cihaz sınaması
 │  ├─ ayarlar/gelistirici/arama-olcumu.tsx + arama süresi ölçer (öneri; A28)
 │  └─ ayarlar/gelistirici/oz-test.tsx    +  öz test, yalnız dev (öneri; A32)
 ├─ not/[id].tsx                          +  not düzenleyici, tam ekran modal (id = "yeni" ya da UUIDv7)
@@ -73,7 +74,7 @@ apps/mobile/src/app/
 └─ sayfa/[no].tsx                        +  mushaf sayfası; çapa değildir (bölüm 7)
 ```
 
-Ağaç hedef ağaçtır. A21'de şu rotalar henüz yoktur: `ayarlar/gelistirici/vitrin` (A22), `[...capa]` (A25), `ayarlar/gelistirici/arama-olcumu` (A28), `ayarlar/gelistirici/oz-test` (A32) ve `sayfa/[no]` (MM-14). Kök yığında `unstable_settings.anchor` `(tabs)`'tir; iç yığınlarda `anchor` yoktur. `not/[id]` tam ekran modal, `hatim/yeni` modaldır.
+Ağaç hedef ağaçtır. Şu rotalar henüz yoktur: `[...capa]` (A25), `ayarlar/gelistirici/arama-olcumu` (A28), `ayarlar/gelistirici/oz-test` (A32) ve `sayfa/[no]` (MM-14). Kök yığında `unstable_settings.anchor` `(tabs)`'tir; iç yığınlarda `anchor` yoktur. `not/[id]` tam ekran modal, `hatim/yeni` modaldır.
 
 Hizalama notları:
 - **Çözüldü (19 Ekim 2026):** not düzenleyici kök düzeyinde modal `not/[id].tsx`'tir ([Mobil mimari §4](../06-mobil/01-mobil-mimari.md#4-rotalar-expo-router)). Not okuyucudan açıldığında sekme değişmez; uzun yazı alt sayfaya konmaz ([NN/g](https://www.nngroup.com/articles/bottom-sheet/)).
@@ -117,6 +118,7 @@ Her ekran bu kuralları izler; tabloda yalnız ekrana özgü durum yazılıdır.
 | Depolama (`ayarlar/depolama`) | Paketler, sesler, kuyruk ([Depolama yöneticisi](../06-mobil/03-depolama-yoneticisi.md)) | Alan özeti, StorageRow, DownloadQueue | Yer yetersiz: temizlik önerisi; hücresel ağ ve "Yalnız Wi-Fi": indirme bekler |
 | Kaynaklar (`ayarlar/kaynaklar`) | Her kaynağın atıf satırı ve açık kaynak bağımlılık listesi ([Yayın süreci](../07-yayin/01-yayin-sureci.md) §6) | Kaynak listesi (paketlerin `attribution` tablosundan: ad, sürüm, atıf satırı, kaynak bağlantısı, varsa `notice_text`), bağımlılık listesi | Çevrimdışı açılır |
 | Tasarım vitrini (`ayarlar/gelistirici/vitrin`) | Bileşenleri üç tema ve üç boyutta gösterir | [Tasarım sistemi §11](./04-tasarim-sistemi.md#11-tasarım-vitrini) | `public` derlemede rota yönlendirilir |
+| Veri katmanı (`ayarlar/gelistirici/veri-katmani`) | `core` sürümü, göçler, bağlı paketler, son manifest ve ağ durumu; cihaz sınaması ([A23](../10-claude-code/asamalar/A23-cihaz-veri-katmani.md) A23.6) | Bilgi satırları, "Manifesti yeniden denetle", "Cihaz sınamasını çalıştır", "JSON raporunu kopyala" | Yer tutucu `core`: "Sentetik yer tutucu" uyarısı. `public` derlemede rota yönlendirilir |
 | Bulunamadı (`+not-found`) | Çözülemeyen adres | Açıklama, "Ara'da dene", "Okumaya dön" | Uygulanmaz |
 
 ## 4. Alt sayfalar ve pencereler
@@ -193,7 +195,7 @@ Ayarlar
 │  └─ Hareketi azalt: Sistem* | Açık | Kapalı · Dokunsal geri bildirim: Açık
 ├─ Kaynaklar (ayarlar/kaynaklar): atıf satırları ve açık kaynak bağımlılık listesi
 ├─ Hakkında (ayarlar/hakkinda): sürüm, derleme türü, içerik sürümleri, ilkeler (K-25), tanıtımı yeniden göster
-└─ Geliştirici (yalnız dev ve internal): Tasarım vitrini, çapa denetleyici, arama süresi ölçer, güven eşiklerini göster, öz test (yalnız dev; Test stratejisi §2)
+└─ Geliştirici (yalnız dev ve internal): Tasarım vitrini, veri katmanı, çapa denetleyici, arama süresi ölçer, güven eşiklerini göster, öz test (yalnız dev; Test stratejisi §2)
 ```
 
 Hizalama notları:

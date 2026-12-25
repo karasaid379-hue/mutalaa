@@ -1,0 +1,85 @@
+{
+  "manifest_version": 1,
+  "flavor": "dev",
+  "release": "2026.12.1",
+  "generated_at": "2026-12-20T15:22:50Z",
+  "packs": [
+    {
+      "pack_id": "core",
+      "version": "2026.11.5",
+      "sha256": "20adeea178e33044f04738a750b42d6ff4d3d7edfd0d5656ab557786f9a2a51e",
+      "size_bytes": 28712960,
+      "min_app_version": "1.0.0",
+      "depends_on": [],
+      "url": "http://10.89.99.183:8333/mutalaa/packs/dev/core/2026.11.5/core-2026.11.5.db",
+      "schema_version": 1,
+      "title": "Kur'an ve Elmalılı mealleri",
+      "bundled": true
+    },
+    {
+      "pack_id": "hadis-kutub-i-sitte",
+      "version": "2026.12.0",
+      "sha256": "275462626047934474f26f33c94d09371042e22df8a1a72b74aa21c719db1230",
+      "size_bytes": 270385152,
+      "min_app_version": "1.0.0",
+      "depends_on": ["core"],
+      "url": "http://10.89.99.183:8333/mutalaa/packs/dev/hadis-kutub-i-sitte/2026.12.0/hadis-kutub-i-sitte-2026.12.0.db",
+      "schema_version": 1,
+      "title": "Kütüb-i Sitte (Arapça ve Türkçe)",
+      "bundled": false
+    },
+    {
+      "pack_id": "hadis-tecrid",
+      "version": "2026.12.1",
+      "sha256": "cccfee1145d1a2ea3cd7462e27affab428d43207c5a6f9d94f773cddc43d0394",
+      "size_bytes": 17600512,
+      "min_app_version": "1.0.0",
+      "depends_on": ["core"],
+      "url": "http://10.89.99.183:8333/mutalaa/packs/dev/hadis-tecrid/2026.12.1/hadis-tecrid-2026.12.1.db",
+      "schema_version": 1,
+      "title": "Tecrîd-i Sarîh (Arapça, Ahmed Naim ve Kâmil Miras)",
+      "bundled": false
+    },
+    {
+      "pack_id": "kelime-kok",
+      "version": "2026.11.5",
+      "sha256": "e0e46f5f297f0ed80bf0fc36a3aece28c25cb4f2ccbdac33c2f91557c505d8fc",
+      "size_bytes": 24567808,
+      "min_app_version": "1.0.0",
+      "depends_on": ["core"],
+      "url": "http://10.89.99.183:8333/mutalaa/packs/dev/kelime-kok/2026.11.5/kelime-kok-2026.11.5.db",
+      "schema_version": 1,
+      "title": "Kelime, kök ve lemma (QAC)",
+      "bundled": false
+    },
+    {
+      "pack_id": "tefsir-test-ornek",
+      "version": "2026.11.0",
+      "sha256": "7ba741804c385d24cae02efd1c1cb715706f6b869b8894a453730255173e3223",
+      "size_bytes": 126976,
+      "min_app_version": "1.0.0",
+      "depends_on": ["core"],
+      "url": "http://10.89.99.183:8333/mutalaa/packs/dev/tefsir-test-ornek/2026.11.0/tefsir-test-ornek-2026.11.0.db",
+      "schema_version": 1,
+      "title": "Sentetik tefsir örneği (test)",
+      "bundled": false
+    },
+    {
+      "pack_id": "test-kucuk",
+      "version": "2026.11.0",
+      "sha256": "6ea8b3e9eb9d6505c3d0197280d25eaaa1231677988448c307eb2a2c02301f4b",
+      "size_bytes": 126976,
+      "min_app_version": "1.0.0",
+      "depends_on": [],
+      "url": "http://10.89.99.183:8333/mutalaa/packs/dev/test-kucuk/2026.11.0/test-kucuk-2026.11.0.db",
+      "schema_version": 1,
+      "title": "Sentetik küçük kitap (test)",
+      "bundled": false
+    }
+  ],
+  "signature": {
+    "alg": "ed25519",
+    "kid": "dev-2026-1",
+    "value": "YG9eNUdaRSGjx1FE9ILb2l6aekhkINtGsRi4CqR7ztRV+Uda5MOH4ayYHjIdV5tgVzEuE9tpAwfc3Op0lS4fDg=="
+  }
+}

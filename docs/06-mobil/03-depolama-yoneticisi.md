@@ -1,7 +1,7 @@
 # Depolama yöneticisi
 
-> **Sürüm:** 1.4 · **Tarih:** 22 Aralık 2026 · **Durum:** Taslak
-> **Bağlı kararlar:** [K-18](../00-ozet/02-karar-defteri.md#k-18--depolama-yöneticisi-v1de) · [K-21](../00-ozet/02-karar-defteri.md#k-21--i̇çerik-dağıtımı) · [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-26](../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-15](../00-ozet/02-karar-defteri.md#k-15--hesap-ve-senkron-v1xte) · [K-28](../00-ozet/02-karar-defteri.md#k-28--ses) · [K-41](../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme) · [K-49](../00-ozet/02-karar-defteri.md#k-49--elmalılı-mealleri-hazır-metin-yolu-ve-ocrın-proje-sonuna-ertelenmesi)
+> **Sürüm:** 1.7 · **Tarih:** 24 Aralık 2026 · **Durum:** Taslak
+> **Bağlı kararlar:** [K-56](../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) · [K-18](../00-ozet/02-karar-defteri.md#k-18--depolama-yöneticisi-v1de) · [K-21](../00-ozet/02-karar-defteri.md#k-21--i̇çerik-dağıtımı) · [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-26](../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-15](../00-ozet/02-karar-defteri.md#k-15--hesap-ve-senkron-v1xte) · [K-28](../00-ozet/02-karar-defteri.md#k-28--ses) · [K-41](../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme) · [K-49](../00-ozet/02-karar-defteri.md#k-49--elmalılı-mealleri-hazır-metin-yolu-ve-ocrın-proje-sonuna-ertelenmesi)
 
 [K-18](../00-ozet/02-karar-defteri.md#k-18--depolama-yöneticisi-v1de) proje sahibinin önerisidir (18 Ekim 2026): Ayarlar › Depolama ekranı v1'de bulunur; paket listesi, boyut, sürüm, tek dokunuşla silme, okuyucu başına ses silme, yalnız Wi-Fi ile indirme ve duraklatılabilir indirme kuyruğu içerir. Bu dosya ekranı, yerel tabloları, kuyruğu, eşikleri, otomatik temizliği, manifest güncellemelerini ve kenar durumları tanımlar. Kod `src/features/storage` ve `src/packs` içindedir ([Mobil mimari](./01-mobil-mimari.md)). Paket biçimleri [İçerik paketleri](../03-veri/03-icerik-paketleri.md) dosyasında kesinleşir.
 
@@ -96,12 +96,12 @@ Sabitlenen paket ya da kayıt otomatik temizliğe ve yer önerilerine girmez; g�
 
 ## 2. Yerel tablolar (`device.db`)
 
-Bu tablolar `user.db` içinde durmaz. Cihaza özgüdür, senkrona girmez ve diskten yeniden kurulabilir ([Mobil mimari](./01-mobil-mimari.md), bölüm 6). Drizzle şeması bu DDL'i izler; göçler drizzle-kit ile üretilir. Zamanlar epoch milisaniyedir.
+Bu tablolar `user.db` içinde durmaz. Cihaza özgüdür, senkrona girmez ve diskten yeniden kurulabilir ([Mobil mimari](./01-mobil-mimari.md), bölüm 6). Drizzle şeması (`apps/mobile/src/db/device/schema.ts`) bu DDL'i izler; göçler drizzle-kit ile üretilir. Zamanlar epoch milisaniyedir.
 
 ```sql
 CREATE TABLE installed_pack (
   pack_id           TEXT PRIMARY KEY,           -- 'core', 'tefsir-elmalili', 'mushaf-a-cuz-05', 'ses-katalog', 'ses-zaman-alafasy-murattal'
-  kind              TEXT NOT NULL,              -- core | tefsir | hadis | risale | kelime_kok | mushaf_a | mushaf_b | ses
+  kind              TEXT NOT NULL,              -- core | tefsir | hadis | risale | kelime_kok | mushaf_a | mushaf_b | ses | test ('test-' önekli fikstür paketi)
   version           TEXT NOT NULL,
   sha256            TEXT NOT NULL,              -- doğrulanan dosyanın özeti
   size_bytes        INTEGER NOT NULL,           -- manifestteki boyut
@@ -166,9 +166,9 @@ CREATE INDEX audio_file_played ON audio_file (kayit, last_played_at);
 ```
 Paths.document/mutalaa/
 ├─ db/user.db, db/device.db
-├─ packs/<pack_id>/<sürüm>/pack.db        her sürüm ayrı klasörde
+├─ packs/<pack_id>/<sürüm>/pack.db        her sürüm ayrı klasörde; gömülü `core` dahil (K-56)
 ├─ audio/<kayit>/<dosya_surumu>/<sss>.mp3   sure başına tek dosya (K-41)
-└─ tmp/<iş_id>.part
+└─ tmp/<iş_id>.part                       gömülü `core` aktarımı: tmp/core-gomulu.part
 Paths.cache/mutalaa/
 ├─ qpc/        Mod A için çıkarılmış sayfa fontları
 └─ prefetch/   akışta ön yüklenen sesler
@@ -188,19 +188,19 @@ sequenceDiagram
     Q->>FS: .part sil, iş baştan
   else özet tuttu
     Q->>FS: packs/<paket>/<sürüm>/ altına taşı
-    Q->>D: installed_pack güncelle, iş done (tek işlem)
+    Q->>D: installed_pack güncelle, eski sürümü yedek yaz, iş done (tek işlem)
     Q->>C: eski sürümü DETACH, yenisini ATTACH
-    Q->>FS: eski sürüm klasörünü sil
+    Note over FS,D: eski sürüm sonraki başarılı açılışta silinir
   end
 ```
 
-Açılıştaki uzlaştırma (ilk kareden sonra, boşta):
-1. Dosyası olmayan `installed_pack` satırı `broken` (`missing_file`) olur; Depolama "Yeniden indir" önerir.
-2. Kaydı olmayan sürüm klasörü (yarım kurulum) silinir.
+Açılıştaki uzlaştırma (ilk kareden sonra, boşta). 1. ve 2. madde `src/db/reconcile.ts`, 6. madde `src/db/embedded-core.ts` içindedir; 3, 4, 5 ve 7. maddeler A29'da yazılır:
+1. Dosyası olmayan `installed_pack` satırı `broken` (`missing_file`), dosyasının boyutu `size_bytes` değerini tutmayan satır `broken` (`integrity`) olur; Depolama "Yeniden indir" önerir.
+2. Kaydı olmayan sürüm klasörü (yarım kurulum) ve boş kalan paket klasörü silinir. Yedek olarak kayıtlı eski sürüm, yeni sürüm başarıyla açıldıktan sonra silinir; yeni sürüm hata verirse yedeğe dönülür ([K-56](../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) madde 11). Yedek kaydı `device.db`'ye A29'da eklenir; o zamana kadar eski sürüm kayıtsız sayılır.
 3. İşe bağlı olmayan `.part` dosyası ve 7 günden uzun duraklatılmış işin yarım dosyası silinir.
 4. `running` işler `queued` olur; `resume_data` korunur.
 5. `pending_delete` paketler silinir.
-6. Gömülü `core` sürümü değiştiyse içe aktarılır; indirilmiş `core` daha yeniyse o kalır.
+6. Gömülü `core` sürümü değiştiyse `packs/core/<sürüm>/pack.db` yoluna aktarılır; indirilmiş `core` daha yeniyse o kalır. Bu madde ilk kareyi beklemez: içerik bağlantısı açılmadan önce yapılır ([Mobil mimari](./01-mobil-mimari.md) §6.2).
 7. Dosyası olmayan `audio_file` satırı ve satırı olmayan ses dosyası silinir.
 
 ## 4. İndirme kuyruğu
@@ -257,8 +257,8 @@ export function nextRetryAt(attempts: number, now = Date.now()): number | null {
 - Ses dosyaları `ses-katalog` `kayit_sure` satırındaki bayt ve sha256 ile (`file.digest('SHA-256')`, SDK 58), paketler manifestteki özetle doğrulanır.
 - Özet tutmazsa `.part` silinir, `integrity_fails` artar ve iş sürdürme kullanılmadan baştan iner. İkinci kez tutmazsa manifest yenilenir; özet değiştiyse yeni özetle bir kez daha denenir, değişmediyse iş `failed` olur. Sentry'ye yalnız paket kimliği, sürüm ve bayt sayısı gider.
 - Doğrulanmamış dosya hiçbir zaman ATTACH edilmez ve çalınmaz.
-- Manifest her derleme türünde imzalıdır ([K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) madde 5). Uygulama imzayı gömülü açık anahtarla doğrular; imzasız ya da imzası tutmayan manifesti her derleme türünde reddeder ve son geçerli manifestle sürer. Bu kesin kuraldır. Yerel yayınlayıcı ayrı bir geliştirme anahtarıyla imzalar, `public` ikili yalnız üretim açık anahtarını taşır (öneri). Algoritma ve anahtar yönetimi [İçerik paketleri](../03-veri/03-icerik-paketleri.md) dosyasında kesinleşir.
-- Paket doğrulaması uygulamadaki ikinci kontrolü de içerir: paketin `pack_meta.flavor` değeri uygulamanın derleme türüyle aynı olmalı; `pack_source` içinde `public` derlemede `test-` önekli kaynak, `internal` derlemede `test-kucuk` ve `test-ses` dışında `test-` önekli kaynak bulunmamalıdır (P-12; [Mobil mimari](./01-mobil-mimari.md), bölüm 10; [Yayın süreci](../07-yayin/01-yayin-sureci.md) §4.3). Geçmeyen paket kurulmaz; iş `not_visible` hatasıyla biter.
+- Manifest her derleme türünde imzalıdır ([K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) madde 5). Uygulama imzayı gömülü açık anahtarla doğrular; imzasız ya da imzası tutmayan manifesti her derleme türünde reddeder ve son geçerli manifestle sürer. Bu kesin kuraldır. `kid` yalnız uygulamanın kendi derleme türünün anahtar listesinde aranır; geçerli imzalı ama eski manifest de reddedilir ([K-56](../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) madde 3 ve 4; sıra ve tablo [İçerik paketleri](../03-veri/03-icerik-paketleri.md) §5). Yerel yayınlayıcı ayrı bir geliştirme anahtarıyla imzalar, `public` ikili yalnız üretim açık anahtarını taşır (öneri). Algoritma ve anahtar yönetimi [İçerik paketleri](../03-veri/03-icerik-paketleri.md) dosyasında kesinleşir.
+- Paket doğrulaması paket görünürlüğü ve derleme türü denetimini de içerir: paketin `pack_meta.flavor` değeri uygulamanın derleme türüyle aynı olmalı; `pack_source` içinde `public` derlemede `test-` önekli kaynak, `internal` derlemede `test-kucuk` ve `test-ses` dışında `test-` önekli kaynak bulunmamalıdır (P-12; [Mobil mimari](./01-mobil-mimari.md), bölüm 10; [Yayın süreci](../07-yayin/01-yayin-sureci.md) §4.3). Geçmeyen paket kurulmaz; iş `not_visible` hatasıyla biter.
 
 ## 6. Düşük depolama eşikleri
 
@@ -306,7 +306,7 @@ flowchart TD
 ```
 
 - Manifestten tamamen kalkan kurulu paketin ne olacağı Açık soru (DY-3). `public` derlemede ihtiyatla devre dışı bırakılması önerilir: paket `disabled` (`not_visible`) olur, içerik gizlenir, ses durur, dosyalar silinmek üzere işaretlenir ve `storage.notVisible` bir kez gösterilir. Notlar ve vurgular kalır. Yayınlayıcı kaynak kaydı olmayan içeriği hiçbir pakete yazmadığı için (P-01) paket bu yolla kalkabilir.
-- İndirilen paket uygulamadaki ikinci kontrolü geçmezse (bölüm 5) kurulmaz ve listelenmez; aynı `storage.notVisible` metni gösterilir.
+- İndirilen paket uygulamadaki paket görünürlüğü ve derleme türü denetimini geçmezse (bölüm 5) kurulmaz ve listelenmez; aynı `storage.notVisible` metni gösterilir.
 - `min_app_version` uymuyorsa paket indirilmez; mağaza bağlantılı `storage.needsApp` gösterilir.
 - Sürüm biçimi ve karşılaştırması [İçerik paketleri](../03-veri/03-icerik-paketleri.md) dosyasında kesinleşir (Açık soru). Daha düşük sürüme dönüş yalnız yayınlayıcının açık işaretiyle yapılır.
 - **Çapa denetimi.** Güncellemeden sonra o paketteki çapalara bağlı vurgu ve notların `content_hash` değeri yeni birimle karşılaştırılır. Değişenler Defterim'de "Metin güncellendi, vurgunun yerini kontrol et" etiketi alır ([Çapa şeması](../03-veri/01-capa-semasi.md); [K-26](../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması)).
@@ -351,7 +351,7 @@ Ayrıntı [Test stratejisi](../07-yayin/03-test-stratejisi.md) dosyasındadır.
 | DY-5 | iCloud yedeğinden dışlama | Açık soru: Expo'da API yok (SDK 58); seçim A27.6'da (küçük yerel modül ya da yedeğe girmeyi kabul) |
 | DY-6 | Eşik değerleri; iOS'ta `availableDiskSpace` doğruluğu | Doğrulanacak |
 | DY-7 | Kullanıcı kaydında okunur etiket ve `content_hash` saklanması | Açık soru |
-| DY-8 | Ölçülü Wi-Fi algılama | `@react-native-community/netinfo` 12.0.1 `details.isConnectionExpensive` verir; `expo-network`'te ölçülü alanı yok. İki modül de A21'de kuruldu (`expo-network` 58.0.6, netinfo 12.0.1); seçim A23.1'de |
+| DY-8 | Ölçülü Wi-Fi algılama | `@react-native-community/netinfo` 12.0.1 `details.isConnectionExpensive` verir; `expo-network`'te ölçülü alanı yok. İki modül de A21'de kuruldu (`expo-network` 58.0.6, netinfo 12.0.1); seçim `expo-network`'tür ([K-56](../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) madde 9), ölçülü Wi-Fi bilgisi bu modülle okunamaz; ihtiyaç A29'da değerlendirilir (Açık soru) |
 | DY-9 | `createDownloadTask` ve `digest` varlığı; aralık isteğiyle sürdürme | Kapandı (30 Ekim 2026): `createDownloadTask` SDK 56.0.0'dan, `file.digest` SDK 58.0.0'dan beri var; Android'de `If-Range` yok, değişmez adres şart |
 
 ## İlgili dosyalar
