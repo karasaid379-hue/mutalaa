@@ -2,7 +2,12 @@
   "extends": ["//"],
   "tasks": {
     "test": {
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/shared/test-vectors/**/*.jsonl"]
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/apps/mobile/assets/db/core.json",
+        "$TURBO_ROOT$/packages/content-schema/sql/**",
+        "$TURBO_ROOT$/shared/test-vectors/**/*.jsonl"
+      ]
     }
   }
 }
