@@ -42,7 +42,7 @@ export function buildSyntheticPack(ddlDir: string, path: string, options: PackOp
     version,
     flavor,
     normalizer_version: '1.0',
-    schema_version: '1',
+    schema_version: '2',
     unit_count: String(units),
     ...options.meta,
   };

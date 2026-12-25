@@ -81,6 +81,14 @@ public sealed partial class PostgresFixture : IAsyncLifetime
         return await container.ExecAsync(command, cancellationToken);
     }
 
+    /// <summary>Kabin icine dosya yazar (psql betiklerini calistirmak icin); yol kabin icindeki tam yoldur.</summary>
+    public async Task WriteFileAsync(string path, byte[] content, CancellationToken cancellationToken)
+    {
+        PostgreSqlContainer container = _container
+            ?? throw new InvalidOperationException("Kap henuz baslamadi; once CreateDatabaseAsync cagrilmali.");
+        await container.CopyAsync(content, path, ct: cancellationToken);
+    }
+
     /// <summary>Veritabanini siler (acik baglantilara ragmen); ardisik CREATE/DROP kilidi altinda.</summary>
     internal async Task DropDatabaseAsync(string name, CancellationToken cancellationToken)
     {

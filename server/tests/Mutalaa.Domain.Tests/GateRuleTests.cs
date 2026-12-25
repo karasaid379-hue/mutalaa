@@ -465,7 +465,7 @@ public class GateRuleTests
     [InlineData(true)]
     public void Deprecated_unit_never_enters_any_flavor(bool turkish) => CultureScope.For(turkish, () =>
     {
-        GateInput input = WithRegularSource(units: [Unit("q:1:1", unitStatus: UnitStatus.KullanimDisi, hasSuccessors: true)]);
+        GateInput input = WithRegularSource(units: [Retired("q:1:1", To("q:1:2"))]);
 
         foreach (BuildFlavor flavor in Enum.GetValues<BuildFlavor>())
         {
@@ -729,8 +729,8 @@ public class GateRuleTests
             Units =
             [
                 Unit("q:1:1"),
-                Unit("q:1:2", unitStatus: UnitStatus.KullanimDisi, hasSuccessors: true),
-                Unit("q:1:3", unitStatus: UnitStatus.KullanimDisi, hasSuccessors: false),
+                Retired("q:1:2", To("q:1:1")),
+                Retired("q:1:3"),
             ],
             PreviousAnchors = ["q:1:1", "q:1:2", "q:1:3", "q:1:4"],
         };
@@ -807,7 +807,7 @@ public class GateRuleTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void A_pack_with_at_least_one_included_unit_enters_and_a_deprecated_only_source_does_not(bool turkish) => CultureScope.For(turkish, () =>
+    public void A_pack_with_at_least_one_included_unit_or_redirect_enters_and_a_deprecated_only_source_does_not(bool turkish) => CultureScope.For(turkish, () =>
     {
         GateInput mixed = new()
         {
@@ -818,12 +818,21 @@ public class GateRuleTests
         GateInput deprecated = new()
         {
             Sources = [Src(Regular)],
-            Units = [Unit("k:" + Regular + ":bolum-1:p1", unitStatus: UnitStatus.KullanimDisi, hasSuccessors: true)],
+            Units = [Retired("k:" + Regular + ":bolum-1:p1")],
+            Packs = [Pack("hadis-sentetik", [Regular])],
+        };
+
+        // Butun birimleri geri cekilen paket yonlendirmeleriyle kalir (K-47 madde 2: yayimlanmis capa kaybolmaz); hedef baska paketin birimidir.
+        GateInput redirected = new()
+        {
+            Sources = [Src(Regular), Src("oteki-kaynak")],
+            Units = [Retired("k:" + Regular + ":bolum-1:p1", To("k:oteki-kaynak:bolum-1:p1")), Unit("k:oteki-kaynak:bolum-1:p1", source: "oteki-kaynak")],
             Packs = [Pack("hadis-sentetik", [Regular])],
         };
 
         Assert.Contains("hadis-sentetik", GateEvaluator.Evaluate(BuildFlavor.Public, mixed).IncludedPacks);
         Assert.DoesNotContain("hadis-sentetik", GateEvaluator.Evaluate(BuildFlavor.Dev, deprecated).IncludedPacks);
+        Assert.Contains("hadis-sentetik", GateEvaluator.Evaluate(BuildFlavor.Public, redirected).IncludedPacks);
     });
 
     [Theory]

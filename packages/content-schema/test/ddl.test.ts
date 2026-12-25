@@ -20,6 +20,9 @@ const enumsJson = JSON.parse(
   readFileSync(new URL('../enums.json', import.meta.url), 'utf8'),
 ) as EnumsFile;
 
+/** Pack schema version: PRAGMA user_version of every pack and pack_meta.schema_version. */
+const SEMA_SURUMU = 2;
+
 const PAKETLER = loadPaketler();
 const TURLER = Object.keys(PAKETLER.turler);
 
@@ -34,6 +37,7 @@ const BEKLENEN_TABLOLAR: Record<string, string[]> = {
   core: [
     ...ORTAK,
     'unit',
+    'unit_redirect',
     'xref_idx',
     'unit_search',
     'unit_fts',
@@ -46,6 +50,7 @@ const BEKLENEN_TABLOLAR: Record<string, string[]> = {
   metin: [
     ...ORTAK,
     'unit',
+    'unit_redirect',
     'xref_idx',
     'tr_root_index',
     'unit_search',
@@ -53,7 +58,7 @@ const BEKLENEN_TABLOLAR: Record<string, string[]> = {
     'unit_tri',
     'page_map',
   ],
-  'risale-kitap': [...ORTAK, 'unit'],
+  'risale-kitap': [...ORTAK, 'unit', 'unit_redirect'],
   'risale-dizin': [
     ...ORTAK,
     'unit_ref',
@@ -104,6 +109,7 @@ const BEKLENEN_SUTUNLAR: Record<string, string[]> = {
     'approved',
     'successors',
   ],
+  unit_redirect: ['anchor', 'successors'],
   xref_idx: [
     'id',
     'src_anchor',
@@ -220,6 +226,7 @@ const BEKLENEN_PK: Record<string, string[]> = {
   word_morph: ['anchor'],
   tr_form: ['key_narrow', 'tr_lemma_id'],
   unit: ['rowid'],
+  unit_redirect: ['anchor'],
   unit_ref: ['rowid'],
   lugat: ['basliksoz', 'kaynak', 'anlam_no'],
 };
@@ -233,6 +240,7 @@ const BELGELI_ROWIDSIZ = [
   'tr_root_index',
   'word_morph',
   'tr_form',
+  'unit_redirect',
 ];
 
 /**
@@ -425,10 +433,10 @@ describe('paketler.json', () => {
 describe('DDL', { timeout: 30_000 }, () => {
   for (const tur of TURLER) {
     describe(tur, () => {
-      it('installs on an empty file, user_version 1', () => {
+      it(`installs on an empty file, user_version ${String(SEMA_SURUMU)}`, () => {
         const db = yeniVeritabani(tur);
         const surum = db.prepare('PRAGMA user_version').get() as { user_version: number };
-        expect(surum.user_version).toBe(1);
+        expect(surum.user_version).toBe(SEMA_SURUMU);
       });
 
       it('has the expected table set', () => {
@@ -545,6 +553,35 @@ describe('DDL', { timeout: 30_000 }, () => {
     }).toThrow();
   });
 
+  it('carries unit_redirect in exactly the pack types that carry unit (K-47 madde 3-6)', () => {
+    for (const tur of TURLER) {
+      const metinli = PAKETLER.turler[tur]?.ddl.includes('10-metin.sql') ?? false;
+      const adlar = tablolar(yeniVeritabani(tur));
+      expect(adlar.includes('unit_redirect'), tur).toBe(metinli);
+      expect(adlar.includes('unit'), tur).toBe(metinli);
+    }
+    expect(TURLER.filter((t) => PAKETLER.turler[t]?.ddl.includes('13-yonlendirme.sql'))).toEqual([
+      'core',
+      'metin',
+      'risale-kitap',
+    ]);
+  });
+
+  it('keys unit_redirect by the source anchor and needs a successors value', () => {
+    const db = yeniVeritabani('risale-kitap');
+    const ekle = db.prepare('INSERT INTO unit_redirect(anchor, successors) VALUES (?, ?)');
+    ekle.run('k:deneme:bolum-1:p1', '[{"anchor":"k:deneme:bolum-1:p2"}]');
+    expect(() =>
+      ekle.run('k:deneme:bolum-1:p1', '[{"anchor":"k:deneme:bolum-1:p3"}]'),
+    ).toThrow();
+    expect(() => ekle.run('k:deneme:bolum-1:p4', null)).toThrow();
+    expect(() => ekle.run(null, '[]')).toThrow();
+    const satirlar = db.prepare('SELECT anchor, successors FROM unit_redirect').all();
+    expect(satirlar).toEqual([
+      { anchor: 'k:deneme:bolum-1:p1', successors: '[{"anchor":"k:deneme:bolum-1:p2"}]' },
+    ]);
+  });
+
   it('keeps tr_root_index out of core (K-44 item 3)', () => {
     expect(tablolar(yeniVeritabani('core'))).not.toContain('tr_root_index');
   });
@@ -633,7 +670,9 @@ describe('DDL', { timeout: 30_000 }, () => {
 
   it('keeps pack_meta.schema_version aligned with user_version (stored by the publisher)', () => {
     // The DDL only declares the table; this pins the PRAGMA literal itself.
-    expect(loadSql('00-ortak.sql')).toContain('PRAGMA user_version = 1;');
+    expect(loadSql('00-ortak.sql')).toContain(
+      `PRAGMA user_version = ${String(SEMA_SURUMU)};`,
+    );
   });
 });
 

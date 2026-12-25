@@ -29,6 +29,9 @@ public sealed record PackUnitRow(
     long Approved,
     string? Successors);
 
+/// <summary>unit_redirect satiri (metin paketleri; K-47 madde 3): geri cekilen birimin capasi ve yonlendirme dizisi (JSON). Metni pakete girmez.</summary>
+public sealed record PackUnitRedirectRow(string Anchor, string Successors);
+
 /// <summary>unit_ref satiri (yalniz risale-dizin): birimin kitap paketi (pack_id), kitap icindeki okuma sirasi ve okunabilir etiket. rowid yaziciya aittir (icerigi olmayan FTS satir kimligi).</summary>
 public sealed record PackUnitRefRow(string Anchor, string PackId, long Ord, string Label);
 
@@ -140,6 +143,9 @@ public sealed class PackContent
     public IReadOnlyList<PackAttributionRow> Attributions { get; init; } = [];
 
     public IReadOnlyList<PackUnitRow> Units { get; init; } = [];
+
+    /// <summary>Geri cekilen birimlerin yonlendirmeleri; Units ile ortak capa tasimaz.</summary>
+    public IReadOnlyList<PackUnitRedirectRow> UnitRedirects { get; init; } = [];
 
     /// <summary>risale-dizin'in unit_ref satirlari; bu pakette UnitSearch satirlari icerigi olmayan unit_fts ve unit_tri'ye (rowid = unit_ref.rowid) yazilir.</summary>
     public IReadOnlyList<PackUnitRefRow> UnitRefs { get; init; } = [];

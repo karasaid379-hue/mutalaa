@@ -20,7 +20,8 @@ public sealed class GateResult
         IReadOnlySet<string> includedSources,
         IReadOnlySet<string> includedUnits,
         IReadOnlySet<string> includedLexicals,
-        IReadOnlyDictionary<Guid, XrefVerdict> xrefVerdicts)
+        IReadOnlyDictionary<Guid, XrefVerdict> xrefVerdicts,
+        IReadOnlySet<string> includedRedirects)
     {
         Report = report;
         IncludedPacks = includedPacks;
@@ -28,6 +29,7 @@ public sealed class GateResult
         IncludedUnits = includedUnits;
         IncludedLexicals = includedLexicals;
         XrefVerdicts = xrefVerdicts;
+        IncludedRedirects = includedRedirects;
     }
 
     public GateReport Report { get; }
@@ -39,6 +41,9 @@ public sealed class GateResult
     public IReadOnlySet<string> IncludedSources { get; }
 
     public IReadOnlySet<string> IncludedUnits { get; }
+
+    /// <summary>Pakete unit_redirect satiri olarak girecek (geri cekilmis) birimlerin capalari; IncludedUnits ile kesismez.</summary>
+    public IReadOnlySet<string> IncludedRedirects { get; }
 
     public IReadOnlySet<string> IncludedLexicals { get; }
 

@@ -188,6 +188,8 @@ k    ^k:(?<yol>SEG(?::SEG)*):p(?<p>SAYI)ARA$
 - **Üçlü bölünmez.** `from`, `to` ve `delta` ya birlikte vardır ya birlikte yoktur. Yoksa öge yalnız gezinmedir: hedef birime gidilir, aralık taşınmaz.
 - **Bulunduğu yer anlamını belirler.** `unit_redirect` satırında birim artık yoktur ve bütün hedefler onun yerine geçer. Etkin birimin `unit.successors` sütununda birim yerindedir; yalnız listelenen aralık başka birime taşınmıştır.
 - **Sınırlar.** Yazarken `0 ≤ from < to ≤ eski metin uzunluğu`, `0 ≤ from + delta` ve `to + delta ≤ hedef uzunluğu` aranır. Bölünmede eski uzunluk bölünmeden önceki metnindir.
+- **Bölme sondan yapılır.** Taşınan aralıklar kalan metnin uzunluğundan önce başlamaz ve en büyük `to` eski uzunluktur. İstemci aralığı yalnız birimin sonunu aşınca arar; ortadan taşınan bir parça yanlış metni gösterirdi. Denetimi yazma betiği yapar: kapı eski uzunluğu bilmez.
+- **Âyet hedefi.** `q:` hedefine aralık yazılmaz; böyle bir öge yalnız gezinmedir.
 - **Kapı şunları reddeder:** boş liste, geçersiz ya da kapsam dışı hedef, aynı listede yinelenen hedef, örtüşen kaynak aralığı, eksik alan üçlüsü, döngü, 8 geçişten uzun zincir (8 geçiş geçerlidir, 9 değildir).
 - **Sonu aşan aralık yayını durdurmaz.** Hedef metin sonradan kısaldıysa `to + delta` sonu aşabilir. Kapı raporuna uyarı yazılır; istemci o aralığı yalnız gezinmeye indirir.
 

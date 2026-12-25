@@ -7,6 +7,7 @@
         "00-ortak.sql",
         "10-metin.sql",
         "11-xref.sql",
+        "13-yonlendirme.sql",
         "20-arama.sql",
         "30-core.sql",
         "31-page-map.sql"
@@ -20,6 +21,7 @@
         "10-metin.sql",
         "11-xref.sql",
         "12-tr-root.sql",
+        "13-yonlendirme.sql",
         "20-arama.sql",
         "31-page-map.sql"
       ],
@@ -27,7 +29,7 @@
     },
     "risale-kitap": {
       "desen": "^risale-(?!dizin$)[a-z0-9-]+$",
-      "ddl": ["00-ortak.sql", "10-metin.sql"],
+      "ddl": ["00-ortak.sql", "10-metin.sql", "13-yonlendirme.sql"],
       "sonra": []
     },
     "risale-dizin": {

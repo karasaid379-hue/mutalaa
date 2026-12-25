@@ -16,6 +16,7 @@ namespace Mutalaa.Infrastructure.Packs;
 /// Bir paketin butun satirlarini kapi sonucuna gore toplar (A13.3). Pakete yalniz Domain'in sectigi birimler (GateResult.IncludedUnits),
 /// kaynaklar (IncludedSources) ve baglantilar (XrefVerdict.Included) girer; metin aynen aktarilir (Tanzil bayt bayt). Kur'an ayeti etiketi
 /// "{sure}:{ayet}"dir (sure adlari onaylanana kadar), hadis birimlerinde HadithLabels, Risale kitaplarinda RisaleLabels, digerlerinde capa metnidir. sure tablosu bos kalir: adlar onayli degildir, ad uydurulmaz.
+/// Geri cekilen birim (GateResult.IncludedRedirects) metin paketinde unit_redirect satiridir, metni ve arama satiri yazilmaz (K-47 madde 3); risale-dizin'e girmez.
 /// Satir sirasi PackRows'a aittir (capa bayt sirasi); burada siralama yapilmaz.
 /// kelime-kok (CarriesLexicon, K-50 madde 9): word_morph = quran_word'un QAC sutunlari (yalniz Dictionary rolundeki kaynaklarin morph_source'u) uzerine
 /// kapidan gecen (IncludedLexicals) onayli quran_word_fix; root ve lemma yalniz Dictionary kaynaklarindan (kaynak kapidan girmis olmali: P-12) ve lemma
@@ -104,17 +105,25 @@ public static class PackAssembler
         RisaleBook? book = pack.Book;
         List<PackUnitRow> units = [];
         List<PackUnitSearchRow> search = [];
+        List<PackUnitRedirectRow> redirects = [];
         List<PackUnitRefRow> unitRefs = [];
         HashSet<string> sourcesWithRows = new(StringComparer.Ordinal);
         foreach (UnitRow unit in snapshot.Units)
         {
-            if (!contentSlugs.Contains(unit.SourceId) || !gate.IncludedUnits.Contains(unit.Anchor))
+            bool redirected = gate.IncludedRedirects.Contains(unit.Anchor);
+            if (!contentSlugs.Contains(unit.SourceId) || (!redirected && !gate.IncludedUnits.Contains(unit.Anchor)))
             {
                 continue;
             }
 
             if (pack.IndexesBooks)
             {
+                if (redirected)
+                {
+                    // Yonlendirme kitap paketindedir; dizin yalniz aranabilir birimleri tasir.
+                    continue;
+                }
+
                 // Dizin: birim kitap paketine aittir ve o paket kapidan girmistir; kaynak o kitabin icerik kaynagi olmalidir (rn:test-ornek yalniz fikstur kaynagindan).
                 if (!catalog.TryGetByAnchorPrefix(GatePack.PrefixOf(unit.Anchor), out PackDefinition? bookPack)
                     || bookPack.Book is not { } indexed
@@ -132,6 +141,15 @@ public static class PackAssembler
 
             if (pack.AnchorPrefix is { } prefix && !string.Equals(GatePack.PrefixOf(unit.Anchor), prefix, StringComparison.Ordinal))
             {
+                continue;
+            }
+
+            if (redirected)
+            {
+                redirects.Add(new PackUnitRedirectRow(
+                    unit.Anchor,
+                    SuccessorsOf(unit) ?? throw new PackAssemblyException($"Geri cekilen birimin yonlendirmesi yok: {unit.Anchor}")));
+                sourcesWithRows.Add(unit.SourceId);
                 continue;
             }
 
@@ -287,6 +305,7 @@ public static class PackAssembler
             PackSources = packSources,
             Attributions = attributions,
             Units = units,
+            UnitRedirects = redirects,
             UnitRefs = unitRefs,
             UnitSearch = search,
             Xrefs = xrefs,
@@ -662,7 +681,13 @@ public static class PackAssembler
         unit.ContentHash,
         unit.Status,
         string.Equals(unit.MetinDurumu, ApprovedLabel, StringComparison.Ordinal) ? 1 : 0,
-        unit.Successors);
+        SuccessorsOf(unit));
+
+    // jsonb 'null' SQL NULL ile ayni anlamdadir; pakete NULL yazilir. Dolu deger aynen tasinir.
+    private static string? SuccessorsOf(UnitRow unit) =>
+        GateSuccessors.TryParse(unit.Successors, out IReadOnlyList<GateSuccessor>? successors)
+            ? successors is null ? null : unit.Successors
+            : throw new PackAssemblyException($"Birimin successors degeri okunamadi: {unit.Anchor}");
 
     // Risale kitabi ve hadis birimi okunur etiket alir; digerleri LabelOf kuralinda kalir.
     private static string LabelFor(UnitRow unit, RisaleBook? book)

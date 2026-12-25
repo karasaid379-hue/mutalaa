@@ -74,7 +74,7 @@ public class PackDigestTests
         {
             PackId = dev.PackId,
             Flavor = dev.Flavor,
-            SchemaVersion = 2,
+            SchemaVersion = dev.SchemaVersion + 1,
             PackSources = dev.PackSources,
             Attributions = dev.Attributions,
             Units = dev.Units,
@@ -91,7 +91,7 @@ public class PackDigestTests
     {
         // Ozet bicimi (basliklar, JCS, satir sirasi, LF ayraci) degisirse bu deger bilerek guncellenir; yayinlanmis paketlerin ozeti degisir.
         // Degeri Node (JSON.stringify + SHA-256) ile bagimsiz olarak da hesaplandi: ayni.
-        Assert.Equal("192578d5d911a850e46a267f0fcd7a31ce37d2425d10059ef33e95466f180a69", PackDigest.Compute(PackTestData.SmallContent(BuildFlavor.Dev)));
+        Assert.Equal("c58f295ebc21f32da9bb2de203f78f8ceb17270fcc0bac7b2e215a7e2eb60bf1", PackDigest.Compute(PackTestData.SmallContent(BuildFlavor.Dev)));
     }
 
     [Fact]
@@ -99,7 +99,7 @@ public class PackDigestTests
     {
         PackContent empty = new() { PackId = "core", Flavor = BuildFlavor.Dev };
         string expectedInput =
-            "[\"meta\",\"schema_version\",1]\n" +
+            "[\"meta\",\"schema_version\",2]\n" +
             "[\"meta\",\"normalizer_version\",\"1.0\"]\n" +
             "[\"meta\",\"flavor\",\"dev\"]\n" +
             "[\"meta\",\"pack_id\",\"core\"]\n";
@@ -119,7 +119,7 @@ public class PackDigestTests
             PackSources = [new PackSourceRow("test-kucuk")],
         };
         string expectedInput =
-            "[\"meta\",\"schema_version\",1]\n" +
+            "[\"meta\",\"schema_version\",2]\n" +
             "[\"meta\",\"normalizer_version\",\"1.0\"]\n" +
             "[\"meta\",\"flavor\",\"public\"]\n" +
             "[\"meta\",\"pack_id\",\"test-kucuk\"]\n" +

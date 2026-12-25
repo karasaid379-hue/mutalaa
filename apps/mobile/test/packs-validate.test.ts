@@ -55,6 +55,43 @@ describe('validatePack', () => {
     expect(await check({ packId })).toEqual({ ok: true });
   });
 
+  // The schema matrix of K-47 item 6; "schema 2 with the table" and "schema 2 without it" for the other kinds are
+  // the sound packs above.
+  it.each(['core', 'kelime-kok'])('accepts a schema 1 pack without redirects: %s', async (packId) => {
+    const damage = 'DROP TABLE IF EXISTS unit_redirect; PRAGMA user_version = 1';
+    expect(await check({ packId, damage })).toEqual({ ok: true });
+  });
+
+  it.each([
+    ['core', 'DROP TABLE unit_redirect', 'unit_redirect yok'],
+    ['tefsir-elmalili', 'DROP TABLE unit_redirect', 'unit_redirect yok'],
+    ['risale-deneme', 'DROP TABLE unit_redirect', 'unit_redirect yok'],
+    [
+      'kelime-kok',
+      'CREATE TABLE unit_redirect (anchor TEXT PRIMARY KEY, successors TEXT NOT NULL)',
+      'unit_redirect fazla',
+    ],
+  ])('rejects the wrong redirect table in %s', async (packId, damage, detail) => {
+    expect(await check({ packId, damage })).toEqual({ ok: false, problem: 'integrity', detail });
+  });
+
+  // All units retired: the pack has nothing to search, only redirects.
+  it.each(['tefsir-elmalili', 'test-kucuk'])(
+    'accepts a text pack that holds only redirects: %s',
+    async (packId) => {
+      const damage = `INSERT INTO unit_redirect VALUES ('rn:test:p1', '[{"anchor":"rn:test:p2"}]')`;
+      expect(await check({ packId, units: 0, damage })).toEqual({ ok: true });
+    },
+  );
+
+  it('rejects a text pack with neither units nor redirects', async () => {
+    expect(await check({ packId: 'tefsir-elmalili', units: 0 })).toEqual({
+      ok: false,
+      problem: 'integrity',
+      detail: 'arama metni bos',
+    });
+  });
+
   it('reports a missing, an empty and a wrongly sized file', async () => {
     const expected = { packId: 'core', version: VERSION };
     expect(await validatePack(asExpo(path), expected, APP)).toMatchObject({
@@ -69,7 +106,7 @@ describe('validatePack', () => {
     ['size', {}, { sizeBytes: 1 }, 'integrity', /^boyut/],
     ['an unknown kind', {}, { packId: 'bilinmeyen' }, 'integrity', /^bilinmeyen paket turu/],
     ['an old schema', { damage: 'PRAGMA user_version = 0' }, {}, 'integrity', /^user_version 0/],
-    ['a newer schema', { damage: 'PRAGMA user_version = 2' }, {}, 'app_version', /^user_version 2/],
+    ['a newer schema', { damage: 'PRAGMA user_version = 3' }, {}, 'app_version', /^user_version 3/],
     ['another pack', { meta: { pack_id: 'mushaf-b' } }, {}, 'integrity', /pack_id/],
     ['another version', { meta: { version: '2026.12.2' } }, {}, 'integrity', /version/],
     [

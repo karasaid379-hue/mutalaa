@@ -1,3 +1,4 @@
+using Mutalaa.Infrastructure.Packs;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -18,9 +19,9 @@ public class PackDdlSmokeTests
     // Beklenen tablo kumesi (FTS5 golge tablolari haric). Gercek DDL ile karsilastirilir.
     private static readonly Dictionary<string, string[]> ExpectedTables = new(StringComparer.Ordinal)
     {
-        ["core"] = [.. Common, "unit", "xref_idx", "unit_search", "unit_fts", "unit_tri", "quran_word", "quran_marker", "sure", "page_map"],
-        ["metin"] = [.. Common, "unit", "xref_idx", "tr_root_index", "unit_search", "unit_fts", "unit_tri", "page_map"],
-        ["risale-kitap"] = [.. Common, "unit"],
+        ["core"] = [.. Common, "unit", "unit_redirect", "xref_idx", "unit_search", "unit_fts", "unit_tri", "quran_word", "quran_marker", "sure", "page_map"],
+        ["metin"] = [.. Common, "unit", "unit_redirect", "xref_idx", "tr_root_index", "unit_search", "unit_fts", "unit_tri", "page_map"],
+        ["risale-kitap"] = [.. Common, "unit", "unit_redirect"],
         ["risale-dizin"] = [.. Common, "unit_ref", "xref_idx", "tr_root_index", "unit_fts", "unit_tri", "page_map", "lugat"],
         ["kelime-kok"] = [.. Common, "xref_idx", "word_morph", "root", "lemma", "lemma_gloss", "tr_form", "tr_root_index"],
         ["mushaf-a-cuz"] = [.. Common, "page_font", "page_line", "glyph_word"],
@@ -278,7 +279,7 @@ public class PackDdlSmokeTests
         WithPack(tur, applyAfter: true, conn =>
         {
             Assert.Equal(Sorted(ExpectedTables[tur]), UserTables(conn));
-            Assert.Equal(1, Scalar<int>(conn, "PRAGMA user_version"));
+            Assert.Equal(PackFormat.SchemaVersion, Scalar<int>(conn, "PRAGMA user_version"));
             Assert.DoesNotContain("tr_stem_lex", UserTables(conn));
         });
     }

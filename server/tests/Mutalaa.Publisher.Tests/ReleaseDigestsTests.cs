@@ -125,7 +125,7 @@ public class ReleaseDigestsTests
         PackFile file = await writer.WriteAsync(content, PackTestData.Request(dir.Path), ct);
 
         PackFileMeta meta = PackInspector.ReadMeta(file.Path);
-        Assert.Equal(("test-kucuk", "2026.11.0", "internal", "1", file.ContentDigest), (meta.PackId, meta.Version, meta.Flavor, meta.SchemaVersion, meta.ContentDigest));
+        Assert.Equal(("test-kucuk", "2026.11.0", "internal", "2", file.ContentDigest), (meta.PackId, meta.Version, meta.Flavor, meta.SchemaVersion, meta.ContentDigest));
         Assert.Equal(["test-kucuk"], PackInspector.ReadPackSources(file.Path));
         Assert.Equal(
             ["k:test-kucuk:bolum-1:p1", "k:test-kucuk:bolum-1:p2", "k:test-kucuk:bolum-1:p3"],

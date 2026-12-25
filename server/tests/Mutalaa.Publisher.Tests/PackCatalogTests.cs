@@ -17,7 +17,7 @@ public class PackCatalogTests
 
         Assert.True(core.Bundled);
         Assert.Empty(core.DependsOn);
-        Assert.Equal(1, core.SchemaVersion);
+        Assert.Equal(2, core.SchemaVersion);
         Assert.True(core.CarriesQuranStructure);
         Assert.Equal(
             [

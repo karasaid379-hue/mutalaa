@@ -12,7 +12,10 @@ import { isPackVisible } from './visibility';
 
 /** Pack schema versions (`PRAGMA user_version`) that this app can read. */
 export const PACK_SCHEMA_MIN = 1;
-export const PACK_SCHEMA_MAX = 1;
+export const PACK_SCHEMA_MAX = 2;
+
+/** From this version on a pack with text units carries `unit_redirect`, and no other pack does (K-47 item 6). */
+const REDIRECT_SCHEMA = 2;
 
 /** The values of `installed_pack.state_reason`. */
 export type PackProblem = 'missing_file' | 'integrity' | 'not_visible' | 'app_version';
@@ -41,6 +44,7 @@ function tablesOf(packId: string) {
   const ddl: readonly string[] = kind.ddl;
   return {
     unit: ddl.includes('10-metin.sql'),
+    redirect: ddl.includes('13-yonlendirme.sql'),
     search: ddl.includes('20-arama.sql'),
     /** Contentless FTS: the pack holds the index but not the indexed text. */
     contentlessSearch: ddl.includes('21-arama-iceriksiz.sql'),
@@ -105,13 +109,28 @@ async function checkContent(
   const check = await db.getFirstAsync<{ quick_check: string }>('PRAGMA quick_check(1);');
   if (check?.quick_check !== 'ok') return failed('integrity', `quick_check ${check?.quick_check}`);
 
+  if (schema >= REDIRECT_SCHEMA) {
+    const table = await db.getFirstAsync(
+      "SELECT name FROM sqlite_schema WHERE type = 'table' AND name = 'unit_redirect'",
+    );
+    if ((table !== null) !== tables.redirect) {
+      return failed('integrity', tables.redirect ? 'unit_redirect yok' : 'unit_redirect fazla');
+    }
+  }
+
   if (tables.unit) {
     const row = await db.getFirstAsync<{ n: number }>('SELECT count(*) AS n FROM unit');
     if (row === null || String(row.n) !== meta.get('unit_count')) {
       return failed('integrity', `unit_count ${meta.get('unit_count')}, satir ${row?.n}`);
     }
   }
-  if (tables.search || tables.contentlessSearch) {
+  // A pack whose units were all retired carries only redirects (K-47 item 6): there is no text to probe.
+  let redirectsOnly = false;
+  if (schema >= REDIRECT_SCHEMA && tables.redirect && meta.get('unit_count') === '0') {
+    const row = await db.getFirstAsync<{ n: number }>('SELECT count(*) AS n FROM unit_redirect');
+    redirectsOnly = (row?.n ?? 0) > 0;
+  }
+  if ((tables.search || tables.contentlessSearch) && !redirectsOnly) {
     const sample = await sampleWord(db, tables.contentlessSearch);
     if (sample === null) return failed('integrity', 'arama metni bos');
     const found = await db.getFirstAsync(

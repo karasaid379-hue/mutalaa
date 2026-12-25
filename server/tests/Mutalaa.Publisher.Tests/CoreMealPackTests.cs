@@ -1,3 +1,4 @@
+using Microsoft.Data.Sqlite;
 using Mutalaa.Api.Tests.Support;
 using Mutalaa.Domain.Releases;
 using Mutalaa.Domain.Releases.Gate;
@@ -307,6 +308,30 @@ public class CoreMealPackTests
             ["meal:elmalili:1:1"],
             PackInspector.ReadUnitAnchors(publicFile.Path).Where(a => a.StartsWith("meal:", StringComparison.Ordinal)));
         Assert.DoesNotContain(PlainSlug, PackInspector.ReadPackSources(publicFile.Path));
+    }
+
+    [Theory]
+    [InlineData(BuildFlavor.Dev, 4L)]
+    [InlineData(BuildFlavor.Internal, 4L)]
+    [InlineData(BuildFlavor.Public, 0L)]
+    public async Task Unapproved_meals_are_flagged_in_dev_and_internal_and_absent_from_a_publishable_public_core(BuildFlavor flavor, long expectedUnapproved)
+    {
+        // A24: suzme calistigi surece public core yazilir (oz denetim unit_approved yesil); onaysiz meal dev ve internal'da approved = 0 ile gelir.
+        EditorialSnapshot snapshot = WithMeals();
+        PackContent core = AssembleCore(flavor, snapshot);
+        using PackTestData.TempDir temp = new();
+
+        PackFile file = await new SqlitePackWriter(PackTestData.Definitions()).WriteAsync(
+            core,
+            PackTestData.Request(temp.Path, "2026.11.0", [.. snapshot.Sources.Where(s => core.PackSources.Any(p => p.SourceId == s.Slug))]),
+            TestContext.Current.CancellationToken);
+
+        Assert.True(file.SelfCheck.Passed, file.SelfCheck.ToJson());
+        using SqliteConnection connection = new(new SqliteConnectionStringBuilder { DataSource = file.Path, Pooling = false, Mode = SqliteOpenMode.ReadOnly }.ConnectionString);
+        connection.Open();
+        using SqliteCommand command = connection.CreateCommand();
+        command.CommandText = "SELECT count(*) FROM unit WHERE kind = 'meal' AND approved = 0";
+        Assert.Equal(expectedUnapproved, (long)command.ExecuteScalar()!);
     }
 
     [Theory]

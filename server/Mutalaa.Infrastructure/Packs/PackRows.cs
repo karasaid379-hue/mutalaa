@@ -15,6 +15,7 @@ public static class PackTables
     public const string PackSource = "pack_source";
     public const string Attribution = "attribution";
     public const string Unit = "unit";
+    public const string UnitRedirect = "unit_redirect";
     public const string UnitRef = "unit_ref";
     public const string UnitSearch = "unit_search";
     public const string XrefIdx = "xref_idx";
@@ -33,16 +34,17 @@ public static class PackTables
     /// <summary>
     /// Ozet ve yazim sirasi (K-46 madde 1: kelime-kok tablolari tr_root_index'ten sonra gelir; Icerik paketleri 6). unit_ref (yalniz risale-dizin, A20.4)
     /// unit'ten hemen sonra gelir; dizinde unit_search satirlari icerigi olmayan unit_fts ve unit_tri tablolarina yazilir. Bu tablolarin satiri olmayan
-    /// paketlerin ozeti degismez. lugat (yalniz risale-dizin, A20.6) en sondadir.
+    /// paketlerin ozeti degismez. unit_redirect (metin paketleri, K-47 madde 3) unit'ten hemen sonra gelir. lugat (yalniz risale-dizin, A20.6) en sondadir.
     /// </summary>
     public static IReadOnlyList<string> Order { get; } =
-        [PackSource, Attribution, Unit, UnitRef, UnitSearch, XrefIdx, QuranWord, QuranMarker, PageMap, Sure, TrRootIndex, WordMorph, Root, Lemma, LemmaGloss, TrForm, Lugat];
+        [PackSource, Attribution, Unit, UnitRedirect, UnitRef, UnitSearch, XrefIdx, QuranWord, QuranMarker, PageMap, Sure, TrRootIndex, WordMorph, Root, Lemma, LemmaGloss, TrForm, Lugat];
 
     private static readonly Dictionary<string, string[]> ColumnMap = new(StringComparer.Ordinal)
     {
         [PackSource] = ["source_id"],
         [Attribution] = ["source_id", "title", "version", "source_url", "required_credit", "notice_text"],
         [Unit] = ["anchor", "kind", "role", "parent_path", "ord", "ayah_first", "ayah_last", "label", "text", "marks", "sentences", "attrs", "content_hash", "status", "approved", "successors"],
+        [UnitRedirect] = ["anchor", "successors"],
         [UnitRef] = ["anchor", "pack_id", "ord", "label"],
         [UnitSearch] = ["anchor", "tr_wide", "tr_stem", "ar_norm"],
         [XrefIdx] = ["id", "src_anchor", "src_start", "src_end", "dst_anchor", "dst_start", "dst_end", "type", "score", "confidence", "approved", "folded", "evidence", "data_version"],
@@ -70,7 +72,7 @@ public readonly record struct PackRow(string Table, object?[] Values);
 /// <summary>
 /// Tek kanonik satir sayici. Hem <see cref="PackDigest"/> hem <see cref="SqlitePackWriter"/> bu akisi kullanir: tablolar <see cref="PackTables.Order"/> sirasinda,
 /// satirlar tablonun anahtarina gore UTF-8 bayt sirasinda (giris listesinin sirasi onemsizdir) akar. Anahtarlar: pack_source ve attribution source_id;
-/// unit, unit_ref, unit_search ve quran_word anchor; xref_idx id; quran_marker (kind, no); page_map (layout, volume, page, line, start_anchor, end_anchor);
+/// unit, unit_redirect, unit_ref, unit_search ve quran_word anchor; xref_idx id; quran_marker (kind, no); page_map (layout, volume, page, line, start_anchor, end_anchor);
 /// sure no; tr_root_index (anchor, span_start); word_morph anchor; root id; lemma id; lemma_gloss lemma_id; tr_form (key_narrow, tr_lemma_id); lugat (basliksoz, kaynak, anlam_no).
 /// </summary>
 public static class PackRows
@@ -109,6 +111,11 @@ public static class PackRows
             yield return new PackRow(
                 PackTables.Unit,
                 [r.Anchor, r.Kind, r.Role, r.ParentPath, r.Ord, r.AyahFirst, r.AyahLast, r.Label, r.Text, r.Marks, r.Sentences, r.Attrs, r.ContentHash, r.Status, r.Approved, r.Successors]);
+        }
+
+        foreach (PackUnitRedirectRow r in content.UnitRedirects.OrderBy(r => r.Anchor, Utf8Order.Instance))
+        {
+            yield return new PackRow(PackTables.UnitRedirect, [r.Anchor, r.Successors]);
         }
 
         foreach (PackUnitRefRow r in content.UnitRefs.OrderBy(r => r.Anchor, Utf8Order.Instance))
@@ -203,6 +210,7 @@ public static class PackRows
             [PackTables.PackSource] = content.PackSources.Count,
             [PackTables.Attribution] = content.Attributions.Count,
             [PackTables.Unit] = content.Units.Count,
+            [PackTables.UnitRedirect] = content.UnitRedirects.Count,
             [PackTables.UnitRef] = content.UnitRefs.Count,
             [PackTables.UnitSearch] = content.UnitSearch.Count,
             [PackTables.XrefIdx] = content.Xrefs.Count,

@@ -311,6 +311,7 @@ export const trc = {
       birim: 'Birim',
       baglanti: 'Bağlantı',
       sozluk: 'Sözlük',
+      yonlendirme: 'Yönlendirme',
     },
     decisions: {
       girdi: 'Girdi',

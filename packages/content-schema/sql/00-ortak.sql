@@ -1,5 +1,5 @@
 -- Her pakette (İçerik paketleri §3.1).
-PRAGMA user_version = 1;    -- paket şema sürümü; pack_meta.schema_version ile aynı
+PRAGMA user_version = 2;    -- paket şema sürümü; pack_meta.schema_version ile aynı
 
 CREATE TABLE pack_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL) WITHOUT ROWID;
 

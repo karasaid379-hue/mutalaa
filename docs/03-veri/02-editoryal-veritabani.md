@@ -166,8 +166,12 @@ Yönlendirme için editör ucu ve hat adımı yoktur; göç de gerekmez. Kayıt 
 4. **Kayıt.** Eski ve yeni değerler `data/reports/` altına yazılır.
 5. **Yayın.** `dev` yayını alınır; kapı yönlendirmeyi yeniden denetler ([Yayın süreci](../07-yayin/01-yayin-sureci.md) §4).
 
+- **Bölme.** Yeni birimin satırı ve kısalan metin, `content_hash` ile birlikte betikten önce yazılır. Bölme sondan yapılır: taşınan aralıklar kalan metnin içinde başlamaz ve eski metnin sonuna uzanır ([Çapa şeması](./01-capa-semasi.md) §6). Kaynağı `metin_degismez` olan birim bölünmez ([K-53](../00-ozet/02-karar-defteri.md#k-53--hadis-hatları-metin-değişmezliği-kalıcı-hadis-kimliği-ve-arapça--türkçe-eşleme) madde 1). Âyet hedefine aralık yazılmaz.
+- **Eski ögeler.** İkinci bölmede ve bölünmüş birimin geri çekilmesinde yayımlanmış ögeler listede kalır; sınırları yalnız yeni ögelerde denetlenir.
+- **Özet.** Birimin ya da bir hedefin `content_hash` değeri metne uymuyorsa hiçbir şey yazılmaz.
+- **Sayfa eşlemesi.** Bölme ya da geri çekme `page_map` satırlarını etkiliyorsa `start_offset` ve `end_offset` de güncellenir. Betik ve kapı bu satırları denetlemez.
 - **Yineleme.** Betiğin ikinci çalıştırması hiçbir satırı değiştirmez.
-- **Geri dönüş.** Kapı yayını reddederse aynı betik eski ve yeni değerler yer değiştirilerek çalıştırılır. Tam yedekten dönmek son çaredir.
+- **Geri dönüş.** Kapı yayını reddederse aynı betik eski ve yeni değerler yer değiştirilerek çalıştırılır. Betik yalnız yönlendirmeyi geri alır: bölmede kısalan metin ve yeni birim de elle geri alınır, yoksa sonraki yayın bölmeyi yönlendirmesiz yayımlar. Tam yedekten dönmek son çaredir.
 
 ## 5. Kur'an kelimeleri, kök ve lemma
 
