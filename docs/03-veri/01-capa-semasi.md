@@ -1,7 +1,7 @@
 # Çapa Şeması
 
-> **Sürüm:** 1.14 · **Tarih:** 19 Aralık 2026 · **Durum:** Taslak
-> **Bağlı kararlar:** [K-53](../00-ozet/02-karar-defteri.md#k-53--hadis-hatları-metin-değişmezliği-kalıcı-hadis-kimliği-ve-arapça--türkçe-eşleme) · [K-52](../00-ozet/02-karar-defteri.md#k-52--risale-altyapısı-kapsam-metin-baskı-sayfası-ve-onay-yolu) · [K-51](../00-ozet/02-karar-defteri.md#k-51--bağlantı-katmanı-ofsetli-tabloların-korunması-otomatik-türkçe--kök-onayı-değerlendirme-setleri-ve-yayın-kapısı) · [K-47](../00-ozet/02-karar-defteri.md#k-47--yayın-kapsamı-tutarlılığı-sarkan-bağlantı-ve-çapa-sürekliliği) · [K-26](../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-35](../00-ozet/02-karar-defteri.md#k-35--çapa-api-ayrıntıları) · [K-07](../00-ozet/02-karar-defteri.md#k-07--mushaf-görünümü-üç-seçenek) · [K-27](../00-ozet/02-karar-defteri.md#k-27--tek-bağlantı-tablosu) · [K-16](../00-ozet/02-karar-defteri.md#k-16--senkron-çakışma-çözümü) · [K-38](../00-ozet/02-karar-defteri.md#k-38--kaynak-edinimi-dijital-öncelikli-kanıtla-yükseltme) · [K-43](../00-ozet/02-karar-defteri.md#k-43--kuran-yapı-verisi-kelime-numarası-işaret-tablosu-ve-aday-satırları) · [K-49](../00-ozet/02-karar-defteri.md#k-49--elmalılı-mealleri-hazır-metin-yolu-ve-ocrın-proje-sonuna-ertelenmesi)
+> **Sürüm:** 1.15 · **Tarih:** 25 Aralık 2026 · **Durum:** Taslak
+> **Bağlı kararlar:** [K-57](../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) · [K-53](../00-ozet/02-karar-defteri.md#k-53--hadis-hatları-metin-değişmezliği-kalıcı-hadis-kimliği-ve-arapça--türkçe-eşleme) · [K-52](../00-ozet/02-karar-defteri.md#k-52--risale-altyapısı-kapsam-metin-baskı-sayfası-ve-onay-yolu) · [K-51](../00-ozet/02-karar-defteri.md#k-51--bağlantı-katmanı-ofsetli-tabloların-korunması-otomatik-türkçe--kök-onayı-değerlendirme-setleri-ve-yayın-kapısı) · [K-47](../00-ozet/02-karar-defteri.md#k-47--yayın-kapsamı-tutarlılığı-sarkan-bağlantı-ve-çapa-sürekliliği) · [K-26](../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-35](../00-ozet/02-karar-defteri.md#k-35--çapa-api-ayrıntıları) · [K-07](../00-ozet/02-karar-defteri.md#k-07--mushaf-görünümü-üç-seçenek) · [K-27](../00-ozet/02-karar-defteri.md#k-27--tek-bağlantı-tablosu) · [K-16](../00-ozet/02-karar-defteri.md#k-16--senkron-çakışma-çözümü) · [K-38](../00-ozet/02-karar-defteri.md#k-38--kaynak-edinimi-dijital-öncelikli-kanıtla-yükseltme) · [K-43](../00-ozet/02-karar-defteri.md#k-43--kuran-yapı-verisi-kelime-numarası-işaret-tablosu-ve-aday-satırları) · [K-49](../00-ozet/02-karar-defteri.md#k-49--elmalılı-mealleri-hazır-metin-yolu-ve-ocrın-proje-sonuna-ertelenmesi)
 
 Her metin birimi tek bir gramere göre kalıcı bir adres (çapa) alır. Vurgular, notlar, yer imleri, `xref` bağlantıları, sayfa eşlemeleri, derin bağlantılar ve arama sonuçları bu adresle çalışır. Eski plan aynı içerik için en az beş uyumsuz biçim kullanıyordu (`2:255`, `quran:2:255`, `sozler:32:612`, `risale:sozler:13:para:42`). Bu dosya hepsinin yerini alır (`quran-app-docs/03-veri-modeli/03-polymorphic-content-ref.md`, `quran-app-docs/03-veri-modeli/02-tam-sql-ddl.md`).
 
@@ -162,7 +162,8 @@ k    ^k:(?<yol>SEG(?::SEG)*):p(?<p>SAYI)ARA$
 1. Bir çapa bir kez verilir ve hep aynı birimi gösterir. Hiçbir sürüm çapaları yeniden numaralamaz; kullanılmış numara ya da ad başka birime verilmez.
 2. `p{n}` bir kimliktir. Okuma sırası `unit.ord` sütunundadır ve her sürümde yeniden hesaplanabilir. Okuyucunun gösterdiği paragraf numarası (¶) `ord` sırasından türetilir.
 3. Çapa silinmez. Kullanım dışı kalır (`status = 'kullanim_disi'`) ve `successors` alanında yönlendirme taşır.
-4. Her yayında yayınlayıcı, önceki yayının bütün çapalarının o derlemenin kapsamına girmiş bir birim olduğunu ya da açık geri çekilme kaydı taşıdığını (`status = 'kullanim_disi'` ve dolu `successors`) doğrular ([K-47](../00-ozet/02-karar-defteri.md#k-47--yayın-kapsamı-tutarlılığı-sarkan-bağlantı-ve-çapa-sürekliliği) madde 2). Yalnız `etkin` durum yetmez: taslağa dönmüş ya da süzülmüş birim `public` pakette yoktur ve geri çekilme kaydı da taşımıyorsa yayın reddedilir (çıkış 2, gerekçe `capa-kayboldu`). Bu denetim Yayınlayıcı kalite kapısının adımlarından biridir ([Yayın süreci](../07-yayin/01-yayin-sureci.md) §4). Geri çekilme kaydının istemciye paketle taşınması henüz tanımlı değildir (BÇ-51).
+4. Her yayında yayınlayıcı, önceki yayının bütün çapalarının (`unit` ve `unit_redirect` tablolarının birleşimi) o derlemenin kapsamına girmiş bir birim olduğunu ya da açık geri çekilme kaydı taşıdığını (`status = 'kullanim_disi'` ve dolu `successors`) doğrular ([K-47](../00-ozet/02-karar-defteri.md#k-47--yayın-kapsamı-tutarlılığı-sarkan-bağlantı-ve-çapa-sürekliliği) madde 2). Yalnız `etkin` durum yetmez: taslağa dönmüş ya da süzülmüş birim `public` pakette yoktur ve geri çekilme kaydı da taşımıyorsa yayın reddedilir (çıkış 2, gerekçe `capa-kayboldu`). Bu denetim Yayınlayıcı kalite kapısının adımlarından biridir ([Yayın süreci](../07-yayin/01-yayin-sureci.md) §4). Yayımlanmış bir yönlendirme sonraki yayında kaybolmaz.
+5. Yönlendirme istemciye paketle taşınır ([K-47](../00-ozet/02-karar-defteri.md#k-47--yayın-kapsamı-tutarlılığı-sarkan-bağlantı-ve-çapa-sürekliliği) madde 3). Geri çekilen birim pakette `unit_redirect` satırıdır, `unit` tablosuna girmez. Bölünen birim etkin kalır, taşınan aralığını `unit.successors` sütununda taşır. Aynı çapa iki tabloda birden bulunamaz ([İçerik paketleri](./03-icerik-paketleri.md) §3.2).
 
 | Olay | Çapa | Yönlendirme |
 |---|---|---|
@@ -175,6 +176,37 @@ k    ^k:(?<yol>SEG(?::SEG)*):p(?<p>SAYI)ARA$
 ```json
 [{ "anchor": "rn:sozler:soz-10:hakikat-3:p27", "from": 312, "to": 640, "delta": -312 }]
 ```
+
+**`successors` sözleşmesi** ([K-47](../00-ozet/02-karar-defteri.md#k-47--yayın-kapsamı-tutarlılığı-sarkan-bağlantı-ve-çapa-sürekliliği) madde 4). Değer sıralı bir JSON dizisidir; istemci hedefleri bu sırayla gösterir.
+
+| Alan | Anlamı |
+|---|---|
+| `anchor` | Zorunlu. Geçerli ve kanonik hedef birim; `@` aralığı taşımaz |
+| `from`, `to` | Eski metindeki `[from, to)` aralığı; Unicode kod noktası (bölüm 8) |
+| `delta` | Aralığın hedefteki kayması: eski `i` konumu hedefte `i + delta` olur |
+
+- **Üçlü bölünmez.** `from`, `to` ve `delta` ya birlikte vardır ya birlikte yoktur. Yoksa öge yalnız gezinmedir: hedef birime gidilir, aralık taşınmaz.
+- **Bulunduğu yer anlamını belirler.** `unit_redirect` satırında birim artık yoktur ve bütün hedefler onun yerine geçer. Etkin birimin `unit.successors` sütununda birim yerindedir; yalnız listelenen aralık başka birime taşınmıştır.
+- **Sınırlar.** Yazarken `0 ≤ from < to ≤ eski metin uzunluğu`, `0 ≤ from + delta` ve `to + delta ≤ hedef uzunluğu` aranır. Bölünmede eski uzunluk bölünmeden önceki metnindir.
+- **Kapı şunları reddeder:** boş liste, geçersiz ya da kapsam dışı hedef, aynı listede yinelenen hedef, örtüşen kaynak aralığı, eksik alan üçlüsü, döngü, 8 geçişten uzun zincir (8 geçiş geçerlidir, 9 değildir).
+- **Sonu aşan aralık yayını durdurmaz.** Hedef metin sonradan kısaldıysa `to + delta` sonu aşabilir. Kapı raporuna uyarı yazılır; istemci o aralığı yalnız gezinmeye indirir.
+
+Kayıt veritabanına [Editoryal veritabanı](./02-editoryal-veritabani.md#41-yönlendirme-yazma-yordamı) §4.1'deki yordamla yazılır.
+
+**İstemcide çözüm.** `resolveAnchor` (`packages/reader-core`) bir çapayı kurulu paketlerde arar ve şu sonuçlardan birini döndürür:
+
+| Sonuç | Anlamı |
+|---|---|
+| `etkin` | Birim kurulu pakette vardır. Birim bölünmüşse ve istenen aralık taşınmışsa aralığın yeni yerleri `moved` listesinde birlikte verilir |
+| `yonlendirildi` | Birim geri çekilmiştir; bütün hedefler (`targets`) sırayla verilir |
+| `paket_yok` | Çapanın paketi kurulu değildir |
+| `gorunur_degil` | Paket bu derleme türünde görünmez (`installed_pack.state_reason = 'not_visible'`) |
+| `bulunamadi` | Paket kuruludur ama çapa ne `unit` ne `unit_redirect` tablosundadır |
+| `bozuk` | Nedeniyle verilir: geçersiz çapa (`capa`), sözleşmeye uymayan kayıt (`yonlendirme`), `dongu`, 8 geçişten uzun zincir (`derinlik`) |
+
+- `targets` ve `moved` içinde her hedef kendi durumunu taşır; çözülemeyen hedef ötekileri gizlemez. Dallar aynı adres ve aralıkta birleşirse hedef bir kez, ilk göründüğü sırada verilir.
+- Döngü ve 8 geçiş sınırı her dalda ayrı izlenir.
+- Tek bir hedefe kendiliğinden gidilmez. Sonuçların ekrandaki karşılığı derin bağlantıyla birlikte A25'te yazılır.
 
 Kur'an âyet çapaları sabittir. Kelime numaraları QAC konumuna sabitlenir. Kelime sayısı kaynağa göre değişiyor: QAC 77.429, Vikipedi 77.430, QUL 77.432 ([QAC SSS](https://corpus.quran.com/faq.jsp); [Wikipedia](https://en.wikipedia.org/wiki/Quranic_Arabic_Corpus); [QUL kaynaklar](https://qul.tarteel.ai/resources)).
 

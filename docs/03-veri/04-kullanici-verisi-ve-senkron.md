@@ -1,7 +1,7 @@
 # Kullanıcı Verisi ve Senkron
 
-> **Sürüm:** 1.6 · **Tarih:** 24 Aralık 2026 · **Durum:** Taslak
-> **Bağlı kararlar:** [K-56](../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) · [K-15](../00-ozet/02-karar-defteri.md#k-15--hesap-ve-senkron-v1xte) · [K-16](../00-ozet/02-karar-defteri.md#k-16--senkron-çakışma-çözümü) · [K-26](../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-25](../00-ozet/02-karar-defteri.md#k-25--i̇lkeler) · [K-10](../00-ozet/02-karar-defteri.md#k-10--arka-uç)
+> **Sürüm:** 1.7 · **Tarih:** 25 Aralık 2026 · **Durum:** Taslak
+> **Bağlı kararlar:** [K-57](../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) · [K-56](../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) · [K-15](../00-ozet/02-karar-defteri.md#k-15--hesap-ve-senkron-v1xte) · [K-16](../00-ozet/02-karar-defteri.md#k-16--senkron-çakışma-çözümü) · [K-26](../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-25](../00-ozet/02-karar-defteri.md#k-25--i̇lkeler) · [K-10](../00-ozet/02-karar-defteri.md#k-10--arka-uç)
 
 v1 hesapsız ve çevrimdışı tam çalışır; notlar, vurgular ve ilerleme cihazda kalır. Hesap ve cihazlar arası senkron v1.x'te gelir. Yerel veritabanı v1'den itibaren senkrona hazır şemayla kurulur; v1.x'te göç gerekmez (K-15). Rapor, tek kullanıcılı ve çakışması az bu veri için yerel giden kutusu, "imleçten bu yana değişiklikler" sorgusu ve yumuşak silmeyle basit bir senkronu yeterli görür ([React Native Relay](https://reactnativerelay.com/article/building-offline-first-react-native-apps-2026-expo-sqlite-drizzle-orm-sync-strategies)).
 
@@ -89,10 +89,10 @@ CREATE INDEX note_conflict ON note(conflict_of) WHERE conflict_of IS NOT NULL AN
 
 CREATE TABLE reading_position (
   context       TEXT NOT NULL,     -- 'kuran', 'tefsir:elmalili', 'risale:sozler', 'hadis:tecrid'
-  anchor        TEXT NOT NULL,
-  offset_ratio  REAL NOT NULL DEFAULT 0,   -- birim içinde 0–1; yazı boyutuna ve döndürmeye dayanıklı
+  anchor        TEXT NOT NULL,     -- en üstteki görünen satırın ilk karakterinin birimi
+  offset_ratio  REAL NOT NULL DEFAULT 0,   -- k/n: karakterin birim metnindeki oranı (aşağıda)
   view          TEXT NOT NULL,     -- mushaf-a | mushaf-b | mushaf-c | meal | tefsir | risale | hadis
-  page          INTEGER            /* + ortak */
+  page          INTEGER            -- page_map'ten türetilir  /* + ortak */
 );
 CREATE UNIQUE INDEX reading_position_device_context ON reading_position(device_id, context) WHERE deleted_at IS NULL;
 
@@ -128,6 +128,14 @@ CREATE TABLE anchor_resolution (record_tbl TEXT NOT NULL, record_id TEXT NOT NUL
 - **Paket silinince.** `label`, `excerpt` ve `content_hash` kayıtla birlikte saklandığı için paketi silinmiş içerikteki yer imi, vurgu ve not Defterim'de okunur kalır ([İçerik paketleri](./03-icerik-paketleri.md)).
 - **Birden çok birim.** Paragraf sınırını aşan seçim ve âyet aralığı vurgusu birim başına satıra bölünür; satırlar `group_id` ile bağlanır.
 - **Renkler.** `color` 1–5 arası yuvadır. Renk değeri ve ad tasarım sistemindedir; renk tek başına anlam taşımaz ([Tasarım sistemi](../01-urun/04-tasarim-sistemi.md)).
+- **Okuma konumu** ([K-57](../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) madde 6). Konum pikselle değil karakterle ölçülür; bu yüzden yazı boyutu ve döndürme onu bozmaz.
+  - `anchor` esastır: en üstteki görünen satırın ilk karakterini taşıyan birim.
+  - `offset_ratio` = `k / n`. `k` o karakterin birim metnindeki sırası, `n` metnin uzunluğudur (ikisi de Unicode kod noktası; `n = 0` ise oran 0). Geri yüklerken `k = min(n − 1, round(offset_ratio × n))` kullanılır; aşağı yuvarlanmaz, çünkü bir önceki karaktere düşebilir.
+  - `view` oranın hangi metne ait olduğunu söyler: `mushaf-c` ise âyetin Arapça metni, `meal` ise meal metni.
+  - `page` `page_map`'ten türetilir; `anchor` ile uyuşmazsa `anchor` geçerlidir.
+  - Birleşik mealde oran paragrafın tamamına, `anchor` paragrafı taşıyan âyete aittir (ör. `q:20:87`). En üstteki satır "20:87 ile birlikte" bağlantısıysa `anchor` `q:20:88`, oran 0'dır.
+  - İki panel açıkken de tek kayıt vardır; kayıt sürücü panelindir ([Okuma deneyimi](../01-urun/02-okuma-deneyimi.md) §5).
+  - Önce `user.db`, yazma başarılıysa MMKV yazılır; ikisi uyuşmazsa `user.db` geçerlidir. Yazma zamanı: [Mobil mimari](../06-mobil/01-mobil-mimari.md) §5.
 - **Tekillik.** Silme yumuşak olduğu için tekil dizinler yalnız silinmemiş satırları kapsar; silinen ayar ve okuma konumu yeni `id` ile yeniden eklenebilir ([K-56](../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) madde 6).
 - **Yazma.** Satırları yalnız `apps/mobile/src/db/write.ts` yazar. Her kullanıcı değişikliği tek işlemdir: `sync_state.hlc_last` okunur, yeni HLC hesaplanır, `hlc_last` ve satır (`hlc`, `updated_at`, `device_id`) birlikte yazılır; hata ikisini de geri alır ([K-56](../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) madde 6). Hesap bağlıysa aynı işlemde `outbox` satırı eklenir. v1'de `outbox` yazılmaz; hesap bağlanınca bütün satırlar bir kez kuyruğa alınır (bölüm 8).
 
@@ -236,7 +244,7 @@ Hesap gelmeden önce veri yalnız cihazdadır. Ayarlar › Yedekle kullanıcı v
 | Kapsam | Ayarlar |
 |---|---|
 | Hesap (`setting` tablosu, v1.x'te eşitlenir) | Tema, mushaf modu, hafız, varsayılan meal, lügat yoğunluğu, vurgu renk adları, Gizli mod, sayfa çevirme yönü |
-| Cihaz (yalnız MMKV) | Yazı boyutları, Yalnız Wi-Fi, otomatik temizlik, indirme kuyruğu tercihleri |
+| Cihaz (yalnız MMKV) | Yazı boyutları, panelleri bağlama (yalnız geniş ekranda işler), Yalnız Wi-Fi, otomatik temizlik, indirme kuyruğu tercihleri |
 
 Mobil mimari, senkrona girenlerin bu dosyada belirlenmesini ister ([Mobil mimari](../06-mobil/01-mobil-mimari.md)). Gizli mod açıkken okuma geçmişi, otomatik hatim işaretlemesi ve seri kaydı tutulmaz; mevcut kayıtlar gizlenir, silinmez ([Okuma deneyimi](../01-urun/02-okuma-deneyimi.md) §14). İlerleme varsayılan olarak gizlidir ve paylaşılmaz (K-25).
 

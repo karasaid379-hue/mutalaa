@@ -1,7 +1,7 @@
 # Mobil Ekranlar
 
-> **Sürüm:** 1.7 · **Tarih:** 24 Aralık 2026 · **Durum:** Taslak
-> **Bağlı kararlar:** [K-53](../00-ozet/02-karar-defteri.md#k-53--hadis-hatları-metin-değişmezliği-kalıcı-hadis-kimliği-ve-arapça--türkçe-eşleme) · [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-07](../00-ozet/02-karar-defteri.md#k-07--mushaf-görünümü-üç-seçenek) · [K-09](../00-ozet/02-karar-defteri.md#k-09--mobil-teknoloji) · [K-15](../00-ozet/02-karar-defteri.md#k-15--hesap-ve-senkron-v1xte) · [K-18](../00-ozet/02-karar-defteri.md#k-18--depolama-yöneticisi-v1de) · [K-26](../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-35](../00-ozet/02-karar-defteri.md#k-35--çapa-api-ayrıntıları) · [K-29](../00-ozet/02-karar-defteri.md#k-29--mobil-arayüz-kitaplıkları) · [K-41](../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme) · [K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21)
+> **Sürüm:** 1.8 · **Tarih:** 25 Aralık 2026 · **Durum:** Taslak
+> **Bağlı kararlar:** [K-57](../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) · [K-53](../00-ozet/02-karar-defteri.md#k-53--hadis-hatları-metin-değişmezliği-kalıcı-hadis-kimliği-ve-arapça--türkçe-eşleme) · [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-07](../00-ozet/02-karar-defteri.md#k-07--mushaf-görünümü-üç-seçenek) · [K-09](../00-ozet/02-karar-defteri.md#k-09--mobil-teknoloji) · [K-15](../00-ozet/02-karar-defteri.md#k-15--hesap-ve-senkron-v1xte) · [K-18](../00-ozet/02-karar-defteri.md#k-18--depolama-yöneticisi-v1de) · [K-26](../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-35](../00-ozet/02-karar-defteri.md#k-35--çapa-api-ayrıntıları) · [K-29](../00-ozet/02-karar-defteri.md#k-29--mobil-arayüz-kitaplıkları) · [K-41](../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme) · [K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21)
 
 Bu dosya mobil uygulamanın sekmelerini, rotalarını, ekranlarını, alt sayfalarını, ilk açılışını, ayarlarını, derin bağlantılarını ve gezinme kurallarını tanımlar. Rota ağacının temeli [Mobil mimari §4](../06-mobil/01-mobil-mimari.md#4-rotalar-expo-router) dosyasıdır; bu dosya o ağaca yalnız ekleme yapar ve eklemeleri işaretler. Okuma davranışı [Okuma deneyimi](./02-okuma-deneyimi.md), görünüş [Tasarım sistemi](./04-tasarim-sistemi.md) dosyasındadır.
 
@@ -100,7 +100,7 @@ Her ekran bu kuralları izler; tabloda yalnız ekrana özgü durum yazılıdır.
 | Ekran (rota) | Amaç | Ana bileşenler | Ekrana özgü durumlar |
 |---|---|---|---|
 | Tanıtım (`onboarding`) | Tema, okuma biçimi, isteğe bağlı paketler | Adım göstergesi, tema kartları, mushaf kartları, StorageRow listesi | Çevrimdışı: paket adımı "Sonra indir" der; tanıtım yine biter |
-| Kur'an okuyucu (`oku`) | Kaldığın yerden okuma | ReaderTopBar, SegmentedControl "Sayfa · Meal", PageView, AyahMarker, SelectionToolbar, PageNavButtons, BackChip | Mod A cüzü yoksa C ile çizim ve indirme şeridi; B derlemede yoksa seçenek yok |
+| Kur'an okuyucu (`oku`) | Kaldığın yerden okuma | ReaderTopBar, SegmentedControl "Sayfa · Meal", PageView, AyahMarker, SelectionToolbar, PageNavButtons, BackChip | Mod A cüzü yoksa C ile çizim ve indirme şeridi; B derlemede yoksa seçenek yok. `page_map` eksikse açıklama ve "Âyet âyet oku" düğmesi; meal yoksa boş durum kartı; metin bütünlüğü bozuksa ya da Kur'an yazı tipi yoksa hata ve "Yeniden dene" ([K-57](../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24)) |
 | Fihrist (`oku/fihrist`) | Sure, cüz, sayfa ya da "2:255" ile gitme | SearchField, SurahRow listesi, cüz ızgarası | Geçersiz adres: "Bu adres bulunamadı" |
 | Tefsir (`oku/tefsir/…`, `kutuphane/tefsir/…`) | Etkin âyeti izleyen Elmalılı tefsiri | Âyet çipleri, paragraf listesi, FollowChip | Paket yok: "İndir (boyut)". Derlemede yok: "Tefsir hazırlanıyor" |
 | Kütüphane (`kutuphane`) | Eserlere giriş | Eser kartları, paket durum rozeti | Hiç isteğe bağlı paket yoksa: "Paketleri Depolama'dan indirebilirsin" |
@@ -130,8 +130,9 @@ Tek `SheetHost` aynı anda tek alt sayfa açar. Yeni sayfa eskisinin yerini alı
 | Kelime kartı → Bağlantılar | Modal olmayan alt sayfa | Kelimeye dokunuş, "Bağlantılar" | %40 → %90 | Aynı sayfa büyür; panelin kendi iç geri yığını vardır |
 | Lügat, ibare, haşiye kartı | Modal olmayan alt sayfa | Risale'de dokunuş | İçerik kadar, en çok %50 | Genişleyince Bağlantılar'a döner |
 | Okuma ayarları | Modal olmayan alt sayfa | Üst çubuktaki "Aa" | %60 | Değişiklik arkada anında görünür |
+| Okuyucu menüsü | Modal olmayan alt sayfa | Üst çubuktaki "…" | İçerik kadar | "Bu sayfaya yer imi" (A30) ve "Kaynak" (A24): Tanzil atfı, bağlantısı ve bildirimi, Amiri Quran'ın lisans metni. Tam liste Ayarlar › Kaynaklar'dadır |
 | Dinleme | Modal olmayan alt sayfa | Mini oynatıcı | %90 | Okuyucu listesi ve aralık seçici aynı sayfanın iç görünümleridir |
-| Seçim eylem çubuğu | Yüzen araç çubuğu | Seçim | Uygulanmaz | Alt sayfa sayılmaz; alt sayfayla birlikte görünebilir |
+| Seçim eylem çubuğu | Yüzen araç çubuğu | Seçim | Uygulanmaz | Alt sayfa sayılmaz; alt sayfayla birlikte görünebilir. "Yer imi" seçilen âyete, satıra ya da paragrafa konur (yeri A25, kaydı A30) |
 | Not düzenleyici | Tam ekran modal rota | Eylem çubuğu, Defterim | Tam ekran | Uzun yazı alt sayfaya konmaz |
 | Hatim oluştur | Modal rota | Defterim | Form sayfası | |
 | Paket indirme onayı | İletişim kutusu | Paket gerektiren eylem | Uygulanmaz | Boyut, ağ türü, "Yalnız Wi-Fi" durumu |
@@ -166,6 +167,7 @@ Ayarlar
 │  └─ Türkçe yazı tipi: Literata (v1.x: Source Serif 4, Noto Serif)
 ├─ Okuma (ayarlar/okuma)
 │  ├─ Okuma biçimi: Mushaf | Mushaf + Meal* | Âyet âyet
+│  ├─ Meal: Orijinal* | Sadeleştirilmiş              pakette olmayan meal listelenmez
 │  ├─ Telefonda meal: Sekme* | Etkin âyet altyazısı
 │  ├─ Panelleri bağla: Açık
 │  ├─ Tefsir etkin âyeti izlesin: Açık
@@ -226,7 +228,7 @@ Hizalama notları:
 1. Bağlantı `packages/anchors` ile doğrulanır.
 2. Geçerli hedef bir atlamadır. Bulunulan konum önce geri dönüş yığınına başlangıç olarak yazılır, sonra hedef açılır; "↩ Okuduğun yere dön" çipi görünür ([Okuma deneyimi §9](./02-okuma-deneyimi.md#9-atla-ve-dön)). Mobil mimarideki işleyici `router.replace('/oku')` öncesinde bu kaydı yazacak biçimde genişler.
 3. Geçersiz ya da aralık dışı adres (`q/2/300`) en yakın âyete yuvarlanmaz. Oku açılır ve "Bağlantı geçersiz" uyarısı görünür.
-4. Hedefin paketi cihazda yoksa indirme önerisi açılır; derlemede hiç yoksa Oku açılır ve "Bu içerik bu sürümde yok" uyarısı görünür.
+4. Hedefin paketi cihazda yoksa indirme önerisi açılır; derlemede hiç yoksa Oku açılır ve "Bu içerik bu sürümde yok" uyarısı görünür. Çapa yönlendirilmişse bütün hedefler sırayla sunulur; tek hedefe kendiliğinden gidilmez ([Çapa şeması §6](../03-veri/01-capa-semasi.md#6-kararlılık-kuralları)).
 5. `fromRoute` bugün yalnız üç yerel şemayı çözer ([K-35](../00-ozet/02-karar-defteri.md#k-35--çapa-api-ayrıntıları)). Web gelince `https://…/kuran/2/255` biçiminin bu çözücüye nasıl bağlanacağı web rotalarıyla birlikte A38'de kesinleşir ([belge çelişkileri](../10-claude-code/07-belge-celiskileri.md) BÇ-36). Evrensel bağlantılar alan adı seçilince kurulur ([Sonra yapılacaklar](../08-yol-haritasi/02-sonra-yapilacaklar.md)).
 
 ## 8. Gezinme kuralları

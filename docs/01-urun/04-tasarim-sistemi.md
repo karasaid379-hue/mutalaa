@@ -1,7 +1,7 @@
 # Tasarım Sistemi: Sade Osmanlı
 
-> **Sürüm:** 1.5 · **Tarih:** 22 Aralık 2026 · **Durum:** Taslak
-> **Bağlı kararlar:** [K-13](../00-ozet/02-karar-defteri.md#k-13--editör-paneli) · [K-14](../00-ozet/02-karar-defteri.md#k-14--web) · [K-24](../00-ozet/02-karar-defteri.md#k-24--tasarım-dili) · [K-25](../00-ozet/02-karar-defteri.md#k-25--i̇lkeler) · [K-29](../00-ozet/02-karar-defteri.md#k-29--mobil-arayüz-kitaplıkları) · [K-41](../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme) · [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) · [K-55](../00-ozet/02-karar-defteri.md#k-55--tasarım-jetonları-ve-tasarım-vitrini-a22)
+> **Sürüm:** 1.6 · **Tarih:** 25 Aralık 2026 · **Durum:** Taslak
+> **Bağlı kararlar:** [K-57](../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) · [K-13](../00-ozet/02-karar-defteri.md#k-13--editör-paneli) · [K-14](../00-ozet/02-karar-defteri.md#k-14--web) · [K-24](../00-ozet/02-karar-defteri.md#k-24--tasarım-dili) · [K-25](../00-ozet/02-karar-defteri.md#k-25--i̇lkeler) · [K-29](../00-ozet/02-karar-defteri.md#k-29--mobil-arayüz-kitaplıkları) · [K-41](../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme) · [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) · [K-55](../00-ozet/02-karar-defteri.md#k-55--tasarım-jetonları-ve-tasarım-vitrini-a22)
 
 Bu dosya "Sade Osmanlı" tasarım dilinin jetonlarını, tipografisini, ölçeklerini, hareket kurallarını, bileşenlerini, motif ve simge kurallarını, erişilebilirlik kontrol listesini ve jetonların koda nasıl aktığını tanımlar. Brifteki ve rapordaki değerler aynen kullanılır; bu dosyanın eklediği değerler "öneri" diye işaretlidir. Kontrast oranları WCAG formülüyle hesaplandı; rapordaki değerler yeniden hesaplanınca aynı çıktı.
 
@@ -89,7 +89,7 @@ Hesaplanan değerler: metnin zemine karşı kontrastı Kâğıt'ta en az 13,0:1,
 |---|---|---|
 | Türkçe gövde (meal, tefsir, Risale, hadis çevirisi) | Literata, statik TTF (metin optik boyutu, opsz 12; 400, 500, 600, 700 ve italikler) ([googlefonts/literata](https://github.com/googlefonts/literata)) | Türkçe harfler ve â î û tam; TRK dil sistemi var ([google/fonts](https://github.com/google/fonts/tree/main/ofl/literata)) |
 | Arayüz | IBM Plex Sans, statik TTF | Brifin seçimi. Rapor Inter önermişti (Açık soru). Çözüldü (21 Aralık 2026, A21.0): Türkçe harf kapsamı %100 (`scripts/fonts/check_fonts.py`) |
-| Kur'an Unicode metni | Amiri Quran ([google/fonts](https://github.com/google/fonts/tree/main/ofl/amiriquran)) ya da KFGQPC Hafs; seçim görsel kaliteye dayanır | 65 Kur'an kod noktasının 53'ü; Türkçe Latin harfi yok, yalnız Arapça dizide kullanılır |
+| Kur'an Unicode metni | Amiri Quran ([google/fonts](https://github.com/google/fonts/tree/main/ofl/amiriquran)); KFGQPC Hafs dağıtım izni belirsiz olduğu için paketlenmez ([K-57](../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) madde 10) | 65 Kur'an kod noktasının 53'ü; Türkçe Latin harfi yok, yalnız Arapça dizide kullanılır |
 | Metin içi Arapça | Amiri ya da Noto Naskh Arabic; hadis Arapçasında Noto Naskh Arabic ([K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) madde 6) ([Amiri](https://github.com/google/fonts/tree/main/ofl/amiri), [Noto Arabic](https://github.com/notofonts/arabic)) | İkisi de 65 kod noktasının tamamını içerir |
 | Mushaf A | QPC V2 sayfa yazı tipleri (tecvid V4) | Sayfa başına, cüz paketiyle; kaynağı A26'da tedarikle sabitlenir |
 | Sure adı hattı | Açık soru | Quran.com ayrı bir sure adları yazı tipi taşır; kaynağı tedarikle araştırılır |

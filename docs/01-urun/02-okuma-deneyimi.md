@@ -1,7 +1,7 @@
 # Okuma Deneyimi
 
-> **Sürüm:** 1.5 · **Tarih:** 22 Aralık 2026 · **Durum:** Taslak
-> **Bağlı kararlar:** [K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) · [K-53](../00-ozet/02-karar-defteri.md#k-53--hadis-hatları-metin-değişmezliği-kalıcı-hadis-kimliği-ve-arapça--türkçe-eşleme) · [K-03](../00-ozet/02-karar-defteri.md#k-03--tefsir-önce-elmalılı-meali) · [K-04](../00-ozet/02-karar-defteri.md#k-04--hadis-kaynakları) · [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-07](../00-ozet/02-karar-defteri.md#k-07--mushaf-görünümü-üç-seçenek) · [K-16](../00-ozet/02-karar-defteri.md#k-16--senkron-çakışma-çözümü) · [K-25](../00-ozet/02-karar-defteri.md#k-25--i̇lkeler) · [K-26](../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-27](../00-ozet/02-karar-defteri.md#k-27--tek-bağlantı-tablosu) · [K-28](../00-ozet/02-karar-defteri.md#k-28--ses) · [K-41](../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme)
+> **Sürüm:** 1.6 · **Tarih:** 25 Aralık 2026 · **Durum:** Taslak
+> **Bağlı kararlar:** [K-57](../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) · [K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) · [K-53](../00-ozet/02-karar-defteri.md#k-53--hadis-hatları-metin-değişmezliği-kalıcı-hadis-kimliği-ve-arapça--türkçe-eşleme) · [K-03](../00-ozet/02-karar-defteri.md#k-03--tefsir-önce-elmalılı-meali) · [K-04](../00-ozet/02-karar-defteri.md#k-04--hadis-kaynakları) · [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-07](../00-ozet/02-karar-defteri.md#k-07--mushaf-görünümü-üç-seçenek) · [K-16](../00-ozet/02-karar-defteri.md#k-16--senkron-çakışma-çözümü) · [K-25](../00-ozet/02-karar-defteri.md#k-25--i̇lkeler) · [K-26](../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-27](../00-ozet/02-karar-defteri.md#k-27--tek-bağlantı-tablosu) · [K-28](../00-ozet/02-karar-defteri.md#k-28--ses) · [K-41](../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme)
 
 Bu dosya okurun gördüğünü ve yaptığını tanımlar. Uygulama ayrıntısı [Mobil mimari](../06-mobil/01-mobil-mimari.md), rota ve ekran listesi [Mobil ekranlar](./03-mobil-ekranlar.md), görsel kurallar [Tasarım sistemi](./04-tasarim-sistemi.md) dosyasındadır.
 
@@ -20,7 +20,7 @@ Biçimler Quran.com'un üç okuma tercihine karşılık gelir ([QuranReader.ts](
 | Biçim | Gösterdiği | Arapça | Meal | Uygun olduğu iş |
 |---|---|---|---|---|
 | **Mushaf** | Yalnız Arapça sayfa | A, B ya da C | Âyete dokununca eylem çubuğunda | Basılı mushaf gibi okuma, hatim |
-| **Mushaf + Meal** | Sayfa ve o sayfanın meali | A, B ya da C | Telefonda sekme ya da altyazı, tablette karşı sayfa | Anlayarak okuma |
+| **Mushaf + Meal** | Sayfa ve o sayfanın meali | A, B ya da C | Dar ekranda sekme ya da altyazı, 900 dp ve üstünde karşı sayfa | Anlayarak okuma |
 | **Âyet âyet** | Dikey âyet listesi | Her zaman Unicode (Mod C yazı tipi) | Her âyetin altında | Kelime çalışması, ekran okuyucu |
 
 Çizim yollarının yetenekleri ve uygulaması [Mobil mimari §7](../06-mobil/01-mobil-mimari.md#7-mushaf-çizimi) dosyasındadır. A'da kelime seçimi ve kelime kartı vardır, B'de yalnız âyet seçimi vardır, C her zaman kullanılabilir ve büyütünce yeniden akar. Glif "metni" kelimeyle ilgisiz kod noktalarıdır ([sample-verse.json](https://github.com/quran/quran.com-frontend-next/blob/production/src/utils/sample-verse.json)); bu yüzden kopyalama, arama ve ekran okuyucu her zaman Tanzil Unicode metnini kullanır.
@@ -45,7 +45,9 @@ Seçim her zaman çapaya çevrilir ([Çapa şeması](../03-veri/01-capa-semasi.m
 
 Kur'an vurguları kelime aralığıyla saklanır; aynı vurgu A'da ve C'de aynı kelimelerde, B'de âyet kutusunun kenarında işaret olarak görünür (K-07). İki âyete yayılan seçimin çapası gramerde tanımlı değil (Açık soru OD-1; öneri: âyet başına bir parça). Kayıtlarda böyle bir seçim birim başına satıra bölünür ve `group_id` ile bağlanır ([Kullanıcı verisi §2](../03-veri/04-kullanici-verisi-ve-senkron.md#2-şema-userdb)).
 
-**Mod C ve Türkçe metinler: yerel seçim.** Uzun basış işletim sisteminin seçim tutamaçlarını açar; sistemin "Kopyala" menüsü her durumda çalışır. Seçim bitince uygulamanın eylem çubuğu açılır ve aralık kelime sınırına genişletilir. React Native `Text` seçilen aralığın ofsetini bildirmez (Doğrulanacak); eylem çubuğu için yerel bir seçim köprüsü ya da salt okunur metin alanı gerekir. Köprü hazır olana kadar aralık "Seç" düğmesiyle kurulur: başlangıç kelimesine, sonra bitiş kelimesine dokunulur ([Mobil mimari §7.3](../06-mobil/01-mobil-mimari.md#73-mod-c--akan-unicode)). Kısa dokunuş Kur'an kelimesinde kelime kartını, Risale kelimesinde lügat kartını açar.
+**Mod C: "Seç" kipi.** Mod C'de ve Âyet âyet biçiminin Arapça metninde işletim sisteminin metin seçimi yoktur ([K-57](../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) madde 9); uzun basış bir şey açmaz. Aralık üst çubuktaki **"Seç"** düğmesiyle kurulur: başlangıç kelimesine, sonra bitiş kelimesine dokunulur ([Mobil mimari §7.3](../06-mobil/01-mobil-mimari.md#73-mod-c--akan-unicode)). Kopyalama eylem çubuğundaki "Kopyala" ile yapılır. Kip A25'te gelir.
+
+**Türkçe metinler: yerel seçim.** Meal, tefsir ve Risale metninde uzun basış işletim sisteminin seçim tutamaçlarını açar; sistemin "Kopyala" menüsü her durumda çalışır. Seçim bitince uygulamanın eylem çubuğu açılır ve aralık kelime sınırına genişletilir. React Native `Text` seçilen aralığın ofsetini bildirmez (Doğrulanacak); eylem çubuğu için yerel bir seçim köprüsü ya da salt okunur metin alanı gerekir. Köprü hazır olana kadar burada da aralık "Seç" düğmesiyle kurulur. Kısa dokunuş Kur'an kelimesinde kelime kartını, Risale kelimesinde lügat kartını açar.
 
 **Mod A: kelime aralığı.** Her glif bölünmez bir kelimedir.
 1. İlk kelimeye uzun basılır (350 ms). Kelime vurgulanır, kelime sınırlarında tutamaçlar belirir.
@@ -56,17 +58,19 @@ Jest gerektirmeyen yol üst çubuktaki **"Seç"** düğmesidir: "Başlangıç ke
 
 **Mod B: yalnız âyet.** Âyet kutusuna dokunmak âyeti seçer, kutuları tonlar ve eylem çubuğunu açar. "Seç" âyet aralığı kurar. Kelime kartı yoktur; "Kelimeler" düğmesi âyeti Âyet âyet biçiminde açar.
 
-**Eylem çubuğu** seçimin yanında yüzer; alt sayfa sayılmaz. Eylemler: Bağlantılar · Vurgula (beş adlı renk, [Tasarım sistemi](./04-tasarim-sistemi.md#23-vurgu-renkleri)) · Not · Kopyala (Unicode metin ve adres; glif kodu asla kopyalanmaz) · Paylaş (metin ve `mutalaa://q/2/255`) · Kaynak kopyala (İSNAD; biçim kuralı Doğrulanacak) · Dinle · Tefsir · Kelimeler (yalnız B). Âyet sonu işaretine dokunmak âyeti seçip aynı çubuğu açar; âyetin bütün araçlarına tek dokunuşla ulaşılır.
+**Eylem çubuğu** seçimin yanında yüzer; alt sayfa sayılmaz. Eylemler: Bağlantılar · Vurgula (beş adlı renk, [Tasarım sistemi](./04-tasarim-sistemi.md#23-vurgu-renkleri)) · Not · Yer imi (âyet, satır ya da paragraf) · Kopyala (Unicode metin ve adres; glif kodu asla kopyalanmaz) · Paylaş (metin ve `mutalaa://q/2/255`) · Kaynak kopyala (İSNAD; biçim kuralı Doğrulanacak) · Dinle · Tefsir · Kelimeler (yalnız B). Âyet sonu işaretine dokunmak âyeti seçip aynı çubuğu açar; âyetin bütün araçlarına tek dokunuşla ulaşılır.
+
+**"…" menüsü** okuyucunun üst çubuğundadır ve sayfanın eylemlerini taşır: "Bu sayfaya yer imi" ve "Kaynak" (Tanzil atfı, bağlantısı ve bildirimi; Kur'an yazı tipinin lisans metni). Yer imi böylece hem seçimden hem sayfadan konur ([K-57](../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) madde 11). "Kaynak" A24'te, yer imi düğmeleri A25 ve A30'da gelir.
 
 ## 4. Ekran düzenleri
 
-| Genişlik | Düzen |
-|---|---|
-| < 600 dp (telefon) | Tek bölme |
-| 600–899 dp (tablet dikey) | Tek bölme; metin sütunu satır başına 60–75 karakter, ortalı |
-| ≥ 900 dp (tablet yatay) | Açık kitap: sağda mushaf sayfası, solda o sayfanın meali ya da tefsiri |
+| Genişlik | Mushaf | Mushaf + Meal | Âyet âyet |
+|---|---|---|---|
+| < 600 dp (telefon) | Tek bölme | "Sayfa \| Meal" sekmesi | Tek sütun |
+| 600–899 dp (tablet dikey) | Ortalı sütun | Ortalı sütunda sekme | Ortalı sütun |
+| ≥ 900 dp (tablet yatay) | Ortalı tek sayfa | Açık kitap: sağda sayfa, solda meal | Ortalı sütun |
 
-Ekran döndüğünde ya da panel kapandığında çapa ve ofset geri yüklenir. Sistem erişilebilirlik boyutlarında çok sütunlu düzen tek sütuna iner.
+Ortalı Türkçe metin sütunu satır başına 60–75 karakterdir. Ekran döndüğünde, yazı boyutu ya da biçim değiştiğinde ve panel kapandığında okunan karakter geri yüklenir ([K-57](../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) madde 6). Sistem erişilebilirlik boyutlarında çok sütunlu düzen tek sütuna iner.
 
 ```
 +--------------------------------------+
@@ -82,18 +86,24 @@ Ekran döndüğünde ya da panel kapandığında çapa ve ofset geri yüklenir. 
 
 **Telefonda meal** Tanzil'in üç gösterimine karşılık gelen üç yolla görünür ([Tanzil](https://tanzil.net:443/docs/quran_navigator)): "Sayfa | Meal" sekmesi (vavtv'nin Kur'an ve Meal sekmeleri, [vavtv](https://www.vavtv.com.tr/kurani-kerim)); sayfanın altında etkin âyetin meali altyazı şeridi (dinlerken kullanışlı); Mushaf biçiminde âyete dokununca eylem çubuğunun üstünde mealin ilk satırları.
 
-**Tablet yatay.** Sol sayfanın başında "Meal | Tefsir" sekmesi vardır; ikisi de etkin âyeti izler. Mushaf biçiminde iki sayfa [s2][s1] düzeninde gösterilebilir (v1.x; [QuranInfo.kt](https://github.com/quran/quran_android/blob/main/common/data/src/main/java/com/quran/data/core/QuranInfo.kt)).
+**Tablet yatay.** Sol sayfanın başında "Meal | Tefsir" sekmesi vardır; ikisi de etkin âyeti izler (tefsir içeriği A37). Mushaf biçimi v1'de tek sayfadır; iki sayfanın [s2][s1] düzeni v1.x'tedir ([QuranInfo.kt](https://github.com/quran/quran_android/blob/main/common/data/src/main/java/com/quran/data/core/QuranInfo.kt)).
 
 **Odak modu.** Kaydırınca ya da sayfanın ortasına dokununca çubuklar gizlenir; tek dokunuş geri getirir. Ekran açık kalır.
 
 **Sayfa çevirme yönü.** Mushafta varsayılan sağdan soladır: sonraki sayfa soldan gelir. Diyanet ise sağ ok tuşunu "sonraki sayfa"ya bağlar ([Diyanet](https://kuran.diyanet.gov.tr/mushaf)); bu yüzden Ayarlar › Mushaf'ta yön ayarı bulunur. Risale ve meal kitaplarında yön soldan sağadır. Etiketli "Önceki sayfa" ve "Sonraki sayfa" düğmeleri her zaman görünür ([Apple HIG RTL](https://developer.apple.com/design/human-interface-guidelines/right-to-left)). Uygulama: [Mobil mimari §8](../06-mobil/01-mobil-mimari.md#8-sağdan-sola-sayfalayıcı).
 
+**Sayfa içinde kaydırma** ([K-57](../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) madde 3 ve 5). Mod C basılı satır düzenini kopyalamaz; satırlar ekran genişliğine göre kırılır ve sığmayan sayfa kendi içinde dikey kayar. Bir hareket tek eksene aittir: ya sayfa çevirir ya içeriği kaydırır. Sayfa değişince, ileri ya da geri, yeni sayfa baştan açılır.
+
+**Sayfa bilgisi eksikse** (`page_map`; [K-57](../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) madde 4). Mushaf biçimi kapanır; kısa bir açıklama ve "Âyet âyet oku" düğmesi görünür, okuma konumu korunur. Biçim kendiliğinden değişmez.
+
 ## 5. Meal hizalama
 
 - **Birim âyettir.** Meal bölmesi açık sayfadaki âyetleri sırasıyla, "2:255" etiketiyle listeler (`meal:elmalili:2:255`).
 - **İki yönlü eşleme.** Sayfadaki âyete dokunmak meal paragrafını işaretler ve görünür kılar. Meal paragrafına dokunmak âyeti sayfada tonlar: A'da kelime glifleri, B'de âyet kutuları, C'de metin zemini.
-- **Panelleri bağla** (varsayılan açık): bölmeler âyet çapasına göre birlikte kayar. Kapalıyken bağımsız kayar; etkin âyet işareti iki tarafta kalır.
-- **Bölünmüş âyet.** Bir âyet iki sayfaya yayılırsa meali başladığı sayfada tam verilir; sonraki sayfa "2:282 (önceki sayfadan)" satırıyla başlar. Medine düzeninde bölünen âyet olup olmadığı Doğrulanacak.
+- **Panelleri bağla** (varsayılan açık): 900 dp ve üstünde iki bölme âyet çapasına göre bağlıdır ([K-57](../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) madde 7). Dokunulan bölme sürücüdür; öteki, etkin âyet değişince aynı âyete hizalanır. Kapalıyken bölmeler bağımsız kayar; etkin âyet işareti iki tarafta kalır. İki durumda da tek okuma konumu kaydı vardır: bağlıyken sürücünün, kapalıyken son dokunulan bölmenin konumu.
+- **Birleşik meal.** Birden çok âyet tek paragrafta çevrilmişse paragraf bir kez, onu taşıyan âyette gösterilir. Öteki âyette "20:87 ile birlikte" biçimli bir bağlantı vardır; paragraf başka sayfadaysa bağlantı oraya götürür ([K-57](../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) madde 8). Orijinal mealde (`meal:elmalili`) 19 birleşik birim vardır, sadeleştirilmişte (`meal:elmalili-sade`) yoktur.
+- **Meal seçimi** (`mealId`; varsayılan orijinal meal). Pakette olmayan meal seçenek olarak listelenmez, kayıtlı seçim silinmez. Hiç meal yoksa boş durum kartı görünür. Onaysız meal `dev` ve `internal` derlemede "doğrulanmamış" rozeti taşır, `public` derlemede yoktur.
+- **Sayfa sınırı.** ~~Medine düzeninde bölünen âyet olup olmadığı Doğrulanacak.~~ **Çözüldü (25 Aralık 2026):** bölünen âyet yoktur; 604 sayfanın hepsi âyet başında başlar, âyet sonunda biter ([K-57](../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24); [Çapa şeması §10](../03-veri/01-capa-semasi.md#10-sayfa-eşlemeleri)).
 - **Âyet âyet öğesi:** âyet numarası, Arapça, meal ve yer imi, not, vurgu, secde işaretleri.
 
 ## 6. Tefsir görünümü
@@ -106,7 +116,7 @@ Elmalılı tefsiri `tf:elmalili:{sure}-{ilk}-{son}:p{n}` paragraflarından oluş
 - **Paket yok:** "Elmalılı tefsiri indirilmedi · İndir (boyut)". Derlemede yoksa: "Tefsir hazırlanıyor".
 - Tefsirdeki Arapça âyet alıntıları iktibas kartını açar (bölüm 12).
 
-Rapor telefonda tefsirin uzun basışla açılmasını önerir. A ve C'de uzun basış seçime ayrıldığı için tefsir eylem çubuğundan açılır.
+Rapor telefonda tefsirin uzun basışla açılmasını önerir. A'da uzun basış seçime ayrıldığı, C'de bir şey açmadığı için tefsir eylem çubuğundan açılır.
 
 ## 7. Kelime kartı
 
@@ -251,8 +261,8 @@ Kurallar [Tasarım sistemi §9](./04-tasarim-sistemi.md#9-erişilebilirlik-kontr
 | No | Soru | Sahibi |
 |---|---|---|
 | OD-1 | İki âyete yayılan seçimin çapası | [Çapa şeması](../03-veri/01-capa-semasi.md) |
-| OD-2 | Mod C ve Türkçe metinde yerel seçimin ofsetini almak | [Mobil mimari](../06-mobil/01-mobil-mimari.md) |
-| OD-3 | Medine düzeninde iki sayfaya bölünen âyet var mı | [Kaynaklar](../04-icerik/01-kaynaklar.md) |
+| OD-2 | Türkçe metinde yerel seçimin ofsetini almak (Mod C **çözüldü**, 25 Aralık 2026: "Seç" kipi, [K-57](../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) madde 9) | [Mobil mimari](../06-mobil/01-mobil-mimari.md) |
+| OD-3 | ~~Medine düzeninde iki sayfaya bölünen âyet var mı~~ **Çözüldü (25 Aralık 2026):** yoktur | [K-57](../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) |
 | OD-4 | ~~Güven etiketlerinin kesin eşikleri~~ **Çözüldü (19 Ekim 2026):** koşullar ve eşikler Bağlantı modeli §6'dakilerdir; bölüm 8 onları ekrandaki etiketlere bağlar. | [Bağlantı modeli](../05-capraz-referans/01-baglanti-modeli.md#6-puanlama) |
 | OD-5 | Lügat kısa anlamının kelime üstünde (ruby) gösterimi | Prototip |
 | OD-7 | Hadis derecesi verisi | [Hadis hazırlığı](../04-icerik/04-hadis-hazirligi.md) |

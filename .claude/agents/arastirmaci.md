@@ -42,7 +42,7 @@ Her aşama tedarikle başlar ([K-42](../../docs/00-ozet/02-karar-defteri.md#k-42
 | Sürüm | Sürüm numarası, yayın tarihi ya da commit SHA'sı; sabitlenebiliyor mu |
 | Erişim | Doğrudan indirme adresi: dosya, GitHub ya da herkese açık uç |
 
-- Ölçüt yalnız bu tablodakilerdir; lisans ve kullanım şartı araştırılmaz, kaydedilmez.
+- Ölçüt yalnız bu tablodakilerdir; lisans ve kullanım şartı araştırılmaz, kaydedilmez. Tek istisna uygulamayla dağıtılacak yazı tipidir (K-42 madde 9): lisans metninin yerini ve dağıtım iznini aktar; izin açık ve çelişkisiz değilse "belirsiz" yaz. İzin için kimseyle iletişim kurulmaz.
 - Başvuru, onay ya da API anahtarı isteyen içerik kaynağı seçilmez; aynı yapıyı doğrudan veren eşdeğer aranır.
 - İndirme formu ya da onay kutusu varsa adımlarını yaz; formu ana oturum doldurur, kullanıcıya sorulmaz.
 - Dosya indirmezsin. İndirmeyi ana oturum ya da `hat-gelistirici` `data/gelen/<kaynak>/<YYYY-AA-GG>/` altına yapar.

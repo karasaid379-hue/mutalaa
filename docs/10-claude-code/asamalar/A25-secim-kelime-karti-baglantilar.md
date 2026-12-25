@@ -1,7 +1,7 @@
 # A25 · Seçim, kelime kartı, Bağlantılar paneli, geri dönüş
 
-> **Sürüm:** 1.3 · **Tarih:** 22 Aralık 2026 · **Durum:** Taslak · **Bağlı kararlar:** [K-54](../../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) · [K-26](../../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-27](../../00-ozet/02-karar-defteri.md#k-27--tek-bağlantı-tablosu) · [K-19](../../00-ozet/02-karar-defteri.md#k-19--kuran-kelime-anlamları) · [K-29](../../00-ozet/02-karar-defteri.md#k-29--mobil-arayüz-kitaplıkları) · [K-42](../../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-25](../../00-ozet/02-karar-defteri.md#k-25--i̇lkeler) · [K-50](../../00-ozet/02-karar-defteri.md#k-50--yapay-zekâ-işlerinin-proje-sonuna-ertelenmesi-hazır-anlam-adayları-qac-sözlüğü-ve-kelime-anlamı-görünürlüğü)
-> **Faz:** 2 · Mobil v1 (iç test) · **Önkoşul:** [A24](./A24-okuyucu-mushaf-c.md) · **İnsan adımı:** —
+> **Sürüm:** 1.4 · **Tarih:** 25 Aralık 2026 · **Durum:** Taslak · **Bağlı kararlar:** [K-57](../../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) · [K-47](../../00-ozet/02-karar-defteri.md#k-47--yayın-kapsamı-tutarlılığı-sarkan-bağlantı-ve-çapa-sürekliliği) · [K-54](../../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) · [K-26](../../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-27](../../00-ozet/02-karar-defteri.md#k-27--tek-bağlantı-tablosu) · [K-19](../../00-ozet/02-karar-defteri.md#k-19--kuran-kelime-anlamları) · [K-29](../../00-ozet/02-karar-defteri.md#k-29--mobil-arayüz-kitaplıkları) · [K-42](../../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-25](../../00-ozet/02-karar-defteri.md#k-25--i̇lkeler) · [K-50](../../00-ozet/02-karar-defteri.md#k-50--yapay-zekâ-işlerinin-proje-sonuna-ertelenmesi-hazır-anlam-adayları-qac-sözlüğü-ve-kelime-anlamı-görünürlüğü)
+> **Faz:** 2 · Mobil v1 (iç test) · **Önkoşul:** [A24](./A24-okuyucu-mushaf-c.md) · [İ-34](../06-insan-adimlari.md) (A24 cihaz kabulü) · **İnsan adımı:** İ-34 (önkoşul)
 > **Ajanlar:** `mobil-gelistirici` · `test-yazari` · `arayuz-denetcisi` · `arastirmaci` · `inceleyici` · **Beceriler:** `mobil-ekran` · `capa-gramer` · **Tahmini oturum:** 3–4
 > **Başlat:** `/asama A25`
 
@@ -14,20 +14,20 @@ Okur bir kelimeye ya da aralığa dokunup anlamını, kökünü ve bağlantılar
 - [Yayın süreci](../../07-yayin/01-yayin-sureci.md): §3 derleme türleri ve görünürlük, §4 kalite kapısı kuralları (P-07, P-08)
 - [Mobil ekranlar](../../01-urun/03-mobil-ekranlar.md): §4 Alt sayfalar, §7 Derin bağlantılar, §8 Gezinme kuralları
 - [Mobil mimari](../../06-mobil/01-mobil-mimari.md): §4 (`SheetHost`, `ChipSlot`, derin bağlantı), §5, §7 (kelime kartı ve `kelime-kok`)
-- [Çapa şeması](../../03-veri/01-capa-semasi.md): §2–§4, §8, §11 (`fromRoute`, `toUnitSpan`, `snapSpan`)
+- [Çapa şeması](../../03-veri/01-capa-semasi.md): §2–§4, §6 (`resolveAnchor` sonuçları), §8, §11 (`fromRoute`, `toUnitSpan`, `snapSpan`)
 - [İçerik paketleri](../../03-veri/03-icerik-paketleri.md): §3.2 (`xref_idx`, `tr_root_index`), §3.3 `kelime-kok`, §4
 - [Test stratejisi](../../07-yayin/03-test-stratejisi.md): §8 Mobil bileşen testleri, §9 `testID`
 
 ## Kapsam
 **Yapılır**
-- Seçim modeli (`packages/reader-core`), Mod C ve meal için "Seç" düğmeli yol, `SelectionToolbar`.
+- Seçim modeli (`packages/reader-core`), Mod C ve meal için "Seç" kipi (Mod C'de kopyalamanın tek yolu), `SelectionToolbar` ve içinde "Yer imi" düğmesinin yeri.
 - `WordCard` ve `kelime-kok` paketine bağlı satırlar.
 - Bağlantılar paneli: çözümleyici, gruplar, gerekçe çipleri, güven etiketleri, katlama, panelin iç geri yığını.
 - Geri dönüş yığını, kırıntı izi, `ChipSlot` içinde `BackChip`, Android geri tuşu sırası.
 - `src/app/[...capa].tsx` derin bağlantı rotası (tek yakalayıcı rota; bu aşamada `q` türü); "Paylaş"ta derin bağlantı.
 
 **Yapılmaz**
-- Vurgula ve Not eylemleri ([A30](./A30-defterim-ve-ilerleme.md)); "Kaynak kopyala" (OD-8, sonraki sürüm); Dinle (A27 ekler); Mod A seçimi (A26); Mod B (A40).
+- Vurgula, Not ve Yer imi eylemlerinin kaydı ([A30](./A30-defterim-ve-ilerleme.md)); "Kaynak kopyala" (OD-8, sonraki sürüm); Dinle (A27 ekler); Mod A seçimi (A26); Mod B (A40).
 - Öteki çapa türlerinin `[...capa].tsx` içindeki çözümü (`tf`, `rn`, `h`, `ht`, `meal`) ve `sayfa/[no].tsx`: MM-14 kapanınca hedef ekranın aşamasında (ör. A31). `ara?q=…&kapsam=…` bir çapa değildir; Expo Router rota parametreleriyle açılır ve ekran onları A28'de okur.
 - Risale lügat, ibare ve haşiye kartları (A31); Ara ekranı (A28); bağlantı oyu ve "Önerilen" listesi (v1.x).
 
@@ -62,9 +62,10 @@ Kendimiz yapacağımız işler: seçim modeli ve çapaya çeviri (`packages/read
 
 ### A25.2 · Seçim modeli ve eylem çubuğu
 - `packages/reader-core/src/selection.ts`: kelime aralığı `q:S:A:i-j` olur; tek kelime `q:S:A:i` yazılır, `i-i` yazılmaz. Türkçe metinde karakter aralığı kelime sınırına genişletilir ve `meal:elmalili:S:A@a-b` olur. Ofsetler kod noktasıdır; dönüşüm yalnız `packages/anchors` (`cpToUtf16`, `utf16ToCp`, `snapSpan`) ile yapılır.
-- Mod C ve meal: uzun basış işletim sisteminin seçimini açar ve sistemin "Kopyala"sı her durumda çalışır. Uygulama aralığı, ofset veren olgun bir hazır kitaplık olmadığından (Tedarik) köprü hazır olana kadar üst çubuktaki "Seç" düğmesiyle kurar: "Başlangıç kelimesine dokun" → "Bitiş kelimesine dokun"; her adımda "Vazgeç".
-- `SelectionToolbar` yüzen araç çubuğudur, alt sayfa sayılmaz. Bu aşamadaki eylemler: Bağlantılar, Kopyala (`expo-clipboard` ile Unicode metin ve okunur adres), Paylaş (React Native `Share` ile metin ve derleme türünün şemasıyla `…://q/2/255`), Tefsir. Âyet sonu işaretine dokunmak âyeti seçer ve çubuğu açar. Mushaf biçiminde âyete dokununca çubuğun üstünde mealin ilk satırları görünür.
-- **Bitti sayılır:** seçim testleri (kanonik biçim, kelime sınırına genişletme, BMP dışı karakterli ofset, iki âyete yayılan seçim) ve "Seç" akışı testi yeşil.
+- Mod C: işletim sisteminin metin seçimi yoktur ve uzun basış bir şey açmaz ([K-57](../../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) madde 9). Seçim ve kopyalama üst çubuktaki "Seç" kipiyle yapılır: "Başlangıç kelimesine dokun" → "Bitiş kelimesine dokun"; her adımda "Vazgeç". Âyet âyet biçiminin Arapça metni de böyledir.
+- Meal: uzun basış işletim sisteminin seçimini açar ve sistemin "Kopyala"sı çalışır. Ofset veren olgun bir hazır kitaplık olmadığından (Tedarik) uygulama aralığı köprü hazır olana kadar burada da "Seç" kipiyle kurulur.
+- `SelectionToolbar` yüzen araç çubuğudur, alt sayfa sayılmaz. Bu aşamadaki eylemler: Bağlantılar, Kopyala (`expo-clipboard` ile Unicode metin ve okunur adres), Paylaş (React Native `Share` ile metin ve derleme türünün şemasıyla `…://q/2/255`), Tefsir. "Yer imi" (âyet, satır ya da paragraf; [K-57](../../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) madde 11) için çubukta yer ayrılır; düğme kaydı yazan A30 ile görünür olur. Âyet sonu işaretine dokunmak âyeti seçer ve çubuğu açar. Mushaf biçiminde âyete dokununca çubuğun üstünde mealin ilk satırları görünür.
+- **Bitti sayılır:** seçim testleri (kanonik biçim, kelime sınırına genişletme, BMP dışı karakterli ofset, iki âyete yayılan seçim) ve "Seç" akışı testi yeşil; Mod C'de kopyalanan metin `unit.text` diliminin aynısıdır.
 
 ### A25.3 · Kelime kartı
 - `WordCard` tek `SheetHost` içinde %40'ta açılır; okuyucu, kelime kartın üstünde kalacak biçimde kayar. Satırlar Okuma deneyimi §7'deki gibidir: Arapça kelime (`quran_word.text_uthmani`) ve "Bakara 255 · 3. kelime" biçiminde konum; Türkçe anlam; kök harfleri ve "Bu kök Kur'an'da N yerde geçer"; lemma ve kısa morfoloji. Kelime sesi satırı gizlidir (Açık soru).
@@ -98,10 +99,19 @@ Kendimiz yapacağımız işler: seçim modeli ve çapaya çeviri (`packages/read
 - İç yığınlarda (`oku`, `kutuphane`, `defterim`, `ayarlar` düzenleri) `anchor` yoktur (A21). Doğrudan bağlantıyla açılan alt ekranın altında kök ekran olmaz; alt ekrana giden derin bağlantılar buna göre kurulur.
 - `src/app/[...capa].tsx`: yol `fromRoute` ile çapaya çevrilir (`q/2/255/3-7` → `q:2:255:3-7`) ve `packages/anchors` ile doğrulanır (Çapa şeması §11; karakter aralığı `?aralik=` sorgusundadır). Geçerli hedef bir atlamadır: bulunulan konum başlangıç olarak yığına yazılır, hedef okuyucu deposuna yazılır, `router.replace('/oku')` çağrılır. `q/2/255/3` kelimeyi seçip kartı açar; `?panel=baglantilar` paneli açar.
 - Geçersiz ya da aralık dışı adres (`q/2/300`) en yakın âyete yuvarlanmaz; Oku açılır ve "Bağlantı geçersiz" uyarısı görünür.
+- Geçerli adres A24'ün `resolveAnchor` işleviyle aranır ([Çapa şeması](../../03-veri/01-capa-semasi.md) §6):
+
+  | Sonuç | Davranış |
+  |---|---|
+  | `etkin` | Hedef açılır |
+  | `yonlendirildi` | Bütün hedefler sırayla, durumlarıyla gösterilir; tek hedefe kendiliğinden gidilmez |
+  | `paket_yok` | İndirme önerisi |
+  | `gorunur_degil` | "Bu içerik bu sürümde yok" |
+  | `bulunamadi`, `bozuk` | "Bağlantı geçersiz"; `bozuk` nedeni geliştirici günlüğüne yazılır |
 - `WordCard`, `LinkResult` (bütün güven etiketleriyle) ve `ChipSlot` Tasarım vitrinine eklenir.
 - Cihaz denemesi kullanıcıya bırakılır (CLAUDE.md, çalışma düzeni 3): `q/2/255`, `q/2/255/3-7`, `q/2/300` bağlantıları ile kelime kartı, panel ve geri dönüş çipi cihazda açılıp görüntülenir; komutlar Doğrulama bölümündedir. Claude Code uygulamayı çalıştırmaz, görüntü almaz ve incelemez; aşamayı bekletmez, ilerleme notunda ve kapanış raporunda "kullanıcıya bırakıldı" diye yazılır.
 - Gerçek `xref_idx` satırları A18 ile gelir. O zamana kadar panel yapısal bağlarla denetlenir: meal `core`'daysa (A16) Meal grubu, A13'ün sentetik `tefsir-test-ornek` paketi (yalnız `dev`) Tefsir grubu; hiçbiri yoksa boş durum kartı.
-- **Bitti sayılır:** derin bağlantı testleri yeşil; geçersiz adres testi yuvarlama yapmadığını gösterir; rapor temiz.
+- **Bitti sayılır:** derin bağlantı testleri yeşil; geçersiz adres testi yuvarlama yapmadığını gösterir; `resolveAnchor` sonuçlarının altısı da sınanır; rapor temiz.
 
 ## Kabul ölçütleri
 - [ ] `pnpm --filter @mutalaa/reader-core test` yeşil: seçim, çözümleyici, geri dönüş yığını.
@@ -148,7 +158,7 @@ adb exec-out screencap -p > .tmp/a25/panel.png
 - Commit kapsamları `mobile` ve `reader-core`.
 
 ## İnsan adımları
-- Yok. Cihaz denemesi kullanıcıya bırakılır ve aşamayı bekletmez. Ayrıntı: [İnsan adımları](../06-insan-adimlari.md).
+- İ-34 (A24 cihaz kabulü) önkoşuldur: bitmeden A25 başlamaz. Aşamanın kendi cihaz denemesi kullanıcıya bırakılır ve aşamayı bekletmez. Ayrıntı: [İnsan adımları](../06-insan-adimlari.md).
 
 ## Çıktılar
 - `packages/reader-core/src/`: `selection.ts`, `links/`, `backstack.ts`, güven etiketi eşlemesi, testler
