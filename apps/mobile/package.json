@@ -21,6 +21,7 @@
     "db:generate": "pnpm --filter @mutalaa/content-schema build && drizzle-kit generate --config drizzle.user.config.ts && drizzle-kit generate --config drizzle.device.config.ts"
   },
   "dependencies": {
+    "@gorhom/bottom-sheet": "5.2.14",
     "@lodev09/react-native-true-sheet": "4.2.3",
     "@mutalaa/content-schema": "workspace:*",
     "@mutalaa/reader-core": "workspace:*",
