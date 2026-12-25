@@ -1,6 +1,6 @@
 # A23 · Cihaz veri katmanı
 
-> **Sürüm:** 1.4 · **Tarih:** 24 Aralık 2026 · **Durum:** Taslak · **Bağlı kararlar:** [K-56](../../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) · [K-45](../../00-ozet/02-karar-defteri.md#k-45--manifest-imzası-ve-kanonik-json) · [K-46](../../00-ozet/02-karar-defteri.md#k-46--yayın-kaydı-içerik-özetleri-ve-fikstürler) · [K-55](../../00-ozet/02-karar-defteri.md#k-55--tasarım-jetonları-ve-tasarım-vitrini-a22) · [K-41](../../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme) · [K-42](../../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-15](../../00-ozet/02-karar-defteri.md#k-15--hesap-ve-senkron-v1xte) · [K-16](../../00-ozet/02-karar-defteri.md#k-16--senkron-çakışma-çözümü) · [K-21](../../00-ozet/02-karar-defteri.md#k-21--i̇çerik-dağıtımı) · [K-26](../../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-54](../../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21)
+> **Sürüm:** 1.5 · **Tarih:** 25 Aralık 2026 · **Durum:** Taslak · **Bağlı kararlar:** [K-56](../../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) · [K-45](../../00-ozet/02-karar-defteri.md#k-45--manifest-imzası-ve-kanonik-json) · [K-46](../../00-ozet/02-karar-defteri.md#k-46--yayın-kaydı-içerik-özetleri-ve-fikstürler) · [K-55](../../00-ozet/02-karar-defteri.md#k-55--tasarım-jetonları-ve-tasarım-vitrini-a22) · [K-41](../../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme) · [K-42](../../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-15](../../00-ozet/02-karar-defteri.md#k-15--hesap-ve-senkron-v1xte) · [K-16](../../00-ozet/02-karar-defteri.md#k-16--senkron-çakışma-çözümü) · [K-21](../../00-ozet/02-karar-defteri.md#k-21--i̇çerik-dağıtımı) · [K-26](../../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-54](../../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21)
 > **Faz:** 2 · Mobil v1 (iç test) · **Önkoşul:** [A13](./A13-yayinlayici-ve-kalite-kapisi.md) · [A21](./A21-mobil-iskelet.md) · **İnsan adımı:** [İ-32](../06-insan-adimlari.md) (cihaz kabulü; A23'ü bekletmez, A24'ü bekletir)
 > **Ajanlar:** `mobil-gelistirici` · `test-yazari` · `arastirmaci` · `inceleyici` · **Beceriler:** `paket-yayini` · `windows-sorun` · **Tahmini oturum:** 3–4
 > **Başlat:** `/asama A23`
@@ -148,8 +148,8 @@ Kendimiz yapacağımız işler: `ContentDb` (ATTACH yönetimi, kiralama, LRU) ve
 #### İ-32 kontrol listesi (Android)
 Hazırlık: yerel yığın açık, `fetch-core.mjs` çalışmış, `pnpm dev:mobile` açık; cihazda `ce5af4aa` geliştirme derlemesi kurulu. Sonucu siz bildirirsiniz; Claude Code uygulamayı çalıştırmaz.
 
-- [ ] Ayarlar › Geliştirici › Veri katmanı ekranı açılıyor.
-- [ ] "Cihaz sınaması" çalıştırıldı, sekiz denetim geçti ve JSON raporu kopyalanıp bildirildi:
+- [x] Ayarlar › Geliştirici › Veri katmanı ekranı açılıyor.
+- [x] "Cihaz sınaması" çalıştırıldı, sekiz denetim geçti ve JSON raporu kopyalanıp bildirildi:
   1. `core` yanında 8 paket ATTACH ediliyor.
   2. 9. pakette kiralanmamış en eski paket ayrılıyor (LRU).
   3. `PRAGMA query_only` 1 okunuyor.
@@ -159,9 +159,11 @@ Hazırlık: yerel yığın açık, `fetch-core.mjs` çalışmış, `pnpm dev:mob
   7. Şema nitelemeli FTS5 `MATCH` doğru satırı veriyor.
   8. Uzun sorgu sürerken DETACH sorgunun bitmesini bekliyor.
 - [ ] "Core paketi" sürümü yerel `dev` manifestindekiyle aynı; "Son manifest" satırında "imza geçerli" yazıyor; "Sentetik yer tutucu" uyarısı yok.
-- [ ] "Rastgele sayı kaynağı" satırına bakıldı ve yazdığı değer bildirildi.
+- [x] "Rastgele sayı kaynağı" satırına bakıldı ve yazdığı değer bildirildi.
 - [ ] Ağ durumları doğru görünüyor: internet var; Wi-Fi var, internet yok; mobil veri; uçak modu; bağlantı geri gelince.
 - [ ] Uygulama kapatılıp açılınca `core` yeniden içe aktarılmıyor.
+
+Sonuç (25 Aralık 2026, Android API 33): işaretli satırlar rapordan okunur. Üçüncü satırda sürüm ve yer tutucu raporla doğrulandı; "Son manifest" yazısı, ağ durumları ve yeniden açılış bildirilmedi ve proje sahibinin "devam edelim" demesiyle atlandı ([İnsan adımları](../06-insan-adimlari.md), İ-32).
 
 #### iOS listesi
 iOS derlemesi olunca yürütülür. A24'ü bekletmez; iOS'ta okuyucu desteği ilan edilmeden önce şarttır (K-56 madde 1).
