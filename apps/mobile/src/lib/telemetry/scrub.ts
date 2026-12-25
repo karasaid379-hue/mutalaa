@@ -31,7 +31,7 @@ const ROUTE_SEGMENTS = new Set([
     'ilerleme',
     'erisilebilirlik',
   ],
-  ...['kaynaklar', 'hakkinda', 'gelistirici', 'vitrin', 'veri-katmani'],
+  ...['kaynaklar', 'hakkinda', 'gelistirici', 'vitrin', 'veri-katmani', 'cizim-sinamasi'],
   ...['arama-olcumu', 'oz-test'],
   ...['[sure]', '[ayet]', '[koleksiyon]', '[no]', '[kitap]', '[...bolum]', '[id]', '[packId]'],
   ...['[...capa]', '[param]'],

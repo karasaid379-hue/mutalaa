@@ -67,6 +67,11 @@ const ROUTES: readonly (readonly [string, string, string])[] = [
     '/ayarlar/gelistirici/veri-katmani',
     'ekran-veri-katmani',
   ],
+  [
+    '(tabs)/ayarlar/gelistirici/cizim-sinamasi.tsx',
+    '/ayarlar/gelistirici/cizim-sinamasi',
+    'ekran-cizim-sinamasi',
+  ],
   ['not/[id].tsx', '/not/yeni', 'ekran-not'],
   ['hatim/yeni.tsx', '/hatim/yeni', 'ekran-hatim-yeni'],
 ];

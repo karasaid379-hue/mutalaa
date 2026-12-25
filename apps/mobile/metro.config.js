@@ -10,6 +10,7 @@ const path = require('node:path');
 const { getSentryExpoConfig } = require('@sentry/react-native/metro');
 const { withNativeWind } = require('nativewind/metro');
 const { coreFlavor } = require('./scripts/lib/core-flavor.cjs');
+const { KFGQPC_FONT, KFGQPC_MODULE, kfgqpcEnabled } = require('./scripts/lib/kfgqpc.cjs');
 
 const config = getSentryExpoConfig(__dirname);
 // Embedded core database (src/db/core-asset.ts) and Drizzle migrations (babel.config.js turns them into text).
@@ -32,6 +33,21 @@ if (process.env.APP_FLAVOR === 'public') {
       return !relative.startsWith('..') && !path.isAbsolute(relative);
     });
     return folder ? { type: 'sourceFile', filePath: path.join(folder, 'empty.ts') } : resolution;
+  };
+}
+
+// KFGQPC Hafs (K-57 item 10): src/features/dev-tools/kfgqpc-font.ts exports null, and only a developer's own dev server
+// that asks for it gets the font in its place. The call throws where the font must never be.
+if (kfgqpcEnabled(process.env, console.warn)) {
+  if (!existsSync(KFGQPC_FONT)) throw new Error(`KFGQPC yazi tipi yok: ${KFGQPC_FONT}`);
+  const upstream = config.resolver.resolveRequest;
+  config.resolver.resolveRequest = (context, moduleName, platform) => {
+    const resolution = (upstream ?? context.resolveRequest)(context, moduleName, platform);
+    // path.relative, not ===: on Windows the case of the drive letter may differ.
+    return resolution.type === 'sourceFile' &&
+      path.relative(KFGQPC_MODULE, resolution.filePath) === ''
+      ? { type: 'assetFiles', filePaths: [KFGQPC_FONT] }
+      : resolution;
   };
 }
 

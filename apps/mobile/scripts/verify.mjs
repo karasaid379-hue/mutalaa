@@ -1,6 +1,6 @@
 // Full local verification of the mobile app (A21.2): builds the workspace packages and the dev, internal and public
 // bundles, then runs the Node tests. The bundles hold the synthetic core (A23.5), so no local store is needed;
-// assets/db must be the same before and after.
+// assets/db must be the same before and after. No bundle and no file of the git index may hold the KFGQPC font.
 //
 //   pnpm --filter @mutalaa/mobile run verify
 //
@@ -10,6 +10,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { findKfgqpcFonts } from './lib/find-kfgqpc.mjs';
 import { SpawnBinError, runBin } from './lib/spawn-bin.mjs';
 import { FIXTURE_DIR, writeFixtureCore } from './make-fixture-core.mjs';
 
@@ -73,6 +74,11 @@ try {
     }
   }
   if (assetDbState() !== assetsBefore) throw new Error('[verify] assets/db degisti.');
+  // Only when every bundle is there; a failed step has already set the exit code.
+  if (!process.exitCode) {
+    const fonts = findKfgqpcFonts(['dev', 'internal', 'public'].map((name) => `dist/${name}`));
+    if (fonts.length > 0) throw new Error(`[verify] KFGQPC yazi tipi bulundu: ${fonts.join(', ')}`);
+  }
 } catch (error) {
   console.error(error instanceof Error ? error.message : String(error));
   process.exitCode = error instanceof SpawnBinError ? 2 : 1;

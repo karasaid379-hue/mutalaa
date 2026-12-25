@@ -5,9 +5,11 @@
 //
 // The folder must hold no forbidden path, and its file set must equal `git ls-tree -r --name-only HEAD`
 // (cli.requireCommit: the archive is a clone of HEAD). The root .git/ folder of that clone is not part of the
-// tree and is left out of the comparison. Exit code: 0 clean, 1 findings, 2 usage error.
-import { existsSync, lstatSync, readdirSync } from 'node:fs';
+// tree and is left out of the comparison. A KFGQPC font is found by its name and, in a folder, by its content too.
+// Exit code: 0 clean, 1 findings, 2 usage error.
+import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import kfgqpc from './lib/kfgqpc.cjs';
 import {
   UsageError,
   git,
@@ -31,9 +33,12 @@ const RULES = [
   [/^apps\/mobile\/(android|ios)\//, 'uretilen yerel klasor'],
 ];
 
+const KFGQPC_REASON = 'KFGQPC yazi tipi (lisansi belirsiz)';
+
 /** Why a path must not be uploaded, or null. */
 export function forbiddenReason(path) {
   if (!path.endsWith('/') && isEnvFile(path)) return '.env dosyasi';
+  if (kfgqpc.isKfgqpcPath(path)) return KFGQPC_REASON;
   const lower = path.toLowerCase();
   return RULES.find(([pattern]) => pattern.test(lower))?.[1] ?? null;
 }
@@ -45,7 +50,7 @@ export function findForbidden(paths) {
   });
 }
 
-/** Files and folders below `root`; links are listed as files and never followed. File contents are not read. */
+/** Files and folders below `root`; links are listed as files and never followed. File contents are not read here. */
 function walk(root, prefix = '', result = { files: [], folders: [], bytes: 0 }) {
   for (const entry of readdirSync(join(root, prefix), { withFileTypes: true })) {
     const path = `${prefix}${entry.name}`;
@@ -82,10 +87,19 @@ export function checkArchive(folder, expected) {
   const emptyForbidden = folders.filter(
     (dir) => forbiddenReason(dir) !== null && !files.some((file) => file.startsWith(dir)),
   );
+  const renamed = files.filter(
+    (path) =>
+      forbiddenReason(path) === null &&
+      /\.(ttf|otf|ttc)$/i.test(path) &&
+      kfgqpc.isKfgqpcFont(readFileSync(join(folder, path))),
+  );
   return {
     files: files.length,
     bytes,
-    forbidden: findForbidden([...files, ...emptyForbidden].sort()),
+    forbidden: [
+      ...findForbidden([...files, ...emptyForbidden].sort()),
+      ...renamed.map((path) => ({ path, reason: KFGQPC_REASON })),
+    ],
     missing: expected.filter((path) => !present.has(path)).sort(),
     extra: files.filter((path) => !wanted.has(path)).sort(),
   };
