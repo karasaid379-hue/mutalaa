@@ -229,7 +229,7 @@ Zustand `persist` kendi depolama sarmalayıcısıyla kullanılır (`createJSONSt
 **Okuma konumu** ([K-57](../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) madde 6). Alanların anlamı ve oran hesabı [Kullanıcı verisi ve senkron](../03-veri/04-kullanici-verisi-ve-senkron.md) §2'dedir. Uygulama kuralları:
 
 - **Zaman.** Kayıt, sayfa ya da içerik durduktan 1 saniye sonra, uygulama arka plana geçince hemen yazılır. Tek bekleyen kayıt vardır; yeni konum eskisini iptal eder. Uygulama aniden kapatılırsa son kayıt garanti edilmez.
-- **Sıra.** Önce `user.db`, yazma başarılıysa MMKV. `user.db` hatasında MMKV değişmez. Açılışta ilk kare MMKV'den çizilir; ikisi uyuşmazsa `user.db` geçerlidir.
+- **Sıra.** Önce `user.db`, yazma başarılıysa MMKV. `user.db` hatasında MMKV değişmez. Okuyucu veritabanları açılınca çizilir ve konumu `user.db`'den eşzamanlı okur; MMKV kopyası yalnız `user.db` okunamazsa kullanılır.
 - **Satırdan karaktere.** En üstteki görünen satır `onTextLayout` ile bulunur; süsler (âyet numarası, sure başlığı) çıkarılır, kalan metin kanonik metinle kod noktası düzeyinde karşılaştırılır. Fark varsa âyetin başına gidilir.
 - **İki panel.** Tek kayıt vardır ve sürücü panelindir; "Panelleri bağla" kapalıysa son dokunulan panelindir.
 | `kv_hata` | MMKV açılamadı; bellek yedeği kullanılır |
@@ -680,7 +680,7 @@ Uygulama kuralları:
 - Sayfa bileşeni `React.memo` ile sarılır. Veri çizimden önce sorgudan gelir; ses ilerlemesi sayfa özelliklerine girmez.
 - Kelime vurgusu dar abonelikle çalışır: her ilerleme adımında yalnız durumu değişen iki kelime yeniden çizilir.
 - Font ve görsel ısıtma boşta yapılır; momentum kaydırması sırasında JS işi başlatılmaz.
-- Soğuk açılışta MMKV'den eşzamanlı okunan tema ve son konum ilk kareyi çizer. Fontlar derlemeye gömülüdür. Manifest kontrolü, uzlaştırma ve kuyruk ilk kareden sonra başlar.
+- Soğuk açılışta tema MMKV'den eşzamanlı okunur; son konum, veritabanları açılınca `user.db`'den okunur. Fontlar derlemeye gömülüdür. Manifest kontrolü, uzlaştırma ve kuyruk ilk kareden sonra başlar.
 - Mod A'da etkin font kümesi, Mod B'de çözülmüş görsel penceresi ve SQLite önbellek boyutu (`PRAGMA cache_size`) bellek bütçesine göre ayarlanır.
 
 ## 10. Derleme türleri ve özellik bayrakları
