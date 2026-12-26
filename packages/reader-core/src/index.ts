@@ -25,6 +25,8 @@ export {
   readPageMap,
 } from './page-map.js';
 export type { PageMapFault, PageMapResult, PageMapRow, PageRange } from './page-map.js';
+export { ayahEnd, buildPageBlocks } from './page-model.js';
+export type { AyahEndPart, FlowPart, GapPart, PageBlock, TextPart } from './page-model.js';
 export { readMeal } from './meal.js';
 export type { MealFault, MealResult, MealRow, MealText } from './meal.js';
 export { offsetRatio, positionFromRatio } from './position.js';

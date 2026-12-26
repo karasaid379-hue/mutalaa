@@ -4,6 +4,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import { ayahAt } from '@mutalaa/anchors';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
+  buildPageBlocks,
   listMeals,
   loadAyahs,
   loadMarkers,
@@ -122,6 +123,51 @@ describe.skipIf(!hasRealCore)('core.db', () => {
       }
     }
     expect([seen.size, words]).toEqual([6236, 77_429]);
+  });
+
+  it('the page models of all 604 pages hold every text, in order', async () => {
+    const rows = db
+      .prepare("SELECT anchor, text FROM unit WHERE kind = 'ayet' ORDER BY ayah_first")
+      .all() as Array<{ anchor: string; text: string }>;
+
+    // The text of every ayah as the models hold it, in the order in which they hold it.
+    const texts: Array<{ anchor: string; text: string }> = [];
+    const add = (anchor: string, text: string) => {
+      const last = texts.at(-1);
+      if (last?.anchor === anchor) last.text += text;
+      else texts.push({ anchor, text });
+    };
+    const counts = { 'sure-basi': 0, besmele: 0, cuz: 0, secde: 0, akis: 0, ends: 0 };
+
+    for (const { first, last } of pages) {
+      const range = { first, last };
+      const blocks = buildPageBlocks(await loadAyahs(sql, range), await loadMarkers(sql, range));
+      for (const block of blocks) {
+        counts[block.kind]++;
+        if (block.kind === 'besmele') {
+          add(block.text.ayah, block.text.text + block.space.text);
+        } else if (block.kind === 'akis') {
+          for (const part of block.parts) {
+            if (part.kind === 'metin') add(part.ayah, part.text);
+            else if (part.role === 'ayet-sonu') counts.ends++;
+          }
+        }
+      }
+    }
+
+    // Anchors and counts only: a failure must not print the text.
+    expect(texts.length).toBe(rows.length);
+    const bad = rows.filter(
+      ({ anchor, text }, i) => texts[i]?.anchor !== anchor || texts[i]?.text !== text,
+    );
+    expect(bad.map(({ anchor }) => anchor)).toEqual([]);
+    expect(counts).toMatchObject({
+      'sure-basi': 114,
+      besmele: 112,
+      cuz: 30,
+      secde: 15,
+      ends: 6236,
+    });
   });
 
   it('pages 1 and 604', async () => {
