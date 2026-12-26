@@ -24,6 +24,18 @@ export const tr = {
   'rozet.dogrulanmamis': 'doğrulanmamış',
   // No slash: "1/5" can be read as a fraction or a date.
   'tab.konum': '{ad}, sekme {sira}, toplam {toplam}',
+  // The reader. A surah without a name in the pack is called by its number.
+  'okuyucu.sureAdi': '{ad} Sûresi',
+  'okuyucu.sureSayisal': '{no}. sûre',
+  'okuyucu.ayetSayisi': '{sayi} âyet',
+  'okuyucu.cuz': 'Cüz {no}',
+  'okuyucu.secdeAyeti': 'Secde âyeti',
+  'okuyucu.ayetSonu': '{no}. âyet sonu',
+  'okuyucu.sayfaDuyurusu': 'Sayfa {sayfa}, {aralik}',
+  'okuyucu.tekAyet': '{ad} {ayet}',
+  'okuyucu.ayetAraligi': '{ad} {ilk}–{son}',
+  'okuyucu.sureAraligi': '{ilkAd} {ilk} – {sonAd} {son}',
+  'okuyucu.sayfaGosterilemedi': 'Bu sayfa gösterilemedi.',
 } as const;
 
 export type MessageKey = keyof typeof tr;

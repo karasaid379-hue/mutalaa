@@ -1,0 +1,93 @@
+// A synthetic `core` with all 6,236 ayahs on 604 pages, made with the real pack DDL, so that a page of the reader can
+// be drawn. Every word is made up ("Deneme ..."); no Quran text. Page 1 holds q:1:1-7 and q:2:1-3.
+import type { SqlExecutor } from '@mutalaa/reader-core';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
+
+import { sayilar } from '../../../../shared/data/ayet-sayilari.json';
+import type { Databases } from '../../src/db/open';
+
+const DDL_DIR = dirname(require.resolve('@mutalaa/content-schema/sql/paketler.json'));
+
+const WORDS = ['Deneme', 'kelime'] as const;
+/** Four tokens in front of the first word, as the besmele stands there (K-57 item 2). */
+export const BESMELE = 'Deneme bir iki uc';
+
+/** Name of surah 1; surah 2 has none, so that both forms are seen. */
+export const SURAH_NAME = 'Deneme A';
+export const SURAH_NAME_AR = '\u0628\u062a\u062b';
+
+function create(): DatabaseSync {
+  const { turler } = JSON.parse(readFileSync(join(DDL_DIR, 'paketler.json'), 'utf8')) as {
+    turler: { core: { ddl: string[] } };
+  };
+  const db = new DatabaseSync(':memory:');
+  for (const file of turler.core.ddl) db.exec(readFileSync(join(DDL_DIR, file), 'utf8'));
+  return db;
+}
+
+function fill(db: DatabaseSync): void {
+  const unit = db.prepare(
+    `INSERT INTO unit (anchor, kind, ord, ayah_first, ayah_last, label, text, content_hash)
+     VALUES (?, 'ayet', ?, ?, ?, 'Deneme', ?, '')`,
+  );
+  const word = db.prepare('INSERT INTO quran_word VALUES (?, ?, ?, ?, ?, ?, ?)');
+  const anchors: string[] = [];
+  db.exec('BEGIN');
+  sayilar.forEach((count, s) => {
+    const sure = s + 1;
+    for (let ayet = 1; ayet <= count; ayet++) {
+      const anchor = `q:${sure}:${ayet}`;
+      const index = anchors.push(anchor);
+      const prefix = ayet === 1 && sure !== 1 && sure !== 9 ? `${BESMELE} ` : '';
+      unit.run(anchor, index, index, index, prefix + WORDS.join(' '));
+      let start = prefix.length;
+      WORDS.forEach((text, i) => {
+        word.run(`${anchor}:${i + 1}`, index, i + 1, text, text, start, start + text.length);
+        start += text.length + 1;
+      });
+    }
+  });
+  const page = db.prepare(
+    `INSERT INTO page_map VALUES ('medine-604', NULL, ?, NULL, ?, NULL, ?, NULL)`,
+  );
+  const lastOf = (no: number) => Math.floor((no * anchors.length) / 604);
+  for (let no = 1; no <= 604; no++) {
+    page.run(no, `${anchors[lastOf(no - 1)]}:1`, `${anchors[lastOf(no) - 1]}:${WORDS.length}`);
+  }
+  db.exec(`
+    INSERT INTO quran_marker VALUES ('cuz', 1, 'q:1:1', NULL), ('secde', 1, 'q:2:2', 'obligatory'),
+      ('cuz', 2, 'q:2:3', NULL);
+    INSERT INTO sure VALUES (1, '${SURAH_NAME}', '${SURAH_NAME_AR}', 7, '[]');
+  `);
+  db.exec('COMMIT');
+}
+
+export interface SyntheticCore {
+  readonly db: DatabaseSync;
+  readonly sql: SqlExecutor;
+}
+
+export function syntheticCore(): SyntheticCore {
+  const db = create();
+  fill(db);
+  const values = (params: readonly unknown[] = []) => params as SQLInputValue[];
+  return {
+    db,
+    sql: {
+      all: async <Row extends object>(sql: string, params?: readonly unknown[]) =>
+        db.prepare(sql).all(...values(params)) as Row[],
+      get: async <Row extends object>(sql: string, params?: readonly unknown[]) =>
+        (db.prepare(sql).get(...values(params)) as Row | undefined) ?? null,
+    },
+  };
+}
+
+/** A `core` without a Quran, like the synthetic placeholder of CI. */
+export const noQuran: SqlExecutor = { all: async () => [], get: async () => null };
+
+/** What `useDatabases` gives to a screen that reads content only. */
+export function databasesOf(sql: SqlExecutor, coreVersion = '2000.1.1'): Databases {
+  return { content: { sql, coreVersion } } as unknown as Databases;
+}

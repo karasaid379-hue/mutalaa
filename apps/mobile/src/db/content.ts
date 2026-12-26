@@ -19,9 +19,12 @@ export class ContentDb {
   readonly #db: SQLiteDatabase;
   readonly #attached: LeasePool<string>;
   readonly sql: SqlExecutor;
+  /** Version of `core`; the query keys of its content end with it. */
+  readonly coreVersion: string;
 
-  private constructor(db: SQLiteDatabase) {
+  private constructor(db: SQLiteDatabase, coreVersion: string) {
     this.#db = db;
+    this.coreVersion = coreVersion;
     this.sql = executorOf(db);
     this.#attached = new LeasePool({
       max: MAX_ATTACHED,
@@ -43,6 +46,7 @@ export class ContentDb {
     try {
       return new ContentDb(
         await openPackFile(packFile({ packId: 'core', version: coreVersion }), 'core'),
+        coreVersion,
       );
     } catch (error) {
       if (error instanceof AppError && error.code === 'pack_missing') {

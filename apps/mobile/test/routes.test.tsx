@@ -5,10 +5,11 @@ import { readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { Dimensions, StyleSheet } from 'react-native';
 
-import { mockEnv } from './router-setup';
+import { mockEnv, mockGate } from './router-setup';
 
 import { scrubBreadcrumb } from '../src/lib/telemetry/scrub';
 import { TAB_LABEL_MAX_SCALE } from '../src/lib/ui';
+import { databasesOf, noQuran } from './support/quran-core';
 
 const APP_DIR = './src/app';
 
@@ -88,6 +89,8 @@ const files = routeFiles(resolve(__dirname, '../src/app'));
 
 beforeEach(() => {
   mockEnv.flavor = 'dev';
+  // The showcase reads page 1 of the reader.
+  mockGate.databases = databasesOf(noQuran);
 });
 
 describe('route tree', () => {
