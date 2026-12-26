@@ -1,6 +1,6 @@
 # Karar Defteri
 
-> **Sürüm:** 2.8 · **Tarih:** 25 Aralık 2026 · **Durum:** Onaylı
+> **Sürüm:** 2.9 · **Tarih:** 26 Aralık 2026 · **Durum:** Onaylı
 > **Kapsam:** 16–18 Ekim 2026 beyin fırtınası oturumunda verilen bütün kararlar ve sonraki eklemeler (K-31, 19 Ekim 2026; K-32, K-33 ve K-34, 21 Ekim 2026; K-35, 24 Ekim 2026; K-36, 25 Ekim 2026; K-37, 26 Ekim 2026; K-38, 27 Ekim 2026; K-39 ve K-40, 28 Ekim 2026; K-41, 30 Ekim 2026; K-42, 31 Ekim 2026; K-43, 8 Kasım 2026; K-44, K-45, K-46 ve K-47, 9 Kasım 2026; K-48, 10 Kasım 2026; K-49, 11 Kasım 2026; K-50, 12 Kasım 2026; K-51, 13 Kasım 2026, eklemeleri 15 ve 16 Kasım 2026; K-52, 12 Kasım 2026, eklemeleri 13 ve 15 Kasım ile 13 Aralık 2026; K-53, 13 Aralık 2026, Kapı 1 ve Kütüb-i Sitte ekleri 14 Aralık 2026; K-31 proje yolu güncellemesi, K-09 ve K-29 güncellemeleri ile K-54, 21 Aralık 2026; K-55, 22 Aralık 2026; K-56 ve K-45 güncellemesi, 23 Aralık 2026, K-56 ekleri 24 Aralık 2026; K-57 ile K-42, K-46, K-47 ve K-54 güncellemeleri, 25 Aralık 2026).
 > **Kural:** Karar metni bugünkü kuralı anlatır. Karar değişince metin yerinde güncellenir; özet tablo ve bağlı dosyalar aynı değişiklikte eşitlenir. Kaldırılan kararın numarası yeniden kullanılmaz.
 
@@ -38,7 +38,7 @@ Bu dosya projenin tek doğruluk kaynağıdır. Diğer dosyalar bir kararı ayrı
 | K-26 | Kalıcı adresler | Tek çapa grameri, yeniden numaralama yok | [Çapa şeması](../03-veri/01-capa-semasi.md) |
 | K-27 | Bağlantılar | Tek `xref` tablosu; tür, güven, kanıt, durum | [Bağlantı modeli](../05-capraz-referans/01-baglanti-modeli.md) |
 | K-28 | Ses | expo-audio + XState | [Ses sistemi](../06-mobil/02-ses-sistemi.md) |
-| K-29 | Mobil arayüz | NativeWind v4 + React Native Reusables + Reanimated 4; alt sayfa kitaplığı A24.0'da seçilir (@gorhom/bottom-sheet ya da TrueSheet) | [Mobil mimari](../06-mobil/01-mobil-mimari.md) |
+| K-29 | Mobil arayüz | NativeWind v4 + React Native Reusables + Reanimated 4; alt sayfa TrueSheet | [Mobil mimari](../06-mobil/01-mobil-mimari.md) |
 | K-30 | Eski plandan çıkarılanlar | .NET 9 monolit, Azure yığını, Expo SDK 51 ve kapsam dışı modüller | [Bu dosya, K-30](#k-30--eski-plandan-çıkarılanlar) |
 | K-31 | Geliştirme aracı | Yalnız Claude Code ile, proje klasörünün içinde, aşama aşama (A00–A40) | [Claude Code rehberi](../10-claude-code/README.md) |
 | K-32 | pnpm kurulumu ve düzeni | npm ile kurulur (Corepack yok); sürüm yalnız `devEngines.packageManager` ile sabitlenir; `node_modules` düzeni izole (varsayılan) | [Proje yapısı](../02-mimari/03-proje-yapisi.md) |
@@ -209,7 +209,7 @@ Eski plandan aynen devralınır:
 
 ### K-29 · Mobil arayüz kitaplıkları
 - **Karar:** NativeWind v4 (kararlı sürüm) + React Native Reusables + Reanimated 4 + Gesture Handler; durum için Zustand + TanStack Query + MMKV.
-- **Alt sayfa:** Kitaplık A21'de kesinleşmez; A24.0'da cihaz denemesiyle seçilir (adaylar: @gorhom/bottom-sheet 5.2.14, JavaScript; TrueSheet 4.2.3, yerel). `SheetHost` A24'te kurulur. TrueSheet A21 derlemesine aday olarak girer ve kullanılmaz. A24.0'da seçilmeyen aday aynı aşamada `package.json`'dan çıkarılır; ilk `internal` derlemede (A33) bulunmaz.
+- **Alt sayfa:** TrueSheet (`@lodev09/react-native-true-sheet` 4.2.3). İ-33'te @gorhom/bottom-sheet ile birlikte cihazda denendi: TrueSheet geri tuşunu ve klavyeyi kendisi yönetir; gorhom ikisi için ek kod istedi. Modal olmayan alt sayfa `dimmed={false}` ile kurulur; Android'de arkadaki içeriğe dokunma cihazda denenir (İ-34). Yerel modül olduğu için sürüm yükseltmesi yeni derleme ister. `SheetHost` A24'te kurulur. (Proje sahibinin kararı, 2026-12-26.)
 
 ### K-30 · Eski plandan çıkarılanlar
 `quran-app-docs` (Mayıs 2026) şu kararlar için geçersizdir:

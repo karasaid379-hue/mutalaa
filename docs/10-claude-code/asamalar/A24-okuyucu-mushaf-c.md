@@ -55,7 +55,7 @@ Sürümler 25 Aralık 2026'da kilit dosyasından ve `expo install --check` çık
 | Gerekli yapı | Seçilen kaynak | Alma yolu | Kanıt | Yedek aday |
 |---|---|---|---|---|
 | Sayfalayıcı | `FlatList` (React Native 0.88.2) | Çekirdek | K-57 madde 5; cihaz ölçümü İ-33 ve İ-34 | `react-native-pager-view` 9.0.7 (yerel modül; ücretli derleme ve `/karar` ister) |
-| Alt sayfa (`SheetHost`) | İ-33'te seçilir: `@gorhom/bottom-sheet` 5.2.14 (JavaScript) ya da `@lodev09/react-native-true-sheet` 4.2.3 (yerel) | gorhom 25 Aralık'ta kuruldu, TrueSheet A21'de; yeni derleme gerekmez | Eş bağımlılıklar kurulu Gesture Handler 3.3.0 ve Reanimated 4.7.1 ile karşılanır | Öteki aday; seçilmeyen `package.json`'dan çıkarılır |
+| Alt sayfa (`SheetHost`) | `@lodev09/react-native-true-sheet` 4.2.3 (yerel; K-29) | A21'de kurulu; yeni derleme gerekmez | İ-33'te cihazda denendi: geri tuşunu ve klavyeyi kendisi yönetir | Yok; `@gorhom/bottom-sheet` 25 Aralık'ta karşılaştırma için kuruldu ve A24.5'te kaldırılır |
 | Mod C yazı tipi | Amiri Quran 1.003, `google/fonts` `6c1dbe27…` (kayıt `amiri-quran-font`) | A21'de gömüldü | SHA-256 `e2a47644…455c`; 68 / 68; OFL 1.1 metni kaynak kaydında ve uygulamada | `@expo-google-fonts/amiri-quran` 0.4.1 |
 | KFGQPC Hafs 3.0 (yalnız inceleme) | `https://qurancomplex.gov.sa/files/fonts/hafs-3.0.zip` (kayıt `kfgqpc-hafs-font`) | `data/gelen/kfgqpc-hafs-font/2026-12-25/` | Zip SHA-256 `db6329e4…5c29` (kurumun yayımladığı özetle aynı), TTF `c9dd7e71…c47a`; 68 / 68; U+FD3E ve U+FD3F yok | Resmî 2.2; `nuqayah/qpc-fonts` |
 | Ekranı açık tutma | `expo-keep-awake` 58.0.4 | A21'de kurulu | Sürüm değişmez | — |
