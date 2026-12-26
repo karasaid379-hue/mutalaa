@@ -571,9 +571,7 @@ describe('DDL', { timeout: 30_000 }, () => {
     const db = yeniVeritabani('risale-kitap');
     const ekle = db.prepare('INSERT INTO unit_redirect(anchor, successors) VALUES (?, ?)');
     ekle.run('k:deneme:bolum-1:p1', '[{"anchor":"k:deneme:bolum-1:p2"}]');
-    expect(() =>
-      ekle.run('k:deneme:bolum-1:p1', '[{"anchor":"k:deneme:bolum-1:p3"}]'),
-    ).toThrow();
+    expect(() => ekle.run('k:deneme:bolum-1:p1', '[{"anchor":"k:deneme:bolum-1:p3"}]')).toThrow();
     expect(() => ekle.run('k:deneme:bolum-1:p4', null)).toThrow();
     expect(() => ekle.run(null, '[]')).toThrow();
     const satirlar = db.prepare('SELECT anchor, successors FROM unit_redirect').all();
@@ -670,9 +668,7 @@ describe('DDL', { timeout: 30_000 }, () => {
 
   it('keeps pack_meta.schema_version aligned with user_version (stored by the publisher)', () => {
     // The DDL only declares the table; this pins the PRAGMA literal itself.
-    expect(loadSql('00-ortak.sql')).toContain(
-      `PRAGMA user_version = ${String(SEMA_SURUMU)};`,
-    );
+    expect(loadSql('00-ortak.sql')).toContain(`PRAGMA user_version = ${String(SEMA_SURUMU)};`);
   });
 });
 

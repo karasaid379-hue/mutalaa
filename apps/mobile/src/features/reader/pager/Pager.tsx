@@ -2,7 +2,12 @@
 // finger movement belongs to one axis and one swipe turns one page at most (the choice made at İ-33). The gesture
 // decides on the UI thread, before the scroll view inside a page sees the movement.
 import type { ReactElement } from 'react';
-import { View, type FlatList, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import {
+  View,
+  type FlatList,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+} from 'react-native';
 import { GestureDetector, GestureStateManager, usePanGesture } from 'react-native-gesture-handler';
 import Animated, { scrollTo, useAnimatedRef, useSharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';

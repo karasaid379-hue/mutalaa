@@ -57,10 +57,13 @@ describe('validatePack', () => {
 
   // The schema matrix of K-47 item 6; "schema 2 with the table" and "schema 2 without it" for the other kinds are
   // the sound packs above.
-  it.each(['core', 'kelime-kok'])('accepts a schema 1 pack without redirects: %s', async (packId) => {
-    const damage = 'DROP TABLE IF EXISTS unit_redirect; PRAGMA user_version = 1';
-    expect(await check({ packId, damage })).toEqual({ ok: true });
-  });
+  it.each(['core', 'kelime-kok'])(
+    'accepts a schema 1 pack without redirects: %s',
+    async (packId) => {
+      const damage = 'DROP TABLE IF EXISTS unit_redirect; PRAGMA user_version = 1';
+      expect(await check({ packId, damage })).toEqual({ ok: true });
+    },
+  );
 
   it.each([
     ['core', 'DROP TABLE unit_redirect', 'unit_redirect yok'],

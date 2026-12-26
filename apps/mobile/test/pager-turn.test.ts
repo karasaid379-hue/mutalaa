@@ -1,7 +1,13 @@
 // The decisions of the pager of the reader (A24.4): which axis a finger takes and where a swipe ends.
 import { describe, expect, it } from '@jest/globals';
 
-import { AXIS_SLOP, axisOf, dragOffset, FLING_VELOCITY, targetIndex } from '../src/features/reader/pager/turn';
+import {
+  AXIS_SLOP,
+  axisOf,
+  dragOffset,
+  FLING_VELOCITY,
+  targetIndex,
+} from '../src/features/reader/pager/turn';
 
 describe('axisOf', () => {
   it('waits until the finger has gone far enough', () => {
