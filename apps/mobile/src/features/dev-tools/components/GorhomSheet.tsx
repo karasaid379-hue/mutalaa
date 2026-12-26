@@ -55,7 +55,9 @@ export function GorhomSheet({ onClose }: SheetProps) {
         enableDynamicSizing={false}
         keyboardBehavior="interactive"
         keyboardBlurBehavior="restore"
-        android_keyboardInputMode="adjustResize"
+        // Edge to edge, Android does not shrink the window for the keyboard. With `adjustResize` the library waits for
+        // that and leaves the sheet where it is, under the keyboard (İ-33); with `adjustPan` it moves the sheet itself.
+        android_keyboardInputMode="adjustPan"
         backdropComponent={Backdrop}
         backgroundStyle={{ backgroundColor: tokens.yuzeyUst }}
         handleIndicatorStyle={{ backgroundColor: tokens.metinIkincil }}

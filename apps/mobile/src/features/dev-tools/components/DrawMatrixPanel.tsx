@@ -142,7 +142,7 @@ export function DrawMatrixPanel() {
         )}
         {/* Nothing is taken out of the bare screen, so there the switch would do nothing. */}
         {place === 'duz' ? null : (
-          <View className="flex-row items-center">
+          <View className="flex-row items-center gap-2">
             <ThemedText rol="aciklama">{t.kirpma}</ThemedText>
             <Switch
               testID="cizim-kirpma"

@@ -35,15 +35,17 @@ interface SheetMockProps {
   initialDetentIndex?: number;
   onDismiss?: () => void;
   onDidDismiss?: () => void;
+  android_keyboardInputMode?: string;
 }
-const mockSheet = { present: jest.fn(), dismiss: jest.fn() };
+const mockSheet = { present: jest.fn(), dismiss: jest.fn(), keyboard: '' };
 jest.mock('@gorhom/bottom-sheet', () => {
   const React = jest.requireActual<typeof import('react')>('react');
   const native = jest.requireActual<typeof import('react-native')>('react-native');
   const Pass = ({ children }: { children?: React.ReactNode }) => children;
   return {
     BottomSheetModalProvider: Pass,
-    BottomSheetModal: ({ ref, children, onDismiss }: SheetMockProps) => {
+    BottomSheetModal: ({ ref, children, onDismiss, android_keyboardInputMode }: SheetMockProps) => {
+      mockSheet.keyboard = android_keyboardInputMode ?? '';
       React.useImperativeHandle(ref, () => ({
         present: mockSheet.present,
         dismiss: () => {
@@ -388,6 +390,13 @@ describe('sheets', () => {
       await waitFor(() => expect(screen.queryByTestId(`alt-sayfa-${kind}`)).toBeNull());
     },
   );
+
+  // Only a phone shows the keyboard over the sheet (İ-33), so the setting that keeps it away is what is checked.
+  it('lets the gorhom sheet move itself away from the keyboard', async () => {
+    await open();
+    await fireEvent.press(screen.getByTestId('alt-sayfa-ac-gorhom'));
+    expect(mockSheet.keyboard).toBe('adjustPan');
+  });
 });
 
 describe('dark appearance', () => {
