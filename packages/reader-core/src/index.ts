@@ -4,7 +4,7 @@ export type { SqlExecutor, SqlValue } from './sql.js';
 export { formatHlc, HlcError, nodeOfDevice, parseHlc, recv, tick } from './sync/hlc.js';
 export type { Hlc } from './sync/hlc.js';
 
-export { ayahAddress, segmentAyah, TextIntegrityError } from './segment.js';
+export { ayahAddress, ayahByIndex, segmentAyah, TextIntegrityError } from './segment.js';
 export type {
   AyahAddress,
   AyahText,
@@ -30,6 +30,9 @@ export type { AyahEndPart, FlowPart, GapPart, PageBlock, TextPart } from './page
 export { readMeal } from './meal.js';
 export type { MealFault, MealResult, MealRow, MealText } from './meal.js';
 export { offsetRatio, positionFromRatio } from './position.js';
+export { lineOf, lineStart, mapLines, placeAtTop, topOfPlace } from './lines.js';
+export type { BoxOf, LineBox, LineMap, LineRange, ParagraphBox, ReadingPlace } from './lines.js';
+export { juzOf } from './juz.js';
 export {
   listMeals,
   loadAyahs,

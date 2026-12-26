@@ -4,7 +4,14 @@
 // drawn. The pieces are ranges of the canonical text: they cover it completely, in order, without overlap, and none of
 // them starts with a combining mark. Nothing here joins words, searches in the text or normalises it. When a rule does
 // not hold, TextIntegrityError is thrown and the page is not drawn.
-import { ayahIndex, createOffsetMap, format, tryParse, type OffsetMap } from '@mutalaa/anchors';
+import {
+  ayahAt,
+  ayahIndex,
+  createOffsetMap,
+  format,
+  tryParse,
+  type OffsetMap,
+} from '@mutalaa/anchors';
 
 export type TextFault =
   /** The anchor is not an ayah anchor. */
@@ -110,6 +117,12 @@ export function ayahAddress(anchor: string): AyahAddress {
   if (ref?.t !== 'q' || ref.ilk !== undefined) throw new TextIntegrityError(anchor, 'capa');
   const { sure, ayet } = ref;
   return Object.freeze({ anchor, sure, ayet, index: ayahIndex(sure, ayet) });
+}
+
+/** The ayah at a place of the global order, 1..6236. */
+export function ayahByIndex(index: number): AyahAddress {
+  const { sure, ayet } = ayahAt(index);
+  return Object.freeze({ anchor: format({ anchor: { t: 'q', sure, ayet } }), sure, ayet, index });
 }
 
 function wordAnchor({ sure, ayet }: AyahAddress, word: number): string {

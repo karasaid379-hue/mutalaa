@@ -5,6 +5,8 @@ import { ayahAt } from '@mutalaa/anchors';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   buildPageBlocks,
+  lineOf,
+  lineStart,
   listMeals,
   loadAyahs,
   loadMarkers,
@@ -12,10 +14,17 @@ import {
   loadMeals,
   loadPageMap,
   loadSourceCredit,
+  mapLines,
+  offsetRatio,
   pageOfAyah,
   pageRange,
+  placeAtTop,
+  positionFromRatio,
   resolveAnchor,
+  topOfPlace,
+  type FlowPart,
   type PageRange,
+  type ParagraphBox,
   type SegmentedAyah,
   type SqlExecutor,
 } from '../src/index.js';
@@ -169,6 +178,106 @@ describe.skipIf(!hasRealCore)('core.db', () => {
       ends: 6236,
     });
   });
+
+  it('every line of made-up line breaks on all 604 pages is traced to its characters', async () => {
+    // A space stays at the end of its line, as the platforms report it.
+    const breakInto = (text: string, words: number): string[] => {
+      const tokens = text.match(/[^ ]* |[^ ]+$/g) ?? [];
+      const lines: string[] = [];
+      for (let i = 0; i < tokens.length; i += words)
+        lines.push(tokens.slice(i, i + words).join(''));
+      return lines;
+    };
+    const textOf = new Map(ayahs.map(({ address, canonical }) => [address.anchor, canonical.text]));
+    const codePoints = new Map(
+      [...textOf].map(([anchor, value]) => [anchor, Array.from(value)] as const),
+    );
+
+    // Anchors and line numbers only: a failure must not print the text.
+    const bad: string[] = [];
+    let lines = 0;
+    for (const { first, last } of pages) {
+      const range = { first, last };
+      const blocks = buildPageBlocks(await loadAyahs(sql, range), await loadMarkers(sql, range));
+      const paragraphs = blocks.flatMap((block): { key: string; parts: readonly FlowPart[] }[] =>
+        block.kind === 'akis'
+          ? [{ key: block.key, parts: block.parts }]
+          : block.kind === 'besmele'
+            ? [{ key: block.key, parts: [block.text] }]
+            : [],
+      );
+      // Two widths: the same character has to be found again in the other one.
+      for (const [words, other] of [
+        [3, 7],
+        [7, 3],
+      ] as const) {
+        const boxes = (size: number) => {
+          let y = 10;
+          return new Map<string, ParagraphBox>(
+            paragraphs.map(({ key, parts }) => {
+              const boxed = breakInto(parts.map((part) => part.text).join(''), size).map(
+                (value, i) => ({ text: value, y: i * 100, height: 100 }),
+              );
+              const box = { y, height: boxed.length * 100, lines: boxed };
+              y += box.height + 20;
+              return [key, box];
+            }),
+          );
+        };
+        const here = boxes(words);
+        const there = boxes(other);
+        for (const { key, parts } of paragraphs) {
+          const box = here.get(key)!;
+          const map = mapLines(
+            parts,
+            box.lines!.map((line) => line.text),
+          );
+          if (map === null) {
+            bad.push(`${key} null`);
+            continue;
+          }
+          for (const [index, line] of box.lines!.entries()) {
+            lines++;
+            const start = lineStart(map, index);
+            if (start === null) continue;
+            const { ayah, offset } = start;
+            const chars = codePoints.get(ayah)!;
+            // The line holds the canonical characters from that offset on.
+            const drawn = map[index]!.filter((each) => each.ayah === ayah).at(-1)!;
+            if (!line.text.startsWith(chars.slice(offset, drawn.end).join('').slice(0, 1))) {
+              bad.push(`${key}#${index} char`);
+            }
+            if (lineOf(map, ayah, offset) !== index) bad.push(`${key}#${index} line`);
+            const ratio = offsetRatio(offset, chars.length);
+            if (positionFromRatio(ratio, chars.length) !== offset)
+              bad.push(`${key}#${index} ratio`);
+
+            const place = placeAtTop(blocks, (each) => here.get(each), box.y + line.y);
+            const top = box.y + line.y;
+            const firstLine = key === paragraphs[0]!.key && index === 0;
+            if (!firstLine && (place?.anchor !== ayah || place.ratio !== ratio)) {
+              bad.push(`${key}#${index} place ${top}`);
+              continue;
+            }
+            // In the other width the line that is scrolled to holds the same character.
+            const moved = topOfPlace(blocks, (each) => there.get(each), { anchor: ayah, ratio });
+            const target = there.get(key)!;
+            const at =
+              moved === 0 ? 0 : target.lines!.findIndex((each) => target.y + each.y === moved);
+            const ranges = mapLines(
+              parts,
+              target.lines!.map((each) => each.text),
+            )?.[at];
+            if (!ranges?.some((r) => r.ayah === ayah && r.start <= offset && offset < r.end)) {
+              bad.push(`${key}#${index} other ${moved}`);
+            }
+          }
+        }
+      }
+    }
+    expect(bad.slice(0, 20)).toEqual([]);
+    expect(lines).toBeGreaterThan(20_000);
+  }, 60_000);
 
   it('pages 1 and 604', async () => {
     const anchorsOf = async (page: number) => {
