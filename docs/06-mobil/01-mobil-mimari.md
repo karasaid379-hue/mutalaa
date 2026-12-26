@@ -635,31 +635,23 @@ export const indexToPage = (index: number, dir: TurnDirection) =>
 ```
 
 ```tsx
-// src/features/reader/pager/MushafPager.tsx (özet)
-// rtl: 604 → 1; `inverted` kullanılmaz. Genişlik onLayout ile ölçülmeden liste kurulmaz.
-const pages = Array.from({ length: PAGE_COUNT }, (_, i) => indexToPage(i, dir));
-
-<FlatList
-  ref={listRef}
+// src/features/reader/pager/Pager.tsx (kullanımı)
+// Liste kendisi kaymaz (`scrollEnabled={false}`); bir pan hareketi taşır. rtl: veri 604 → 1; `inverted` kullanılmaz.
+// Genişlik onLayout ile ölçülmeden sayfalayıcı kurulmaz; `removeClippedSubviews` kodda açıkça `false`dur.
+<Pager
+  key={width}
   data={pages}
-  horizontal
-  pagingEnabled
-  initialScrollIndex={pageToIndex(startPage, dir)}
-  getItemLayout={(_, i) => ({ length: width, offset: width * i, index: i })}
-  windowSize={3}
-  initialNumToRender={1}
-  maxToRenderPerBatch={2}
-  removeClippedSubviews={REMOVE_CLIPPED}   // değer İ-33'te seçilir; varsayılana bırakılmaz
+  width={width}
+  initialIndex={pageToIndex(startPage, dir)}
+  reduceMotion={reduceMotion}
   keyExtractor={(page) => String(page)}
-  onScrollBeginDrag={() => player.send({ type: 'USER_SCROLLED' })}
-  onMomentumScrollEnd={(e) =>
-    setPage(indexToPage(Math.round(e.nativeEvent.contentOffset.x / width), dir))}
-  renderItem={({ item }) => <PageView page={item} />}
+  onSettle={(index) => setPage(indexToPage(index, dir))}
+  renderItem={(page) => <PageView page={page} />}
 />
 ```
 
 - **Kitaplık seçimi** ([K-57](../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) madde 5). Çekirdek `FlatList` kullanılır: veri 604 → 1, `inverted` yok. Cihaz ölçümü (İ-33, İ-34) yetmezse `react-native-pager-view` `/karar` ile gelir.
-- **Eksen kuralı.** Bir hareket tek eksene aittir: ya sayfa çevrilir ya içerik kayar. `directionalLockEnabled` yalnız iOS'tadır, `nestedScrollEnabled` eksen kilidi sayılmaz. Davranış İ-33'te cihazda ölçülür; yetmezse Gesture Handler ile açık eksen kilidi eklenir.
+- **Eksen kuralı.** Bir hareket tek eksene aittir: ya sayfa çevrilir ya içerik kayar; bir kaydırma en çok bir sayfa çevirir. Yerel kaydırıcılar İ-33'te (26 Aralık 2026) iki ekseni birlikte oynattı ve hızlı kaydırmada sayfa atladı. Bu yüzden Gesture Handler ile açık eksen kilidi vardır: parmak 7 dp gidince baskın yön eksendir, eşitlikte dikey; hedef sayfa `pager/turn.ts` içindeki saf fonksiyondan gelir. Hareketi Azalt açıkken sayfa kaymadan değişir. Liste parmakla kendisi kaymadığı için görünür önceki ve sonraki sayfa düğmeleri zorunludur.
 - **Dikey başlangıç.** Sayfa değişince, ileri ya da geri, yeni sayfa baştan açılır; ayrılan sayfa görünmez olunca başa alınır. Âyete dönüş yalnız açılışta, döndürmede, yazı boyutu ve biçim değişimindedir.
 - **Düğmeler.** Her zaman görünen, etiketli "Önceki sayfa" ve "Sonraki sayfa" düğmeleri bulunur. Sağdan sola düzende "Sonraki sayfa" solda durur; Apple gezinme kontrollerinin okuma yönüne göre çevrilmesini önerir ([Apple HIG RTL](https://developer.apple.com/design/human-interface-guidelines/right-to-left)).
 - **Yön değişimi.** Ayar değişince liste yeni `initialScrollIndex` ile yeniden kurulur; açık sayfa korunur.
