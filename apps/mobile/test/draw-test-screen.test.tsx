@@ -2,7 +2,10 @@
 // that is İ-33.
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { act, fireEvent, renderRouter, screen, waitFor, within } from 'expo-router/testing-library';
-import { StyleSheet, useColorScheme } from 'react-native';
+import { useRef } from 'react';
+import { AccessibilityInfo, StyleSheet, useColorScheme } from 'react-native';
+import { State } from 'react-native-gesture-handler';
+import { fireGestureHandler, getByGestureTestId } from 'react-native-gesture-handler/jest-utils';
 
 import { mockEnv, mockGate } from './router-setup';
 
@@ -83,6 +86,15 @@ beforeEach(() => {
   mockLoadFont.mockReset();
   mockSheet.present.mockReset();
   mockSheet.dismiss.mockReset();
+  // The testing library of the router puts the mock of Reanimated in place. Its `scrollTo` does nothing, and the
+  // list of a test cannot scroll, so the call is what is checked. Its shared values are also new at every render,
+  // while the real ones are kept: the pager needs that.
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const reanimated = require('react-native-reanimated') as typeof import('react-native-reanimated');
+  scrollTo = jest.spyOn(reanimated, 'scrollTo') as unknown as jest.Mock<ScrollTo>;
+  jest
+    .spyOn(reanimated, 'useSharedValue')
+    .mockImplementation(<Value,>(init: Value) => useRef({ value: init }).current as never);
   mockGet.mockReset().mockResolvedValue(SAMPLE);
   mockGate.databases = { content: { sql: { get: mockGet } } } as unknown as Databases;
 });
@@ -90,6 +102,9 @@ afterEach(() => {
   jest.restoreAllMocks();
   mockGate.databases = null;
 });
+
+type ScrollTo = (ref: unknown, x: number, y: number, animated: boolean) => void;
+let scrollTo: jest.Mock<ScrollTo>;
 
 const open = (bolum?: string) =>
   renderRouter('./src/app', { initialUrl: bolum ? `${ADDRESS}?bolum=${bolum}` : ADDRESS });
@@ -264,6 +279,15 @@ describe('scroll trial', () => {
         layoutMeasurement: { width: 300, height: 400 },
       },
     });
+  const swipe = async (end: { translationX: number; velocityX: number }) =>
+    act(async () =>
+      fireGestureHandler(getByGestureTestId('kaydirma-listesi-surukleme'), [
+        { state: State.BEGAN },
+        { state: State.ACTIVE, translationX: 0 },
+        { translationX: end.translationX },
+        { state: State.END, ...end },
+      ]),
+    );
   const start = async () => {
     await open('kaydirma');
     await fireEvent(screen.getByTestId('kaydirma-alani'), 'layout', {
@@ -276,7 +300,7 @@ describe('scroll trial', () => {
     const list = screen.getByTestId('kaydirma-listesi');
     expect(list.props).toMatchObject({
       horizontal: true,
-      pagingEnabled: true,
+      scrollEnabled: false,
       removeClippedSubviews: false,
     });
     expect(list.props.inverted).toBeFalsy();
@@ -292,15 +316,9 @@ describe('scroll trial', () => {
     await waitFor(() => expect(result()).toHaveTextContent(t.sonuc.dikey));
 
     await fireEvent(screen.getByTestId('kaydirma-alani'), 'touchStart');
-    // Page 11 is one item before page 10.
+    // Page 11 is one item before page 10, so the finger goes to the right.
     await scroll('kaydirma-listesi', { x: 593 * 300, y: 0 });
-    await fireEvent(screen.getByTestId('kaydirma-listesi'), 'momentumScrollEnd', {
-      nativeEvent: {
-        contentOffset: { x: 593 * 300, y: 0 },
-        contentSize: { width: 604 * 300, height: 400 },
-        layoutMeasurement: { width: 300, height: 400 },
-      },
-    });
+    await swipe({ translationX: 200, velocityX: 0 });
     await waitFor(() => expect(result()).toHaveTextContent(t.sonuc.yatay));
     expect(screen.getByTestId('kaydirma-okuma')).toHaveTextContent(/Yatay: 300 dp, 1 olay/);
     expect(screen.getByTestId('kaydirma-okuma')).toHaveTextContent(/11 \/ 604.*Sayfa değişimi: 1/);
@@ -309,9 +327,41 @@ describe('scroll trial', () => {
     await waitFor(() => expect(result()).toHaveTextContent(t.sonuc.ikisi));
   });
 
+  it('turns one page at most per swipe, and slides there', async () => {
+    await start();
+    await swipe({ translationX: 900, velocityX: 3000 });
+    // Item 594 holds page 10; one item before it, however far and fast the finger went.
+    expect(scrollTo).toHaveBeenLastCalledWith(expect.anything(), 593 * 300, 0, true);
+    await waitFor(() =>
+      expect(screen.getByTestId('kaydirma-okuma')).toHaveTextContent(/11 \/ 604/),
+    );
+    await swipe({ translationX: -900, velocityX: -3000 });
+    expect(scrollTo).toHaveBeenLastCalledWith(expect.anything(), 594 * 300, 0, true);
+    await waitFor(() =>
+      expect(screen.getByTestId('kaydirma-okuma')).toHaveTextContent(/10 \/ 604/),
+    );
+  });
+
+  it('stays on the page after a short drag, and drags no further than the next one', async () => {
+    await start();
+    await swipe({ translationX: 100, velocityX: 0 });
+    expect(scrollTo).toHaveBeenLastCalledWith(expect.anything(), 594 * 300, 0, true);
+    // The drag itself, from the page it started on.
+    expect(scrollTo).toHaveBeenCalledWith(expect.anything(), 594 * 300 - 100, 0, false);
+    expect(screen.getByTestId('kaydirma-okuma')).toHaveTextContent(/10 \/ 604/);
+  });
+
+  it('jumps instead of sliding when motion is reduced', async () => {
+    jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
+    await start();
+    await act(async () => {});
+    await swipe({ translationX: 200, velocityX: 0 });
+    expect(scrollTo).toHaveBeenLastCalledWith(expect.anything(), 593 * 300, 0, false);
+  });
+
   it('lists every motion of the table and keeps its outcome', async () => {
     await start();
-    expect(screen.getAllByTestId(/^hareket-[a-zA-Z]+$/)).toHaveLength(9); // eight rows and their scroll view
+    expect(screen.getAllByTestId(/^hareket-[a-zA-Z]+$/)).toHaveLength(10); // nine rows and their scroll view
     for (const [motion, expected] of Object.values(t.hareketler)) {
       expect(screen.getAllByText(motion).length).toBeGreaterThan(0);
       expect(screen.getAllByText(expected).length).toBeGreaterThan(0);

@@ -126,7 +126,11 @@ function Overview() {
 export function DrawTestScreen({ section }: { section?: string }): ReactNode {
   const tokens = useThemeTokens();
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: tokens.yuzey }}>
+    // No bottom edge: the tab bar under this screen already keeps clear of the system bar.
+    <SafeAreaView
+      edges={['top', 'left', 'right']}
+      style={{ flex: 1, backgroundColor: tokens.yuzey }}
+    >
       {section === 'harf-cizimi' ? (
         <DrawMatrixPanel />
       ) : section === 'kaydirma' ? (

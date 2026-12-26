@@ -1,8 +1,10 @@
-// A vertical scroller in the pages of a horizontal list, like the reader (A24.0): does the platform keep a movement on
-// one axis by itself? The list has the settings of the pager of A24.4 and no axis lock.
+// A vertical scroller in the pages of the pager of the reader (A24.0). The platform alone moved both axes and ran past
+// the next page (İ-33), so the pager here is the one of A24.4, with its axis lock: what is tried is what ships.
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
-import { FlatList, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
+import { Pager } from '@/features/reader';
+import { useReduceMotion } from '@/lib/motion';
 import { ThemedText } from '@/lib/ui';
 
 import { AxisMeter, verdict, type Axis, type AxisReading } from '../axis-meter';
@@ -98,6 +100,7 @@ function MotionList() {
 }
 
 export function ScrollTrialPanel() {
+  const reduceMotion = useReduceMotion();
   const [meter] = useState(() => new AxisMeter(START_PAGE));
   const [reading, setReading] = useState(meter.reading);
   const [width, setWidth] = useState(0);
@@ -138,31 +141,26 @@ export function ScrollTrialPanel() {
         }}
       >
         {width > 0 ? (
-          <FlatList
-            // A list keeps the width it was made with.
+          <Pager
+            // A pager keeps the width it was made with.
             key={width}
             testID="kaydirma-listesi"
             data={PAGES}
-            horizontal
-            pagingEnabled
-            initialScrollIndex={indexOf(START_PAGE)}
-            getItemLayout={(_, index) => ({ length: width, offset: width * index, index })}
-            windowSize={3}
-            initialNumToRender={1}
-            removeClippedSubviews={false}
+            width={width}
+            initialIndex={indexOf(START_PAGE)}
+            reduceMotion={reduceMotion}
             keyExtractor={String}
-            scrollEventThrottle={16}
             onScroll={({ nativeEvent }) => {
               meter.scroll('yatay', PAGER, nativeEvent.contentOffset.x);
               draw();
             }}
-            onMomentumScrollEnd={({ nativeEvent }) => {
-              const page = PAGES[Math.round(nativeEvent.contentOffset.x / width)];
+            onSettle={(index) => {
+              const page = PAGES[index];
               if (page !== undefined) meter.settle(page);
               draw();
             }}
-            renderItem={({ item }) => (
-              <TrialPage page={item} width={width} onMount={onMount} onScroll={onScroll} />
+            renderItem={(page) => (
+              <TrialPage page={page} width={width} onMount={onMount} onScroll={onScroll} />
             )}
           />
         ) : null}

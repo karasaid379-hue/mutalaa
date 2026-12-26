@@ -91,7 +91,7 @@ export const texts = {
       '“Harf çizimini aç” düğmesine basın. Yerleşim “Düz”, boyut “%100” iken bütün sayfaların ekran görüntüsünü alın.',
       'Boyutu “%200” yapın ve yine bütün sayfaların ekran görüntüsünü alın.',
       'Her kutunun sağ kenarındaki ince çizginin yanında duran ilk harfe bakın. Aynı kelime altta satır ortasında da yazılıdır. İlk harfin ucu altta tam, kutuda kesikse sayfa numarasını not edin.',
-      'Yerleşimi önce “Liste”, sonra “Kaydırıcı” yapın. Her birini “Görünmeyeni ayır” kapalıyken ve açıkken deneyin. Fark gördüğünüz sayfaların, fark yoksa her denemede bir sayfanın ekran görüntüsünü alın.',
+      'Yerleşimi önce “Liste”, sonra “Kaydırıcı” yapın (uzun sayfa aşağı kayar). Her birini “Görünmeyeni ayır” kapalıyken ve açıkken deneyin. Fark gördüğünüz sayfaların, fark yoksa her denemede bir sayfanın ekran görüntüsünü alın.',
       'Buraya dönüp “Kaydırmayı aç” düğmesine basın. Listedeki her hareketi yapın, sonucunu işaretleyin ve listenin ekran görüntüsünü alın.',
       'Aşağıdaki iki alt sayfayı sırayla açın, sorulara bakarak karşılaştırın.',
       'Ekran görüntülerini ve sonuçları sohbette bildirin.',
@@ -125,7 +125,7 @@ export const texts = {
     metinFarkli: 'metin farklı',
     kaydirma: 'Kaydırma denemesi',
     kaydirmaNotu:
-      'Sayılar son dokunuştan beri olan harekettir. Sonraki sayfa soldadır; parmağınızı sağa sürükleyince gelir.',
+      'Sayılar son dokunuştan beri olan harekettir. Sonraki sayfa soldadır; parmağınızı sağa sürükleyince gelir. Sayfayı artık eksen kilidi yönetir.',
     yatay: 'Yatay',
     dikey: 'Dikey',
     olay: 'olay',
@@ -140,6 +140,7 @@ export const texts = {
     tutmadi: 'Tutmadı',
     hareketler: {
       yatay: ['Düz yatay sürükleme', 'Yalnız sayfa oynar.'],
+      hizliYatay: ['Hızlı yatay kaydırma', 'Bir kaydırmada yalnız bir sayfa çevrilir.'],
       dikey: ['Düz dikey sürükleme', 'Yalnız içerik oynar.'],
       capraz: ['45 derece sürükleme', 'Tek eksen oynar, ikisi birlikte oynamaz.'],
       hizliCapraz: ['Hızlı çapraz kaydırma', 'Tek eksen oynar, ikisi birlikte oynamaz.'],

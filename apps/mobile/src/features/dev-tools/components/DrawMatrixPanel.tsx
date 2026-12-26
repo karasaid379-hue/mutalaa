@@ -192,7 +192,12 @@ export function DrawMatrixPanel() {
             onMomentumScrollEnd={({ nativeEvent }) =>
               setPage(Math.round(nativeEvent.contentOffset.x / area.width))
             }
-            renderItem={({ item }) => <View style={{ width: area.width }}>{drawGroups(item)}</View>}
+            // A page scrolls like a page of the reader: at 200 % it is taller than the screen.
+            renderItem={({ item }) => (
+              <ScrollView style={{ width: area.width }} testID="yer-liste-sayfa">
+                {drawGroups(item)}
+              </ScrollView>
+            )}
           />
         ) : (
           <ScrollView key={`${scale}-${clip}`} testID="yer-kaydirici" removeClippedSubviews={clip}>

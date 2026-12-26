@@ -1,0 +1,113 @@
+// The horizontal pager of the reader (A24.4). The list does not scroll by itself: one pan gesture moves it, so that a
+// finger movement belongs to one axis and one swipe turns one page at most (the choice made at İ-33). The gesture
+// decides on the UI thread, before the scroll view inside a page sees the movement.
+import type { ReactElement } from 'react';
+import { View, type FlatList, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { GestureDetector, GestureStateManager, usePanGesture } from 'react-native-gesture-handler';
+import Animated, { scrollTo, useAnimatedRef, useSharedValue } from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
+
+import { axisOf, dragOffset, targetIndex } from './turn';
+
+export interface PagerProps<T> {
+  testID: string;
+  data: readonly T[];
+  /** Width of one item, which is the width of the pager. The pager is made again when it changes: give it as `key`. */
+  width: number;
+  initialIndex: number;
+  reduceMotion: boolean;
+  keyExtractor: (item: T) => string;
+  renderItem: (item: T) => ReactElement;
+  onScroll?: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
+  /** Called once per swipe with the item the pager comes to rest on. */
+  onSettle: (index: number) => void;
+}
+
+export function Pager<T>({
+  testID,
+  data,
+  width,
+  initialIndex,
+  reduceMotion,
+  keyExtractor,
+  renderItem,
+  onScroll,
+  onSettle,
+}: PagerProps<T>) {
+  const count = data.length;
+  const list = useAnimatedRef<FlatList<T>>();
+  /** The item the pager rests on or is going to. */
+  const rest = useSharedValue(initialIndex);
+  /** Where the finger went down, and whether its axis is decided. */
+  const touch = useSharedValue({ x: 0, y: 0, decided: false });
+
+  const pan = usePanGesture({
+    testID: `${testID}-surukleme`,
+    manualActivation: true,
+    onTouchesDown: (event) => {
+      'worklet';
+      const first = event.allTouches[0];
+      if (event.numberOfTouches !== 1 || first === undefined) return;
+      touch.value = { x: first.absoluteX, y: first.absoluteY, decided: false };
+      // A finger on a page that is still sliding lands it, so that the other axis cannot move at the same time.
+      scrollTo(list, rest.value * width, 0, false);
+    },
+    onTouchesMove: (event) => {
+      'worklet';
+      const first = event.allTouches[0];
+      const start = touch.value;
+      if (start.decided || first === undefined) return;
+      const axis = axisOf(first.absoluteX - start.x, first.absoluteY - start.y);
+      if (axis === null) return;
+      touch.value = { ...start, decided: true };
+      if (axis === 'yatay') GestureStateManager.activate(event.handlerTag);
+      else GestureStateManager.fail(event.handlerTag);
+    },
+    onUpdate: (event) => {
+      'worklet';
+      const from = rest.value;
+      const start = from * width;
+      scrollTo(
+        list,
+        dragOffset({ start, translation: event.translationX, from, width, count }),
+        0,
+        false,
+      );
+    },
+    onDeactivate: (event) => {
+      'worklet';
+      const from = rest.value;
+      const start = from * width;
+      const offset = dragOffset({ start, translation: event.translationX, from, width, count });
+      const target = event.canceled
+        ? from
+        : targetIndex({ from, position: offset / width, velocity: event.velocityX, count });
+      rest.value = target;
+      scrollTo(list, target * width, 0, !reduceMotion);
+      scheduleOnRN(onSettle, target);
+    },
+  });
+
+  return (
+    <GestureDetector gesture={pan}>
+      <View collapsable={false} style={{ flex: 1 }}>
+        <Animated.FlatList
+          ref={list}
+          testID={testID}
+          data={data}
+          horizontal
+          scrollEnabled={false}
+          initialScrollIndex={initialIndex}
+          getItemLayout={(_, index) => ({ length: width, offset: width * index, index })}
+          windowSize={3}
+          initialNumToRender={1}
+          removeClippedSubviews={false}
+          keyExtractor={keyExtractor}
+          scrollEventThrottle={16}
+          onScroll={onScroll}
+          renderItem={({ item }) => renderItem(item)}
+        />
+      </View>
+    </GestureDetector>
+  );
+}
