@@ -1,8 +1,9 @@
-// Which characters of the canonical text stand on which drawn line, and where a reading place is on a page (K-57 item
+// Which characters of the canonical text stand on which drawn line, and where a reading place is in a pane (K-57 item
 // 6; Mobil mimari 5). Pure: the platform gives the texts of its lines and their positions as plain numbers. A place is
-// an ayah and the ratio of a code point in its text, so it survives another font size or width.
+// an ayah, a view and the ratio of a code point in the text of that view, so it survives another font size or width.
 import { createOffsetMap } from '@mutalaa/anchors';
-import type { FlowPart, PageBlock, TextPart } from './page-model.js';
+import type { FlowPart, TextPart } from './page-model.js';
+import type { Paragraph, ReadingView } from './paragraphs.js';
 import { offsetRatio, positionFromRatio } from './position.js';
 
 /** A range of unit.text of one ayah, in code points, [start, end). */
@@ -80,10 +81,12 @@ export function lineOf(map: LineMap, ayah: string, offset: number): number | nul
   return line < 0 ? null : line;
 }
 
-/** A place in the text of a page: an ayah and the ratio of a code point in it (K-57 item 6). */
+/** A place in the text of the reader: an ayah and the ratio of a code point in its text of a view (K-57 item 6). */
 export interface ReadingPlace {
   readonly anchor: string;
   readonly ratio: number;
+  /** The text that the ratio belongs to. */
+  readonly view: ReadingView;
 }
 
 /** A drawn line; `y` is from the top of its paragraph. */
@@ -93,7 +96,7 @@ export interface LineBox {
   readonly height: number;
 }
 
-/** What the platform has measured of a paragraph; `y` is from the top of the page. */
+/** What the platform has measured of a paragraph or a box; `y` is from the top of the pane. */
 export interface ParagraphBox {
   readonly y: number;
   readonly height: number;
@@ -101,34 +104,14 @@ export interface ParagraphBox {
   readonly lines?: readonly LineBox[];
 }
 
-/** The measure of the paragraph of a block, by the key of the block. */
+/** The measure of a paragraph or of the box that opens it (`lead`), by its key. */
 export type BoxOf = (key: string) => ParagraphBox | undefined;
 
-interface Paragraph {
-  readonly key: string;
-  readonly parts: readonly FlowPart[];
-}
-
-/** The paragraphs of a page that draw canonical text, in reading order. */
-function paragraphsOf(blocks: readonly PageBlock[]): Paragraph[] {
-  return blocks.flatMap((block): Paragraph[] => {
-    if (block.kind === 'besmele') return [{ key: block.key, parts: [block.text] }];
-    if (block.kind === 'akis') return [{ key: block.key, parts: block.parts }];
-    return [];
-  });
-}
-
-/** Code points of an ayah of the page; 0 when the page does not hold it. */
-function lengthOf(blocks: readonly PageBlock[], ayah: string): number {
+/** Code points of an ayah in the given paragraphs; 0 when they do not hold its text. */
+function lengthOf(paragraphs: readonly Paragraph[], ayah: string): number {
   let length = 0;
-  for (const block of blocks) {
-    const parts =
-      block.kind === 'akis'
-        ? block.parts
-        : block.kind === 'besmele'
-          ? [block.text, block.space]
-          : [];
-    for (const part of parts) {
+  for (const { parts, hidden = [] } of paragraphs) {
+    for (const part of [...parts, ...hidden]) {
       if (part.kind === 'metin' && part.ayah === ayah) length = Math.max(length, part.end);
     }
   }
@@ -138,30 +121,32 @@ function lengthOf(blocks: readonly PageBlock[], ayah: string): number {
 const textsOf = (lines: readonly LineBox[]) => lines.map((line) => line.text);
 
 /**
- * The place of the topmost line that is seen when the page is scrolled to `top`: the first line with more than its half
- * below `top`. When the lines of the paragraph are not known, or do not join to its text, it is the start of the first
- * ayah of that paragraph. null when no measured paragraph reaches below `top`.
+ * The place of the topmost line that is seen when a pane is scrolled to `top`: the first line with more than its half
+ * below `top`. When the lines of the paragraph are not known, or do not join to its text, it is the start of the ayah
+ * of that paragraph. null when no measured paragraph reaches below `top`.
  */
 export function placeAtTop(
-  blocks: readonly PageBlock[],
+  paragraphs: readonly Paragraph[],
   boxOf: BoxOf,
   top: number,
 ): ReadingPlace | null {
-  const paragraphs = paragraphsOf(blocks);
-  const first = paragraphs[0]?.parts[0]?.ayah;
-  if (first === undefined) return null;
-  if (!(top > 0)) return { anchor: first, ratio: 0 };
-  for (const { key, parts } of paragraphs) {
+  const head = paragraphs[0];
+  if (head === undefined) return null;
+  if (!(top > 0)) return { anchor: head.ayah, ratio: 0, view: head.view };
+  for (const { key, view, ayah, parts } of paragraphs) {
     const box = boxOf(key);
     if (box === undefined || box.y + box.height <= top) continue;
     const map = box.lines === undefined ? null : mapLines(parts, textsOf(box.lines));
-    if (map === null) return { anchor: parts[0]!.ayah, ratio: 0 };
+    if (map === null) return { anchor: ayah, ratio: 0, view };
     for (const [index, line] of box.lines!.entries()) {
       if (box.y + line.y + line.height / 2 <= top) continue;
       const start = lineStart(map, index);
       if (start !== null) {
-        const ratio = offsetRatio(start.offset, lengthOf(blocks, start.ayah));
-        return { anchor: start.ayah, ratio };
+        const length = lengthOf(
+          paragraphs.filter((paragraph) => paragraph.view === view),
+          start.ayah,
+        );
+        return { anchor: start.ayah, ratio: offsetRatio(start.offset, length), view };
       }
     }
   }
@@ -169,36 +154,54 @@ export function placeAtTop(
 }
 
 /**
- * How far the page has to be scrolled to show a place at its top: the line of its character, 0 for the first line of
- * the page. When the lines do not join to the text, the paragraph that the ayah starts in. null while that paragraph
- * has not been measured, and for an ayah that is not on the page.
+ * How far a pane has to be scrolled to show a place at its top: the line of its character, 0 for the first line of the
+ * pane, the label of a paragraph for its first line. The ratio belongs to the text of the view of the place; where
+ * that text is not drawn, the ayah is shown from its start. When the lines do not join to the text, the paragraph that
+ * the ayah starts in. null while that paragraph has not been measured, and for an ayah that is not in the pane.
  */
 export function topOfPlace(
-  blocks: readonly PageBlock[],
+  paragraphs: readonly Paragraph[],
   boxOf: BoxOf,
   place: ReadingPlace,
 ): number | null {
-  const paragraphs = paragraphsOf(blocks);
-  const length = lengthOf(blocks, place.anchor);
-  if (length === 0) return null;
-  const offset = positionFromRatio(place.ratio, length);
-  const index = paragraphs.findIndex(({ parts }) =>
+  let own = paragraphs.filter((paragraph) => paragraph.view === place.view);
+  let length = lengthOf(own, place.anchor);
+  let ratio = place.ratio;
+  if (length === 0) {
+    own = [...paragraphs];
+    length = lengthOf(own, place.anchor);
+    ratio = 0;
+  }
+  /** The top of a paragraph, from its label when it has one. */
+  const startOf = (index: number): number | null => {
+    if (index === 0) return 0;
+    const paragraph = paragraphs[index];
+    return paragraph === undefined ? null : (boxOf(paragraph.lead ?? paragraph.key)?.y ?? null);
+  };
+  // A row that draws no canonical text (a link, a missing meal) stands for its ayah.
+  if (length === 0) {
+    const row = paragraphs.findIndex((paragraph) => paragraph.ayah === place.anchor);
+    return row < 0 ? null : startOf(row);
+  }
+
+  const offset = positionFromRatio(ratio, length);
+  const found = own.find(({ parts }) =>
     parts.some((part) => part.kind === 'metin' && part.ayah === place.anchor && part.end > offset),
   );
-  const found = paragraphs[index];
   if (found === undefined) return null;
   const box = boxOf(found.key);
   if (box?.lines === undefined) return null;
 
   const map = mapLines(found.parts, textsOf(box.lines));
   if (map === null) {
-    const start = paragraphs.findIndex(({ parts }) =>
-      parts.some((part) => part.ayah === place.anchor),
+    return startOf(
+      paragraphs.findIndex(({ parts }) => parts.some((part) => part.ayah === place.anchor)),
     );
-    return start === 0 ? 0 : (boxOf(paragraphs[start]!.key)?.y ?? null);
   }
   const line = lineOf(map, place.anchor, offset);
   if (line === null) return null;
-  // With the first line of the page, what stands above it is seen too.
-  return index === 0 && line === 0 ? 0 : box.y + box.lines[line]!.y;
+  // With the first line of the pane, or of a paragraph with a label, what stands above it is seen too.
+  const index = paragraphs.indexOf(found);
+  if (line === 0 && (index === 0 || found.lead !== undefined)) return startOf(index);
+  return box.y + box.lines[line]!.y;
 }

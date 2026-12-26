@@ -1,5 +1,6 @@
 // A synthetic `core` with all 6,236 ayahs on 604 pages, made with the real pack DDL, so that a page of the reader can
 // be drawn. Every word is made up ("Deneme ..."); no Quran text. Page 1 holds q:1:1-7 and q:2:1-3.
+import { ayahIndex } from '@mutalaa/anchors';
 import type { SqlExecutor } from '@mutalaa/reader-core';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -82,6 +83,44 @@ export function syntheticCore(): SyntheticCore {
         (db.prepare(sql).get(...values(params)) as Row | undefined) ?? null,
     },
   };
+}
+
+/** A made-up unit of a translation. `attrs` as in the packs: `kapsam` or `birlesik_ile`. */
+export interface SyntheticMeal {
+  readonly meal: string;
+  readonly sure: number;
+  readonly ayet: number;
+  readonly text: string;
+  readonly attrs?: string;
+  readonly approved?: boolean;
+  /** Last ayah of the unit, for a merged paragraph. */
+  readonly last?: number;
+}
+
+export function addMeal(core: SyntheticCore, unit: SyntheticMeal): void {
+  const { meal, sure, ayet, text, attrs = null, approved = false, last = ayet } = unit;
+  const first = ayahIndex(sure, ayet);
+  core.db
+    .prepare(
+      `INSERT INTO unit (anchor, kind, ord, ayah_first, ayah_last, label, text, attrs, content_hash, approved)
+       VALUES (?, 'meal', ?, ?, ?, 'Deneme', ?, ?, '', ?)`,
+    )
+    .run(
+      `meal:${meal}:${sure}:${ayet}`,
+      first,
+      first,
+      ayahIndex(sure, last),
+      text,
+      attrs,
+      approved ? 1 : 0,
+    );
+}
+
+/** A made-up credit of the Quran text. */
+export function addCredit(core: SyntheticCore, url: string, credit: string, notice: string): void {
+  core.db
+    .prepare(`INSERT INTO attribution VALUES ('tanzil-uthmani', 'Deneme kaynak', '1', ?, ?, ?)`)
+    .run(url, credit, notice);
 }
 
 /** A `core` without a Quran, like the synthetic placeholder of CI. */

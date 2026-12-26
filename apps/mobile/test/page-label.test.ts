@@ -2,6 +2,8 @@
 import { describe, expect, it } from '@jest/globals';
 
 import {
+  ayahRef,
+  mealRef,
   pageAnnouncement,
   surahTitle,
   type Surahs,
@@ -51,5 +53,19 @@ describe('surahTitle', () => {
   it('adds "Sûresi" to a name and not to a number', () => {
     expect(surahTitle(2, names)).toBe('Deneme B Sûresi');
     expect(surahTitle(2, none)).toBe('2. sûre');
+  });
+});
+
+describe('mealRef', () => {
+  const ayah = { sure: 2, ayet: 5 };
+  const text = { anchor: 'meal:elmalili:2:5', text: 'Deneme', approved: false };
+
+  it('is the short form of the ayah', () => {
+    expect(ayahRef(ayah)).toBe('2:5');
+    expect(mealRef(ayah, { ...text, state: 'normal' })).toBe('2:5');
+  });
+
+  it('names the ayahs that share a paragraph', () => {
+    expect(mealRef(ayah, { ...text, state: 'birlesik', range: 'q:2:5-6' })).toBe('2:5\u20136');
   });
 });

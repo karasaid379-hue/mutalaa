@@ -20,7 +20,6 @@ import {
   loadPosition,
   openingPlace,
   savePosition,
-  VIEW,
   type StoredPosition,
 } from '../src/features/reader/reading-position';
 import { kvStorage } from '../src/lib/kv';
@@ -114,8 +113,8 @@ describe('when the place is written', () => {
 });
 
 describe('the stored place', () => {
-  const FIRST: StoredPosition = { anchor: 'q:2:5', offsetRatio: 0.25, view: VIEW, page: 2 };
-  const SECOND: StoredPosition = { anchor: 'q:2:255', offsetRatio: 0, view: VIEW, page: 26 };
+  const FIRST: StoredPosition = { anchor: 'q:2:5', offsetRatio: 0.25, view: 'mushaf-c', page: 2 };
+  const SECOND: StoredPosition = { anchor: 'q:2:255', offsetRatio: 0, view: 'mushaf-c', page: 26 };
 
   let user: UserDb;
   let open: UserDb[] = [];
@@ -154,7 +153,7 @@ describe('the stored place', () => {
     expect(after).toHaveLength(1);
     expect(after[0]).toMatchObject({ context: 'kuran', ...SECOND, id: first!.id, baseVersion: 0 });
     expect(after[0]!.hlc > first!.hlc).toBe(true);
-    expect(loadPosition(user)).toEqual({ anchor: 'q:2:255', offsetRatio: 0, view: VIEW });
+    expect(loadPosition(user)).toEqual({ anchor: 'q:2:255', offsetRatio: 0, view: 'mushaf-c' });
     expect(copy()).toEqual(SECOND);
   });
 
@@ -183,7 +182,7 @@ describe('the stored place', () => {
   it('comes from the copy when user.db cannot be read', () => {
     savePosition(user, FIRST);
     user.$client.closeSync();
-    expect(loadPosition(user)).toEqual({ anchor: 'q:2:5', offsetRatio: 0.25, view: VIEW });
+    expect(loadPosition(user)).toEqual({ anchor: 'q:2:5', offsetRatio: 0.25, view: 'mushaf-c' });
     kvStorage.setItem(KV_KEYS.readingPosition, 'Deneme');
     expect(loadPosition(user)).toBeNull();
   });
@@ -197,20 +196,29 @@ describe('where the reader opens', () => {
     pages = map.pages;
   });
 
-  const START = { page: 1, place: { anchor: 'q:1:1', ratio: 0 } };
-  const saved = { anchor: 'q:2:255', offsetRatio: 0.5, view: VIEW };
+  const START = { page: 1, place: { anchor: 'q:1:1', ratio: 0, view: 'mushaf-c' } };
+  const saved = { anchor: 'q:2:255', offsetRatio: 0.5, view: 'mushaf-c' };
 
   it('is the page of the stored anchor', () => {
     expect(openingPlace(pages, saved)).toEqual({
       page: 26,
-      place: { anchor: 'q:2:255', ratio: 0.5 },
+      place: { anchor: 'q:2:255', ratio: 0.5, view: 'mushaf-c' },
     });
   });
 
-  it('leaves out a ratio of another view', () => {
+  it('keeps a ratio of the meal', () => {
+    expect(openingPlace(pages, { ...saved, view: 'meal' }).place).toEqual({
+      anchor: 'q:2:255',
+      ratio: 0.5,
+      view: 'meal',
+    });
+  });
+
+  it('leaves out a ratio of a view that it does not have', () => {
     expect(openingPlace(pages, { ...saved, view: 'akis' }).place).toEqual({
       anchor: 'q:2:255',
       ratio: 0,
+      view: 'mushaf-c',
     });
   });
 

@@ -9,6 +9,7 @@ import {
   TextIntegrityError,
   type PageRange,
   type ReadingPlace,
+  type ReadingView,
 } from '@mutalaa/reader-core';
 import { and, eq, isNull } from 'drizzle-orm';
 
@@ -20,15 +21,16 @@ import { captureError } from '@/lib/telemetry';
 
 /** `context` of the Quran in table reading_position. */
 const CONTEXT = 'kuran';
-/** The view whose text a ratio of this reader belongs to. */
-export const VIEW = 'mushaf-c';
+/** The views whose text a ratio of this reader can belong to (K-57 item 6). */
+const VIEWS: ReadonlySet<string> = new Set<ReadingView>(['mushaf-c', 'meal']);
 
 export interface StoredPosition {
   readonly anchor: string;
   readonly offsetRatio: number;
   /** The text that the ratio belongs to. */
   readonly view: string;
-  readonly page: number;
+  /** null while there is no page map. */
+  readonly page: number | null;
 }
 
 /** The place that is stored; the page is derived from the anchor, so it is not read back. */
@@ -89,7 +91,8 @@ export function savePosition(user: UserDb, position: StoredPosition): void {
 
 /**
  * Where the reader opens: the page is derived from the anchor. The start of page 1 when nothing is stored or the
- * anchor is not one of an ayah. A ratio of another view belongs to another text, so it is left out.
+ * anchor is not one of an ayah. A ratio of a view that this reader does not have belongs to another text, so it is
+ * left out.
  */
 export function openingPlace(
   pages: readonly PageRange[],
@@ -98,13 +101,15 @@ export function openingPlace(
   if (saved !== null) {
     try {
       const page = pageOfAyah(pages, ayahAddress(saved.anchor).index);
-      const ratio = saved.view === VIEW ? saved.offsetRatio : 0;
-      if (page !== null) return { page, place: { anchor: saved.anchor, ratio } };
+      const place: ReadingPlace = VIEWS.has(saved.view)
+        ? { anchor: saved.anchor, ratio: saved.offsetRatio, view: saved.view as ReadingView }
+        : { anchor: saved.anchor, ratio: 0, view: 'mushaf-c' };
+      if (page !== null) return { page, place };
     } catch (error) {
       if (!(error instanceof TextIntegrityError)) throw error;
     }
   }
   // A map that is `hazir` has all its pages.
   const anchor = ayahByIndex(pageRange(pages, 1)!.first).anchor;
-  return { page: 1, place: { anchor, ratio: 0 } };
+  return { page: 1, place: { anchor, ratio: 0, view: 'mushaf-c' } };
 }

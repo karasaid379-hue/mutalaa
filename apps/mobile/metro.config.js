@@ -13,9 +13,10 @@ const { coreFlavor } = require('./scripts/lib/core-flavor.cjs');
 const { KFGQPC_FONT, KFGQPC_MODULE, kfgqpcEnabled } = require('./scripts/lib/kfgqpc.cjs');
 
 const config = getSentryExpoConfig(__dirname);
-// Embedded core database (src/db/core-asset.ts) and Drizzle migrations (babel.config.js turns them into text).
+// Embedded core database (src/db/core-asset.ts); Drizzle migrations and licence texts (babel.config.js turns them into
+// text).
 config.resolver.assetExts.push('db');
-config.resolver.sourceExts.push('sql');
+config.resolver.sourceExts.push('sql', 'txt');
 
 const stubbed = ['dev-tools', 'vitrin'].map((name) =>
   path.join(__dirname, 'src', 'features', name),

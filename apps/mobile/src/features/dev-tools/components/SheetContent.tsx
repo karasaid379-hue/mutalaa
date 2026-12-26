@@ -1,6 +1,5 @@
-// The same content for both sheet libraries: a close button, a text input and more text than fits (A24.0).
-import type { ComponentType } from 'react';
-import { View, type TextInputProps } from 'react-native';
+// The content of the sheet trial: a close button, a text input and more text than fits (A24.0).
+import { TextInput, View } from 'react-native';
 
 import { useThemeTokens } from '@/lib/theme';
 import { CloseIcon, IconButton, textStyle, ThemedText } from '@/lib/ui';
@@ -20,12 +19,9 @@ const PARAGRAPHS = Array.from({ length: 30 }, (_, index) => index + 1);
 
 export function SheetContent({
   kind,
-  Input,
   onClose,
 }: {
   kind: SheetKind;
-  /** The input of the library, or that of React Native. */
-  Input: ComponentType<TextInputProps>;
   /** Asks the sheet to close. */
   onClose: () => void;
 }) {
@@ -43,7 +39,7 @@ export function SheetContent({
           onPress={onClose}
         />
       </View>
-      <Input
+      <TextInput
         testID={`alt-sayfa-${kind}-yazi`}
         accessibilityLabel={t.yaziAlani}
         placeholder={t.yaziAlani}

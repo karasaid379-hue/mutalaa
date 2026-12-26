@@ -33,33 +33,9 @@ interface SheetMockProps {
   ref: React.Ref<unknown>;
   children?: React.ReactNode;
   initialDetentIndex?: number;
-  onDismiss?: () => void;
   onDidDismiss?: () => void;
-  android_keyboardInputMode?: string;
 }
-const mockSheet = { present: jest.fn(), dismiss: jest.fn(), keyboard: '' };
-jest.mock('@gorhom/bottom-sheet', () => {
-  const React = jest.requireActual<typeof import('react')>('react');
-  const native = jest.requireActual<typeof import('react-native')>('react-native');
-  const Pass = ({ children }: { children?: React.ReactNode }) => children;
-  return {
-    BottomSheetModalProvider: Pass,
-    BottomSheetModal: ({ ref, children, onDismiss, android_keyboardInputMode }: SheetMockProps) => {
-      mockSheet.keyboard = android_keyboardInputMode ?? '';
-      React.useImperativeHandle(ref, () => ({
-        present: mockSheet.present,
-        dismiss: () => {
-          mockSheet.dismiss();
-          onDismiss?.();
-        },
-      }));
-      return children;
-    },
-    BottomSheetBackdrop: () => null,
-    BottomSheetScrollView: native.ScrollView,
-    BottomSheetTextInput: native.TextInput,
-  };
-});
+const mockSheet = { present: jest.fn(), dismiss: jest.fn() };
 jest.mock('@lodev09/react-native-true-sheet', () => {
   const React = jest.requireActual<typeof import('react')>('react');
   return {
@@ -373,26 +349,16 @@ describe('scroll trial', () => {
 });
 
 describe('sheets', () => {
-  it.each(['gorhom', 'truesheet'] as const)(
-    'opens and closes %s with the same content',
-    async (kind) => {
-      await open();
-      await fireEvent.press(screen.getByTestId(`alt-sayfa-ac-${kind}`));
-      expect(mockSheet.present).toHaveBeenCalled();
-      const sheet = within(screen.getByTestId(`alt-sayfa-${kind}`));
-      expect(sheet.getByLabelText(t.yaziAlani)).toBeOnTheScreen();
-      expect(sheet.getAllByText(/^Deneme paragrafı [0-9]+:/)).toHaveLength(30);
-      await fireEvent.press(sheet.getByRole('button', { name: t.kapat }));
-      expect(mockSheet.dismiss).toHaveBeenCalledTimes(1);
-      await waitFor(() => expect(screen.queryByTestId(`alt-sayfa-${kind}`)).toBeNull());
-    },
-  );
-
-  // Only a phone shows the keyboard over the sheet (İ-33), so the setting that keeps it away is what is checked.
-  it('lets the gorhom sheet move itself away from the keyboard', async () => {
+  it('opens and closes the TrueSheet trial', async () => {
     await open();
-    await fireEvent.press(screen.getByTestId('alt-sayfa-ac-gorhom'));
-    expect(mockSheet.keyboard).toBe('adjustPan');
+    await fireEvent.press(screen.getByTestId('alt-sayfa-ac-truesheet'));
+    expect(mockSheet.present).toHaveBeenCalled();
+    const sheet = within(screen.getByTestId('alt-sayfa-truesheet'));
+    expect(sheet.getByLabelText(t.yaziAlani)).toBeOnTheScreen();
+    expect(sheet.getAllByText(/^Deneme paragrafı [0-9]+:/)).toHaveLength(30);
+    await fireEvent.press(sheet.getByRole('button', { name: t.kapat }));
+    expect(mockSheet.dismiss).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(screen.queryByTestId('alt-sayfa-truesheet')).toBeNull());
   });
 });
 

@@ -1,24 +1,10 @@
-// The content of one mushaf page from `core` (A24.3): the ayahs of the page map, cut and put into blocks. A page that
-// does not pass the integrity checks is not drawn (K-57 item 1).
-import {
-  buildPageBlocks,
-  loadAyahs,
-  loadMarkers,
-  pageRange,
-  TextIntegrityError,
-  type AyahAddress,
-  type PageBlock,
-  type PageRange,
-  type SqlExecutor,
-} from '@mutalaa/reader-core';
-import { useQuery } from '@tanstack/react-query';
-
-import { useDatabases } from '@/db/DbGate';
-import { contentQuery, qk } from '@/lib/query';
-import { captureError } from '@/lib/telemetry';
+// The content of one mushaf page (A24.3): the ayahs of the page map, cut and put into blocks.
+import { buildPageBlocks, pageRange, type AyahAddress, type PageBlock } from '@mutalaa/reader-core';
+import { useMemo } from 'react';
 
 import type { Surahs } from '../components/page-label';
-import { usePageMap, useSurahs } from './useQuranIndex';
+import { useAyahs, type AyahContent } from './useAyahs';
+import { usePageMap } from './useQuranIndex';
 
 export type PageContent =
   | { readonly state: 'yukleniyor' }
@@ -32,51 +18,41 @@ export type PageContent =
       readonly surahs: Surahs;
     };
 
-async function readPage(sql: SqlExecutor, range: PageRange, version: string) {
-  try {
-    const [ayahs, markers] = await Promise.all([loadAyahs(sql, range), loadMarkers(sql, range)]);
-    return {
-      // loadAyahs gives every ayah of the range, and a range is never empty.
-      first: ayahs[0]!.address,
-      last: ayahs.at(-1)!.address,
-      blocks: buildPageBlocks(ayahs, markers),
-    };
-  } catch (error) {
-    // The error names the ayah and the rule, never the text; telemetry drops the message anyway.
-    captureError(error, {
-      errorKind: error instanceof TextIntegrityError ? 'metin_butunlugu' : 'sayfa_icerigi',
-      packId: 'core',
-      packVersion: version,
-    });
-    throw error;
-  }
+/** The page of a ready content; the other states pass through. */
+export function useBlocks(page: number, content: AyahContent): PageContent {
+  const ayahs = content.state === 'hazir' ? content.ayahs : undefined;
+  const markers = content.state === 'hazir' ? content.markers : undefined;
+  const blocks = useMemo(
+    () => (ayahs && markers ? buildPageBlocks(ayahs, markers) : undefined),
+    [ayahs, markers],
+  );
+  if (content.state !== 'hazir') return content;
+  return {
+    state: 'hazir',
+    page,
+    first: content.ayahs[0]!.address,
+    last: content.ayahs.at(-1)!.address,
+    blocks: blocks!,
+    surahs: content.surahs,
+  };
 }
 
 export function usePageContent(page: number): PageContent {
-  const { sql, coreVersion } = useDatabases().content;
   const map = usePageMap();
-  const surahs = useSurahs();
   const range = map.data?.state === 'hazir' ? pageRange(map.data.pages, page) : null;
-  const body = useQuery({
-    ...contentQuery,
-    queryKey: qk.page(page, coreVersion),
-    queryFn: () => readPage(sql, range!, coreVersion),
-    enabled: range !== null,
-    retry: false,
-  });
+  const content = useAyahs(range);
+  const drawn = useBlocks(page, content);
 
   // Also when the map is there and has no range for this page.
   const noPage = map.data !== undefined && range === null;
-  if (noPage || map.isError || surahs.isError || body.isError) {
+  if (noPage || map.isError) {
     return {
       state: 'hata',
       retry: () => {
-        if (noPage || map.isError) void map.refetch();
-        if (surahs.isError) void surahs.refetch();
-        if (body.isError) void body.refetch();
+        void map.refetch();
+        if (content.state === 'hata') content.retry();
       },
     };
   }
-  if (surahs.data === undefined || body.data === undefined) return { state: 'yukleniyor' };
-  return { state: 'hazir', page, surahs: surahs.data, ...body.data };
+  return drawn;
 }

@@ -22,15 +22,15 @@ import {
 } from 'react-native';
 import { State } from 'react-native-gesture-handler';
 import { fireGestureHandler, getByGestureTestId } from 'react-native-gesture-handler/jest-utils';
-import type { TestInstance } from 'test-renderer';
 
 import { mockGate } from './router-setup';
 
 import type { Databases } from '../src/db/open';
 import { openUserDb, type UserDb } from '../src/db/user';
 import { useReader } from '../src/features/reader';
-import { savePosition, VIEW } from '../src/features/reader/reading-position';
+import { savePosition } from '../src/features/reader/reading-position';
 import { useSettings } from '../src/features/settings';
+import { DEFAULT_SETTINGS } from '../src/features/settings/defaults';
 import { useFocusMode } from '../src/lib/focus-mode';
 import { kvStorage } from '../src/lib/kv';
 import { KV_KEYS } from '../src/lib/kv-keys';
@@ -38,6 +38,7 @@ import { usePreview } from '../src/lib/preview';
 import { queryClient } from '../src/lib/query';
 import { newDocumentRoot, removeDocumentRoots } from './support/expo-file-system';
 import { databasesOf, noQuran, syntheticCore, type SyntheticCore } from './support/quran-core';
+import { at, layoutOf, linesOf, textOf } from './support/reader-events';
 import { keepSharedValues } from './support/shared-values';
 
 jest.mock('expo-file-system', () => jest.requireActual('./support/expo-file-system'));
@@ -80,10 +81,18 @@ beforeEach(async () => {
   opened.push(user);
   mockGate.databases = { ...databasesOf(core.sql), user } as Databases;
   kvStorage.removeItem(KV_KEYS.readingPosition);
-  useReader.setState({ page: null, place: null, returnStack: [], openWordCard });
+  useReader.setState({
+    page: null,
+    unit: 'sayfa',
+    place: null,
+    tab: 'sayfa',
+    sheet: null,
+    returnStack: [],
+    openWordCard,
+  });
   useFocusMode.setState({ hidden: false });
   usePreview.setState({ reduceMotion: false });
-  useSettings.setState({ arabicScale: 1, turnDirection: 'rtl' });
+  useSettings.setState(DEFAULT_SETTINGS);
   keepSharedValues();
   scrollTo.mockClear();
   mockAwake.mockClear();
@@ -101,13 +110,9 @@ afterAll(() => {
   removeDocumentRoots();
 });
 
-const layoutOf = (width: number, height = HEIGHT, y = 0) => ({
-  nativeEvent: { layout: { x: 0, y, width, height } },
-});
-
 /** Gives the reader its width, which makes the list, and waits for the page. */
 async function setWidth(page: number, width = WIDTH) {
-  await fireEvent(await screen.findByTestId('sayfa-alani'), 'layout', layoutOf(width));
+  await fireEvent(await screen.findByTestId('sayfa-alani'), 'layout', layoutOf(width, HEIGHT));
   await screen.findByTestId(`sayfa-icerik-${page}`);
 }
 
@@ -147,22 +152,9 @@ const scrollList = (index: number) =>
   });
 
 async function showNeighbours(index: number) {
-  await fireEvent(list(), 'layout', layoutOf(WIDTH));
+  await fireEvent(list(), 'layout', layoutOf(WIDTH, HEIGHT));
   await fireEvent(list(), 'contentSizeChange', WIDTH * 604, HEIGHT);
   await scrollList(index);
-}
-
-const textOf = (node: TestInstance): string =>
-  node.children.map((child) => (typeof child === 'string' ? child : textOf(child))).join('');
-
-/** The text cut after every `size` words: the lines of a narrow or a wide page. */
-function linesOf(text: string, size: number, height: number) {
-  const words = text.match(/[^ ]* */g)!.filter(Boolean);
-  return Array.from({ length: Math.ceil(words.length / size) }, (_, line) => ({
-    text: words.slice(line * size, (line + 1) * size).join(''),
-    y: line * height,
-    height,
-  }));
 }
 
 /** Lays out the paragraphs of a page one under the other, from 100 down. */
@@ -182,8 +174,6 @@ async function measurePage(page: number, wordsPerLine: number, lineHeight: numbe
     y += lines.length * lineHeight;
   }
 }
-
-const at = (y: number) => ({ nativeEvent: { contentOffset: { x: 0, y } } });
 
 /** A finger takes the page from its top down to `y` and lets go. */
 async function drag(page: number, y: number) {
@@ -229,11 +219,11 @@ describe('opening', () => {
   });
 
   it('opens on the page of the stored anchor, whatever page was stored', async () => {
-    savePosition(user, { anchor: 'q:2:255', offsetRatio: 0, view: VIEW, page: 3 });
+    savePosition(user, { anchor: 'q:2:255', offsetRatio: 0, view: 'mushaf-c', page: 3 });
     await open(26);
     expect(screen.getByText('2. sûre · Cüz 2 · s. 26')).toBeOnTheScreen();
     expect(list()).toHaveProp('initialScrollIndex', 578);
-    expect(useReader.getState().place).toEqual({ anchor: 'q:2:255', ratio: 0 });
+    expect(useReader.getState().place).toEqual({ anchor: 'q:2:255', ratio: 0, view: 'mushaf-c' });
   });
 
   it('says what went wrong when core has no page map', async () => {
@@ -287,7 +277,7 @@ describe('the page buttons', () => {
   });
 
   it('stop at the last page', async () => {
-    savePosition(user, { anchor: 'q:114:6', offsetRatio: 0, view: VIEW, page: 604 });
+    savePosition(user, { anchor: 'q:114:6', offsetRatio: 0, view: 'mushaf-c', page: 604 });
     await open(604);
     expect(screen.getByTestId('sonraki-sayfa')).toBeDisabled();
     expect(screen.getByTestId('onceki-sayfa')).toBeEnabled();
@@ -354,7 +344,11 @@ describe('another layout', () => {
     await measurePage(1, 3, 50);
     // The fourth line of the first paragraph starts with the second word of the fifth ayah.
     await drag(1, 250);
-    expect(useReader.getState().place).toEqual({ anchor: 'q:1:5', ratio: 7 / 13 });
+    expect(useReader.getState().place).toEqual({
+      anchor: 'q:1:5',
+      ratio: 7 / 13,
+      view: 'mushaf-c',
+    });
 
     scrollTo.mockClear();
     await act(() => useSettings.setState({ arabicScale: 1.5 }));
@@ -363,11 +357,15 @@ describe('another layout', () => {
     // Now that word is on the second line.
     await measurePage(1, 5, 80, 120);
     expect(scrollsOf('sayfa-kaydirici-1')).toEqual([{ y: 200, animated: false }]);
-    expect(useReader.getState().place).toEqual({ anchor: 'q:1:5', ratio: 7 / 13 });
+    expect(useReader.getState().place).toEqual({
+      anchor: 'q:1:5',
+      ratio: 7 / 13,
+      view: 'mushaf-c',
+    });
   });
 
   it('does not take the page back from a finger that came first', async () => {
-    savePosition(user, { anchor: 'q:1:5', offsetRatio: 7 / 13, view: VIEW, page: 1 });
+    savePosition(user, { anchor: 'q:1:5', offsetRatio: 7 / 13, view: 'mushaf-c', page: 1 });
     await open();
     await fireEvent(screen.getByTestId('sayfa-kaydirici-1'), 'scrollBeginDrag', at(0));
     await measurePage(1, 3, 50);
@@ -409,7 +407,11 @@ describe('the reading position', () => {
     await measurePage(1, 3, 50);
     await drag(1, 150);
     await fireEvent(screen.getByTestId('sayfa-kaydirici-1'), 'momentumScrollEnd', at(250));
-    expect(useReader.getState().place).toEqual({ anchor: 'q:1:5', ratio: 7 / 13 });
+    expect(useReader.getState().place).toEqual({
+      anchor: 'q:1:5',
+      ratio: 7 / 13,
+      view: 'mushaf-c',
+    });
   });
 
   it('follows a scroll of a screen reader, which has no drag', async () => {
@@ -417,7 +419,11 @@ describe('the reading position', () => {
     await open();
     await measurePage(1, 3, 50);
     await fireEvent.scroll(screen.getByTestId('sayfa-kaydirici-1'), at(250));
-    expect(useReader.getState().place).toEqual({ anchor: 'q:1:5', ratio: 7 / 13 });
+    expect(useReader.getState().place).toEqual({
+      anchor: 'q:1:5',
+      ratio: 7 / 13,
+      view: 'mushaf-c',
+    });
   });
 
   it('is written at once when the app goes to the background', async () => {
@@ -437,7 +443,8 @@ describe('the reading position', () => {
 
   it('is not written while a jump can be taken back', async () => {
     await open();
-    await act(() => useReader.setState({ returnStack: [{ anchor: 'q:1:1', ratio: 0 }] }));
+    const back = { anchor: 'q:1:1', ratio: 0, view: 'mushaf-c' } as const;
+    await act(() => useReader.setState({ returnStack: [back] }));
     await next();
     await appTo('background');
     expect(rows()).toEqual([]);

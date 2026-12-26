@@ -21,7 +21,6 @@ const SHEETS = Object.entries(t.altSayfaAc) as [SheetKind, string][];
 /** Required when it is opened: a library that does not load then fails one button, not every screen of the app. */
 /* eslint-disable @typescript-eslint/no-require-imports */
 const LOADERS: Record<SheetKind, () => ComponentType<SheetProps>> = {
-  gorhom: () => (require('./GorhomSheet') as typeof import('./GorhomSheet')).GorhomSheet,
   truesheet: () => (require('./NativeSheet') as typeof import('./NativeSheet')).NativeSheet,
 };
 /* eslint-enable @typescript-eslint/no-require-imports */

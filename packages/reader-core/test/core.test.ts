@@ -18,11 +18,11 @@ import {
   offsetRatio,
   pageOfAyah,
   pageRange,
+  pageParagraphs,
   placeAtTop,
   positionFromRatio,
   resolveAnchor,
   topOfPlace,
-  type FlowPart,
   type PageRange,
   type ParagraphBox,
   type SegmentedAyah,
@@ -199,13 +199,7 @@ describe.skipIf(!hasRealCore)('core.db', () => {
     for (const { first, last } of pages) {
       const range = { first, last };
       const blocks = buildPageBlocks(await loadAyahs(sql, range), await loadMarkers(sql, range));
-      const paragraphs = blocks.flatMap((block): { key: string; parts: readonly FlowPart[] }[] =>
-        block.kind === 'akis'
-          ? [{ key: block.key, parts: block.parts }]
-          : block.kind === 'besmele'
-            ? [{ key: block.key, parts: [block.text] }]
-            : [],
-      );
+      const paragraphs = pageParagraphs(blocks);
       // Two widths: the same character has to be found again in the other one.
       for (const [words, other] of [
         [3, 7],
@@ -252,7 +246,7 @@ describe.skipIf(!hasRealCore)('core.db', () => {
             if (positionFromRatio(ratio, chars.length) !== offset)
               bad.push(`${key}#${index} ratio`);
 
-            const place = placeAtTop(blocks, (each) => here.get(each), box.y + line.y);
+            const place = placeAtTop(paragraphs, (each) => here.get(each), box.y + line.y);
             const top = box.y + line.y;
             const firstLine = key === paragraphs[0]!.key && index === 0;
             if (!firstLine && (place?.anchor !== ayah || place.ratio !== ratio)) {
@@ -260,7 +254,11 @@ describe.skipIf(!hasRealCore)('core.db', () => {
               continue;
             }
             // In the other width the line that is scrolled to holds the same character.
-            const moved = topOfPlace(blocks, (each) => there.get(each), { anchor: ayah, ratio });
+            const moved = topOfPlace(paragraphs, (each) => there.get(each), {
+              anchor: ayah,
+              ratio,
+              view: 'mushaf-c',
+            });
             const target = there.get(key)!;
             const at =
               moved === 0 ? 0 : target.lines!.findIndex((each) => target.y + each.y === moved);

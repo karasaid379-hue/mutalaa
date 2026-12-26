@@ -20,7 +20,12 @@ export const qk = {
   pageMap: (coreVersion: string) => ['kuran', 'sayfa-haritasi', coreVersion] as const,
   surahs: (coreVersion: string) => ['kuran', 'sureler', coreVersion] as const,
   juz: (coreVersion: string) => ['kuran', 'cuzler', coreVersion] as const,
-  page: (page: number, coreVersion: string) => ['kuran', 'sayfa', page, coreVersion] as const,
+  ayahs: (first: number, last: number, coreVersion: string) =>
+    ['kuran', 'ayetler', first, last, coreVersion] as const,
+  mealIds: (coreVersion: string) => ['kuran', 'mealler', coreVersion] as const,
+  meals: (meal: string, first: number, last: number, coreVersion: string) =>
+    ['kuran', 'meal', meal, first, last, coreVersion] as const,
+  credit: (sourceId: string, coreVersion: string) => ['atif', sourceId, coreVersion] as const,
 };
 
 export const queryClient = new QueryClient({

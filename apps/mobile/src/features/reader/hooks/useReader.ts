@@ -2,14 +2,28 @@
 import type { ReadingPlace } from '@mutalaa/reader-core';
 import { create } from 'zustand';
 
+import type { MealTab } from '../layout';
+
 /** A place to come back to after a jump; A25 adds the route, the selection and the reason (Mobil ekranlar 8). */
 export type ReturnPoint = ReadingPlace;
+
+/** The sheets of the reader: one at a time (Mobil ekranlar 4). */
+export type ReaderSheet = 'ayarlar' | 'menu' | 'kaynak';
+
+/** What `page` counts: mushaf pages, or groups of ayahs while there is no page map. */
+export type PageUnit = 'sayfa' | 'bolum';
 
 export interface ReaderState {
   /** The open page; null until the stored position has been read. */
   page: number | null;
+  unit: PageUnit;
   /** The top of the open page (K-57 item 6). */
   place: ReadingPlace | null;
+  /** Width of the room the pages are drawn in, in dp; 0 until it has been measured. */
+  areaWidth: number;
+  /** Which of "Sayfa | Meal" is shown on a narrow screen. */
+  tab: MealTab;
+  sheet: ReaderSheet | null;
   /** Filled by the jumps of A25. While it is not empty the reading position is not saved. */
   returnStack: readonly ReturnPoint[];
   /** A short press on a word; the word card comes with A25. */
@@ -18,7 +32,11 @@ export interface ReaderState {
 
 export const useReader = create<ReaderState>()(() => ({
   page: null,
+  unit: 'sayfa',
   place: null,
+  areaWidth: 0,
+  tab: 'sayfa',
+  sheet: null,
   returnStack: [],
   openWordCard: () => {},
 }));

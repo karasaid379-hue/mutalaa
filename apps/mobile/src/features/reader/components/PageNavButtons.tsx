@@ -1,6 +1,6 @@
 // The buttons that turn the page, always there (K-57 item 5). Turning from right to left, the next page is on the
-// left; the arrows point the way the page is turned (Tasarım sistemi 8).
-import { PAGE_COUNT } from '@mutalaa/reader-core';
+// left; the arrows point the way the page is turned (Tasarım sistemi 8). While there is no page map the pager goes by
+// groups of ayahs, and the buttons say so.
 import { touchTarget } from '@mutalaa/ui-tokens/tokens';
 import { View, type ViewStyle } from 'react-native';
 
@@ -21,10 +21,12 @@ interface Turn {
 function TurnButton({
   turn,
   side,
+  count,
   onTurn,
 }: {
   turn: Turn;
   side: 'sol' | 'sag';
+  count: number;
   onTurn: (page: number) => void;
 }) {
   return (
@@ -32,7 +34,7 @@ function TurnButton({
       testID={turn.testID}
       variant="outline"
       accessibilityLabel={turn.label}
-      disabled={turn.to < 1 || turn.to > PAGE_COUNT}
+      disabled={turn.to < 1 || turn.to > count}
       onPress={() => onTurn(turn.to)}
       className="flex-1 px-2"
       style={target}
@@ -45,29 +47,42 @@ function TurnButton({
   );
 }
 
-export function PageNavButtons({
-  page,
-  direction,
-  onTurn,
-}: {
+export interface PageNavButtonsProps {
   page: number;
+  count: number;
   direction: TurnDirection;
+  /** The first and the last ayah of a group; left out for a mushaf page. */
+  group?: { readonly first: number; readonly last: number };
   onTurn: (page: number) => void;
-}) {
-  const next = { testID: 'sonraki-sayfa', label: t('okuyucu.sonrakiSayfa'), to: page + 1 };
-  const previous = { testID: 'onceki-sayfa', label: t('okuyucu.oncekiSayfa'), to: page - 1 };
+}
+
+export function PageNavButtons({ page, count, direction, group, onTurn }: PageNavButtonsProps) {
+  const next = {
+    testID: 'sonraki-sayfa',
+    label: t(group ? 'okuyucu.sonrakiBolum' : 'okuyucu.sonrakiSayfa'),
+    to: page + 1,
+  };
+  const previous = {
+    testID: 'onceki-sayfa',
+    label: t(group ? 'okuyucu.oncekiBolum' : 'okuyucu.oncekiSayfa'),
+    to: page - 1,
+  };
   const [left, right] = direction === 'rtl' ? [next, previous] : [previous, next];
   return (
     <View testID="sayfa-dugmeleri" className="flex-row items-center gap-2 px-3 py-2">
-      <TurnButton turn={left} side="sol" onTurn={onTurn} />
+      <TurnButton turn={left} side="sol" count={count} onTurn={onTurn} />
       <ThemedText
         testID="sayfa-numarasi"
         rol="aciklama"
-        accessibilityLabel={t('okuyucu.sayfaNo', { no: page })}
+        accessibilityLabel={
+          group
+            ? t('okuyucu.bolumAralik', { ilk: group.first, son: group.last })
+            : t('okuyucu.sayfaNo', { no: page })
+        }
       >
-        {page}
+        {group ? `${group.first}–${group.last}` : page}
       </ThemedText>
-      <TurnButton turn={right} side="sag" onTurn={onTurn} />
+      <TurnButton turn={right} side="sag" count={count} onTurn={onTurn} />
     </View>
   );
 }

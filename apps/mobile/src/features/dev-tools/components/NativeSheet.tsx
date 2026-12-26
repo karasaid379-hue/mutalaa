@@ -1,7 +1,7 @@
 // TrueSheet: the sheet of the platform. It needs no provider and closes on the back key by itself.
 import { TrueSheet } from '@lodev09/react-native-true-sheet';
 import { useRef } from 'react';
-import { ScrollView, TextInput, type ScrollViewInstance } from 'react-native';
+import { ScrollView, type ScrollViewInstance } from 'react-native';
 
 import { useThemeTokens } from '@/lib/theme';
 
@@ -26,11 +26,7 @@ export function NativeSheet({ onClose }: SheetProps) {
       onDidDismiss={onClose}
     >
       <ScrollView ref={scroller} nestedScrollEnabled>
-        <SheetContent
-          kind="truesheet"
-          Input={TextInput}
-          onClose={() => void sheet.current?.dismiss()}
-        />
+        <SheetContent kind="truesheet" onClose={() => void sheet.current?.dismiss()} />
       </ScrollView>
     </TrueSheet>
   );

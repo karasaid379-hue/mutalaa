@@ -7,6 +7,8 @@ module.exports = {
   resolver: '<rootDir>/test/jest-resolver.js',
   moduleNameMapper: {
     '\\.css$': '<rootDir>/test/style-mock.js',
+    // The sheet library is native; a test of its own may still mock it with jest.mock.
+    '^@lodev09/react-native-true-sheet$': '<rootDir>/test/support/true-sheet.tsx',
     // The embedded core is not in git, so a fresh clone (CI) has none.
     '/assets/db/core\\.json$': '<rootDir>/test/support/core.json',
     '/assets/db/core\\.db$': '<rootDir>/test/support/core-db.js',

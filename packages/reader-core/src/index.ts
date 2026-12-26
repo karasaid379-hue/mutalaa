@@ -31,6 +31,9 @@ export { readMeal } from './meal.js';
 export type { MealFault, MealResult, MealRow, MealText } from './meal.js';
 export { offsetRatio, positionFromRatio } from './position.js';
 export { lineOf, lineStart, mapLines, placeAtTop, topOfPlace } from './lines.js';
+export { mealKey, mealParagraph, pageParagraphs } from './paragraphs.js';
+export type { Paragraph, ReadingView } from './paragraphs.js';
+export { ayahGroups, GROUP_AYAHS } from './groups.js';
 export type { BoxOf, LineBox, LineMap, LineRange, ParagraphBox, ReadingPlace } from './lines.js';
 export { juzOf } from './juz.js';
 export {

@@ -150,7 +150,7 @@ export const texts = {
       altUc: ['Sayfanın en altında yukarı sürükleme', 'Sayfa değişmez.'],
     },
     altSayfa: 'Alt sayfa denemesi',
-    altSayfaAc: { gorhom: 'gorhom ile aç', truesheet: 'TrueSheet ile aç' },
+    altSayfaAc: { truesheet: 'TrueSheet ile aç' },
     altSayfaSorular: [
       'Aşağı sürükleyince kapanıyor, yukarı sürükleyince büyüyor mu?',
       'Uzun içerik sonuna kadar kayıyor mu?',

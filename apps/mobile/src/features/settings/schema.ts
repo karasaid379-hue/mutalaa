@@ -2,15 +2,18 @@
 import { AppError } from '@/lib/errors';
 import { THEME_PREFERENCES, type ThemePreference } from '@/lib/theme';
 
-export const SETTINGS_VERSION = 1;
+export const SETTINGS_VERSION = 2;
 
 const MUSHAF_RENDERS = ['A', 'B', 'C'] as const;
 const READING_LAYOUTS = ['mushaf', 'mushaf_meal', 'ayet_ayet'] as const;
 const TURN_DIRECTIONS = ['rtl', 'ltr'] as const;
+/** The translations the app knows; which of them are there is said by the content. */
+export const MEAL_IDS = ['elmalili', 'elmalili-sade'] as const;
 
 export type MushafRender = (typeof MUSHAF_RENDERS)[number];
 export type ReadingLayout = (typeof READING_LAYOUTS)[number];
 export type TurnDirection = (typeof TURN_DIRECTIONS)[number];
+export type MealId = (typeof MEAL_IDS)[number];
 
 export interface SettingsData {
   theme: ThemePreference;
@@ -18,6 +21,10 @@ export interface SettingsData {
   readingLayout: ReadingLayout;
   /** Page turn direction of the mushaf, not the direction of the interface. */
   turnDirection: TurnDirection;
+  /** The chosen meal. Kept when the content has no such meal (K-57). */
+  mealId: MealId;
+  /** Two panels (mushaf beside meal) follow each other (K-57 item 7). */
+  panelsLinked: boolean;
   /** 1 = default; set separately from the Turkish scale. */
   arabicScale: number;
   turkishScale: number;
@@ -41,6 +48,8 @@ const CHECKS: { [Key in keyof SettingsData]: Check<SettingsData[Key]> } = {
   mushafRender: oneOf(MUSHAF_RENDERS),
   readingLayout: oneOf(READING_LAYOUTS),
   turnDirection: oneOf(TURN_DIRECTIONS),
+  mealId: oneOf(MEAL_IDS),
+  panelsLinked: (value): value is boolean => typeof value === 'boolean',
   arabicScale: isScale,
   turkishScale: isScale,
   reciterId: (value): value is string | null => value === null || typeof value === 'string',

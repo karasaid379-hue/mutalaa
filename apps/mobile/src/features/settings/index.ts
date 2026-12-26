@@ -11,5 +11,12 @@ export {
   SourcesScreen,
 } from './components/screens';
 export { SettingsScreen } from './components/SettingsScreen';
-export type { MushafRender, ReadingLayout, SettingsData, TurnDirection } from './schema';
+export {
+  MEAL_IDS,
+  type MealId,
+  type MushafRender,
+  type ReadingLayout,
+  type SettingsData,
+  type TurnDirection,
+} from './schema';
 export { useSettings, type OkunamadiNedeni, type SettingsState, type YuklemeDurumu } from './store';

@@ -8,13 +8,18 @@ import {
   lineOf,
   lineStart,
   mapLines,
+  mealParagraph,
+  pageParagraphs,
   placeAtTop,
   segmentAyah,
   topOfPlace,
   type BoxOf,
   type FlowPart,
+  type MealResult,
   type PageBlock,
+  type Paragraph,
   type ParagraphBox,
+  type ReadingPlace,
   type SegmentedAyah,
 } from '../src/index.js';
 
@@ -66,6 +71,8 @@ function breakInto(text: string, words: number): string[] {
 }
 
 const linesOf = (key: string, words: number) => breakInto(textOf(partsOf(key)), words);
+
+const PARAGRAPHS = pageParagraphs(PAGE);
 
 const FIRST = 'akis-q:1:6';
 const BESMELE_KEY = 'besmele-q:2:1';
@@ -157,35 +164,36 @@ function boxes(words: number, change: Partial<Record<string, ParagraphBox | null
 
 describe('placeAtTop', () => {
   // One word to a line: the first paragraph has its lines at 50, 150, 250 and 350.
-  const at = (top: number, boxOf = boxes(1)) => placeAtTop(PAGE, boxOf, top);
+  const at = (top: number, boxOf = boxes(1)) => placeAtTop(PARAGRAPHS, boxOf, top);
+  const place = (anchor: string, ratio: number) => ({ anchor, ratio, view: 'mushaf-c' });
 
   it('is the start of the page at its top, measured or not', () => {
-    expect(at(0)).toEqual({ anchor: 'q:1:6', ratio: 0 });
-    expect(at(-12, () => undefined)).toEqual({ anchor: 'q:1:6', ratio: 0 });
+    expect(at(0)).toEqual(place('q:1:6', 0));
+    expect(at(-12, () => undefined)).toEqual(place('q:1:6', 0));
   });
 
   it('is the first line with more than its half below the top', () => {
-    expect(at(99)).toEqual({ anchor: 'q:1:6', ratio: 0 });
-    expect(at(101)).toEqual({ anchor: 'q:1:6', ratio: 7 / 11 });
-    expect(at(150)).toEqual({ anchor: 'q:1:6', ratio: 7 / 11 });
-    expect(at(201)).toEqual({ anchor: 'q:1:7', ratio: 0 });
+    expect(at(99)).toEqual(place('q:1:6', 0));
+    expect(at(101)).toEqual(place('q:1:6', 7 / 11));
+    expect(at(150)).toEqual(place('q:1:6', 7 / 11));
+    expect(at(201)).toEqual(place('q:1:7', 0));
   });
 
   it('goes on to the besmele and to the next paragraph', () => {
     const second = boxes(1)(SECOND)!;
     // The besmele is the start of ayah 1 of the surah.
-    expect(at(boxes(1)(BESMELE_KEY)!.y)).toEqual({ anchor: 'q:2:1', ratio: 0 });
+    expect(at(boxes(1)(BESMELE_KEY)!.y)).toEqual(place('q:2:1', 0));
     const length = Array.from(`${BESMELE} Den\u{10e60}eme bir`).length;
-    expect(at(second.y)).toEqual({ anchor: 'q:2:1', ratio: (BESMELE.length + 1) / length });
-    expect(at(second.y + 100)).toEqual({ anchor: 'q:2:1', ratio: (length - 3) / length });
+    expect(at(second.y)).toEqual(place('q:2:1', (BESMELE.length + 1) / length));
+    expect(at(second.y + 100)).toEqual(place('q:2:1', (length - 3) / length));
   });
 
   it('is the first ayah of the paragraph when its lines are unknown or do not join', () => {
     const { y, height } = boxes(1)(SECOND)!;
     const unknown = { y, height };
-    expect(at(y + 150, boxes(1, { [SECOND]: unknown }))).toEqual({ anchor: 'q:2:1', ratio: 0 });
+    expect(at(y + 150, boxes(1, { [SECOND]: unknown }))).toEqual(place('q:2:1', 0));
     const other = { ...unknown, lines: [{ text: 'Deneme', y: 0, height: 100 }] };
-    expect(at(y + 150, boxes(1, { [SECOND]: other }))).toEqual({ anchor: 'q:2:1', ratio: 0 });
+    expect(at(y + 150, boxes(1, { [SECOND]: other }))).toEqual(place('q:2:1', 0));
   });
 
   it('is null below every measured paragraph and on a page without text', () => {
@@ -197,7 +205,7 @@ describe('placeAtTop', () => {
 
 describe('topOfPlace', () => {
   const top = (anchor: string, ratio: number, boxOf = boxes(1)) =>
-    topOfPlace(PAGE, boxOf, { anchor, ratio });
+    topOfPlace(PARAGRAPHS, boxOf, { anchor, ratio, view: 'mushaf-c' });
 
   it('is the line of the character, and 0 for the first line of the page', () => {
     expect(top('q:1:6', 0)).toBe(0);
@@ -232,9 +240,9 @@ describe('topOfPlace', () => {
       ['q:1:7', 7],
     ] as const;
     for (const [i, [anchor, offset]] of words.entries()) {
-      const saved = placeAtTop(PAGE, narrow, 50 + (i + 1) * 100)!;
-      expect(saved).toEqual({ anchor, ratio: offset / 11 });
-      const y = topOfPlace(PAGE, wide, saved)!;
+      const saved = placeAtTop(PARAGRAPHS, narrow, 50 + (i + 1) * 100)!;
+      expect(saved).toEqual({ anchor, ratio: offset / 11, view: 'mushaf-c' });
+      const y = topOfPlace(PARAGRAPHS, wide, saved)!;
       // The line at `y` of the wider layout holds the character that was saved.
       const box = wide(FIRST)!;
       const index = y === 0 ? 0 : box.lines!.findIndex((line) => box.y + line.y === y);
@@ -246,8 +254,136 @@ describe('topOfPlace', () => {
         true,
       );
       // The saved place leads back to its own line of the narrow layout.
-      expect(topOfPlace(PAGE, narrow, saved)).toBe(50 + (i + 1) * 100);
+      expect(topOfPlace(PARAGRAPHS, narrow, saved)).toBe(50 + (i + 1) * 100);
     }
+  });
+});
+
+// The meal of a page: ayah 1 alone, a merged paragraph of ayahs 2 and 3 and its link. Every text is synthetic.
+const MEAL_TEXT = 'Deneme meali bir iki';
+const MERGED_TEXT = 'Deneme birlesik meali uc dort';
+const normal = (text: string): MealResult => ({
+  state: 'normal',
+  anchor: 'meal:elmalili:1:1',
+  text,
+  approved: false,
+});
+const link: MealResult = {
+  state: 'birlesik_devam',
+  anchor: 'meal:elmalili:2:3',
+  approved: false,
+  carrier: { anchor: 'meal:elmalili:2:2', ayah: 'q:2:2', sure: 2, ayet: 2 },
+};
+const MEALS = [
+  mealParagraph('q:2:1', normal(MEAL_TEXT), 'kap-1'),
+  mealParagraph('q:2:2', normal(MERGED_TEXT), 'kap-2'),
+  mealParagraph('q:2:3', link, 'kap-3'),
+];
+
+/** Items 250 apart from 0, each with its label (40 high) and two lines of 100 below it. */
+function mealBoxes(lines: number): BoxOf {
+  const all = new Map<string, ParagraphBox>();
+  MEALS.forEach((paragraph, i) => {
+    const y = i * 250;
+    all.set(paragraph.lead!, { y, height: 240 });
+    const text = paragraph.parts.map((part) => part.text).join('');
+    if (text === '') return all.set(paragraph.key, { y: y + 40, height: 48 });
+    const words = text.split(' ');
+    const size = Math.ceil(words.length / lines);
+    const drawn = Array.from({ length: lines }, (_, line) => {
+      const own = words.slice(line * size, (line + 1) * size).join(' ');
+      return line < lines - 1 ? `${own} ` : own;
+    });
+    all.set(paragraph.key, {
+      y: y + 40,
+      height: lines * 100,
+      lines: drawn.map((each, line) => ({ text: each, y: line * 100, height: 100 })),
+    });
+  });
+  return (key) => all.get(key);
+}
+
+describe('the meal', () => {
+  const two = mealBoxes(2);
+
+  it('draws one paragraph for a merged meal and no text for the link to it', () => {
+    expect(MEALS.map(({ key, view, ayah, parts }) => [key, view, ayah, parts.length])).toEqual([
+      ['meal-q:2:1', 'meal', 'q:2:1', 1],
+      ['meal-q:2:2', 'meal', 'q:2:2', 1],
+      ['meal-q:2:3', 'meal', 'q:2:3', 0],
+    ]);
+    // The ratio is over the whole merged paragraph, in code points (K-57 item 6).
+    expect(MEALS[1]!.parts[0]).toMatchObject({ start: 0, end: MERGED_TEXT.length });
+    expect(mealParagraph('q:2:4', { state: 'eksik', anchor: 'x', carrier: null }).parts).toEqual(
+      [],
+    );
+  });
+
+  it('reads the place at the top of the meal', () => {
+    const at = (top: number) => placeAtTop(MEALS, two, top);
+    expect(at(0)).toEqual({ anchor: 'q:2:1', ratio: 0, view: 'meal' });
+    // Second line of the merged paragraph: its ratio over the whole text, anchor the carrying ayah.
+    const second = two('meal-q:2:2')!.lines![1]!.text;
+    const start = MERGED_TEXT.length - second.length;
+    expect(at(two('meal-q:2:2')!.y + 100)).toEqual({
+      anchor: 'q:2:2',
+      ratio: start / MERGED_TEXT.length,
+      view: 'meal',
+    });
+    // "with 2:2" on top: the ayah of the link, ratio 0.
+    expect(at(two('meal-q:2:3')!.y)).toEqual({ anchor: 'q:2:3', ratio: 0, view: 'meal' });
+  });
+
+  it('shows the label above the first line of a paragraph and finds a link row', () => {
+    const top = (anchor: string, ratio: number) =>
+      topOfPlace(MEALS, two, { anchor, ratio, view: 'meal' });
+    expect(top('q:2:1', 0)).toBe(0);
+    expect(top('q:2:2', 0)).toBe(250);
+    expect(top('q:2:2', 0.9)).toBe(two('meal-q:2:2')!.y + 100);
+    expect(top('q:2:3', 0)).toBe(500);
+    expect(top('q:9:1', 0)).toBeNull();
+  });
+
+  it('comes back to the same character after other line breaks', () => {
+    const saved = placeAtTop(MEALS, two, two('meal-q:2:2')!.y + 100)!;
+    const three = mealBoxes(3);
+    const box = three('meal-q:2:2')!;
+    const y = topOfPlace(MEALS, three, saved)!;
+    const drawn = mapLines(
+      MEALS[1]!.parts,
+      box.lines!.map((line) => line.text),
+    )![box.lines!.findIndex((line) => box.y + line.y === y)]!;
+    const offset = Math.round(saved.ratio * MERGED_TEXT.length);
+    expect(drawn.some((range) => range.start <= offset && offset < range.end)).toBe(true);
+  });
+});
+
+describe('a place of another view', () => {
+  // The ayah by ayah form: the Arabic of an ayah, then its meal.
+  const BOTH: Paragraph[] = [PARAGRAPHS[0]!, ...MEALS.slice(0, 1)];
+  const other = (boxOf: BoxOf, place: ReadingPlace) => topOfPlace(PARAGRAPHS, boxOf, place);
+
+  it('opens the ayah from its start, whatever the ratio says', () => {
+    expect(other(boxes(1), { anchor: 'q:2:2', ratio: 0.9, view: 'meal' })).toBe(
+      boxes(1)(SECOND)!.y + 200,
+    );
+    expect(other(boxes(1), { anchor: 'q:1:6', ratio: 0.5, view: 'meal' })).toBe(0);
+  });
+
+  it('keeps the view of each text in a pane that draws both', () => {
+    const arabic = boxes(1);
+    const meal = mealBoxes(2);
+    // The meal stands below the Arabic.
+    const below = (key: string) => {
+      const box = meal(key);
+      return box && { ...box, y: box.y + 1000 };
+    };
+    const boxOf: BoxOf = (key) =>
+      key.startsWith('meal') || key.startsWith('kap') ? below(key) : arabic(key);
+    const top = below('meal-q:2:1')!.y + 100;
+    const place = placeAtTop(BOTH, boxOf, top)!;
+    expect(place).toMatchObject({ anchor: 'q:2:1', view: 'meal' });
+    expect(topOfPlace(BOTH, boxOf, place)).toBe(top);
   });
 });
 

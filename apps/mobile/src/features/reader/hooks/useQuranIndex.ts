@@ -16,16 +16,19 @@ import { captureError } from '@/lib/telemetry';
 import type { Surahs } from '../components/page-label';
 
 async function fetchPageMap(sql: SqlExecutor, version: string) {
-  const map = await loadPageMap(sql);
-  if (map.state !== 'hazir') {
-    // K-57 item 4: a problem of data integrity, written to the developer log.
-    if (__DEV__) console.warn(`page_map ${map.state}`);
-    captureError(new AppError('unknown', { cause: map.state }), {
-      errorKind: 'sayfa_haritasi',
-      packId: 'core',
-      packVersion: version,
-    });
+  // K-57 item 4: a problem of data integrity, written to the developer log.
+  const report = (state: string, error: unknown) => {
+    if (__DEV__) console.warn(`page_map ${state}`);
+    captureError(error, { errorKind: 'sayfa_haritasi', packId: 'core', packVersion: version });
+  };
+  let map;
+  try {
+    map = await loadPageMap(sql);
+  } catch (error) {
+    report('okunamadi', error);
+    throw error;
   }
+  if (map.state !== 'hazir') report(map.state, new AppError('unknown', { cause: map.state }));
   return map;
 }
 
