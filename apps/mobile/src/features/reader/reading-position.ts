@@ -1,0 +1,110 @@
+// The stored reading position of the Quran (K-57 item 6): the row of this device in user.db is the truth; MMKV holds a
+// copy of the last one that user.db took, for the case that user.db cannot be read.
+import { readingPosition } from '@mutalaa/content-schema/user';
+import {
+  ayahAddress,
+  ayahByIndex,
+  pageOfAyah,
+  pageRange,
+  TextIntegrityError,
+  type PageRange,
+  type ReadingPlace,
+} from '@mutalaa/reader-core';
+import { and, eq, isNull } from 'drizzle-orm';
+
+import type { UserDb } from '@/db/user';
+import { ensureDeviceId, writeUser } from '@/db/write';
+import { kvStorage } from '@/lib/kv';
+import { KV_KEYS } from '@/lib/kv-keys';
+import { captureError } from '@/lib/telemetry';
+
+/** `context` of the Quran in table reading_position. */
+const CONTEXT = 'kuran';
+/** The view whose text a ratio of this reader belongs to. */
+export const VIEW = 'mushaf-c';
+
+export interface StoredPosition {
+  readonly anchor: string;
+  readonly offsetRatio: number;
+  /** The text that the ratio belongs to. */
+  readonly view: string;
+  readonly page: number;
+}
+
+/** The place that is stored; the page is derived from the anchor, so it is not read back. */
+export type SavedPlace = Omit<StoredPosition, 'page'>;
+
+function ownRow(user: UserDb) {
+  return user
+    .select()
+    .from(readingPosition)
+    .where(
+      and(
+        eq(readingPosition.deviceId, ensureDeviceId(user)),
+        eq(readingPosition.context, CONTEXT),
+        isNull(readingPosition.deletedAt),
+      ),
+    )
+    .get();
+}
+
+/** The copy in MMKV; null when there is none or it is damaged. */
+function copy(): SavedPlace | null {
+  try {
+    const value: unknown = JSON.parse(kvStorage.getItem(KV_KEYS.readingPosition) ?? 'null');
+    if (typeof value !== 'object' || value === null) return null;
+    const { anchor, offsetRatio, view } = value as Partial<StoredPosition>;
+    return typeof anchor === 'string' && typeof offsetRatio === 'number' && typeof view === 'string'
+      ? { anchor, offsetRatio, view }
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The position to open with. No row in user.db means none, whatever the copy says. */
+export function loadPosition(user: UserDb): SavedPlace | null {
+  try {
+    const row = ownRow(user);
+    return row ? { anchor: row.anchor, offsetRatio: row.offsetRatio, view: row.view } : null;
+  } catch (error) {
+    captureError(error, { errorKind: 'okuma_konumu' });
+    return copy();
+  }
+}
+
+/** Writes user.db and, only when that succeeded, the copy. It does not throw. */
+export function savePosition(user: UserDb, position: StoredPosition): void {
+  try {
+    const row = ownRow(user);
+    writeUser(user, (writer) => {
+      if (row) writer.update('reading_position', row.id, position);
+      else writer.insert('reading_position', { context: CONTEXT, ...position });
+    });
+    kvStorage.setItem(KV_KEYS.readingPosition, JSON.stringify(position));
+  } catch (error) {
+    captureError(error, { errorKind: 'okuma_konumu' });
+  }
+}
+
+/**
+ * Where the reader opens: the page is derived from the anchor. The start of page 1 when nothing is stored or the
+ * anchor is not one of an ayah. A ratio of another view belongs to another text, so it is left out.
+ */
+export function openingPlace(
+  pages: readonly PageRange[],
+  saved: SavedPlace | null,
+): { page: number; place: ReadingPlace } {
+  if (saved !== null) {
+    try {
+      const page = pageOfAyah(pages, ayahAddress(saved.anchor).index);
+      const ratio = saved.view === VIEW ? saved.offsetRatio : 0;
+      if (page !== null) return { page, place: { anchor: saved.anchor, ratio } };
+    } catch (error) {
+      if (!(error instanceof TextIntegrityError)) throw error;
+    }
+  }
+  // A map that is `hazir` has all its pages.
+  const anchor = ayahByIndex(pageRange(pages, 1)!.first).anchor;
+  return { page: 1, place: { anchor, ratio: 0 } };
+}

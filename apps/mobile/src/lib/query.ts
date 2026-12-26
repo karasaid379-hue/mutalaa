@@ -19,6 +19,7 @@ export const qk = {
   manifest: (flavor: string) => ['manifest', flavor] as const,
   pageMap: (coreVersion: string) => ['kuran', 'sayfa-haritasi', coreVersion] as const,
   surahs: (coreVersion: string) => ['kuran', 'sureler', coreVersion] as const,
+  juz: (coreVersion: string) => ['kuran', 'cuzler', coreVersion] as const,
   page: (page: number, coreVersion: string) => ['kuran', 'sayfa', page, coreVersion] as const,
 };
 

@@ -9,7 +9,7 @@ import { useScreenReader } from '@/lib/screen-reader';
 import { useThemeTokens } from '@/lib/theme';
 
 import { AyahMarker } from './AyahMarker';
-import { QuranText } from './QuranText';
+import { QuranText, type QuranTextProps } from './QuranText';
 
 export interface AyahHighlight {
   /** Anchor of the ayah that is being read or listened to. */
@@ -20,9 +20,9 @@ export interface AyahHighlight {
   onWordPress?: (anchor: string) => void;
 }
 
-interface AyahFlowProps extends AyahHighlight {
+interface AyahFlowProps
+  extends AyahHighlight, Pick<QuranTextProps, 'testID' | 'onLayout' | 'onTextLayout'> {
   parts: readonly FlowPart[];
-  testID?: string;
 }
 
 /** A long press on a word must open nothing (K-57 item 9). */
@@ -39,7 +39,7 @@ function byAyah(parts: readonly FlowPart[]): { anchor: string; parts: FlowPart[]
   return ayahs;
 }
 
-export function AyahFlow({ parts, activeAyah, activeWord, onWordPress, testID }: AyahFlowProps) {
+export function AyahFlow({ parts, activeAyah, activeWord, onWordPress, ...box }: AyahFlowProps) {
   const tokens = useThemeTokens();
   const screenReader = useScreenReader();
 
@@ -79,7 +79,7 @@ export function AyahFlow({ parts, activeAyah, activeWord, onWordPress, testID }:
   };
 
   return (
-    <QuranText testID={testID}>
+    <QuranText {...box}>
       {byAyah(parts).map(({ anchor, parts: own }) => {
         const ayah = (
           <Text key={anchor} testID={`ayet-${anchor}`}>

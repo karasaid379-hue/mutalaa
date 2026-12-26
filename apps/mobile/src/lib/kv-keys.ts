@@ -4,6 +4,8 @@ export const KV_KEYS = {
   settings: 'ayarlar.tercihler',
   /** Last manifest that passed every check, with its digest and ETag (src/packs/last-manifest.ts). */
   manifest: 'paketler.manifest',
+  /** Copy of the last Quran reading position that user.db took (features/reader/reading-position.ts). */
+  readingPosition: 'okuma.konum',
   /** Written and removed again by the MMKV check of the developer screen. */
   developerCheck: 'gelistirici.denetim',
 } as const;

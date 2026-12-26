@@ -1,7 +1,7 @@
 // The horizontal pager of the reader (A24.4). The list does not scroll by itself: one pan gesture moves it, so that a
 // finger movement belongs to one axis and one swipe turns one page at most (the choice made at İ-33). The gesture
-// decides on the UI thread, before the scroll view inside a page sees the movement.
-import type { ReactElement } from 'react';
+// decides on the UI thread, before the scroll view inside a page sees the movement. Buttons turn it by its handle.
+import { useImperativeHandle, type ReactElement, type Ref } from 'react';
 import {
   View,
   type FlatList,
@@ -14,7 +14,13 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import { axisOf, dragOffset, targetIndex } from './turn';
 
+export interface PagerHandle {
+  /** Goes to an item without a finger. It slides unless motion is reduced, and `onSettle` is called as for a swipe. */
+  turnTo: (index: number) => void;
+}
+
 export interface PagerProps<T> {
+  ref?: Ref<PagerHandle>;
   testID: string;
   data: readonly T[];
   /** Width of one item, which is the width of the pager. The pager is made again when it changes: give it as `key`. */
@@ -24,11 +30,12 @@ export interface PagerProps<T> {
   keyExtractor: (item: T) => string;
   renderItem: (item: T) => ReactElement;
   onScroll?: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
-  /** Called once per swipe with the item the pager comes to rest on. */
+  /** Called once per swipe or turn with the item the pager comes to rest on. */
   onSettle: (index: number) => void;
 }
 
 export function Pager<T>({
+  ref,
   testID,
   data,
   width,
@@ -45,6 +52,19 @@ export function Pager<T>({
   const rest = useSharedValue(initialIndex);
   /** Where the finger went down, and whether its axis is decided. */
   const touch = useSharedValue({ x: 0, y: 0, decided: false });
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      turnTo: (index) => {
+        const target = Math.min(count - 1, Math.max(0, index));
+        rest.set(target);
+        list.current?.scrollToOffset({ offset: target * width, animated: !reduceMotion });
+        onSettle(target);
+      },
+    }),
+    [count, list, onSettle, reduceMotion, rest, width],
+  );
 
   const pan = usePanGesture({
     testID: `${testID}-surukleme`,
@@ -87,7 +107,7 @@ export function Pager<T>({
       const target = event.canceled
         ? from
         : targetIndex({ from, position: offset / width, velocity: event.velocityX, count });
-      rest.value = target;
+      rest.set(target);
       scrollTo(list, target * width, 0, !reduceMotion);
       scheduleOnRN(onSettle, target);
     },

@@ -36,6 +36,13 @@ export const tr = {
   'okuyucu.ayetAraligi': '{ad} {ilk}–{son}',
   'okuyucu.sureAraligi': '{ilkAd} {ilk} – {sonAd} {son}',
   'okuyucu.sayfaGosterilemedi': 'Bu sayfa gösterilemedi.',
+  // The top bar of the reader; without the juz while it is not known.
+  'okuyucu.ustBaslik': '{sure} · Cüz {cuz} · s. {sayfa}',
+  'okuyucu.ustBaslikCuzsuz': '{sure} · s. {sayfa}',
+  'okuyucu.fihrist': 'Fihrist',
+  'okuyucu.sonrakiSayfa': 'Sonraki sayfa',
+  'okuyucu.oncekiSayfa': 'Önceki sayfa',
+  'okuyucu.sayfaNo': 'Sayfa {no}',
 } as const;
 
 export type MessageKey = keyof typeof tr;

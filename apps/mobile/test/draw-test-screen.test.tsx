@@ -2,7 +2,6 @@
 // that is İ-33.
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { act, fireEvent, renderRouter, screen, waitFor, within } from 'expo-router/testing-library';
-import { useRef } from 'react';
 import { AccessibilityInfo, StyleSheet, useColorScheme } from 'react-native';
 import { State } from 'react-native-gesture-handler';
 import { fireGestureHandler, getByGestureTestId } from 'react-native-gesture-handler/jest-utils';
@@ -12,6 +11,7 @@ import { mockEnv, mockGate } from './router-setup';
 import type { Databases } from '../src/db/open';
 import { texts } from '../src/features/dev-tools/texts';
 import { expectReadable } from './readable';
+import { keepSharedValues } from './support/shared-values';
 
 const t = texts.cizim;
 const ADDRESS = '/ayarlar/gelistirici/cizim-sinamasi';
@@ -89,14 +89,11 @@ beforeEach(() => {
   mockSheet.present.mockReset();
   mockSheet.dismiss.mockReset();
   // The testing library of the router puts the mock of Reanimated in place. Its `scrollTo` does nothing, and the
-  // list of a test cannot scroll, so the call is what is checked. Its shared values are also new at every render,
-  // while the real ones are kept: the pager needs that.
+  // list of a test cannot scroll, so the call is what is checked.
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const reanimated = require('react-native-reanimated') as typeof import('react-native-reanimated');
   scrollTo = jest.spyOn(reanimated, 'scrollTo') as unknown as jest.Mock<ScrollTo>;
-  jest
-    .spyOn(reanimated, 'useSharedValue')
-    .mockImplementation(<Value,>(init: Value) => useRef({ value: init }).current as never);
+  keepSharedValues();
   mockGet.mockReset().mockResolvedValue(SAMPLE);
   mockGate.databases = { content: { sql: { get: mockGet } } } as unknown as Databases;
 });

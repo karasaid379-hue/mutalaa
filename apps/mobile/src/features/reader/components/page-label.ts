@@ -8,8 +8,8 @@ export type Surahs = ReadonlyMap<number, SurahInfo>;
 
 type Place = Pick<AyahAddress, 'sure' | 'ayet'>;
 
-/** The name alone, for a range of ayahs: the name of the pack or "2. sûre". */
-function surahShort(sure: number, surahs: Surahs): string {
+/** The name alone, for a range of ayahs or the top bar: the name of the pack or "2. sûre". */
+export function surahShort(sure: number, surahs: Surahs): string {
   return surahs.get(sure)?.name || t('okuyucu.sureSayisal', { no: sure });
 }
 

@@ -4,24 +4,21 @@ import {
   buildPageBlocks,
   loadAyahs,
   loadMarkers,
-  loadPageMap,
-  loadSurahs,
   pageRange,
   TextIntegrityError,
   type AyahAddress,
   type PageBlock,
   type PageRange,
   type SqlExecutor,
-  type SurahInfo,
 } from '@mutalaa/reader-core';
 import { useQuery } from '@tanstack/react-query';
 
 import { useDatabases } from '@/db/DbGate';
-import { AppError } from '@/lib/errors';
 import { contentQuery, qk } from '@/lib/query';
 import { captureError } from '@/lib/telemetry';
 
 import type { Surahs } from '../components/page-label';
+import { usePageMap, useSurahs } from './useQuranIndex';
 
 export type PageContent =
   | { readonly state: 'yukleniyor' }
@@ -34,20 +31,6 @@ export type PageContent =
       readonly blocks: readonly PageBlock[];
       readonly surahs: Surahs;
     };
-
-async function readPageMap(sql: SqlExecutor, version: string) {
-  const map = await loadPageMap(sql);
-  if (map.state !== 'hazir') {
-    // K-57 item 4: a problem of data integrity, written to the developer log.
-    if (__DEV__) console.warn(`page_map ${map.state}`);
-    captureError(new AppError('unknown', { cause: map.state }), {
-      errorKind: 'sayfa_haritasi',
-      packId: 'core',
-      packVersion: version,
-    });
-  }
-  return map;
-}
 
 async function readPage(sql: SqlExecutor, range: PageRange, version: string) {
   try {
@@ -69,23 +52,10 @@ async function readPage(sql: SqlExecutor, range: PageRange, version: string) {
   }
 }
 
-const byNumber = (rows: SurahInfo[]): Surahs => new Map(rows.map((row) => [row.no, row]));
-
 export function usePageContent(page: number): PageContent {
   const { sql, coreVersion } = useDatabases().content;
-  const map = useQuery({
-    ...contentQuery,
-    queryKey: qk.pageMap(coreVersion),
-    queryFn: () => readPageMap(sql, coreVersion),
-    retry: false,
-  });
-  const surahs = useQuery({
-    ...contentQuery,
-    queryKey: qk.surahs(coreVersion),
-    queryFn: () => loadSurahs(sql),
-    select: byNumber,
-    retry: false,
-  });
+  const map = usePageMap();
+  const surahs = useSurahs();
   const range = map.data?.state === 'hazir' ? pageRange(map.data.pages, page) : null;
   const body = useQuery({
     ...contentQuery,

@@ -3,6 +3,7 @@ import { Platform, View, type ColorValue } from 'react-native';
 
 import { MiniPlayerSlot } from '@/features/audio';
 import { ScreenErrorScreen } from '@/features/errors';
+import { useBarsHidden } from '@/lib/focus-mode';
 import { t, type MessageKey } from '@/lib/i18n';
 import { useThemeTokens } from '@/lib/theme';
 import {
@@ -40,6 +41,7 @@ const TABS: readonly {
 export default function Layout() {
   const fontScale = useFontScale();
   const tokens = useThemeTokens();
+  const barsHidden = useBarsHidden();
   const iconSize = Math.round(
     TAB_ICON_SIZE * Math.min(Math.max(fontScale, 1), TAB_LABEL_MAX_SCALE),
   );
@@ -59,11 +61,14 @@ export default function Layout() {
       tabBar={(props) => (
         <View>
           <MiniPlayerSlot />
-          <BottomTabBar
-            {...props}
-            // A height given here replaces the library's, which includes the bottom inset.
-            style={{ height: tabBarHeight(fontScale) + props.insets.bottom }}
-          />
+          {/* Focus mode of the reader takes the bar away. */}
+          {barsHidden ? null : (
+            <BottomTabBar
+              {...props}
+              // A height given here replaces the library's, which includes the bottom inset.
+              style={{ height: tabBarHeight(fontScale) + props.insets.bottom }}
+            />
+          )}
         </View>
       )}
     >
