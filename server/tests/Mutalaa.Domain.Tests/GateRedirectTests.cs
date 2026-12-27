@@ -146,6 +146,33 @@ public class GateRedirectTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
+    public void A_quran_verse_is_neither_retired_nor_split(bool turkish) => CultureScope.For(turkish, () =>
+    {
+        const string ayah = "q:1:1";
+        const string expected = ayah + "=yonlendirme-gecersiz:ayet-sabit";
+        GateUnit retired = Retired(ayah, To(P(2))) with { SourceSlug = Slug };
+
+        AssertRejected(Input(retired, Active(2)), expected);
+        AssertRejected(Input(retired, Active(2)) with { PreviousAnchors = [ayah] }, expected);
+        AssertRejected(Input(Unit(ayah, Slug, successors: [new GateSuccessor(P(2), 0, 1, 0)]), Active(2)), expected);
+        AssertRejected(Input(Unit(ayah, Slug, successors: To(P(2))), Active(2)), expected);
+
+        // Ayet hedef olabilir; yonlendirmesi olmayan ayet de yayimlanir.
+        AssertAccepted(Input(Gone(1, new GateSuccessor(ayah)), Unit(ayah, Slug)));
+    });
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_meal_of_a_verse_may_be_retired_and_split(bool turkish) => CultureScope.For(turkish, () =>
+        AssertAccepted(Input(
+            Retired("meal:elmalili:1:1", To("meal:elmalili:1:2")) with { SourceSlug = Slug },
+            Unit("meal:elmalili:1:2", Slug, successors: [new GateSuccessor("meal:elmalili:1:3", 5, 9, -5)]),
+            Unit("meal:elmalili:1:3", Slug))));
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
     public void An_empty_list_is_rejected_once_whether_or_not_the_anchor_was_published(bool turkish) => CultureScope.For(turkish, () =>
     {
         GateInput input = Input(Gone(1), Active(2, []));

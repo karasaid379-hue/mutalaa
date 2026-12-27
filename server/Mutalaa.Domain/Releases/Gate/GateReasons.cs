@@ -71,6 +71,9 @@ public static class GateReasons
     /// </summary>
     public const string YonlendirmeGecersiz = "yonlendirme-gecersiz";
 
+    /// <summary>Kur'an ayeti (q:) geri cekilmez ve bolunmez, capasi sabittir (Capa semasi 6): ayette yonlendirme olmaz. Ayet hedef olabilir.</summary>
+    public const string YonlendirmeAyetSabit = "ayet-sabit";
+
     /// <summary>successors bos dizi (ya da geri cekilen birimde hic yok).</summary>
     public const string YonlendirmeBosListe = "bos-liste";
 

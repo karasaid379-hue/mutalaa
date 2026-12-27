@@ -22,9 +22,10 @@ public static partial class GateEvaluator
     }
 
     /// <summary>
-    /// Pakete girecek yonlendirmelerin denetimi: liste kusurlari (<see cref="GateSuccessors.FindDefects"/>), kapsam disi hedef, iki tabloda birden bulunan capa,
+    /// Pakete girecek yonlendirmelerin denetimi: yonlendirilmis Kur'an ayeti, liste kusurlari (<see cref="GateSuccessors.FindDefects"/>), kapsam disi hedef, iki tabloda birden bulunan capa,
     /// dongu ve <see cref="GateSuccessors.MaxHops"/> gecisten uzun zincir. Hedef metnin sonunu asan aralik ihlal degil, rapor satiridir (istemci o araligi yalniz
     /// gezinmeye indirir). Zincirde etkin bolunmus birimin tasidigi aralik da bir gecis sayilir: ofsetli capa oradan da devam eder.
+    /// Yayimlanmis ayet capasi icin yonlendirme yoksa sureklilik denetimi reddeder ("capa-kayboldu").
     /// </summary>
     private static void CheckRedirects(
         GateInput input,
@@ -41,6 +42,12 @@ public static partial class GateEvaluator
             if (!inScope || unit.Successors is not { } successors)
             {
                 continue;
+            }
+
+            // Ayet capalari sabittir: unit_redirect satiri da bolunmus ayet de yayini reddeder. Yazma betigi de reddeder; bu denetim elle yapilan kaydi yakalar.
+            if (unit.Anchor.StartsWith("q:", StringComparison.Ordinal))
+            {
+                violations.Add(RedirectViolation(unit.Anchor, GateReasons.YonlendirmeAyetSabit));
             }
 
             foreach (string defect in GateSuccessors.FindDefects(unit.Anchor, successors))

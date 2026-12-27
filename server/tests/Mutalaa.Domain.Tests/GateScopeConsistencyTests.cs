@@ -248,14 +248,17 @@ public class GateScopeConsistencyTests
     [InlineData(true)]
     public void Deprecated_unit_with_successors_keeps_continuity_in_every_flavor(bool turkish) => CultureScope.For(turkish, () =>
     {
-        GateInput input = Previous([Src1], Retired(Src1, To(Dst1)), Unit(Dst1));
+        // Ayet capasi geri cekilemez; yonlendirme meal capalariyla sinanir.
+        const string gone = "meal:elmalili:1:1";
+        const string target = "meal:elmalili:1:2";
+        GateInput input = Previous([gone], Retired(gone, To(target)), Unit(target));
 
         foreach (BuildFlavor flavor in Enum.GetValues<BuildFlavor>())
         {
             GateResult result = GateEvaluator.Evaluate(flavor, input);
             Assert.False(result.Rejected, flavor.ToLabel());
-            Assert.Equal([Src1], result.IncludedRedirects);
-            Assert.Equal([Dst1], result.IncludedUnits);
+            Assert.Equal([gone], result.IncludedRedirects);
+            Assert.Equal([target], result.IncludedUnits);
         }
     });
 

@@ -723,16 +723,21 @@ public class GateRuleTests
     [InlineData(true)]
     public void Anchor_continuity_requires_previous_anchors_active_or_redirected(bool turkish) => CultureScope.For(turkish, () =>
     {
+        // Ayet capasi geri cekilemez; sureklilik kurali sentetik kitap capalariyla sinanir.
+        const string p1 = "k:deneme:bolum-1:p1";
+        const string p2 = "k:deneme:bolum-1:p2";
+        const string p3 = "k:deneme:bolum-1:p3";
+        const string p4 = "k:deneme:bolum-1:p4";
         GateInput input = new()
         {
             Sources = [Src(Regular)],
             Units =
             [
-                Unit("q:1:1"),
-                Retired("q:1:2", To("q:1:1")),
-                Retired("q:1:3"),
+                Unit(p1),
+                Retired(p2, To(p1)),
+                Retired(p3),
             ],
-            PreviousAnchors = ["q:1:1", "q:1:2", "q:1:3", "q:1:4"],
+            PreviousAnchors = [p1, p2, p3, p4],
         };
 
         GateResult result = GateEvaluator.Evaluate(BuildFlavor.Dev, input);
@@ -740,8 +745,8 @@ public class GateRuleTests
         Assert.True(result.Rejected);
         Assert.Equal(
             [
-                new GateViolation(null, "q:1:3", GateReasons.CapaKayboldu + ":" + GateReasons.CapaYonlendirmesiz),
-                new GateViolation(null, "q:1:4", GateReasons.CapaKayboldu + ":" + GateReasons.CapaSatirYok),
+                new GateViolation(null, p3, GateReasons.CapaKayboldu + ":" + GateReasons.CapaYonlendirmesiz),
+                new GateViolation(null, p4, GateReasons.CapaKayboldu + ":" + GateReasons.CapaSatirYok),
             ],
             result.Report.Violations);
     });
