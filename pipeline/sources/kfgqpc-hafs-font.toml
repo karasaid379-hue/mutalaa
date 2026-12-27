@@ -1,4 +1,4 @@
-# A06 (2026-10-26) · kaynak: docs/04-icerik/01-kaynaklar.md §2-§3 · A24.0 (2026-12-25): 3.0'a çekildi, indirildi, lisans metni incelendi (K-42 madde 9)
+# A06 (2026-10-26) · kaynak: docs/04-icerik/01-kaynaklar.md §2-§3 · A24.0 (2026-12-25): 3.0'a çekildi ve indirildi (K-42 madde 9)
 slug = "kfgqpc-hafs-font"
 tur = "font"
 baslik = "KFGQPC Uthmanic Hafs fontu"
@@ -8,6 +8,6 @@ atif_metni = "KFGQPC Uthmanic Script HAFS © King Fahd Glorious Qur'an Printing 
 atif_url = "https://fonts.qurancomplex.gov.sa/hafs-reading/"
 notlar = '''
 Dağıtım sonucu: BELİRSİZ (K-42 madde 9, K-57 madde 10). Uygulamaya, depoya, EAS arşivine ve expo export çıktısına girmez; Mod C'nin yazı tipi Amiri Quran'dır.
-Neden: yazı tipinin gömülü iki metni çelişir. name tablosu 13 (EULA) kullanma, kopyalama ve dağıtma izni verir, ama satmayı, değiştirmeyi ve "Reproduced" sözüyle çoğaltmayı yasaklar. name tablosu 0 (telif) kurumun yazılı onayı olmadan çoğaltmayı ve değiştirmeyi yasaklar. Zip'teki belgede (docx) lisans ya da izin metni yoktur.
-Dosyalar: hafs-3.0.zip 847.170 bayt; içindeki "KFGQPC Hafs V30.ttf" sürüm 3.0. İndirme: data/gelen/kfgqpc-hafs-font/2026-12-25/ (SHA-256 SHA256SUMS dosyasında; zip özeti kurumun yayımladığı özetle aynı). İki gömülü metin aynı klasörde ttf-name-0.txt ve ttf-name-13.txt dosyalarındadır.
-Yedek: resmî 2.2, sonra nuqayah/qpc-fonts; aynı lisans incelemesi onlar için de gerekir.'''
+İnceleme ve gerekçe aşama dosyasındadır: docs/10-claude-code/asamalar/A24-okuyucu-mushaf-c.md. Yazı tipine gömülü iki metin indirme klasöründe ttf-name-0.txt ve ttf-name-13.txt dosyalarındadır.
+Dosyalar: hafs-3.0.zip 847.170 bayt; içindeki "KFGQPC Hafs V30.ttf" sürüm 3.0. İndirme: data/gelen/kfgqpc-hafs-font/2026-12-25/ (SHA-256 SHA256SUMS dosyasında; zip özeti kurumun yayımladığı özetle aynı).
+Yedek: resmî 2.2, sonra nuqayah/qpc-fonts; aynı inceleme onlar için de gerekir.'''
