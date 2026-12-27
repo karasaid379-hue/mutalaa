@@ -253,6 +253,34 @@ public class GateInputBuilderTests
         Assert.Equal(expected, Build(changed).Units.Single(u => u.Anchor == "k:test-kucuk:bolum-1:p3").HasSuccessors);
     }
 
+    [Fact]
+    public void Successor_items_and_the_code_point_length_of_ranged_targets_reach_the_gate()
+    {
+        // Hedef metinde BMP disi bir harf var: uzunluk UTF-16 degil kod noktasidir.
+        string text = "Deneme " + char.ConvertFromUtf32(0x1D49C) + " hedefi";
+        EditorialSnapshot snapshot = PackTestData.Snapshot();
+        UnitRow target = PackTestData.Unit("k:test-kucuk:bolum-1:p2", "test-kucuk", metin: text);
+        UnitRow split = PackTestData.Unit(
+            "k:test-kucuk:bolum-1:p3", "test-kucuk", successors: "[{\"to\": 9, \"from\": 4, \"delta\": 6, \"anchor\": \"k:test-kucuk:bolum-1:p2\"}, {\"anchor\": \"k:test-kucuk:bolum-1:p1\"}]");
+
+        GateInput input = Build(With(snapshot, units: [.. snapshot.Units, target, split]));
+
+        GateUnit mapped = input.Units.Single(u => u.Anchor == split.Anchor);
+        Assert.Equal([new GateSuccessor("k:test-kucuk:bolum-1:p2", 4, 9, 6), new GateSuccessor("k:test-kucuk:bolum-1:p1")], mapped.Successors);
+        Assert.Equal(15, input.Units.Single(u => u.Anchor == target.Anchor).TextLength);
+        Assert.Equal(16, text.Length);
+        Assert.All(input.Units.Where(u => u.Anchor != target.Anchor), u => Assert.Null(u.TextLength));
+        GateResult result = GateEvaluator.Evaluate(BuildFlavor.Dev, input);
+        Assert.False(result.Rejected, result.Report.ToJson());
+        Assert.DoesNotContain(result.Report.Rows, r => r.Kind == GateSubjectKind.Yonlendirme);
+
+        // 9 + 7 = 16 > 15: uyari.
+        UnitRow past = split with { Successors = split.Successors!.Replace("\"delta\": 6", "\"delta\": 7", StringComparison.Ordinal) };
+        GateResult warned = GateEvaluator.Evaluate(BuildFlavor.Dev, Build(With(snapshot, units: [.. snapshot.Units, target, past])));
+        Assert.False(warned.Rejected);
+        Assert.Contains(warned.Report.Rows, r => r.Kind == GateSubjectKind.Yonlendirme && r.Id == split.Anchor && r.Reason == "aralik-hedef-sonunu-asiyor:" + target.Anchor);
+    }
+
     [Theory]
     [InlineData("{\"anchor\":\"x\"}")]
     [InlineData("\"metin\"")]
@@ -278,6 +306,7 @@ public class GateInputBuilderTests
         GateResult result = GateEvaluator.Evaluate(BuildFlavor.Dev, input);
 
         Assert.Equal(!continuityKept, result.Rejected);
+        Assert.Equal(continuityKept ? ["k:test-kucuk:bolum-1:p3"] : [], result.IncludedRedirects);
         if (!continuityKept)
         {
             GateViolation violation = Assert.Single(result.Report.Violations);

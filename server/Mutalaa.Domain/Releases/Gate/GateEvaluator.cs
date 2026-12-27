@@ -11,7 +11,7 @@ namespace Mutalaa.Domain.Releases.Gate;
 /// Degerlendirme sirasi: kaynak (P-12, sonra P-01) -> birim (kaynak, kullanim disi, P-08, P-10) -> paket -> P-13 -> baglanti (P-07)
 /// -> sozluk (P-09) -> capa sureklilik. Baglanti (P-07) ayrica uc birimlerin bu derlemenin kapsamina girmesini ister (K-47 madde 1: "uc-birim-girmedi");
 /// capa sureklilik onceki yayinin her capasinin bu derlemede bulunmasini ya da acik geri cekilme kaydi (kullanim_disi + successors) tasimasini ister
-/// (K-47 madde 2: "capa-kayboldu"). P-11 ve P-14 dosya/kanal verisi gerektirdiginden ayri islevlerdir (GateEvaluator.Integrity).
+/// (K-47 madde 2: "capa-kayboldu"). Pakete girecek yonlendirmeler ayrica denetlenir (K-47 madde 3-4: "yonlendirme-gecersiz"; GateEvaluator.Redirects). P-11 ve P-14 dosya/kanal verisi gerektirdiginden ayri islevlerdir (GateEvaluator.Integrity).
 /// K-51 (A18.6): otomatik turlerin (kok, lemma, benzer_ayet) aday satiri public'e yalniz xref_gate'te o kapi (tur ve alt tur) icin altin ya da silver sinifiyla gecen
 /// kapi varsa girer: kok baglantisi kok/xref, lemma lemma, benzer_ayet satiri alim (evidence.source_id qursim ya da evidence.qursim var) ya da sozluksel kapisina baglidir;
 /// Turkce lemma eslemesi (P-09) kok/tr_lemma kapisina baglidir ve oteki kapilari etkilemez
@@ -61,6 +61,8 @@ public static partial class GateEvaluator
         HashSet<string> trackedPrefixes = new(input.Packs.Where(p => p.AnchorPrefix is not null).Select(p => p.AnchorPrefix!), StringComparer.Ordinal);
         PrefixCounts prefixUnits = new();
         PrefixCounts prefixIncluded = new();
+        HashSet<string> previousAnchors = new(input.PreviousAnchors, StringComparer.Ordinal);
+        HashSet<string> includedRedirects = new(StringComparer.Ordinal);
         foreach (GateUnit unit in input.Units)
         {
             SourceVerdict sv = EnsureSource(f, sources, unit.SourceSlug);
@@ -91,6 +93,34 @@ public static partial class GateEvaluator
             else
             {
                 excludedUnits.TryAdd(unit.Anchor, new UnitExclusion(rule, reason));
+            }
+
+            // Geri cekilen birim pakete yonlendirme satiri olarak girer (K-47 madde 3). Yonlendirme de paketin icerigidir: birimlerinin hepsi geri cekilen
+            // paket dusseydi yayimlanmis capalar sessizce kaybolurdu.
+            if (unit.Status != UnitStatus.Etkin && sv.Decision == GateDecision.Girdi)
+            {
+                (GateDecision redirect, GateRule? redirectRule, string redirectReason) = DecideRedirect(f, unit, previousAnchors);
+                if (redirect == GateDecision.Girdi && !unit.HasSuccessors)
+                {
+                    // Onceki yayinda olan capayi sureklilik denetimi zaten "capa-kayboldu:yonlendirmesiz" ile reddeder; ayni kusur iki kez yazilmaz.
+                    if (!previousAnchors.Contains(unit.Anchor))
+                    {
+                        violations.Add(RedirectViolation(unit.Anchor, GateReasons.YonlendirmeBosListe));
+                    }
+
+                    continue;
+                }
+
+                Count(groups, GateSubjectKind.Yonlendirme, unit.SourceSlug, redirect, redirectRule, redirectReason);
+                if (redirect == GateDecision.Girdi)
+                {
+                    includedRedirects.Add(unit.Anchor);
+                    includedBySource[unit.SourceSlug] = includedBySource.GetValueOrDefault(unit.SourceSlug) + 1;
+                    if (prefix is not null)
+                    {
+                        prefixIncluded.Add(prefix, unit.SourceSlug);
+                    }
+                }
             }
         }
 
@@ -285,7 +315,8 @@ public static partial class GateEvaluator
             }
         }
 
-        violations.AddRange(CheckAnchorContinuity(input, includedUnits, excludedUnits));
+        violations.AddRange(CheckAnchorContinuity(previousAnchors, includedUnits, includedRedirects, excludedUnits, unitsByAnchor));
+        CheckRedirects(input, includedUnits, includedRedirects, unitsByAnchor, rows, violations);
 
         foreach ((RowKey key, int count) in groups)
         {
@@ -299,7 +330,8 @@ public static partial class GateEvaluator
             includedSources,
             includedUnits,
             includedLexicals,
-            verdicts);
+            verdicts,
+            includedRedirects);
     }
 
     /// <summary>
@@ -436,6 +468,12 @@ public static partial class GateEvaluator
             return (GateDecision.Girmedi, null, GateReasons.KullanimDisi);
         }
 
+        return DecideUnitText(flavor, unit);
+    }
+
+    // P-08 ve P-10: metnin onay durumuna gore karar (etkin birimde metnin, geri cekilmis birimde yonlendirmenin girisi).
+    private static (GateDecision Decision, GateRule? Rule, string Reason) DecideUnitText(BuildFlavor flavor, GateUnit unit)
+    {
         bool approved = unit.TextStatus == TextStatus.Onayli;
         if (!approved && !FlavorPolicy.AllowsUnapprovedUnits(flavor))
         {
@@ -767,55 +805,41 @@ public static partial class GateEvaluator
 
     /// <summary>
     /// K-47 madde 2: onceki yayinin her capasi (a) bu derlemenin kapsamina girmis bir birim, ya da (b) acik geri cekilme kaydi tasiyan birim
-    /// (status kullanim_disi ve successors dolu) olmalidir; aksi halde yayin reddedilir (kural kodu yok, gerekce "capa-kayboldu:{alt-neden}").
+    /// (status kullanim_disi ve successors dolu; pakete unit_redirect satiri olarak girer) olmalidir; aksi halde yayin reddedilir (kural kodu yok, gerekce
+    /// "capa-kayboldu:{alt-neden}"). Onceki yayinin capalari unit ve unit_redirect birlesimidir.
     /// Alt neden: "satir-yok" (girdide birim yok), "yonlendirmesiz" (kullanim_disi, successors bos), ya da kapsam disi birimin suzme gerekcesi
     /// (taslaga donmus: "onaysiz-birim", "yapay-zeka-taslagi-onaysiz"; suzulmus kaynak: "test-oneki" vb.). Onaysiz birimler dev ve internal'da kapsamdadir.
     /// </summary>
     private static List<GateViolation> CheckAnchorContinuity(
-        GateInput input,
+        HashSet<string> previousAnchors,
         HashSet<string> includedUnits,
-        Dictionary<string, UnitExclusion> excludedUnits)
+        HashSet<string> includedRedirects,
+        Dictionary<string, UnitExclusion> excludedUnits,
+        Dictionary<string, GateUnit> unitsByAnchor)
     {
         List<GateViolation> violations = [];
-        if (input.PreviousAnchors.Count == 0)
+        foreach (string anchor in previousAnchors)
         {
-            return violations;
-        }
-
-        Dictionary<string, GateUnit> byAnchor = new(StringComparer.Ordinal);
-        foreach (GateUnit unit in input.Units)
-        {
-            byAnchor.TryAdd(unit.Anchor, unit);
-        }
-
-        foreach (string anchor in input.PreviousAnchors.Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal))
-        {
-            if (includedUnits.Contains(anchor))
+            if (includedUnits.Contains(anchor) || includedRedirects.Contains(anchor))
             {
                 continue;
             }
 
-            string? cause = null;
-            if (!byAnchor.TryGetValue(anchor, out GateUnit? unit))
+            string cause;
+            if (!unitsByAnchor.TryGetValue(anchor, out GateUnit? unit))
             {
                 cause = GateReasons.CapaSatirYok;
             }
-            else if (unit.Status != UnitStatus.Etkin)
+            else if (unit.Status != UnitStatus.Etkin && !unit.HasSuccessors)
             {
-                if (!unit.HasSuccessors)
-                {
-                    cause = GateReasons.CapaYonlendirmesiz;
-                }
+                cause = GateReasons.CapaYonlendirmesiz;
             }
             else
             {
                 cause = excludedUnits.TryGetValue(anchor, out UnitExclusion exclusion) ? exclusion.Reason : GateReasons.CapaKapsamDisi;
             }
 
-            if (cause is not null)
-            {
-                violations.Add(new GateViolation(null, anchor, GateReasons.CapaKayboldu + ":" + cause));
-            }
+            violations.Add(new GateViolation(null, anchor, GateReasons.CapaKayboldu + ":" + cause));
         }
 
         return violations;

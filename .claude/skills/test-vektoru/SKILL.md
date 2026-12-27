@@ -32,6 +32,7 @@ shared/test-vectors/
   extract/meal.jsonl           çıkarılmış metin (Elmalılı meal) dönüşümü: sentetik wikitext/JSON → âyet parçaları; yalnız Python koşar (K-49 madde 13)
   extract/risale-cumle.jsonl   Risale cümle ayırıcı (rc-): sentetik paragraf (+ isteğe bağlı Arapça `ar` aralıkları) → kod noktası, yarı açık cümle aralıkları; yalnız Python koşar (K-52 madde 8)
   enrich/tr-bolme.jsonl        Türkçe ön bölme (izafet vb.): sentetik girdi → parçalar ve atlananlar; yalnız Python koşar (A18.2)
+  successors/successors.jsonl  yönlendirme listesi (K-47): JSON dizgisi → ögeler ya da "gecersiz"; TypeScript ve C# koşar
 ```
 
 ## Biçim

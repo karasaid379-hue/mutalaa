@@ -1,7 +1,7 @@
 # İçerik Paketleri
 
-> **Sürüm:** 1.23 · **Tarih:** 24 Aralık 2026 · **Durum:** Taslak
-> **Bağlı kararlar:** [K-56](../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) · [K-53](../00-ozet/02-karar-defteri.md#k-53--hadis-hatları-metin-değişmezliği-kalıcı-hadis-kimliği-ve-arapça--türkçe-eşleme) · [K-52](../00-ozet/02-karar-defteri.md#k-52--risale-altyapısı-kapsam-metin-baskı-sayfası-ve-onay-yolu) · [K-51](../00-ozet/02-karar-defteri.md#k-51--bağlantı-katmanı-ofsetli-tabloların-korunması-otomatik-türkçe--kök-onayı-değerlendirme-setleri-ve-yayın-kapısı) · [K-50](../00-ozet/02-karar-defteri.md#k-50--yapay-zekâ-işlerinin-proje-sonuna-ertelenmesi-hazır-anlam-adayları-qac-sözlüğü-ve-kelime-anlamı-görünürlüğü) · [K-46](../00-ozet/02-karar-defteri.md#k-46--yayın-kaydı-içerik-özetleri-ve-fikstürler) · [K-45](../00-ozet/02-karar-defteri.md#k-45--manifest-imzası-ve-kanonik-json) · K-21 ([karar defteri](../00-ozet/02-karar-defteri.md)) · [K-44](../00-ozet/02-karar-defteri.md#k-44--arama-indeksi-ve-paket-şeması-cihaz-gövdeleyicisi-simple-clean-paket-tabloları) · [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-18](../00-ozet/02-karar-defteri.md#k-18--depolama-yöneticisi-v1de) · [K-07](../00-ozet/02-karar-defteri.md#k-07--mushaf-görünümü-üç-seçenek) · [K-27](../00-ozet/02-karar-defteri.md#k-27--tek-bağlantı-tablosu) · [K-41](../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme) · [K-43](../00-ozet/02-karar-defteri.md#k-43--kuran-yapı-verisi-kelime-numarası-işaret-tablosu-ve-aday-satırları) · [K-49](../00-ozet/02-karar-defteri.md#k-49--elmalılı-mealleri-hazır-metin-yolu-ve-ocrın-proje-sonuna-ertelenmesi)
+> **Sürüm:** 1.24 · **Tarih:** 25 Aralık 2026 · **Durum:** Taslak
+> **Bağlı kararlar:** [K-47](../00-ozet/02-karar-defteri.md#k-47--yayın-kapsamı-tutarlılığı-sarkan-bağlantı-ve-çapa-sürekliliği) · [K-56](../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) · [K-53](../00-ozet/02-karar-defteri.md#k-53--hadis-hatları-metin-değişmezliği-kalıcı-hadis-kimliği-ve-arapça--türkçe-eşleme) · [K-52](../00-ozet/02-karar-defteri.md#k-52--risale-altyapısı-kapsam-metin-baskı-sayfası-ve-onay-yolu) · [K-51](../00-ozet/02-karar-defteri.md#k-51--bağlantı-katmanı-ofsetli-tabloların-korunması-otomatik-türkçe--kök-onayı-değerlendirme-setleri-ve-yayın-kapısı) · [K-50](../00-ozet/02-karar-defteri.md#k-50--yapay-zekâ-işlerinin-proje-sonuna-ertelenmesi-hazır-anlam-adayları-qac-sözlüğü-ve-kelime-anlamı-görünürlüğü) · [K-46](../00-ozet/02-karar-defteri.md#k-46--yayın-kaydı-içerik-özetleri-ve-fikstürler) · [K-45](../00-ozet/02-karar-defteri.md#k-45--manifest-imzası-ve-kanonik-json) · K-21 ([karar defteri](../00-ozet/02-karar-defteri.md)) · [K-44](../00-ozet/02-karar-defteri.md#k-44--arama-indeksi-ve-paket-şeması-cihaz-gövdeleyicisi-simple-clean-paket-tabloları) · [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-18](../00-ozet/02-karar-defteri.md#k-18--depolama-yöneticisi-v1de) · [K-07](../00-ozet/02-karar-defteri.md#k-07--mushaf-görünümü-üç-seçenek) · [K-27](../00-ozet/02-karar-defteri.md#k-27--tek-bağlantı-tablosu) · [K-41](../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme) · [K-43](../00-ozet/02-karar-defteri.md#k-43--kuran-yapı-verisi-kelime-numarası-işaret-tablosu-ve-aday-satırları) · [K-49](../00-ozet/02-karar-defteri.md#k-49--elmalılı-mealleri-hazır-metin-yolu-ve-ocrın-proje-sonuna-ertelenmesi)
 
 İçerik cihaza sürümlü SQLite paketleri olarak iner. Yerelde SeaweedFS'in S3 API'si ([Yerel geliştirme](../02-mimari/04-yerel-gelistirme.md)), canlıda S3 uyumlu bir depo kullanılır; öneri Cloudflare R2'dir (depolama 0,015 $/GB-ay, veri çıkışı ücretsiz; [R2 fiyatlandırma](https://developers.cloudflare.com/r2/pricing)). Yayınlayıcı (`Mutalaa.Publisher`) editoryal veritabanından her derleme türü için ayrı paketler ve ayrı, imzalı bir manifest üretir ([Editoryal veritabanı](./02-editoryal-veritabani.md); [Yayın süreci](../07-yayin/01-yayin-sureci.md)).
 
@@ -53,7 +53,7 @@ SQLite bir bağlantıya varsayılan olarak en çok 10 veritabanı bağlar (`SQLI
 ### 3.1 Her pakette
 
 ```sql
-PRAGMA user_version = 1;    -- paket şema sürümü; pack_meta.schema_version ile aynı
+PRAGMA user_version = 2;    -- paket şema sürümü; pack_meta.schema_version ile aynı
 CREATE TABLE pack_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL) WITHOUT ROWID;
 CREATE TABLE pack_source (source_id TEXT PRIMARY KEY) WITHOUT ROWID;
 CREATE TABLE attribution (
@@ -65,7 +65,7 @@ CREATE TABLE attribution (
 | `pack_meta` anahtarı | Örnek | Kullanım |
 |---|---|---|
 | `pack_id`, `version`, `flavor` | `core`, `2026.11.0`, `public` | Manifestle ve uygulamanın derleme türüyle karşılaştırma |
-| `schema_version` | `1` | Desteklenen aralıkla karşılaştırma |
+| `schema_version` | `2` | Desteklenen aralıkla karşılaştırma (bölüm 6) |
 | `content_digest` | 64 onaltılık | Paket özeti: içerik değişmediyse yeni sürüm üretilmez; hesap kuralı bölüm 6 (K-46 madde 1) |
 | `normalizer_version` | `1.0` | Arama normalleştiricisiyle eşleşme ([Arama](./05-arama-fts5.md)) |
 | `anchors_version`, `data_version`, `built_at`, `unit_count` | | Tanılama ve duman testi |
@@ -100,6 +100,11 @@ CREATE INDEX unit_ord    ON unit(ord);
 CREATE INDEX unit_parent ON unit(parent_path, ord);
 CREATE INDEX unit_ayah   ON unit(ayah_first, ayah_last);
 
+CREATE TABLE unit_redirect (                 -- unit taşıyan her pakette (core, tefsir-elmalili, hadis-*, test-*, risale-{kitap})
+  anchor     TEXT PRIMARY KEY,               -- geri çekilen birimin çapası; metni pakete girmez
+  successors TEXT NOT NULL                   -- JSON yönlendirme (Çapa şeması §6)
+) WITHOUT ROWID;
+
 CREATE TABLE xref_idx (                      -- core, kelime-kok (yalnız kok ve lemma), tefsir-elmalili, hadis-*, risale-dizin; risale-{kitap}'ta yok. Sütunlar Bağlantı modeli §13 ile aynı
   id TEXT PRIMARY KEY,                       -- editoryal xref.id
   src_anchor TEXT NOT NULL, src_start INTEGER, src_end INTEGER,
@@ -120,7 +125,8 @@ CREATE TABLE tr_root_index (                 -- kelime-kok, tefsir-elmalili, had
 CREATE INDEX tr_root_index_root ON tr_root_index(root_id);
 ```
 
-- `approved`, birimin editoryal `metin_durumu` değerinden gelir (`onayli` ise 1, değilse 0). Onaysız birim yalnız `dev` ve `internal` paketlerinde bulunur (P-08, P-10) ve arayüz "doğrulanmamış" rozetini bu sütundan okur; ayrı bir `attrs` ayrıştırması gerekmez. Sütun `xref_idx.approved` ile aynı adı taşır. `user_version` 1 kalır, çünkü henüz yayımlanmış paket yoktur (K-46 madde 5).
+- `approved`, birimin editoryal `metin_durumu` değerinden gelir (`onayli` ise 1, değilse 0). Onaysız birim yalnız `dev` ve `internal` paketlerinde bulunur (P-08, P-10) ve arayüz "doğrulanmamış" rozetini bu sütundan okur; ayrı bir `attrs` ayrıştırması gerekmez. Sütun `xref_idx.approved` ile aynı adı taşır (K-46 madde 5).
+- **Yönlendirme** ([K-47](../00-ozet/02-karar-defteri.md#k-47--yayın-kapsamı-tutarlılığı-sarkan-bağlantı-ve-çapa-sürekliliği) madde 3; sözleşme [Çapa şeması](./01-capa-semasi.md) §6). Geri çekilen birim (`status = 'kullanim_disi'`) `unit` tablosuna girmez, `unit_redirect` satırı olur. Bölünen birim etkin kalır ve taşınan aralığını `unit.successors` sütununda taşır. Aynı çapa iki tabloda birden bulunamaz. DDL `packages/content-schema/sql/13-yonlendirme.sql` dosyasındadır; yalnız DDL listesinde `10-metin.sql` olan türlerdedir (`core`, `metin`, `risale-kitap`). Olay türü tutulmaz, bu yüzden `kind` sütunu yoktur.
 - `sentences`, editoryal `unit.sentences` (`int4range[]`, kod noktası aralıkları) değerinin pakette JSON metin hâlidir: `[[bas, son], ...]` (her çift yarı açık `[bas, son)` aralığıdır; aralık yoksa `NULL`). Yayınlayıcı bunu PostgreSQL'den `jsonb` metni olarak okur ve olduğu gibi yazar (A13 uygulaması, `EditorialSnapshotReader`). **Çözüldü (14 Kasım 2026, [BÇ-48](../10-claude-code/07-belge-celiskileri.md#1-karar-bekleyenler)):** çift sırası ve uçların yarı açıklığı (`[bas, son)`, kod noktası) Risale cümle ayırıcısının gerçek veri ürettiği A20.2b'de doğrulandı; hat yüklemesi her aralığı `0 ≤ bas < son ≤ metin uzunluğu` ve sıralı olarak denetler (`pipeline/src/mutalaa_pipeline/export/pg_risale.py`, `_cumleler`). Paket dosyasındaki gösterim ilk gerçek `dev` yayınında (A20.5b) görülür.
 - Kalıcı başvuru her zaman `anchor` ile yapılır; `rowid` paket sürümü değişince değişebilir.
 - `kind` değerleri editoryal `unit.kind` ile aynıdır ([Editoryal veritabanı](./02-editoryal-veritabani.md)); `kitap`, `k:` çapalı kitap paragrafıdır (Çapa şemasında "sonra" fazı; enum değeri baştan vardır).
@@ -196,7 +202,7 @@ CREATE INDEX lugat_norm ON lugat(basliksoz_norm);
 
 İndeks içeriksizdir; metin yalnız kitap paketlerinde durur.
 
-**`lugat`** ([K-52](../00-ozet/02-karar-defteri.md#k-52--risale-altyapısı-kapsam-metin-baskı-sayfası-ve-onay-yolu) madde 9, 10 ve 14; DDL `packages/content-schema/sql/51-lugat.sql`). Lügat `risale-dizin` paketinde taşınır: ek ATTACH yoktur, kitaplar arası tekrar yoktur. `basliksoz` kaynaktaki baytlarla yazılır; birincil anahtar `(basliksoz, kaynak, anlam_no)`'dur: aynı başlık farklı kaynaktan ve/veya farklı anlam sırasıyla birden çok satır olabilir. `kaynak` lügat kaynağının `source_id` değeridir (`lugat-rnk`, `lugat-sozluk-rganeyev`, `risale-kelime-frekans`, fikstürde `test-risale-ornek`) ve kartın kaynak adını besler; `anlam_no` (≥ 1) aynı kaynağın aynı başlığının kaynak sırasıyla n. anlamıdır ve kartta "Anlam n" olarak görünür. `basliksoz_norm` arama için normalize anahtardır ve tekil değildir (farklı yazımlar aynı anahtarı paylaşır; arama için FTS yoktur, `lugat_norm` dizini yeter). `tanim_tr` ya lügat kaynağından gelen tanımdır (`origin = 'kaynak'`; bayt bayt, NFC yok) ya da editörün yazdığı ya da değiştirdiği tanımdır (`origin = 'editor'`; NFC); tanımsız aday için (`origin = 'hat'`) boştur ve onaylı maddede dolu olmak zorundadır (CHECK). **Tanımsız aday kuralı:** `tanim_tr` boş bir aday, aynı `basliksoz_norm` değerinde tanımlı bir madde de pakete giriyorsa pakete yazılmaz (gürültüyü önler); tanımsız başlık söz tek başına `dev` ve `internal`'da görünür. `status` yalnız `onayli` ya da `aday` olur. `user_version` 1 kalır (`00-ortak.sql` değişmedi); `risale-dizin` henüz yayımlanmadı, ilk `dev` yayını A20.5b'dedir. Görünürlük `lemma_gloss` ile aynıdır (P-09; [K-50](../00-ozet/02-karar-defteri.md#k-50--yapay-zekâ-işlerinin-proje-sonuna-ertelenmesi-hazır-anlam-adayları-qac-sözlüğü-ve-kelime-anlamı-görünürlüğü) madde 8): `onayli` madde her derlemeye girer; `aday` madde yalnız `dev` ve `internal`'a `status = 'aday'` ile girer ve uygulama "doğrulanmamış" işaretini bu sütundan türetir; `red` hiçbir derlemeye girmez; `public` pakette `aday` madde bulunmaz. Editoryal `lugat_madde.kaynaklar` (sıklık, kitap sayısı) ve Kelime-Frekans `anlam` başvurusu pakete girmez (K-52 madde 10). Tablo yalnız `risale-dizin` paketinde bulunur ve paket özetinde en sonda yer alır (bölüm 6). Bir sonuç kurulu olmayan bir kitaptaysa liste etiketi gösterir ve "Bu sonuç için Mektûbât paketini indir" eylemini sunar.
+**`lugat`** ([K-52](../00-ozet/02-karar-defteri.md#k-52--risale-altyapısı-kapsam-metin-baskı-sayfası-ve-onay-yolu) madde 9, 10 ve 14; DDL `packages/content-schema/sql/51-lugat.sql`). Lügat `risale-dizin` paketinde taşınır: ek ATTACH yoktur, kitaplar arası tekrar yoktur. `basliksoz` kaynaktaki baytlarla yazılır; birincil anahtar `(basliksoz, kaynak, anlam_no)`'dur: aynı başlık farklı kaynaktan ve/veya farklı anlam sırasıyla birden çok satır olabilir. `kaynak` lügat kaynağının `source_id` değeridir (`lugat-rnk`, `lugat-sozluk-rganeyev`, `risale-kelime-frekans`, fikstürde `test-risale-ornek`) ve kartın kaynak adını besler; `anlam_no` (≥ 1) aynı kaynağın aynı başlığının kaynak sırasıyla n. anlamıdır ve kartta "Anlam n" olarak görünür. `basliksoz_norm` arama için normalize anahtardır ve tekil değildir (farklı yazımlar aynı anahtarı paylaşır; arama için FTS yoktur, `lugat_norm` dizini yeter). `tanim_tr` ya lügat kaynağından gelen tanımdır (`origin = 'kaynak'`; bayt bayt, NFC yok) ya da editörün yazdığı ya da değiştirdiği tanımdır (`origin = 'editor'`; NFC); tanımsız aday için (`origin = 'hat'`) boştur ve onaylı maddede dolu olmak zorundadır (CHECK). **Tanımsız aday kuralı:** `tanim_tr` boş bir aday, aynı `basliksoz_norm` değerinde tanımlı bir madde de pakete giriyorsa pakete yazılmaz (gürültüyü önler); tanımsız başlık söz tek başına `dev` ve `internal`'da görünür. `status` yalnız `onayli` ya da `aday` olur. `risale-dizin` henüz yayımlanmadı, ilk `dev` yayını A20.5b'dedir. Görünürlük `lemma_gloss` ile aynıdır (P-09; [K-50](../00-ozet/02-karar-defteri.md#k-50--yapay-zekâ-işlerinin-proje-sonuna-ertelenmesi-hazır-anlam-adayları-qac-sözlüğü-ve-kelime-anlamı-görünürlüğü) madde 8): `onayli` madde her derlemeye girer; `aday` madde yalnız `dev` ve `internal`'a `status = 'aday'` ile girer ve uygulama "doğrulanmamış" işaretini bu sütundan türetir; `red` hiçbir derlemeye girmez; `public` pakette `aday` madde bulunmaz. Editoryal `lugat_madde.kaynaklar` (sıklık, kitap sayısı) ve Kelime-Frekans `anlam` başvurusu pakete girmez (K-52 madde 10). Tablo yalnız `risale-dizin` paketinde bulunur ve paket özetinde en sonda yer alır (bölüm 6). Bir sonuç kurulu olmayan bir kitaptaysa liste etiketi gösterir ve "Bu sonuç için Mektûbât paketini indir" eylemini sunar.
 
 ### 3.5 Mushaf ve ses paketleri
 
@@ -237,7 +243,7 @@ Aşağıdaki örnek `dev` derlemenin manifestidir; `dev` manifesti yerel Seaweed
       "min_app_version": "0.0.0",
       "depends_on": [],
       "url": "http://192.168.1.50:8333/mutalaa/packs/dev/core/2026.11.0/core-2026.11.0.db",
-      "schema_version": 1,
+      "schema_version": 2,
       "title": "Kur'an ve Elmalılı mealleri",
       "bundled": true
     },
@@ -249,7 +255,7 @@ Aşağıdaki örnek `dev` derlemenin manifestidir; `dev` manifesti yerel Seaweed
       "min_app_version": "0.0.0",
       "depends_on": ["core"],
       "url": "http://192.168.1.50:8333/mutalaa/packs/dev/kelime-kok/2026.11.0/kelime-kok-2026.11.0.db",
-      "schema_version": 1,
+      "schema_version": 2,
       "title": "Kelime kökleri ve anlamları"
     },
     {
@@ -260,7 +266,7 @@ Aşağıdaki örnek `dev` derlemenin manifestidir; `dev` manifesti yerel Seaweed
       "min_app_version": "0.0.0",
       "depends_on": ["core"],
       "url": "http://192.168.1.50:8333/mutalaa/packs/dev/tefsir-elmalili/2026.11.0/tefsir-elmalili-2026.11.0.db",
-      "schema_version": 1,
+      "schema_version": 2,
       "title": "Elmalılı · Hak Dini Kur'an Dili"
     },
     {
@@ -271,7 +277,7 @@ Aşağıdaki örnek `dev` derlemenin manifestidir; `dev` manifesti yerel Seaweed
       "min_app_version": "0.0.0",
       "depends_on": ["core"],
       "url": "http://192.168.1.50:8333/mutalaa/packs/dev/hadis-tecrid/2026.11.0/hadis-tecrid-2026.11.0.db",
-      "schema_version": 1,
+      "schema_version": 2,
       "title": "Tecrîd-i Sarîh (Arapça, Ahmed Naim ve Kâmil Miras)"
     },
     {
@@ -282,7 +288,7 @@ Aşağıdaki örnek `dev` derlemenin manifestidir; `dev` manifesti yerel Seaweed
       "min_app_version": "0.0.0",
       "depends_on": ["core"],
       "url": "http://192.168.1.50:8333/mutalaa/packs/dev/ses-katalog/2026.11.0/ses-katalog-2026.11.0.db",
-      "schema_version": 1,
+      "schema_version": 2,
       "title": "Ses kataloğu"
     }
   ],
@@ -327,10 +333,10 @@ Doğrulama geçmezse uygulama manifesti yok sayar, kurulu paketlerle çalışır
 ## 6. Sürümleme
 
 - Yayımlanmış bir `(pack_id, version, flavor)` dosyası değişmez; düzeltme yeni sürümle gelir.
-- `schema_version` paket şemasının tamsayı sürümüdür. Uygulama `[PACK_SCHEMA_MIN, PACK_SCHEMA_MAX]` aralığını destekler.
+- `schema_version` paket şemasının tamsayı sürümüdür ve bütün paketlerde 2'dir ([K-47](../00-ozet/02-karar-defteri.md#k-47--yayın-kapsamı-tutarlılığı-sarkan-bağlantı-ve-çapa-sürekliliği) madde 6). Uygulama `[PACK_SCHEMA_MIN, PACK_SCHEMA_MAX]` aralığını destekler: 1 ve 2'yi okur. En çok 1'i okuyan uygulama (A23) 2'yi reddeder. `min_app_version` bundan bağımsız ikinci denetimdir.
 - **İçerik özetleri** ([K-46](../00-ozet/02-karar-defteri.md#k-46--yayın-kaydı-içerik-özetleri-ve-fikstürler) madde 1). Tek sıralama kuralı vardır: çapaların bayt sırası (`COLLATE "C"`). İki özet hesaplanır:
   - **Kaynak özeti.** Kaynağın her etkin birimi için `anchor + "\t" + content_hash + "\n"` satırı (ses ve font dosyaları için yolun bayt sırasıyla `yol + "\t" + sha256 + "\n"`) yazılır; özet bu dizginin SHA-256'sıdır. Birimi olmayan kaynakta yapı satırları (`tanzil-ust-veri`) ya da sözlük satırları kanonik JSON satırı olarak yazılır: `qac-morfoloji` için `root`, `lemma`, `quran_word`'ün QAC sütunları (`morph_source` bu kaynak olan kelimeler) ve `quran_word_fix` satırları (bütün durumlar; aday → onaylı geçişi özeti değiştirir ve terfide P-14 yakalar), `quranwbw-tr` için `lemma_gloss` satırları (bütün durumlar; `status` ve `origin` dahil), `kaikki-tr` için Türkçe `lemma`, `tr_root_index` ve `tr_form` satırları (`onay_yolu`, `kanit` varlığı ve `unit_hash` dahil; A18). `features` ve `kuran_anlamlari` jsonb değerleri RFC 8785 kanonik biçimiyle yazılır (aynı değer hangi metin gösterimiyle gelirse gelsin aynı bayt). Derleme türünden bağımsızdır ve `release.ozetler.kaynaklar` içinde durur. `promote` ile `public`'e geçen yayında kaynak özetleri iç kanalda test edilen yayınla aynıdır (P-14; [Yayın süreci](../07-yayin/01-yayin-sureci.md) §4).
-  - **Paket özeti** (`pack_meta.content_digest`, `release.ozetler.paketler`). `schema_version`, `normalizer_version`, `flavor` ve `pack_id` başlık satırları (kapı özeti olan pakette ek olarak `gate_summary` başlık satırı) ile pakete yazılan her satırın RFC 8785 JSON dizisi (`[tablo, değerler…]`) dizilir; tablolar sabit sırada (`PackTables.Order`: `pack_source`, `attribution`, `unit`, `unit_ref`, `unit_search`, `xref_idx`, `quran_word`, `quran_marker`, `page_map`, `sure`, `tr_root_index`; `kelime-kok` tabloları `tr_root_index`'ten sonra bu sırayla gelir: `word_morph`, `root`, `lemma`, `lemma_gloss`, `tr_form`; `lugat` en sondadır), satırlar anahtar bayt sırasındadır. `unit_ref` (yalnız `risale-dizin`) `unit`'ten hemen sonra gelir; dizinde `unit_search` satırları içeriği olmayan `unit_fts` ve `unit_tri` tablolarına yazılır. `unit_ref` ve `lugat` satırı olmayan paketlerin özeti değişmez; bu yüzden eski paketlerin özeti sabit kalır ([K-46](../00-ozet/02-karar-defteri.md#k-46--yayın-kaydı-içerik-özetleri-ve-fikstürler) madde 1: "sabit tablo sırası" ayrıntısı bu bölümdedir). `lugat` satırları anahtar `(basliksoz, kaynak, anlam_no)` ile sıralanır (`basliksoz` ve `kaynak` UTF-8 bayt sırasında, `anlam_no` sayısal). `version`, `built_at`, `data_version` ve `content_digest` girmez. Gerçek sayılar (`score`, `confidence`) `float` değerinin kısa onlu gösterimiyle yazılır. Özet güncel yayının paketinkiyle aynıysa paket yeni sürüm almaz (SQLite dosyasının sha256 değeri bu karşılaştırmada kullanılmaz).
+  - **Paket özeti** (`pack_meta.content_digest`, `release.ozetler.paketler`). `schema_version`, `normalizer_version`, `flavor` ve `pack_id` başlık satırları (kapı özeti olan pakette ek olarak `gate_summary` başlık satırı) ile pakete yazılan her satırın RFC 8785 JSON dizisi (`[tablo, değerler…]`) dizilir; tablolar sabit sırada (`PackTables.Order`: `pack_source`, `attribution`, `unit`, `unit_redirect`, `unit_ref`, `unit_search`, `xref_idx`, `quran_word`, `quran_marker`, `page_map`, `sure`, `tr_root_index`; `kelime-kok` tabloları `tr_root_index`'ten sonra bu sırayla gelir: `word_morph`, `root`, `lemma`, `lemma_gloss`, `tr_form`; `lugat` en sondadır), satırlar anahtar bayt sırasındadır. `unit_ref` (yalnız `risale-dizin`) `unit` ve `unit_redirect` tablolarından sonra gelir; dizinde `unit_search` satırları içeriği olmayan `unit_fts` ve `unit_tri` tablolarına yazılır. `unit_ref` ve `lugat` satırı olmayan paketin özeti bu iki tablodan etkilenmez ([K-46](../00-ozet/02-karar-defteri.md#k-46--yayın-kaydı-içerik-özetleri-ve-fikstürler) madde 1: "sabit tablo sırası" ayrıntısı bu bölümdedir). `schema_version` başlık satırı olduğu için şema 2 bütün paketlerin özetini değiştirir; sonraki yayında hepsi yeni sürüm alır. `lugat` satırları anahtar `(basliksoz, kaynak, anlam_no)` ile sıralanır (`basliksoz` ve `kaynak` UTF-8 bayt sırasında, `anlam_no` sayısal). `version`, `built_at`, `data_version` ve `content_digest` girmez. Gerçek sayılar (`score`, `confidence`) `float` değerinin kısa onlu gösterimiyle yazılır. Özet güncel yayının paketinkiyle aynıysa paket yeni sürüm almaz (SQLite dosyasının sha256 değeri bu karşılaştırmada kullanılmaz).
 - `normalizer_version` (`major.minor`) uygulamadaki normalleştiriciyle aynı olmalıdır. Arama kuralı değişirse bütün metin paketleri yeniden üretilir ([Arama](./05-arama-fts5.md)).
 - Geri çekme: yayınlayıcı önceki sürümü gösteren yeni imzalı bir manifest (yeni `generated_at`) yayımlar ve uygulama ona iner. Kullanıcı kayıtları çapa ve `content_hash` ile yeniden çapalanır ([Çapa şeması](./01-capa-semasi.md)).
 - Gömülü `core` EAS Update ile değişmez ([K-56](../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) madde 10); yeni içerik yeni ikiliyle ya da manifestle gelir.
@@ -393,7 +399,8 @@ flowchart TD
    | Dosya dolu ve boyutu beklenen değerde | `integrity` |
    | `min_app_version` uygulama sürümünden büyük değil (değeri manifest verir) | `app_version` |
    | Paket türü `paketler.json` içinde tanımlı | `integrity` |
-   | `PRAGMA user_version` desteklenen aralıkta | Küçükse `integrity`, büyükse `app_version` |
+   | `PRAGMA user_version` desteklenen aralıkta (1–2) | Küçükse `integrity`, büyükse `app_version` |
+   | `unit_redirect` tablosu şema sürümüne ve türe uygun (aşağıdaki tablo) | `integrity` |
    | `pack_meta` içindeki `pack_id`, `version`, `normalizer_version` beklenen değerlerde | `integrity` |
    | `pack_source` dolu | `integrity` |
    | Paket görünürlüğü ve derleme türü (3. adım) | `not_visible` |
@@ -402,6 +409,16 @@ flowchart TD
    | FTS taşıyan türlerde FTS yoklaması | `integrity` |
 
    Sonuç değerleri `installed_pack.state_reason` değerleridir. Dosya kendi bağlantısıyla ve yazması kapalı açılır (`PRAGMA query_only`); açılamayan ya da okunamayan dosya `integrity` olur. `unit` sayımı `core`, `tefsir-elmalili`, `hadis-*` ve `risale-{kitap}`; FTS yoklaması `core`, `tefsir-elmalili`, `hadis-*` ve `risale-dizin` paketlerinde yapılır. Yoklamada paketten alınan bir satırın sözcüğüyle `MATCH` çalışır ve o satır sonuçta bulunur. Sözcük `unit_search` tablosundan, içeriksiz indekste (`risale-dizin`) geçici bir `fts5vocab` tablosundan gelir. `risale-{kitap}` paketinde FTS sorgusu, `risale-dizin`, `kelime-kok`, `mushaf-*` ve `ses-*` paketlerinde `unit` sayımı yapılmaz; bu türlerde yalnız öteki denetimler uygulanır. Hangi türün hangi tabloları taşıdığı `packages/content-schema/sql/paketler.json` dosyasındadır (Backend API §10.4).
+
+   `unit_redirect` denetimi ([K-47](../00-ozet/02-karar-defteri.md#k-47--yayın-kapsamı-tutarlılığı-sarkan-bağlantı-ve-çapa-sürekliliği) madde 6). Hangi türün tabloyu taşıması gerektiği aynı `paketler.json` listesinden türetilir (`10-metin.sql` olan türler):
+
+   | Şema | Paket türü | `unit_redirect` | Sonuç |
+   |---|---|---|---|
+   | 1 | Hepsi | Yok (tablo aranmaz) | Kabul |
+   | 2 | `core`, `metin`, `risale-kitap` | Var | Kabul |
+   | 2 | `core`, `metin`, `risale-kitap` | Yok | `integrity` |
+   | 2 | Öteki türler | Yok | Kabul |
+   | 2 | Öteki türler | Var | `integrity` |
 6. **Kurulum.** Dosya kendi sürüm klasörüne taşınır ve `installed_pack` satırı tek işlemde güncellenir. Taşımanın atomikliği belgede yazmadığı için kurulum sürüm klasörü, tek işlem ve açılış uzlaştırmasıyla çökmeye dayanıklı kurulur (depolama yöneticisi).
 7. **Bağlama ve geri dönüş.** İçerik bağlantısı süren sorgular bitince eski şemayı ayırır, yenisini bağlar. 5–7. adımlardan biri başarısız olursa yeni dosya silinir, önceki sürüm etkin kalır ve kişisel veri içermeyen bir hata kaydı gönderilir.
 8. **Uyumsuz şema.** Paket şeması uygulamanın üst sınırından büyükse paket "Uygulamayı güncelleyin" notuyla listelenir ve indirilmez; normalde `min_app_version` bunu baştan önler.

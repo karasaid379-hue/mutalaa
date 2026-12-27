@@ -81,10 +81,10 @@ public class SqlitePackWriterTests
             Assert.Equal(Convert.ToHexStringLower(SHA256.HashData(await File.ReadAllBytesAsync(file.Path, ct))), file.Sha256);
             Assert.Equal(PackDigest.Compute(content), file.ContentDigest);
             Assert.True(file.SelfCheck.Passed, file.SelfCheck.ToJson());
-            Assert.Equal(9, file.SelfCheck.Items.Count);
+            Assert.Equal(11, file.SelfCheck.Items.Count);
 
             using SqliteConnection connection = OpenReadOnly(file.Path);
-            Assert.Equal(["1"], Strings(connection, "PRAGMA user_version"));
+            Assert.Equal(["2"], Strings(connection, "PRAGMA user_version"));
             Assert.Equal(["4096"], Strings(connection, "PRAGMA page_size"));
             Assert.Equal(["delete"], Strings(connection, "PRAGMA journal_mode"));
             Assert.Equal(["ok"], Strings(connection, "PRAGMA integrity_check"));
@@ -99,7 +99,7 @@ public class SqlitePackWriterTests
                     ("flavor", "dev"),
                     ("normalizer_version", "1.0"),
                     ("pack_id", "test-kucuk"),
-                    ("schema_version", "1"),
+                    ("schema_version", "2"),
                     ("unit_count", "3"),
                     ("version", "2026.11.0"),
                 ],

@@ -203,7 +203,7 @@ public static class GatePlanner
         foreach (ManifestPack pack in previous.Packs)
         {
             string path = await resolver.ResolveAsync(label, pack, cancellationToken);
-            foreach (string anchor in PackInspector.ReadUnitAnchors(path))
+            foreach (string anchor in PackInspector.ReadAnchors(path))
             {
                 anchors.Add(anchor);
             }

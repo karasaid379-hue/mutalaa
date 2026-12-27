@@ -1,24 +1,48 @@
 // Every text of the showcase sections against the ground drawn behind it, in the three themes (A22.3). The class
 // scan of design-rules.test.ts cannot see these: text colours are given by `ton`, grounds by other elements.
-import { describe, expect, it, jest } from '@jest/globals';
+import { afterAll, beforeAll, describe, expect, it, jest } from '@jest/globals';
 import { PortalHost } from '@rn-primitives/portal';
 import { themes, type ThemeName } from '@mutalaa/ui-tokens/tokens';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { StyleSheet, View } from 'react-native';
 import type { TestInstance } from 'test-renderer';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import './router-setup';
+import { mockGate } from './router-setup';
 
 import { ColorSection } from '../src/features/vitrin/components/ColorSection';
 import { ComponentSection } from '../src/features/vitrin/components/ComponentSection';
 import { MotifSection } from '../src/features/vitrin/components/MotifSection';
 import { ReaderSection } from '../src/features/vitrin/components/ReaderSection';
 import { TypeSection } from '../src/features/vitrin/components/TypeSection';
+import { MushafPage } from '../src/features/reader';
 import { ThemeProvider } from '../src/lib/theme';
 import { Snackbar, ThemedText } from '../src/lib/ui';
 import { renderWithCss } from './css';
 import { backgroundOf, contrast } from './readable';
+import { databasesOf, syntheticCore } from './support/quran-core';
+
+jest.mock('expo-font', () => ({
+  ...jest.requireActual<object>('expo-font'),
+  // Embedded fonts are loaded at start; Jest has none.
+  isLoaded: () => true,
+}));
+
+// The pager stands behind the public API of the reader and is not drawn here; it would load Gesture Handler.
+jest.mock('../src/features/reader/pager/Pager', () => ({ Pager: () => null }));
+
+// Importing Sentry leaves Jest with an open handle; nothing here reports an error.
+jest.mock('../src/lib/telemetry', () => ({ captureError: () => {} }));
+
+const client = new QueryClient();
+beforeAll(() => {
+  mockGate.databases = databasesOf(syntheticCore().sql);
+});
+afterAll(() => {
+  client.clear();
+  mockGate.databases = null;
+});
 
 const metrics = {
   frame: { x: 0, y: 0, width: 360, height: 800 },
@@ -28,13 +52,15 @@ const metrics = {
 const draw = (theme: ThemeName, children: React.ReactNode) =>
   renderWithCss(
     <SafeAreaProvider initialMetrics={metrics}>
-      <ThemeProvider preference={theme}>
-        {/* The portal is inside, so that what opens over the section is checked too. */}
-        <View testID="zemin" className="bg-background">
-          {children}
-          <PortalHost />
-        </View>
-      </ThemeProvider>
+      <QueryClientProvider client={client}>
+        <ThemeProvider preference={theme}>
+          {/* The portal is inside, so that what opens over the section is checked too. */}
+          <View testID="zemin" className="bg-background">
+            {children}
+            <PortalHost />
+          </View>
+        </ThemeProvider>
+      </QueryClientProvider>
     </SafeAreaProvider>,
   );
 
@@ -65,8 +91,16 @@ describe.each(themes)('the sections in the %s theme', (theme) => {
     ['reader', <ReaderSection key="reader" direction="saga" targets={false} />],
     ['components', <ComponentSection key="components" targets={false} />],
     ['motifs', <MotifSection key="motifs" />],
-  ])('%s: every text is readable', async (_name, section) => {
+  ])('%s: every text is readable', async (name, section) => {
     await draw(theme, section);
+    // Page 1 of the reader section comes from the database.
+    if (name === 'reader') await screen.findByTestId('sayfa-icerik-1');
+    expect(unreadable()).toEqual([]);
+  });
+
+  it('a page with an active ayah and word: every text is readable', async () => {
+    await draw(theme, <MushafPage page={1} activeAyah="q:2:2" activeWord="q:2:2:1" />);
+    expect(await screen.findByTestId('etkin-ayet-q:2:2')).toBeOnTheScreen();
     expect(unreadable()).toEqual([]);
   });
 

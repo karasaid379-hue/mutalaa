@@ -8,8 +8,11 @@ public sealed record GateSource(string Slug, string? AtifMetni, bool Registered)
 
 /// <summary>
 /// Kapiya giren birim ozeti. Anchor kanonik capa dizgisidir (birim duzeyi); metin tasimaz.
-/// IsAiDraft: yapay zeka urunu metin (provenance). HasSuccessors: kullanim disi birimin yonlendirmesi var.
+/// IsAiDraft: yapay zeka urunu metin (provenance).
+/// Successors: birimin yonlendirmesi (K-47 madde 3-4); null alan yok, bos liste "[]" demektir. Kullanim disi birimde butun hedefler birimin yerine gecer,
+/// etkin (bolunmus) birimde yalniz listelenen aralik tasinmistir.
 /// HashPrefix: content_hash'in ilk 16 hanesi (K-51 madde 1; ofsetli satirlarin ozet denetimi); null ise ozet denetimi yapilmaz.
+/// TextLength: metnin kod noktasi sayisi; yalniz aralikli yonlendirmenin hedefinde gerekir (sonu asan aralik uyarisi), null ise uyari denetimi yapilmaz.
 /// </summary>
 public sealed record GateUnit(
     string Anchor,
@@ -17,8 +20,13 @@ public sealed record GateUnit(
     TextStatus TextStatus,
     bool IsAiDraft,
     UnitStatus Status,
-    bool HasSuccessors,
-    string? HashPrefix = null);
+    IReadOnlyList<GateSuccessor>? Successors = null,
+    string? HashPrefix = null,
+    int? TextLength = null)
+{
+    /// <summary>En az bir ogeli yonlendirme var (icerigi gecerli olmayabilir: denetim GateEvaluator'dadir).</summary>
+    public bool HasSuccessors => Successors is { Count: > 0 };
+}
 
 /// <summary>
 /// Kapiya giren baglanti. Confidence double'dir: float sutun double'a "R" bicimiyle cevrilir (0,7 -> 0,699999988 olmasin).
@@ -160,6 +168,6 @@ public sealed record GateInput
     /// </summary>
     public IReadOnlyCollection<string> CarriedPackIds { get; init; } = [];
 
-    /// <summary>Onceki yayinin butun capalari (Yayin sureci 4 madde 2; kural kodu yok). Bos ise sureklilik denetlenmez.</summary>
+    /// <summary>Onceki yayinin butun capalari: unit ve unit_redirect (Yayin sureci 4 madde 2; kural kodu yok). Bos ise sureklilik denetlenmez.</summary>
     public IReadOnlyCollection<string> PreviousAnchors { get; init; } = [];
 }

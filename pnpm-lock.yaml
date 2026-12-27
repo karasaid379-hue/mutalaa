@@ -311,6 +311,9 @@ importers:
       '@lodev09/react-native-true-sheet':
         specifier: 4.2.3
         version: 4.2.3(022ecc81fe8d35d408242a89d4b2f33d)
+      '@mutalaa/anchors':
+        specifier: workspace:*
+        version: link:../../packages/anchors
       '@mutalaa/content-schema':
         specifier: workspace:*
         version: link:../../packages/content-schema

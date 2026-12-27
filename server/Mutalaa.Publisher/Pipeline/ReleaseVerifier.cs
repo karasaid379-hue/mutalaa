@@ -328,7 +328,12 @@ public sealed class ReleaseVerifier(PublisherContext context)
                     .. attributions.Select(a => new SourceRow(
                         a.SourceId, "kitap", a.Title, null, a.Version ?? string.Empty, null, a.SourceUrl, null, null, null, a.RequiredCredit, null, a.NoticeText, null)),
                 ];
-                report = PackSelfCheck.RunOnFile(path, new PackSelfCheckExpectations(pack.PackId, pack.Version, definitions.ExpectedTables(type), expectedMeta, sourceRows));
+
+                // Kismi yayinda tasinan eski paket kendi semasiyla dogrulanir. Okunamayan sema surumu guncel sema sayilir: user_version maddesi kirmizi olur.
+                int schema = PackFormat.IsReadable(pack.SchemaVersion) ? pack.SchemaVersion : PackFormat.SchemaVersion;
+                report = PackSelfCheck.RunOnFile(
+                    path,
+                    new PackSelfCheckExpectations(pack.PackId, pack.Version, definitions.ExpectedTables(type, schema), expectedMeta, sourceRows, schema));
             }
             else
             {

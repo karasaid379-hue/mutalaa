@@ -465,7 +465,7 @@ public class GateRuleTests
     [InlineData(true)]
     public void Deprecated_unit_never_enters_any_flavor(bool turkish) => CultureScope.For(turkish, () =>
     {
-        GateInput input = WithRegularSource(units: [Unit("q:1:1", unitStatus: UnitStatus.KullanimDisi, hasSuccessors: true)]);
+        GateInput input = WithRegularSource(units: [Retired("q:1:1", To("q:1:2"))]);
 
         foreach (BuildFlavor flavor in Enum.GetValues<BuildFlavor>())
         {
@@ -723,16 +723,21 @@ public class GateRuleTests
     [InlineData(true)]
     public void Anchor_continuity_requires_previous_anchors_active_or_redirected(bool turkish) => CultureScope.For(turkish, () =>
     {
+        // Ayet capasi geri cekilemez; sureklilik kurali sentetik kitap capalariyla sinanir.
+        const string p1 = "k:deneme:bolum-1:p1";
+        const string p2 = "k:deneme:bolum-1:p2";
+        const string p3 = "k:deneme:bolum-1:p3";
+        const string p4 = "k:deneme:bolum-1:p4";
         GateInput input = new()
         {
             Sources = [Src(Regular)],
             Units =
             [
-                Unit("q:1:1"),
-                Unit("q:1:2", unitStatus: UnitStatus.KullanimDisi, hasSuccessors: true),
-                Unit("q:1:3", unitStatus: UnitStatus.KullanimDisi, hasSuccessors: false),
+                Unit(p1),
+                Retired(p2, To(p1)),
+                Retired(p3),
             ],
-            PreviousAnchors = ["q:1:1", "q:1:2", "q:1:3", "q:1:4"],
+            PreviousAnchors = [p1, p2, p3, p4],
         };
 
         GateResult result = GateEvaluator.Evaluate(BuildFlavor.Dev, input);
@@ -740,8 +745,8 @@ public class GateRuleTests
         Assert.True(result.Rejected);
         Assert.Equal(
             [
-                new GateViolation(null, "q:1:3", GateReasons.CapaKayboldu + ":" + GateReasons.CapaYonlendirmesiz),
-                new GateViolation(null, "q:1:4", GateReasons.CapaKayboldu + ":" + GateReasons.CapaSatirYok),
+                new GateViolation(null, p3, GateReasons.CapaKayboldu + ":" + GateReasons.CapaYonlendirmesiz),
+                new GateViolation(null, p4, GateReasons.CapaKayboldu + ":" + GateReasons.CapaSatirYok),
             ],
             result.Report.Violations);
     });
@@ -807,7 +812,7 @@ public class GateRuleTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void A_pack_with_at_least_one_included_unit_enters_and_a_deprecated_only_source_does_not(bool turkish) => CultureScope.For(turkish, () =>
+    public void A_pack_with_at_least_one_included_unit_or_redirect_enters_and_a_deprecated_only_source_does_not(bool turkish) => CultureScope.For(turkish, () =>
     {
         GateInput mixed = new()
         {
@@ -818,12 +823,21 @@ public class GateRuleTests
         GateInput deprecated = new()
         {
             Sources = [Src(Regular)],
-            Units = [Unit("k:" + Regular + ":bolum-1:p1", unitStatus: UnitStatus.KullanimDisi, hasSuccessors: true)],
+            Units = [Retired("k:" + Regular + ":bolum-1:p1")],
+            Packs = [Pack("hadis-sentetik", [Regular])],
+        };
+
+        // Butun birimleri geri cekilen paket yonlendirmeleriyle kalir (K-47 madde 2: yayimlanmis capa kaybolmaz); hedef baska paketin birimidir.
+        GateInput redirected = new()
+        {
+            Sources = [Src(Regular), Src("oteki-kaynak")],
+            Units = [Retired("k:" + Regular + ":bolum-1:p1", To("k:oteki-kaynak:bolum-1:p1")), Unit("k:oteki-kaynak:bolum-1:p1", source: "oteki-kaynak")],
             Packs = [Pack("hadis-sentetik", [Regular])],
         };
 
         Assert.Contains("hadis-sentetik", GateEvaluator.Evaluate(BuildFlavor.Public, mixed).IncludedPacks);
         Assert.DoesNotContain("hadis-sentetik", GateEvaluator.Evaluate(BuildFlavor.Dev, deprecated).IncludedPacks);
+        Assert.Contains("hadis-sentetik", GateEvaluator.Evaluate(BuildFlavor.Public, redirected).IncludedPacks);
     });
 
     [Theory]

@@ -1,8 +1,10 @@
+import { router } from 'expo-router';
 import { BottomTabBar, Tabs } from 'expo-router/js-tabs';
 import { Platform, View, type ColorValue } from 'react-native';
 
 import { MiniPlayerSlot } from '@/features/audio';
 import { ScreenErrorScreen } from '@/features/errors';
+import { useBarsHidden } from '@/lib/focus-mode';
 import { t, type MessageKey } from '@/lib/i18n';
 import { useThemeTokens } from '@/lib/theme';
 import {
@@ -37,9 +39,21 @@ const TABS: readonly {
   { name: 'ayarlar', label: 'tab.ayarlar', testID: 'sekme-ayarlar', icon: SettingsIcon },
 ];
 
+// Another tab can open a settings screen with nothing under it (the download of the tafsir, A24.6), and the inner
+// stacks have no anchor. Their tab then leads to the index, not back to that screen.
+const settingsTab = ({ route }: { route: object }) => ({
+  tabPress: (event: { preventDefault: () => void }) => {
+    const first = (route as { state?: { routes: { name: string }[] } }).state?.routes[0]?.name;
+    if (first === undefined || first === 'index') return;
+    event.preventDefault();
+    router.dismissTo('/ayarlar');
+  },
+});
+
 export default function Layout() {
   const fontScale = useFontScale();
   const tokens = useThemeTokens();
+  const barsHidden = useBarsHidden();
   const iconSize = Math.round(
     TAB_ICON_SIZE * Math.min(Math.max(fontScale, 1), TAB_LABEL_MAX_SCALE),
   );
@@ -59,11 +73,14 @@ export default function Layout() {
       tabBar={(props) => (
         <View>
           <MiniPlayerSlot />
-          <BottomTabBar
-            {...props}
-            // A height given here replaces the library's, which includes the bottom inset.
-            style={{ height: tabBarHeight(fontScale) + props.insets.bottom }}
-          />
+          {/* Focus mode of the reader takes the bar away. */}
+          {barsHidden ? null : (
+            <BottomTabBar
+              {...props}
+              // A height given here replaces the library's, which includes the bottom inset.
+              style={{ height: tabBarHeight(fontScale) + props.insets.bottom }}
+            />
+          )}
         </View>
       )}
     >
@@ -71,6 +88,7 @@ export default function Layout() {
         <Tabs.Screen
           key={name}
           name={name}
+          listeners={name === 'ayarlar' ? settingsTab : undefined}
           options={{
             title: t(label),
             tabBarIcon: ({ color, focused }: { color: ColorValue; focused: boolean }) => (

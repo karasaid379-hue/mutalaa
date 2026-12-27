@@ -10,8 +10,13 @@ namespace Mutalaa.Infrastructure.Packs;
 /// <summary>Paket bicimi sabitleri (Icerik paketleri 3.1).</summary>
 public static class PackFormat
 {
-    /// <summary>PRAGMA user_version ve pack_meta.schema_version. Henuz yayimlanmis paket yok; BC-47 sonrasi da 1 kalir.</summary>
-    public const int SchemaVersion = 1;
+    /// <summary>PRAGMA user_version ve pack_meta.schema_version. 2: metin paketlerinde unit_redirect tablosu (K-47 madde 6).</summary>
+    public const int SchemaVersion = 2;
+
+    /// <summary>Hala okunan en eski sema: unit_redirect tablosu olmayan paketler (onceki yayinlar, kismi yayinda tasinan paketler).</summary>
+    public const int OldestReadableSchemaVersion = 1;
+
+    public static bool IsReadable(int schemaVersion) => schemaVersion is >= OldestReadableSchemaVersion and <= SchemaVersion;
 
     /// <summary>pack_meta.anchors_version.</summary>
     public const string AnchorsVersion = "1";
@@ -54,7 +59,7 @@ public sealed class PackDefinitions
     // Paket kimligi gramer: kucuk harf ASCII, rakam ve tire. "$" son satir sonundan once de eslesir; bu yuzden \z kullanilir ve desenler yalniz bu denetimden gecen kimliklere uygulanir.
     private static readonly Regex PackIdShape = new(@"^[a-z0-9]+(-[a-z0-9]+)*\z", RegexOptions.CultureInvariant);
 
-    private readonly ConcurrentDictionary<string, IReadOnlyList<string>> _expectedTables = new(StringComparer.Ordinal);
+    private readonly ConcurrentDictionary<(string Type, int SchemaVersion), IReadOnlyList<string>> _expectedTables = new();
 
     private PackDefinitions(string schemaDir, int version, IReadOnlyList<PackType> types)
     {
@@ -157,13 +162,18 @@ public sealed class PackDefinitions
 
     /// <summary>
     /// Turun DDL dosyalarini bos bir bellek ici SQLite'ta calistirir ve gercek tablo kumesini (FTS5 golge tablolari haric, Ordinal sirali) dondurur.
-    /// Beklenen tablo kumesi bu yolla paketler.json'dan turetilir; baska yerde tekrarlanmaz.
+    /// Beklenen tablo kumesi bu yolla paketler.json'dan turetilir; baska yerde tekrarlanmaz. schemaVersion 1 icin sema 2'de gelen unit_redirect cikarilir.
     /// </summary>
-    public IReadOnlyList<string> ExpectedTables(PackType type)
+    /// <exception cref="ArgumentOutOfRangeException">Okunamayan sema surumu.</exception>
+    public IReadOnlyList<string> ExpectedTables(PackType type, int schemaVersion = PackFormat.SchemaVersion)
     {
         ArgumentNullException.ThrowIfNull(type);
+        if (!PackFormat.IsReadable(schemaVersion))
+        {
+            throw new ArgumentOutOfRangeException(nameof(schemaVersion), schemaVersion, "Okunamayan paket semasi.");
+        }
 
-        return _expectedTables.GetOrAdd(type.Name, _ =>
+        return _expectedTables.GetOrAdd((type.Name, schemaVersion), _ =>
         {
             SqliteConnectionStringBuilder builder = new() { DataSource = ":memory:", Pooling = false };
             using SqliteConnection connection = new(builder.ConnectionString);
@@ -175,7 +185,10 @@ public sealed class PackDefinitions
                 command.ExecuteNonQuery();
             }
 
-            return UserTables(connection);
+            IReadOnlyList<string> tables = UserTables(connection);
+            return schemaVersion == PackFormat.SchemaVersion
+                ? tables
+                : [.. tables.Where(t => !string.Equals(t, PackTables.UnitRedirect, StringComparison.Ordinal))];
         });
     }
 

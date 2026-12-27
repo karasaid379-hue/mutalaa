@@ -46,6 +46,8 @@ function needles() {
     marker('dev-tools', 'DEV_TOOLS_MARKER'),
     'DevToolsScreen',
     'DataLayerScreen',
+    'DrawTestScreen',
+    featureText('dev-tools', 'matrisAc'),
     featureText('dev-tools', 'sinamaCalistir'),
     featureText('dev-tools', 'animasyonOynat'),
     featureText('dev-tools', 'moduller'),

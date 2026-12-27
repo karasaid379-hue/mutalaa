@@ -28,6 +28,29 @@ describe('GateReportTable', () => {
     expect(within(body[2]!).getAllByRole('cell')[5]).toHaveTextContent('1.500');
   });
 
+  it('labels a redirect row', () => {
+    render(
+      <GateReportTable
+        report={{
+          ...RELEASE_GATE_REPORT,
+          rows: [
+            {
+              kind: 'yonlendirme',
+              id: 'test-deneme',
+              decision: 'girdi',
+              rule: null,
+              reason: 'uygun',
+              count: 2,
+            },
+          ],
+        }}
+      />,
+    );
+    const rows = screen.getByRole('table', { name: trc.gate.rowsCaption });
+    const body = within(rows).getAllByRole('row').slice(1);
+    expect(within(body[0]!).getAllByRole('cell')[0]).toHaveTextContent('Yönlendirme');
+  });
+
   it('states the result in words, not by colour alone', () => {
     const { rerender } = render(<GateReportTable report={RELEASE_GATE_REPORT} />);
     expect(screen.getByText(trc.gate.rejected)).toBeInTheDocument();

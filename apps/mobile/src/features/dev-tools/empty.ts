@@ -3,6 +3,7 @@
 const empty = {
   DeveloperScreen: () => null,
   DatabaseScreen: () => null,
+  DrawingScreen: () => null,
 } satisfies typeof import('./index');
 
-export const { DeveloperScreen, DatabaseScreen } = empty;
+export const { DeveloperScreen, DatabaseScreen, DrawingScreen } = empty;

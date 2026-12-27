@@ -65,6 +65,11 @@ export function DevToolsScreen(): ReactNode {
             label={texts.veriAc}
             onPress={() => router.push('/ayarlar/gelistirici/veri-katmani')}
           />
+          <Button
+            testID="cizim-sinamasi-ac"
+            label={texts.cizimAc}
+            onPress={() => router.push('/ayarlar/gelistirici/cizim-sinamasi')}
+          />
           <ThemedText rol="alt-baslik" accessibilityRole="header">
             {texts.moduller}
           </ThemedText>

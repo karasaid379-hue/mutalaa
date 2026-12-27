@@ -1,18 +1,20 @@
 // The design showcase (A22.5): parameters, the three themes, the sizes and the public build.
-import { beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { colors, themes, type ColorName } from '@mutalaa/ui-tokens/tokens';
 import { wcagContrast } from 'culori';
 import { router } from 'expo-router';
 import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 import { StyleSheet } from 'react-native';
 
-import { mockEnv } from './router-setup';
+import { mockEnv, mockGate } from './router-setup';
 
 import { rows } from '../src/features/vitrin/components/ColorSection';
 import { parseParams, SECTIONS } from '../src/features/vitrin/params';
 import { texts } from '../src/features/vitrin/texts';
 import { NO_PREVIEW, usePreview } from '../src/lib/preview';
+import { queryClient } from '../src/lib/query';
 import { textStyle } from '../src/lib/ui';
+import { databasesOf, noQuran, syntheticCore, type SyntheticCore } from './support/quran-core';
 
 jest.mock('expo-font', () => ({
   ...jest.requireActual<typeof import('expo-font')>('expo-font'),
@@ -31,9 +33,21 @@ async function layOut() {
   await fireEvent(content, 'layout', { nativeEvent: { layout: { width: 360, height: 800 } } });
 }
 
+let core: SyntheticCore;
+beforeAll(() => {
+  core = syntheticCore();
+});
+afterAll(() => {
+  queryClient.clear();
+  mockGate.databases = null;
+});
+
 beforeEach(() => {
   mockEnv.flavor = 'dev';
   usePreview.setState(NO_PREVIEW);
+  // Page 1 of the reader section is read from here.
+  queryClient.clear();
+  mockGate.databases = databasesOf(core.sql);
 });
 
 describe('parameters', () => {
@@ -160,6 +174,29 @@ describe('controls', () => {
     expect(order()).toEqual(['onceki-sayfa', 'sonraki-sayfa']);
     await fireEvent.press(screen.getByTestId('yon-sola'));
     expect(order()).toEqual(['sonraki-sayfa', 'onceki-sayfa']);
+  });
+});
+
+describe('the parts of the reader', () => {
+  it('draws the end of an ayah in its states and page 1 of Mod C', async () => {
+    await renderRouter(APP_DIR, { initialUrl: `${ROUTE}?bolum=okuyucu` });
+    expect(await screen.findByTestId('sayfa-icerik-1')).toBeOnTheScreen();
+    expect(screen.getByTestId('ayet-q:1:1')).toBeOnTheScreen();
+    expect(styleOf('isaret-normal').color).toBeUndefined();
+    expect(styleOf('isaret-etkin').textDecorationLine).toBe('underline');
+    expect(styleOf('isaret-secde').color).toBe(colors.kagit.isaret);
+  });
+
+  it('goes on when core holds no Quran', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    mockGate.databases = databasesOf(noQuran);
+    await renderRouter(APP_DIR, { initialUrl: `${ROUTE}?bolum=okuyucu` });
+    expect(await screen.findByTestId('sayfa-hata')).toBeOnTheScreen();
+    expect(screen.getByTestId('onceki-sayfa')).toBeOnTheScreen();
+    await layOut();
+    expect(screen.getByTestId('vitrin-hazir-kagit-varsayilan')).toBeOnTheScreen();
+    expect(screen.getByTestId('vitrin-son-kagit-varsayilan')).toBeOnTheScreen();
+    warn.mockRestore();
   });
 });
 

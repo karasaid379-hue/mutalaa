@@ -1,8 +1,8 @@
 using System.Globalization;
-using System.Text.Json;
 using Mutalaa.Domain.Content;
 using Mutalaa.Domain.Links;
 using Mutalaa.Domain.Releases.Gate;
+using Mutalaa.Domain.Text;
 using Mutalaa.Infrastructure.Packs;
 
 namespace Mutalaa.Infrastructure.Releases;
@@ -17,7 +17,8 @@ namespace Mutalaa.Infrastructure.Releases;
 /// satiri varsa pakete bagli sayilir. Capa onekli paket (Risale kitap paketi, PackDefinition.AnchorPrefix) icin birim sayimi (onek, kaynak) ciftine bakar: 93 kitap
 /// ayni kaynaktan (risale-rnk-metin) beslenir ve her kitap yalniz kendi birimlerine sahiptir. risale-dizin yapi satiri (sayfa eslemesi) tek basina icerik sayilmaz:
 /// metin yoksa dizin de yoktur.</item>
-/// <item>Birim: IsAiDraft = onaysiz birimin yz_modeli dolu review satiri var; HasSuccessors = successors en az bir ogeli dizi ('[]' ve JSON null bos sayilir).</item>
+/// <item>Birim: IsAiDraft = onaysiz birimin yz_modeli dolu review satiri var; Successors = successors dizisinin ogeleri (JSON null alan yok sayilir; dizi
+/// olmayan ya da bozuk JSON girdi hatasidir, bozuk ogeyi kapi reddeder); TextLength yalniz aralikli bir yonlendirmenin hedefi olan birimde hesaplanir.</item>
 /// <item>Sozluk (P-09): quran_word_fix satirinda ApplyDefect, duzeltmenin uygulanamama nedenidir (WordMorphFixes; deger cevrilemiyor, kelimenin QAC satiri yok,
 /// gosterdigi root_id ya da lemma_id yok); kapi onayli ve kusurlu duzeltmeyi yayin reddi sayar.</item>
 /// <item>Baglanti: uclarin kaynagi uc capanin birim satirindan; bulunamayan uc kaynaksiz ("") sayilir (gorunmez). DstIsSeparateIndex: hedef birimin
@@ -60,6 +61,8 @@ public static class GateInputBuilder
         Dictionary<(string Prefix, string Slug), int> prefixCounts = [];
         HashSet<string> prefixes = new(catalog.All.Where(p => p.AnchorPrefix is not null).Select(p => p.AnchorPrefix!), StringComparer.Ordinal);
         List<GateUnit> units = [];
+        Dictionary<string, IReadOnlyList<GateSuccessor>> successors = ReadSuccessors(snapshot);
+        HashSet<string> rangedTargets = new(successors.Values.SelectMany(s => s).Where(s => s.HasRange).Select(s => s.Anchor), StringComparer.Ordinal);
         foreach (UnitRow unit in snapshot.Units)
         {
             unitCounts[unit.SourceId] = unitCounts.GetValueOrDefault(unit.SourceId) + 1;
@@ -69,7 +72,7 @@ public static class GateInputBuilder
             }
 
             unitByAnchor.TryAdd(unit.Anchor, unit);
-            units.Add(ToGateUnit(unit));
+            units.Add(ToGateUnit(unit, successors.GetValueOrDefault(unit.Anchor), rangedTargets.Contains(unit.Anchor)));
         }
 
         // Paketler.
@@ -284,7 +287,7 @@ public static class GateInputBuilder
                 : null;
     }
 
-    private static GateUnit ToGateUnit(UnitRow unit)
+    private static GateUnit ToGateUnit(UnitRow unit, IReadOnlyList<GateSuccessor>? successors, bool needsLength)
     {
         TextStatus textStatus = ParseTextStatus(unit.MetinDurumu, unit.Anchor);
         if (!UnitStatusLabels.TryParseLabel(unit.Status, out UnitStatus status))
@@ -293,31 +296,27 @@ public static class GateInputBuilder
         }
 
         string? hashPrefix = unit.ContentHash.Length >= HashPrefixLength ? unit.ContentHash[..HashPrefixLength] : unit.ContentHash;
-        return new GateUnit(unit.Anchor, unit.SourceId, textStatus, unit.IsAiDraft, status, HasSuccessors(unit), hashPrefix);
+        return new GateUnit(unit.Anchor, unit.SourceId, textStatus, unit.IsAiDraft, status, successors, hashPrefix, needsLength ? CodePointOffsets.CodePointCount(unit.Metin) : null);
     }
 
-    // K-47 madde 2: yonlendirme "dolu" successors'tir. jsonb sutunda '[]' (bos dizi) ve JSON 'null' bos sayilir; yalniz en az bir ogeli dizi doludur.
-    private static bool HasSuccessors(UnitRow unit)
+    // successors alani dolu olan birimler (jsonb 'null' ve SQL NULL listede yoktur; '[]' bos listeyle yer alir ve kapi reddeder).
+    private static Dictionary<string, IReadOnlyList<GateSuccessor>> ReadSuccessors(EditorialSnapshot snapshot)
     {
-        if (string.IsNullOrWhiteSpace(unit.Successors))
+        Dictionary<string, IReadOnlyList<GateSuccessor>> result = new(StringComparer.Ordinal);
+        foreach (UnitRow unit in snapshot.Units)
         {
-            return false;
+            if (!GateSuccessors.TryParse(unit.Successors, out IReadOnlyList<GateSuccessor>? successors))
+            {
+                throw new InvalidDataException($"Birim successors degeri okunabilir bir JSON dizisi degil ({unit.Anchor}).");
+            }
+
+            if (successors is not null)
+            {
+                result.TryAdd(unit.Anchor, successors);
+            }
         }
 
-        try
-        {
-            using JsonDocument document = JsonDocument.Parse(unit.Successors);
-            return document.RootElement.ValueKind switch
-            {
-                JsonValueKind.Array => document.RootElement.GetArrayLength() > 0,
-                JsonValueKind.Null => false,
-                _ => throw new InvalidDataException($"Birim successors degeri bir dizi degil ({unit.Anchor})."),
-            };
-        }
-        catch (JsonException ex)
-        {
-            throw new InvalidDataException($"Birim successors degeri gecerli JSON degil ({unit.Anchor}).", ex);
-        }
+        return result;
     }
 
     private static GateXref ToGateXref(

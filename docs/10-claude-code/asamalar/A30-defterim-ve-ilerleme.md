@@ -1,6 +1,6 @@
 # A30 · Defterim, hatim ve yedekleme
 
-> **Sürüm:** 1.5 · **Tarih:** 24 Aralık 2026 · **Durum:** Taslak · **Bağlı kararlar:** [K-56](../../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) · [K-15](../../00-ozet/02-karar-defteri.md#k-15--hesap-ve-senkron-v1xte) · [K-16](../../00-ozet/02-karar-defteri.md#k-16--senkron-çakışma-çözümü) · [K-26](../../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-25](../../00-ozet/02-karar-defteri.md#k-25--i̇lkeler) · [K-30](../../00-ozet/02-karar-defteri.md#k-30--eski-plandan-çıkarılanlar) · [K-42](../../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük)
+> **Sürüm:** 1.6 · **Tarih:** 25 Aralık 2026 · **Durum:** Taslak · **Bağlı kararlar:** [K-57](../../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) · [K-56](../../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) · [K-15](../../00-ozet/02-karar-defteri.md#k-15--hesap-ve-senkron-v1xte) · [K-16](../../00-ozet/02-karar-defteri.md#k-16--senkron-çakışma-çözümü) · [K-26](../../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-25](../../00-ozet/02-karar-defteri.md#k-25--i̇lkeler) · [K-30](../../00-ozet/02-karar-defteri.md#k-30--eski-plandan-çıkarılanlar) · [K-42](../../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük)
 > **Faz:** 2 · Mobil v1 (iç test) · **Önkoşul:** [A23](./A23-cihaz-veri-katmani.md) · [A25](./A25-secim-kelime-karti-baglantilar.md) · **İnsan adımı:** —
 > **Ajanlar:** `mobil-gelistirici` · `test-yazari` · `metin-denetcisi` · `arastirmaci` · `arayuz-denetcisi` · `inceleyici` · **Beceriler:** `mobil-ekran` · `capa-gramer` · `metin-butunlugu` · **Tahmini oturum:** 4–6
 > **Başlat:** `/asama A30`
@@ -22,7 +22,7 @@
 ## Kapsam
 **Yapılır**
 - Kitaplık tedariki ve doğrulaması (A30.0): fark, yaklaşık eşleşme, Markdown ve dosya paylaşımı kitaplıkları.
-- Yer imi, vurgu, not ve koleksiyon kayıtları; okuyuculardaki işaretleri (A24 bunları A30'a bırakır) ve A25'in eylem çubuğuna Vurgula ve Not eylemleri.
+- Yer imi, vurgu, not ve koleksiyon kayıtları; okuyuculardaki işaretleri (A24 bunları A30'a bırakır) ve A25'in eylem çubuğuna Vurgula, Not ve Yer imi eylemleri; okuyucunun "…" menüsüne "Bu sayfaya yer imi".
 - A21'in yer tutucu rotaları doldurulur: Defterim sekmesi, koleksiyon ve hatim ayrıntısı, not düzenleyici, hatim oluşturma, `ayarlar/ilerleme`.
 - Hatim ilerlemesi, okuma geçmişi, seri ve Gizli mod.
 - Yedek dışa ve içe aktarma (JSON dosyası) ve içe aktarmadaki not çakışmasının gösterimi.
@@ -64,16 +64,17 @@ Kendimiz yapacağımız işler: yeniden çapalama akışı (03-veri/01 §9: `suc
   1. Okuma geçmişi ve seri için şemada tablo yok (03-veri/04 §2). Öneri: `user.db` içinde ortak sütunlu `reading_day(day, context, first_anchor, last_anchor)`; senkron kapsamı 03-veri/04 §7'ye eklenir.
   2. Gizli modun kapsamı belgelerde artık aynıdır, karar gerekmez (01-urun/02 §14, 03-veri/04 §7): okuma geçmişi, otomatik hatim işaretlemesi ve seri kaydı tutulmaz; okuma konumu ve elle hatim işareti sürer.
   3. Birden çok hatim açıkken otomatik işaretin hangi hatime yazılacağı tanımsız. Öneri: Defterim'de "etkin" seçilen hatim.
-  4. Yer imi ekleme yeri eylem çubuğu listesinde yok (01-urun/02 §3). Öneri: eylem çubuğunda "Yer imi" ve okuyucu üst çubuğu menüsünde "Bu sayfaya yer imi".
-- **Bitti sayılır:** A30.0 sonuçları işlendi ve 1., 3., 4. kararlar yazılı; şema eklentileri drizzle-kit göçü olarak planlandı.
+  4. **Çözüldü (25 Aralık 2026; BÇ-20, [K-57](../../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) madde 11):** yer imi hem eylem çubuğundan hem okuyucunun "…" menüsünden konur. Sorulmaz.
+- **Bitti sayılır:** A30.0 sonuçları işlendi ve 1. ile 3. kararlar yazılı; şema eklentileri drizzle-kit göçü olarak planlandı.
 
 ### A30.2 · Yer imi, vurgu ve koleksiyon
 - Her değişiklik A23'ün yazma yardımcısıyla tek işlemdir. Silme yumuşaktır (`deleted_at`) ve "Geri al" sunar.
 - Kayıt oluşurken paketten `label`, `excerpt` (ilk 160 kod noktası) ve `content_hash` kopyalanır; âyet aralığında (`q:2:255-257`) `content_hash` NULL'dur. Cihaz özeti yeniden hesaplamaz.
+- Yer iminin iki yolu vardır ([K-57](../../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) madde 11): eylem çubuğundaki "Yer imi" seçilen âyete, satıra ya da paragrafa, "…" menüsündeki "Bu sayfaya yer imi" açık sayfaya konur.
 - Vurgu: renk yuvası 1–5; varsayılan adlar Önemli, Ezber, Ders, Soru, Tefekkür; hazır takım Akide, İbadet, Ahlak, Tarih, Dil; adlar `setting` tablosunda. Kur'an aralığı kelime konumu, metin aralığı kod noktasıdır (`toUnitSpan`). `quote` en çok 1.000 kod noktası (uzunsa ilk ve son 500), `prefix` ve `suffix` 32'şer kod noktası. Paragraf sınırını aşan seçim birim başına satıra bölünür ve `group_id` ile bağlanır.
 - Gösterim: okuyucu görünür birimlerin kayıtlarını `WHERE anchor IN (…)` ile tek sorguda alır (`useLiveQuery`) ve `HighlightInput.user` olarak çizicilere verir. Vurgu zemin tonu, 1,5 pt alt çizgi ve kenar simgesiyle çizilir; renk tek başına anlam taşımaz; Mod B'de âyet kutusunun kenarında işaret.
 - Koleksiyon: ad, renk, `sort_key`; silinince bağlı yer imlerinin `collection_id` değeri NULL olur.
-- **Bitti sayılır:** Oluşturma, renk, bölünmüş seçim ve "Geri al" testleri yeşil; Mod C ve meal görüntüleri üç temada `arayuz-denetcisi` onaylı.
+- **Bitti sayılır:** Oluşturma (yer iminde iki yol), renk, bölünmüş seçim ve "Geri al" testleri yeşil; Mod C ve meal görüntüleri üç temada `arayuz-denetcisi` onaylı.
 
 ### A30.3 · Notlar
 - `src/app/not/[id].tsx` kök düzeyinde tam ekran modaldır (`id` = `yeni` ya da UUIDv7); okuyucudan açılınca sekme değişmez; kapatırken taslak kendiliğinden kaydedilir.
@@ -101,6 +102,7 @@ Kendimiz yapacağımız işler: yeniden çapalama akışı (03-veri/01 §9: `suc
 
 ### A30.6 · Yeniden çapalama (B-08)
 - Algoritma 03-veri/01 §9 akışıdır (öneri yer: `packages/reader-core`): kullanım dışı çapa → `successors` ile yeni çapa ve aralık; özet eşit → `tam`; alıntı yeni metinde bir kez geçiyor → `tasindi`; birden çok → bağlamı en benzer, eşitlikte uzunluk oranıyla ölçeklenmiş eski ofsete en yakın; hiç → yaklaşık eşleşme (`approx-string-match`: `search(metin, alıntı, ceil(0,15 × alıntı uzunluğu))`) ve kod noktası üzerinde `1 − düzenleme_uzaklığı / max(uzunluk)` ≥ 0,85 → `tasindi`; değilse komşu birimler (`ord` ±2); değilse `bulunamadi`.
+- Yönlendirme pakette `unit_redirect` tablosundan (geri çekilen birim) ve `unit.successors` sütunundan (bölünen birim) okunur; çözümü A24'ün `resolveAnchor` işlevi yapar ([Çapa şeması](../../03-veri/01-capa-semasi.md) §6).
 - A29'un paket güncelleme olayıyla çalışır. Sonuç yalnız `anchor_resolution` tablosuna yazılır; senkronlanan kayıt yalnız kullanıcı eylemiyle değişir.
 - Defterim'de değişen kayıt "Metin güncellendi, vurgunun yerini kontrol et" etiketini, bulunamayan kayıt rozeti alır; eylemler "Yeniden seç", "Birime bağla", "Sil". Kur'an biriminde özet farkı hat hatasıdır (03-veri/01 §9): kayıt `tam` sayılmaz ve paket kimliği ile sürümünü taşıyan, kişisel veri içermeyen bir hata kaydı gönderilir (öneri).
 - Test fikstürü yalnız sentetik metindir ("Deneme paragrafı 1 …"): değişmeyen, yazımı düzeltilen, bölünen, birleşen, silinen, komşuya taşınan ve bulunamayan paragraflar.
@@ -144,7 +146,7 @@ adb exec-out screencap -p > .tmp/a30/defterim.png
 - Commit kapsamları: `mobile`, `content-schema`, `reader-core`.
 
 ## İnsan adımları
-- Yok. A30.1'deki üç karar (1, 3, 4) plan onayıyla birlikte kullanıcıya sorulur.
+- Yok. A30.1'deki iki karar (1, 3) plan onayıyla birlikte kullanıcıya sorulur.
 
 ## Çıktılar
 - `apps/mobile/src/app/(tabs)/defterim/` (`_layout.tsx`, `index.tsx`, `koleksiyon/[id].tsx`, `hatim/[id].tsx`), `apps/mobile/src/app/not/[id].tsx`, `apps/mobile/src/app/hatim/yeni.tsx`, `apps/mobile/src/app/(tabs)/ayarlar/ilerleme.tsx`

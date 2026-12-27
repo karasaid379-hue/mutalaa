@@ -4,6 +4,7 @@ using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using Microsoft.Data.Sqlite;
+using Mutalaa.Domain.Releases;
 using Mutalaa.Domain.Releases.Gate;
 using Mutalaa.Infrastructure.Releases;
 
@@ -71,13 +72,15 @@ public sealed class PackSelfCheckReport
 /// <summary>
 /// Oz denetimin beklentileri. ExpectedMeta: pack_meta anahtari -> beklenen deger (built_at yalniz ISO 8601 UTC olarak denetlenir). ExpectedTables
 /// paketler.json turunden gelir. Sources: pakete girmesi gereken kaynak satirlari (attribution gidis-donusu ve pack_source icin).
+/// SchemaVersion: beklenen PRAGMA user_version; eski (sema 1) paket dogrulanirken 1 verilir.
 /// </summary>
 public sealed record PackSelfCheckExpectations(
     string PackId,
     string Version,
     IReadOnlyList<string> ExpectedTables,
     IReadOnlyDictionary<string, string> ExpectedMeta,
-    IReadOnlyList<SourceRow> Sources);
+    IReadOnlyList<SourceRow> Sources,
+    int SchemaVersion = PackFormat.SchemaVersion);
 
 /// <summary>
 /// Paket oz denetimi (Backend API 10.4 adim 5, Icerik paketleri 8 madde 5). Yazicinin kapanmadan once calistirdigi denetimler; ayni sinif verify
@@ -85,11 +88,15 @@ public sealed record PackSelfCheckExpectations(
 /// (q:2:255 varsa o, yoksa ilk capa; tam 1 satir), FTS sorgusu (paketin unit_search ilk satirindan turetilen belirtec; metin elle yazilmaz),
 /// attribution gidis-donusu (Domain VerifyP11Attribution ve VerifyP11Notice) ve pack_source kayitlari. unit_search yoksa FTS maddesi atlanir; risale-dizin'de
 /// (unit_ref ve icerigi olmayan unit_fts) madde icerigi okuyamaz, bu yuzden her unit_ref satirinin FTS satiri (rowid) ve satir sayilarinin esitligi denetlenir;
-/// unit_count bu pakette unit_ref satir sayisidir.
+/// unit_count bu pakette unit_ref satir sayisidir. unit tablosu olan pakette iki madde daha vardir: unit_approved (public pakete onaysiz birim girmez;
+/// kapinin suzmesi degil, pakete giren son satirlar denetlenir) ve unit_redirect (yonlendirmeler okunur ve gecerli; hicbir capa iki tabloda degil).
 /// </summary>
 public static class PackSelfCheck
 {
     private const string ProbeAnchor = "q:2:255";
+
+    /// <summary>unit_redirect maddesinin ayrintisinda yazilan en cok kusur sayisi (kalani sayi olarak yazilir).</summary>
+    private const int MaxRedirectProblems = 10;
 
     public static PackSelfCheckReport RunOnFile(string path, PackSelfCheckExpectations expectations)
     {
@@ -113,7 +120,7 @@ public static class PackSelfCheck
         List<SelfCheckItem> items =
         [
             IntegrityCheck(connection),
-            UserVersionCheck(connection),
+            UserVersionCheck(connection, expectations.SchemaVersion),
             TablesCheck(tables, expectations.ExpectedTables),
             MetaCheck(meta, expectations.ExpectedMeta),
             UnitCountCheck(connection, tableSet, meta),
@@ -122,6 +129,12 @@ public static class PackSelfCheck
             AttributionCheck(connection, tableSet, expectations.Sources),
             PackSourceCheck(connection, tableSet, expectations.Sources),
         ];
+
+        if (tableSet.Contains(PackTables.Unit))
+        {
+            items.Add(ApprovedUnitsCheck(connection, meta));
+            items.Add(RedirectCheck(connection, tableSet));
+        }
 
         // Lugat (yalniz risale-dizin; K-52 madde 9): maddesi olmayan paketlerin madde listesi degismez.
         if (tableSet.Contains("lugat"))
@@ -174,6 +187,66 @@ public static class PackSelfCheck
         return new SelfCheckItem("lugat", ok, ok ? Inv($"{Scalar(connection, "SELECT count(*) FROM lugat")} madde, {candidates} aday") : string.Join(",", problems));
     }
 
+    // P-08 ve P-10'un son denetimi: public pakette (derleme turu okunamayan paket public sayilir) approved = 1 olmayan birim yayini durdurur.
+    private static SelfCheckItem ApprovedUnitsCheck(SqliteConnection connection, Dictionary<string, string> meta)
+    {
+        long unapproved = Scalar(connection, "SELECT count(*) FROM unit WHERE approved <> 1");
+        bool allowed = FlavorPolicy.AllowsUnapprovedUnits(FlavorPolicy.ParseOrMostRestrictive(meta.GetValueOrDefault("flavor")));
+        bool ok = allowed || unapproved == 0;
+        return new SelfCheckItem("unit_approved", ok, ok ? Inv($"{unapproved} onaysiz") : Inv($"public-onaysiz-birim:{unapproved}"));
+    }
+
+    // K-47 madde 3-4: kapinin liste kurallari (GateSuccessors) paketteki son satirlara yeniden uygulanir. Hedefin kapsami, dongu ve zincir baska paketlere
+    // de baktigindan yalniz kapidadir.
+    private static SelfCheckItem RedirectCheck(SqliteConnection connection, HashSet<string> tables)
+    {
+        List<string> problems = [];
+        long redirects = 0;
+        if (tables.Contains(PackTables.UnitRedirect))
+        {
+            long both = Scalar(connection, "SELECT count(*) FROM unit_redirect r JOIN unit u ON u.anchor = r.anchor");
+            if (both > 0)
+            {
+                problems.Add(Inv($"{GateReasons.YonlendirmeIkiTabloda}:{both}"));
+            }
+
+            redirects = CheckSuccessors(connection, "SELECT anchor, successors FROM unit_redirect ORDER BY anchor", problems);
+        }
+
+        long splits = CheckSuccessors(connection, "SELECT anchor, successors FROM unit WHERE successors IS NOT NULL ORDER BY anchor", problems);
+        return new SelfCheckItem(
+            "unit_redirect",
+            problems.Count == 0,
+            problems.Count == 0
+                ? Inv($"{redirects} yonlendirme, {splits} bolunme")
+                : string.Join(",", problems.Take(MaxRedirectProblems)) + (problems.Count > MaxRedirectProblems ? Inv($",+{problems.Count - MaxRedirectProblems}") : string.Empty));
+    }
+
+    private static long CheckSuccessors(SqliteConnection connection, string sql, List<string> problems)
+    {
+        long rows = 0;
+        using SqliteCommand command = connection.CreateCommand();
+        command.CommandText = sql;
+        using SqliteDataReader reader = command.ExecuteReader();
+        while (reader.Read())
+        {
+            rows++;
+            string anchor = reader.GetString(0);
+            if (!GateSuccessors.TryParse(reader.IsDBNull(1) ? null : reader.GetString(1), out IReadOnlyList<GateSuccessor>? successors))
+            {
+                problems.Add(anchor + "=okunamadi");
+                continue;
+            }
+
+            foreach (string defect in GateSuccessors.FindDefects(anchor, successors ?? []))
+            {
+                problems.Add(anchor + "=" + defect);
+            }
+        }
+
+        return rows;
+    }
+
     private static SelfCheckItem IntegrityCheck(SqliteConnection connection)
     {
         List<string> results = Strings(connection, "PRAGMA integrity_check");
@@ -181,10 +254,10 @@ public static class PackSelfCheck
         return new SelfCheckItem("integrity_check", ok, ok ? "ok" : $"{results.Count} bulgu");
     }
 
-    private static SelfCheckItem UserVersionCheck(SqliteConnection connection)
+    private static SelfCheckItem UserVersionCheck(SqliteConnection connection, int expected)
     {
         long version = Scalar(connection, "PRAGMA user_version");
-        bool ok = version == PackFormat.SchemaVersion;
+        bool ok = version == expected;
         return new SelfCheckItem("user_version", ok, Inv($"{version}"));
     }
 

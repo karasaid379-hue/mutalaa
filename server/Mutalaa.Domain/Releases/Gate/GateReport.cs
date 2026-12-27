@@ -7,7 +7,7 @@ namespace Mutalaa.Domain.Releases.Gate;
 
 /// <summary>
 /// Kapi raporu satiri. Paket ve kaynak satiri tektir (Count 1). Birim, baglanti ve sozluk satirlari gruplanir:
-/// Birim icin Id kaynak slug'i, Baglanti icin tur etiketi, Sozluk icin tablo etiketidir; Count o gruptaki satir sayisidir.
+/// Birim ve Yonlendirme icin Id kaynak slug'i, Baglanti icin tur etiketi, Sozluk icin tablo etiketidir; Count o gruptaki satir sayisidir.
 /// Rule yalniz "girmedi" satirinda ve yalniz bir kural verdiyse dolar (icerik-yok ve kullanim-disi kural kodu tasimaz).
 /// </summary>
 public sealed record GateReportRow(

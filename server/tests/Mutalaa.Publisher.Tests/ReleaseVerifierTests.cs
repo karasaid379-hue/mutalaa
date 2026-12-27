@@ -1,3 +1,4 @@
+using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Configuration;
 using System.Text;
 using System.Text.Json.Nodes;
@@ -302,6 +303,72 @@ public class ReleaseVerifierTests(PostgresFixture postgres)
 
         Assert.Contains(findings, f => f.Code == "P-12" && f.Message.Contains("test-baska", StringComparison.Ordinal));
         Assert.Contains(findings, f => f.Code == "pack-meta");
+    }
+
+    [Fact]
+    public async Task A_schema_1_release_is_still_verified_and_still_feeds_the_next_release()
+    {
+        CancellationToken ct = TestContext.Current.CancellationToken;
+        await using PublisherHarness harness = await PublishedAsync(postgres);
+        await ToSchemaOneAsync(harness, dropRedirects: true, ct);
+
+        Assert.Empty(await VerifyAsync(harness));
+
+        // Sonraki yayin capalari sema 1 paketinden okur; ozet degistigi icin butun paketler sema 2 olarak yeniden yazilir.
+        ReleaseResult next = await harness.Pipeline.PublishAsync(new PublishRequest(BuildFlavor.Dev, []), ct);
+        Assert.Equal(0, next.ExitCode);
+        Assert.All(harness.ReadStoredManifest("dev").Packs, p => Assert.Equal(2, p.SchemaVersion));
+        Assert.Empty(await VerifyAsync(harness));
+    }
+
+    [Fact]
+    public async Task A_schema_1_pack_that_carries_the_redirect_table_is_a_finding()
+    {
+        await using PublisherHarness harness = await PublishedAsync(postgres);
+        await ToSchemaOneAsync(harness, dropRedirects: false, TestContext.Current.CancellationToken);
+
+        Assert.Contains(await VerifyAsync(harness), f => f.Code == "oz-denetim" && f.Message.Contains("fazla: [unit_redirect]", StringComparison.Ordinal));
+    }
+
+    /// <summary>Depodaki dev yayinini A24 oncesi bicime cevirir: user_version ve schema_version 1; manifest yeni ozetlerle yeniden imzalanir.</summary>
+    private static async Task ToSchemaOneAsync(PublisherHarness harness, bool dropRedirects, CancellationToken ct)
+    {
+        Manifest dev = harness.ReadStoredManifest("dev");
+        List<ManifestPackInput> packs = [];
+        foreach (ManifestPack pack in dev.Packs)
+        {
+            string key = PublisherHarness.PackKey("dev", pack.PackId, pack.Version);
+            string path = Path.Combine(harness.Directory.Path, "sema1-" + pack.PackId + ".db");
+            await File.WriteAllBytesAsync(path, harness.Store.Peek(key)!, ct);
+            using (SqliteConnection connection = new(new SqliteConnectionStringBuilder { DataSource = path, Pooling = false }.ConnectionString))
+            {
+                connection.Open();
+                using SqliteCommand command = connection.CreateCommand();
+                command.CommandText = "PRAGMA user_version = 1; UPDATE pack_meta SET value = '1' WHERE key = 'schema_version';"
+                    + (dropRedirects ? " DROP TABLE IF EXISTS unit_redirect;" : string.Empty);
+                command.ExecuteNonQuery();
+            }
+
+            byte[] bytes = await File.ReadAllBytesAsync(path, ct);
+            string sha = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(bytes));
+            harness.Store.Seed(key, bytes, sha);
+
+            // Yayinlayicinin yerel ciktisi da eski dosyayi tasir (onceki paket cozucusu once oraya bakar).
+            string local = Path.Combine(harness.OutDir, "dev", pack.Version, $"{pack.PackId}-{pack.Version}.db");
+            await File.WriteAllBytesAsync(local, bytes, ct);
+            packs.Add(new ManifestPackInput(pack.PackId, pack.Version, sha, bytes.Length, pack.MinAppVersion, pack.DependsOn, 1, pack.Title, pack.Bundled));
+        }
+
+        Manifest changed = ManifestBuilder.Build("dev", dev.Release, harness.Clock.GetUtcNow(), PublisherHarness.PublicBaseUrl, packs);
+        byte[] signed = ManifestSigner.Sign(ManifestJson.Write(changed), harness.Keys[BuildFlavor.Dev]);
+        harness.Store.Seed(PublisherHarness.ManifestKey("dev"), signed, null);
+        harness.Store.Seed(PublisherHarness.HistoryKey("dev", dev.Release), signed, null);
+
+        // Onceki yayinin kaydi: manifest satirda da durur; sema 1 paketinin ozeti yeni ozetle hic esit degildir (schema_version ozetin basligidir).
+        await harness.Database.ExecuteAsync(
+            "UPDATE icerik.release SET manifest = @m::jsonb, ozetler = jsonb_set(ozetler, '{paketler}', '{}'::jsonb) WHERE derleme = 'dev'",
+            ct,
+            ("m", Encoding.UTF8.GetString(signed)));
     }
 
     [Fact]

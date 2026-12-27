@@ -649,7 +649,7 @@ public partial class RisalePackTests
 
             Assert.True(file.SelfCheck.Passed, file.SelfCheck.ToJson());
             using SqliteConnection connection = Open(file.Path);
-            Assert.Equal(["attribution", "pack_meta", "pack_source", "unit"], Strings(connection, "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name"));
+            Assert.Equal(["attribution", "pack_meta", "pack_source", "unit", "unit_redirect"], Strings(connection, "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name"));
             Assert.Equal(["ota"], Strings(connection, "SELECT value FROM pack_meta WHERE key = 'dil'"));
             Assert.Equal(["rtl"], Strings(connection, "SELECT value FROM pack_meta WHERE key = 'yon'"));
             Assert.Equal(["1"], Strings(connection, "SELECT value FROM pack_meta WHERE key = 'unit_count'"));
@@ -842,7 +842,7 @@ public partial class RisalePackTests
     {
         PackDefinitions definitions = PackTestData.Definitions();
 
-        Assert.Equal(["attribution", "pack_meta", "pack_source", "unit"], definitions.ExpectedTables(definitions.Resolve("risale-sozler")));
+        Assert.Equal(["attribution", "pack_meta", "pack_source", "unit", "unit_redirect"], definitions.ExpectedTables(definitions.Resolve("risale-sozler")));
         Assert.Equal(
             ["attribution", "lugat", "pack_meta", "pack_source", "page_map", "tr_root_index", "unit_fts", "unit_ref", "unit_tri", "xref_idx"],
             definitions.ExpectedTables(definitions.Resolve("risale-dizin")));

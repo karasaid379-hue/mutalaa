@@ -44,6 +44,9 @@ test('forbidden paths are named; ordinary project files are not', () => {
     'apps/mobile/credentials.json',
     'apps/mobile/android/build.gradle',
     'apps/mobile/ios/Podfile',
+    'apps/mobile/.tmp/kfgqpc/kfgqpc-hafs.ttf',
+    'apps/mobile/assets/fonts/KFGQPC Hafs V30.ttf',
+    'apps/editor/public/fonts/UthmanicHafs1 Ver09.woff2',
   ]) {
     assert.notEqual(forbiddenReason(path), null, path);
   }
@@ -55,6 +58,8 @@ test('forbidden paths are named; ordinary project files are not', () => {
     'apps/mobile/src/lib/env.ts',
     'apps/mobile/assets/fonts/Amiri-Bold.ttf',
     'docs/veri.md',
+    'pipeline/sources/kfgqpc-hafs-font.toml',
+    'apps/mobile/src/features/dev-tools/kfgqpc-font.ts',
   ]) {
     assert.equal(forbiddenReason(path), null, path);
   }
@@ -81,6 +86,22 @@ test('missing, extra and forbidden files are reported', () => {
   assert.deepEqual(
     result.forbidden.map(({ path }) => path),
     ['.tmp/', 'apps/mobile/.env.local'],
+  );
+});
+
+test('a KFGQPC font is found under another name too', () => {
+  const dir = tempDir('archive');
+  const named = 'assets/fonts/Deneme.ttf';
+  const other = 'assets/fonts/Baska.ttf';
+  writeTree(dir, {
+    ...tree(),
+    [named]: '\0\x01\0\0 deneme KFGQPC deneme',
+    [other]: '\0\x01\0\0 deneme',
+  });
+  const result = checkArchive(dir, [...TREE, named, other]);
+  assert.deepEqual(
+    result.forbidden.map(({ path }) => path),
+    [named],
   );
 });
 

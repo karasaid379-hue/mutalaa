@@ -5,10 +5,12 @@ import { readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { Dimensions, StyleSheet } from 'react-native';
 
-import { mockEnv } from './router-setup';
+import { mockEnv, mockGate } from './router-setup';
 
+import type { DeviceDb } from '../src/db/device';
 import { scrubBreadcrumb } from '../src/lib/telemetry/scrub';
 import { TAB_LABEL_MAX_SCALE } from '../src/lib/ui';
+import { databasesOf, noQuran } from './support/quran-core';
 
 const APP_DIR = './src/app';
 
@@ -67,6 +69,11 @@ const ROUTES: readonly (readonly [string, string, string])[] = [
     '/ayarlar/gelistirici/veri-katmani',
     'ekran-veri-katmani',
   ],
+  [
+    '(tabs)/ayarlar/gelistirici/cizim-sinamasi.tsx',
+    '/ayarlar/gelistirici/cizim-sinamasi',
+    'ekran-cizim-sinamasi',
+  ],
   ['not/[id].tsx', '/not/yeni', 'ekran-not'],
   ['hatim/yeni.tsx', '/hatim/yeni', 'ekran-hatim-yeni'],
 ];
@@ -81,8 +88,15 @@ function routeFiles(directory: string, prefix = ''): string[] {
 
 const files = routeFiles(resolve(__dirname, '../src/app'));
 
+/** A device.db without a pack, for the screens that ask for one. */
+const noPacks = {
+  select: () => ({ from: () => ({ where: () => ({ get: () => undefined }) }) }),
+} as unknown as DeviceDb;
+
 beforeEach(() => {
   mockEnv.flavor = 'dev';
+  // The showcase reads page 1 of the reader.
+  mockGate.databases = { ...databasesOf(noQuran), device: noPacks };
 });
 
 describe('route tree', () => {

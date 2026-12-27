@@ -1,0 +1,33 @@
+{"id":"sc-0001","input":"[{\"anchor\":\"k:deneme:bolum-1:p2\"}]","expected":{"items":[{"anchor":"k:deneme:bolum-1:p2"}]},"note":"yalniz gezinme"}
+{"id":"sc-0002","input":"[{\"anchor\":\"k:deneme:bolum-1:p4\",\"from\":312,\"to\":640,\"delta\":-312}]","expected":{"items":[{"anchor":"k:deneme:bolum-1:p4","from":312,"to":640,"delta":-312}]},"note":"bolme: aralik yeni birimin basina tasinir"}
+{"id":"sc-0003","input":"[{\"anchor\":\"k:deneme:bolum-1:p2\",\"from\":0,\"to\":10,\"delta\":25},{\"anchor\":\"k:deneme:bolum-1:p3\"}]","expected":{"items":[{"anchor":"k:deneme:bolum-1:p2","from":0,"to":10,"delta":25},{"anchor":"k:deneme:bolum-1:p3"}]},"note":"birlesme (arti delta) ve gezinme; sira korunur"}
+{"id":"sc-0004","input":"[{\"anchor\":\"k:deneme:bolum-1:p2\",\"from\":0,\"to\":5,\"delta\":0},{\"anchor\":\"k:deneme:bolum-1:p3\",\"from\":5,\"to\":9,\"delta\":-5}]","expected":{"items":[{"anchor":"k:deneme:bolum-1:p2","from":0,"to":5,"delta":0},{"anchor":"k:deneme:bolum-1:p3","from":5,"to":9,"delta":-5}]},"note":"yari acik araliklar bitisik olabilir"}
+{"id":"sc-0005","input":"[{\"anchor\":\"k:deneme:bolum-1:p3\",\"from\":8,\"to\":12,\"delta\":-8},{\"anchor\":\"k:deneme:bolum-1:p2\",\"from\":2,\"to\":6,\"delta\":-2}]","expected":{"items":[{"anchor":"k:deneme:bolum-1:p3","from":8,"to":12,"delta":-8},{"anchor":"k:deneme:bolum-1:p2","from":2,"to":6,"delta":-2}]},"note":"araliklar sirali olmak zorunda degil"}
+{"id":"sc-0006","input":"[{\"anchor\":\"q:2:255\"},{\"anchor\":\"meal:elmalili:2:255\"},{\"anchor\":\"tf:elmalili:2-255-257:p3\"},{\"anchor\":\"rn:sozler:soz-10:p4\"},{\"anchor\":\"h:tecrid:15\"},{\"anchor\":\"ht:naim:tecrid:15\"}]","expected":{"items":[{"anchor":"q:2:255"},{"anchor":"meal:elmalili:2:255"},{"anchor":"tf:elmalili:2-255-257:p3"},{"anchor":"rn:sozler:soz-10:p4"},{"anchor":"h:tecrid:15"},{"anchor":"ht:naim:tecrid:15"}]},"note":"metni olan her turun birimi hedef olabilir"}
+{"id":"sc-0101","input":"[]","expected":{"error":"gecersiz"},"note":"bos liste"}
+{"id":"sc-0102","input":"{\"anchor\":\"k:deneme:bolum-1:p2\"}","expected":{"error":"gecersiz"},"note":"dizi degil"}
+{"id":"sc-0103","input":"[","expected":{"error":"gecersiz"},"note":"bozuk JSON"}
+{"id":"sc-0104","input":"[5]","expected":{"error":"gecersiz"},"note":"oge nesne degil"}
+{"id":"sc-0105","input":"[null]","expected":{"error":"gecersiz"},"note":"oge null"}
+{"id":"sc-0106","input":"[{\"from\":0,\"to\":1,\"delta\":0}]","expected":{"error":"gecersiz"},"note":"anchor yok"}
+{"id":"sc-0107","input":"[{\"anchor\":5}]","expected":{"error":"gecersiz"},"note":"anchor dizgi degil"}
+{"id":"sc-0108","input":"[{\"anchor\":\"\"}]","expected":{"error":"gecersiz"},"note":"anchor bos"}
+{"id":"sc-0109","input":"[{\"anchor\":\"q:2:999\"}]","expected":{"error":"gecersiz"},"note":"gecersiz capa"}
+{"id":"sc-0110","input":"[{\"anchor\":\"k:deneme:bolum-1:p02\"}]","expected":{"error":"gecersiz"},"note":"kanonik yazilmamis capa"}
+{"id":"sc-0111","input":"[{\"anchor\":\"k:deneme:bolum-1:p2@0-4\"}]","expected":{"error":"gecersiz"},"note":"hedef @ araligi tasimaz"}
+{"id":"sc-0112","input":"[{\"anchor\":\"rn:sozler:soz-10:p4:s1\"}]","expected":{"error":"gecersiz"},"note":"cumle hedef olamaz"}
+{"id":"sc-0113","input":"[{\"anchor\":\"q:2:255:3\"}]","expected":{"error":"gecersiz"},"note":"kelime hedef olamaz"}
+{"id":"sc-0114","input":"[{\"anchor\":\"q:2:255-257\"}]","expected":{"error":"gecersiz"},"note":"ayet araligi hedef olamaz"}
+{"id":"sc-0115","input":"[{\"anchor\":\"konu:deneme\"}]","expected":{"error":"gecersiz"},"note":"konu metin tasimaz"}
+{"id":"sc-0116","input":"[{\"anchor\":\"k:deneme:bolum-1:p2\",\"from\":0}]","expected":{"error":"gecersiz"},"note":"uclu eksik: yalniz from"}
+{"id":"sc-0117","input":"[{\"anchor\":\"k:deneme:bolum-1:p2\",\"from\":0,\"to\":4}]","expected":{"error":"gecersiz"},"note":"uclu eksik: delta yok"}
+{"id":"sc-0118","input":"[{\"anchor\":\"k:deneme:bolum-1:p2\",\"delta\":0}]","expected":{"error":"gecersiz"},"note":"uclu eksik: yalniz delta"}
+{"id":"sc-0119","input":"[{\"anchor\":\"k:deneme:bolum-1:p2\",\"from\":null,\"to\":null,\"delta\":null}]","expected":{"error":"gecersiz"},"note":"null deger yok sayilmaz"}
+{"id":"sc-0120","input":"[{\"anchor\":\"k:deneme:bolum-1:p2\",\"from\":\"0\",\"to\":4,\"delta\":0}]","expected":{"error":"gecersiz"},"note":"sayi yerine dizgi"}
+{"id":"sc-0121","input":"[{\"anchor\":\"k:deneme:bolum-1:p2\",\"from\":0,\"to\":4.5,\"delta\":0}]","expected":{"error":"gecersiz"},"note":"kesirli sayi"}
+{"id":"sc-0122","input":"[{\"anchor\":\"k:deneme:bolum-1:p2\",\"from\":-1,\"to\":4,\"delta\":1}]","expected":{"error":"gecersiz"},"note":"from sifirdan kucuk"}
+{"id":"sc-0123","input":"[{\"anchor\":\"k:deneme:bolum-1:p2\",\"from\":4,\"to\":4,\"delta\":0}]","expected":{"error":"gecersiz"},"note":"bos aralik"}
+{"id":"sc-0124","input":"[{\"anchor\":\"k:deneme:bolum-1:p2\",\"from\":5,\"to\":4,\"delta\":0}]","expected":{"error":"gecersiz"},"note":"ters aralik"}
+{"id":"sc-0125","input":"[{\"anchor\":\"k:deneme:bolum-1:p2\",\"from\":2,\"to\":4,\"delta\":-3}]","expected":{"error":"gecersiz"},"note":"hedef konumu sifirdan kucuk"}
+{"id":"sc-0126","input":"[{\"anchor\":\"k:deneme:bolum-1:p2\",\"from\":0,\"to\":2,\"delta\":0},{\"anchor\":\"k:deneme:bolum-1:p2\",\"from\":2,\"to\":4,\"delta\":0}]","expected":{"error":"gecersiz"},"note":"ayni hedef iki kez"}
+{"id":"sc-0127","input":"[{\"anchor\":\"k:deneme:bolum-1:p2\",\"from\":0,\"to\":3,\"delta\":0},{\"anchor\":\"k:deneme:bolum-1:p3\",\"from\":2,\"to\":4,\"delta\":0}]","expected":{"error":"gecersiz"},"note":"kaynak araliklari ortusuyor"}

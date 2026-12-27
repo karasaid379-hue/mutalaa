@@ -80,7 +80,7 @@ public class GateScopeConsistencyTests
     {
         GateXref xref = LinkBetween(Src1, Dst1);
         GateInput input = WithRegularSource(
-            units: [Unit(Src1, status: TextStatus.Incelemede), Unit(Dst1, unitStatus: UnitStatus.KullanimDisi, hasSuccessors: true)],
+            units: [Unit(Src1, status: TextStatus.Incelemede), Retired(Dst1, To("q:1:3")), Unit("q:1:3")],
             xrefs: [xref]);
 
         GateResult publicResult = GateEvaluator.Evaluate(BuildFlavor.Public, input);
@@ -248,11 +248,17 @@ public class GateScopeConsistencyTests
     [InlineData(true)]
     public void Deprecated_unit_with_successors_keeps_continuity_in_every_flavor(bool turkish) => CultureScope.For(turkish, () =>
     {
-        GateInput input = Previous([Src1], Unit(Src1, unitStatus: UnitStatus.KullanimDisi, hasSuccessors: true));
+        // Ayet capasi geri cekilemez; yonlendirme meal capalariyla sinanir.
+        const string gone = "meal:elmalili:1:1";
+        const string target = "meal:elmalili:1:2";
+        GateInput input = Previous([gone], Retired(gone, To(target)), Unit(target));
 
         foreach (BuildFlavor flavor in Enum.GetValues<BuildFlavor>())
         {
-            Assert.False(GateEvaluator.Evaluate(flavor, input).Rejected, flavor.ToLabel());
+            GateResult result = GateEvaluator.Evaluate(flavor, input);
+            Assert.False(result.Rejected, flavor.ToLabel());
+            Assert.Equal([gone], result.IncludedRedirects);
+            Assert.Equal([target], result.IncludedUnits);
         }
     });
 
@@ -263,7 +269,7 @@ public class GateScopeConsistencyTests
     {
         GateInput input = Previous(
             [Src1, Dst1, "q:1:3"],
-            Unit(Src1, unitStatus: UnitStatus.KullanimDisi, hasSuccessors: false),
+            Retired(Src1),
             Unit(Dst1));
 
         foreach (BuildFlavor flavor in Enum.GetValues<BuildFlavor>())

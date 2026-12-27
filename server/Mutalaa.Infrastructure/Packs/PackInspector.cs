@@ -5,6 +5,9 @@ namespace Mutalaa.Infrastructure.Packs;
 /// <summary>pack_meta'dan okunan, manifestle karsilastirilan alanlar (yoksa null).</summary>
 public sealed record PackFileMeta(string? PackId, string? Version, string? Flavor, string? SchemaVersion, string? ContentDigest);
 
+/// <summary>unit_redirect satiri (paket dosyasindan geri okunan).</summary>
+public sealed record PackRedirectInfo(string Anchor, string Successors);
+
 /// <summary>attribution satiri (paket dosyasindan geri okunan).</summary>
 public sealed record PackAttributionInfo(string SourceId, string Title, string? Version, string? SourceUrl, string RequiredCredit, string? NoticeText);
 
@@ -44,7 +47,45 @@ public static class PackInspector
         return Column(connection, "pack_source", "SELECT source_id FROM pack_source");
     }
 
-    /// <summary>unit.anchor degerleri (Ordinal sirali). Onceki yayinin capalari (Yayin sureci 4 madde 2).</summary>
+    /// <summary>
+    /// Paketin tasidigi butun capalar: unit ve unit_redirect birlesimi (yinelenmeden, Ordinal sirali). Onceki yayinin capalari budur (Yayin sureci 4 madde 2):
+    /// yayimlanmis yonlendirme sonraki yayinda kaybolmaz. Sema 1 paketinde unit_redirect yoktur; yalniz unit capalari doner.
+    /// </summary>
+    public static IReadOnlyList<string> ReadAnchors(string path)
+    {
+        using SqliteConnection connection = Open(path);
+        return
+        [
+            .. Column(connection, PackTables.Unit, "SELECT anchor FROM unit")
+                .Concat(Column(connection, PackTables.UnitRedirect, "SELECT anchor FROM unit_redirect"))
+                .Distinct(StringComparer.Ordinal)
+                .Order(StringComparer.Ordinal),
+        ];
+    }
+
+    /// <summary>unit_redirect satirlari (capaya gore Ordinal sirali); tablo yoksa bos.</summary>
+    public static IReadOnlyList<PackRedirectInfo> ReadRedirects(string path)
+    {
+        using SqliteConnection connection = Open(path);
+        List<PackRedirectInfo> rows = [];
+        if (!TableExists(connection, PackTables.UnitRedirect))
+        {
+            return rows;
+        }
+
+        using SqliteCommand command = connection.CreateCommand();
+        command.CommandText = "SELECT anchor, successors FROM unit_redirect";
+        using SqliteDataReader reader = command.ExecuteReader();
+        while (reader.Read())
+        {
+            rows.Add(new PackRedirectInfo(reader.GetString(0), reader.GetString(1)));
+        }
+
+        rows.Sort((a, b) => string.CompareOrdinal(a.Anchor, b.Anchor));
+        return rows;
+    }
+
+    /// <summary>unit.anchor degerleri (Ordinal sirali): paketteki etkin birimler.</summary>
     public static IReadOnlyList<string> ReadUnitAnchors(string path)
     {
         using SqliteConnection connection = Open(path);

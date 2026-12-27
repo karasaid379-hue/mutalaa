@@ -21,9 +21,17 @@ internal static class GateFixtures
         TextStatus status = TextStatus.Onayli,
         bool aiDraft = false,
         UnitStatus unitStatus = UnitStatus.Etkin,
-        bool hasSuccessors = false,
-        string? hash = null) =>
-        new(anchor, source, status, aiDraft, unitStatus, hasSuccessors, hash);
+        IReadOnlyList<GateSuccessor>? successors = null,
+        string? hash = null,
+        int? textLength = null) =>
+        new(anchor, source, status, aiDraft, unitStatus, successors, hash, textLength);
+
+    /// <summary>Yalniz gezinme yonlendirmesi: her hedef araliksiz bir oge.</summary>
+    public static GateSuccessor[] To(params string[] targets) => [.. targets.Select(t => new GateSuccessor(t))];
+
+    /// <summary>Geri cekilmis (kullanim_disi) birim ve yonlendirmesi.</summary>
+    public static GateUnit Retired(string anchor, params GateSuccessor[] successors) =>
+        Unit(anchor, unitStatus: UnitStatus.KullanimDisi, successors: successors);
 
     public static Guid Id(int n) => new(n, 0, 0, [0, 0, 0, 0, 0, 0, 0, 0]);
 

@@ -9,4 +9,6 @@ export { compare } from './compare.js';
 export { contains } from './contains.js';
 export { toRoute, fromRoute } from './route.js';
 export { unitOf, toUnitSpan, coveredAyahs } from './unit.js';
-export { cpToUtf16, utf16ToCp, snapSpan } from './offsets.js';
+export { cpToUtf16, createOffsetMap, utf16ToCp, snapSpan } from './offsets.js';
+export type { OffsetMap } from './offsets.js';
+export { AYAH_TOTAL, SURAH_TOTAL, ayahAt, ayahCount, ayahIndex } from './ayahs.js';

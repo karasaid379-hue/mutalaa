@@ -18,6 +18,12 @@ public enum GateSubjectKind
 
     /// <summary>Otomatik turun yayin kapisi (xref_gate; K-51 madde 5 ve 11). Id tur etiketidir.</summary>
     Kapi = 5,
+
+    /// <summary>
+    /// Geri cekilen birimin capa yonlendirmesi (unit_redirect; K-47 madde 3). Id kaynak slug'idir (gruplu sayim); hedef metnin sonunu asan aralik uyarisinda
+    /// yonlendirmeyi tasiyan capadir.
+    /// </summary>
+    Yonlendirme = 6,
 }
 
 /// <summary>Rapor JSON etiketleri. Acik switch; yansima ve kulturlu donusum yok.</summary>
@@ -38,6 +44,7 @@ public static class GateLabels
         GateSubjectKind.Baglanti => "baglanti",
         GateSubjectKind.Sozluk => "sozluk",
         GateSubjectKind.Kapi => "kapi",
+        GateSubjectKind.Yonlendirme => "yonlendirme",
         _ => throw new ArgumentOutOfRangeException(nameof(value), value, null),
     };
 }

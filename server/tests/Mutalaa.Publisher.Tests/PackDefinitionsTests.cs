@@ -104,10 +104,31 @@ public class PackDefinitionsTests
         IReadOnlyList<string> core = definitions.ExpectedTables(definitions.Resolve("core"));
         IReadOnlyList<string> metin = definitions.ExpectedTables(definitions.Resolve("test-kucuk"));
 
-        string[] expectedCore = ["attribution", "page_map", "pack_meta", "pack_source", "quran_marker", "quran_word", "sure", "unit", "unit_fts", "unit_search", "unit_tri", "xref_idx"];
+        string[] expectedCore = ["attribution", "page_map", "pack_meta", "pack_source", "quran_marker", "quran_word", "sure", "unit", "unit_fts", "unit_redirect", "unit_search", "unit_tri", "xref_idx"];
         Assert.Equal(expectedCore.Order(StringComparer.Ordinal), core);
         Assert.Contains("tr_root_index", metin);
         Assert.DoesNotContain("quran_word", metin);
+    }
+
+    [Fact]
+    public void The_schema_matrix_needs_unit_redirect_in_exactly_the_text_packs_of_schema_2()
+    {
+        PackDefinitions definitions = PackTestData.Definitions();
+
+        foreach (PackType type in definitions.Types)
+        {
+            bool text = type.Ddl.Contains("10-metin.sql", StringComparer.Ordinal);
+            IReadOnlyList<string> current = definitions.ExpectedTables(type);
+            IReadOnlyList<string> old = definitions.ExpectedTables(type, schemaVersion: 1);
+
+            Assert.Equal(text, current.Contains("unit_redirect", StringComparer.Ordinal));
+            Assert.DoesNotContain("unit_redirect", old);
+            Assert.Equal(current.Where(t => t != "unit_redirect"), old);
+        }
+
+        Assert.Equal(["core", "metin", "risale-kitap"], definitions.Types.Where(t => definitions.ExpectedTables(t).Contains("unit_redirect")).Select(t => t.Name));
+        Assert.Throws<ArgumentOutOfRangeException>(() => definitions.ExpectedTables(definitions.Types[0], 0));
+        Assert.Throws<ArgumentOutOfRangeException>(() => definitions.ExpectedTables(definitions.Types[0], PackFormat.SchemaVersion + 1));
     }
 
     [Fact]

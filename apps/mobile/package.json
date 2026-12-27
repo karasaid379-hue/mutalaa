@@ -22,6 +22,7 @@
   },
   "dependencies": {
     "@lodev09/react-native-true-sheet": "4.2.3",
+    "@mutalaa/anchors": "workspace:*",
     "@mutalaa/content-schema": "workspace:*",
     "@mutalaa/reader-core": "workspace:*",
     "@mutalaa/search": "workspace:*",
