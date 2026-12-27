@@ -148,7 +148,7 @@ describe.skipIf(!hasRealCore)('core.db', () => {
       else texts.push({ anchor, text });
     };
     const counts = { 'sure-basi': 0, besmele: 0, cuz: 0, secde: 0, akis: 0, ends: 0 };
-    // What is drawn differs from the model only by the spaces that keep a pause sign with its word.
+    // What is drawn differs from the model only by the spaces that keep a pause or prostration sign with its word.
     let held = 0;
     let otherwise = 0;
     let loose = 0;
@@ -165,7 +165,7 @@ describe.skipIf(!hasRealCore)('core.db', () => {
             if (part.kind === 'metin') add(part.ayah, part.text);
             else if (part.role === 'ayet-sonu') counts.ends++;
             const drawn = drawnText(part);
-            if (/ [\u06D6-\u06DC]/.test(drawn)) loose++;
+            if (/ [\u06D6-\u06DC\u06E9]/.test(drawn)) loose++;
             if (drawn.length !== part.text.length) otherwise++;
             for (let i = 0; i < drawn.length; i++) {
               if (drawn[i] === part.text[i]) continue;
@@ -183,7 +183,8 @@ describe.skipIf(!hasRealCore)('core.db', () => {
       ({ anchor, text }, i) => texts[i]?.anchor !== anchor || texts[i]?.text !== text,
     );
     expect(bad.map(({ anchor }) => anchor)).toEqual([]);
-    expect({ held, otherwise, loose }).toEqual({ held: 4364, otherwise: 0, loose: 0 });
+    // 4364 pause signs and the 15 prostration signs.
+    expect({ held, otherwise, loose }).toEqual({ held: 4379, otherwise: 0, loose: 0 });
     expect(counts).toMatchObject({
       'sure-basi': 114,
       besmele: 112,

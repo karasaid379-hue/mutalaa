@@ -65,9 +65,9 @@ describe('drawnText', () => {
   const drawn = parts(buildPageBlocks([segmentAyah({ anchor: 'q:3:5', text }, rows)], []));
   const shown = drawn.map(drawnText).join('');
 
-  it('holds a pause sign to the word before it, and changes nothing else', () => {
+  it('holds a pause sign and the prostration sign to the word before, and changes nothing else', () => {
     const end = ayahEnd(5);
-    expect(shown).toBe(`Deneme\u00A0\u06D7 iki \u06E9${end.mark}${end.space}`);
+    expect(shown).toBe(`Deneme\u00A0\u06D7 iki\u00A0\u06E9${end.mark}${end.space}`);
     // The model stays the canonical text.
     expect(drawn.map((part) => part.text).join('')).toBe(`${text}${end.mark}${end.space}`);
   });
