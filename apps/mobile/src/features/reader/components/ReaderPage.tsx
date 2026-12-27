@@ -80,8 +80,6 @@ export interface ReaderPageProps {
   restoreRef: RefObject<RestoreTarget | null>;
   /** The reader moved: the place that is now at the top of the driving pane. */
   onPlace: (page: number, place: ReadingPlace) => void;
-  /** A link to a merged meal on another page. */
-  onJump: (ayah: string) => void;
 }
 
 export const ReaderPage = memo(function ReaderPage({
@@ -97,7 +95,6 @@ export const ReaderPage = memo(function ReaderPage({
   topsRef,
   restoreRef,
   onPlace,
-  onJump,
 }: ReaderPageProps) {
   const content = useAyahs(range);
   const withMeal = panes.includes('meal') || panes.includes('ayetler');
@@ -222,7 +219,7 @@ export const ReaderPage = memo(function ReaderPage({
     (carrier: string) => {
       const { index } = ayahAddress(carrier);
       if (index < range.first || index > range.last) {
-        onJump(carrier);
+        useReader.setState({ jump: { anchor: carrier, view: 'meal' } });
         return;
       }
       const pane: Pane = byAyah ? 'ayetler' : 'meal';
@@ -230,7 +227,7 @@ export const ReaderPage = memo(function ReaderPage({
       if (two) select('meal', carrier);
       else onPlace(page, { anchor: carrier, ratio: 0, view: 'meal' });
     },
-    [byAyah, onJump, onPlace, page, range.first, range.last, select, two],
+    [byAyah, onPlace, page, range.first, range.last, select, two],
   );
 
   const paneWidth = width / panes.length;

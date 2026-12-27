@@ -89,6 +89,33 @@ export const tr = {
   'kaynak.baglanti': 'Kaynağın sitesini aç',
   'kaynak.bulunamadi': 'Kaynak bilgisi okunamadı.',
   'kaynak.yaziTipi': "Kur'an yazı tipi: Amiri Quran",
+  // Sizes of packs: thousand based, with a decimal comma.
+  'genel.megabayt': '{deger} MB',
+  // An address that names no ayah and no page.
+  'adres.bulunamadi': 'Bu adres bulunamadı',
+  // The index of the reader.
+  'fihrist.ayetAdresi': 'Âyet adresi',
+  'fihrist.ayetOrnegi': '2:255',
+  'fihrist.ayeteGit': 'Âyete git',
+  'fihrist.sayfaNumarasi': 'Sayfa numarası',
+  'fihrist.sayfaOrnegi': '1–{son}',
+  'fihrist.sayfayaGit': 'Sayfaya git',
+  'fihrist.git': 'Git',
+  'fihrist.sureler': 'Sureler',
+  'fihrist.cuzler': 'Cüzler',
+  'fihrist.sureSatiri': '{ad}, {no}. sûre, {sayi} âyet',
+  // For a surah that is called by its number already.
+  'fihrist.sureSatiriSayisal': '{ad}, {sayi} âyet',
+  'fihrist.cuzEtiketi': 'Cüz {no}, başlangıcı {aralik}',
+  'okuyucu.konumDuyurusu': 'Okuma konumu: {aralik}',
+  // The tafsir. Its text comes with the pack (A37).
+  'tefsir.baslik': 'Elmalılı · {aralik}',
+  'tefsir.tekAyet': 'Âyet {ayet}',
+  'tefsir.cip': '{ayet}. âyet',
+  'tefsir.etkinCip': '{ayet}. âyet, etkin âyet',
+  'tefsir.indirilmedi': 'Elmalılı tefsiri indirilmedi',
+  'tefsir.indir': 'İndir ({boyut})',
+  'tefsir.hazirlaniyor': 'Tefsir hazırlanıyor',
 } as const;
 
 export type MessageKey = keyof typeof tr;

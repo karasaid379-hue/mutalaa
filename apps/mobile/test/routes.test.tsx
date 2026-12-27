@@ -7,6 +7,7 @@ import { Dimensions, StyleSheet } from 'react-native';
 
 import { mockEnv, mockGate } from './router-setup';
 
+import type { DeviceDb } from '../src/db/device';
 import { scrubBreadcrumb } from '../src/lib/telemetry/scrub';
 import { TAB_LABEL_MAX_SCALE } from '../src/lib/ui';
 import { databasesOf, noQuran } from './support/quran-core';
@@ -87,10 +88,15 @@ function routeFiles(directory: string, prefix = ''): string[] {
 
 const files = routeFiles(resolve(__dirname, '../src/app'));
 
+/** A device.db without a pack, for the screens that ask for one. */
+const noPacks = {
+  select: () => ({ from: () => ({ where: () => ({ get: () => undefined }) }) }),
+} as unknown as DeviceDb;
+
 beforeEach(() => {
   mockEnv.flavor = 'dev';
   // The showcase reads page 1 of the reader.
-  mockGate.databases = databasesOf(noQuran);
+  mockGate.databases = { ...databasesOf(noQuran), device: noPacks };
 });
 
 describe('route tree', () => {

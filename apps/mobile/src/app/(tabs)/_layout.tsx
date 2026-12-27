@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { BottomTabBar, Tabs } from 'expo-router/js-tabs';
 import { Platform, View, type ColorValue } from 'react-native';
 
@@ -38,6 +39,17 @@ const TABS: readonly {
   { name: 'ayarlar', label: 'tab.ayarlar', testID: 'sekme-ayarlar', icon: SettingsIcon },
 ];
 
+// Another tab can open a settings screen with nothing under it (the download of the tafsir, A24.6), and the inner
+// stacks have no anchor. Their tab then leads to the index, not back to that screen.
+const settingsTab = ({ route }: { route: object }) => ({
+  tabPress: (event: { preventDefault: () => void }) => {
+    const first = (route as { state?: { routes: { name: string }[] } }).state?.routes[0]?.name;
+    if (first === undefined || first === 'index') return;
+    event.preventDefault();
+    router.dismissTo('/ayarlar');
+  },
+});
+
 export default function Layout() {
   const fontScale = useFontScale();
   const tokens = useThemeTokens();
@@ -76,6 +88,7 @@ export default function Layout() {
         <Tabs.Screen
           key={name}
           name={name}
+          listeners={name === 'ayarlar' ? settingsTab : undefined}
           options={{
             title: t(label),
             tabBarIcon: ({ color, focused }: { color: ColorValue; focused: boolean }) => (

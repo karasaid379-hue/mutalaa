@@ -9,10 +9,6 @@ export function TafsirIndexScreen() {
   return <PlaceholderScreen testID="ekran-tefsir-icindekiler" />;
 }
 
-export function TafsirReaderScreen() {
-  return <PlaceholderScreen testID="ekran-tefsir" />;
-}
-
 export function HadithCollectionsScreen() {
   return <PlaceholderScreen testID="ekran-hadis-koleksiyonlar" />;
 }

@@ -14,7 +14,7 @@ import { Pager, type PagerHandle } from './Pager';
 /** What every page is drawn with. */
 export type PageLook = Pick<
   ReaderPageProps,
-  'panes' | 'columns' | 'meal' | 'mealFailed' | 'onRetryMeal' | 'linked' | 'onPlace' | 'onJump'
+  'panes' | 'columns' | 'meal' | 'mealFailed' | 'onRetryMeal' | 'linked' | 'onPlace'
 >;
 
 export interface ReaderPagerProps extends PageLook {

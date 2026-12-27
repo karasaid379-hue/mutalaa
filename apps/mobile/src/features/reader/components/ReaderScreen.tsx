@@ -25,9 +25,10 @@ import { t } from '@/lib/i18n';
 import { useThemeTokens } from '@/lib/theme';
 import { Button, EmptyState, Skeleton, useFontScale } from '@/lib/ui';
 
+import { useJump } from '../hooks/useJump';
 import { useShownMeal } from '../hooks/useMeals';
 import { useJuzStarts, usePageMap, useSurahs } from '../hooks/useQuranIndex';
-import { useReader, type PageUnit } from '../hooks/useReader';
+import { useReader, type Jump, type PageUnit } from '../hooks/useReader';
 import { columnWidth, readerLayout, type Pane } from '../layout';
 import { pageToIndex } from '../pager/mapping';
 import type { PagerHandle } from '../pager/Pager';
@@ -197,16 +198,18 @@ function Reader({ unit, pages, surahs, juzStarts }: ReaderProps) {
     [arrive, pages, startView],
   );
 
-  // A link to a merged meal on another page. The way back comes with A25.
-  const jump = useCallback(
-    (anchor: string) => {
+  // A place asked for by the index or by a link. The way back comes with A25.
+  const goTo = useCallback(
+    ({ anchor, view = startView }: Jump) => {
       const next = pageOfAyah(pages, ayahAddress(anchor).index);
       if (next === null) return;
-      arrive(next, { anchor, ratio: 0, view: 'meal' });
+      arrive(next, { anchor, ratio: 0, view });
       setJumps((count) => count + 1);
     },
-    [arrive, pages],
+    [arrive, pages, startView],
   );
+  // Not before the reader knows where it is: opening would take the place back.
+  useJump(page !== null && counted === unit ? goTo : null);
 
   const range = page === null || counted !== unit ? null : pageRange(pages, page);
   if (page === null || range === null) return null;
@@ -258,7 +261,6 @@ function Reader({ unit, pages, surahs, juzStarts }: ReaderProps) {
             linked={linked}
             onTurn={turned}
             onPlace={record}
-            onJump={jump}
           />
         ) : null}
       </View>
