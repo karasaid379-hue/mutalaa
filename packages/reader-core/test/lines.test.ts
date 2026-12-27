@@ -203,6 +203,32 @@ describe('placeAtTop', () => {
   });
 });
 
+describe('lines that do not join to the text', () => {
+  const { y, height } = boxes(1)(SECOND)!;
+  const other = { y, height, lines: [{ text: 'Deneme', y: 0, height: 100 }] };
+
+  it('are told by the key of their paragraph only', () => {
+    const told: unknown[][] = [];
+    const tell = (...said: unknown[]) => told.push(said);
+    const broken = boxes(1, { [SECOND]: other });
+    placeAtTop(PARAGRAPHS, broken, y + 50, tell);
+    expect(told).toEqual([[SECOND]]);
+    topOfPlace(PARAGRAPHS, broken, { anchor: 'q:2:2', ratio: 0, view: 'mushaf-c' }, tell);
+    expect(told).toEqual([[SECOND], [SECOND]]);
+  });
+
+  it('are not told while the lines are unknown, or when they join', () => {
+    const told: string[] = [];
+    const tell = (key: string) => told.push(key);
+    const place = { anchor: 'q:2:2', ratio: 0, view: 'mushaf-c' } as const;
+    for (const boxOf of [boxes(1), boxes(1, { [SECOND]: { y, height } })]) {
+      placeAtTop(PARAGRAPHS, boxOf, y + 50, tell);
+      topOfPlace(PARAGRAPHS, boxOf, place, tell);
+    }
+    expect(told).toEqual([]);
+  });
+});
+
 describe('topOfPlace', () => {
   const top = (anchor: string, ratio: number, boxOf = boxes(1)) =>
     topOfPlace(PARAGRAPHS, boxOf, { anchor, ratio, view: 'mushaf-c' });

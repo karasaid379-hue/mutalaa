@@ -107,6 +107,12 @@ export interface ParagraphBox {
 /** The measure of a paragraph or of the box that opens it (`lead`), by its key. */
 export type BoxOf = (key: string) => ParagraphBox | undefined;
 
+/**
+ * Told the key of a paragraph whose drawn lines do not join to its text, where the place then falls back to the
+ * paragraph. The key only: no text leaves this module by it.
+ */
+export type OnLineMismatch = (key: string) => void;
+
 /** Code points of an ayah in the given paragraphs; 0 when they do not hold its text. */
 function lengthOf(paragraphs: readonly Paragraph[], ayah: string): number {
   let length = 0;
@@ -129,6 +135,7 @@ export function placeAtTop(
   paragraphs: readonly Paragraph[],
   boxOf: BoxOf,
   top: number,
+  onMismatch?: OnLineMismatch,
 ): ReadingPlace | null {
   const head = paragraphs[0];
   if (head === undefined) return null;
@@ -137,7 +144,10 @@ export function placeAtTop(
     const box = boxOf(key);
     if (box === undefined || box.y + box.height <= top) continue;
     const map = box.lines === undefined ? null : mapLines(parts, textsOf(box.lines));
-    if (map === null) return { anchor: ayah, ratio: 0, view };
+    if (map === null) {
+      if (box.lines !== undefined) onMismatch?.(key);
+      return { anchor: ayah, ratio: 0, view };
+    }
     for (const [index, line] of box.lines!.entries()) {
       if (box.y + line.y + line.height / 2 <= top) continue;
       const start = lineStart(map, index);
@@ -163,6 +173,7 @@ export function topOfPlace(
   paragraphs: readonly Paragraph[],
   boxOf: BoxOf,
   place: ReadingPlace,
+  onMismatch?: OnLineMismatch,
 ): number | null {
   let own = paragraphs.filter((paragraph) => paragraph.view === place.view);
   let length = lengthOf(own, place.anchor);
@@ -194,6 +205,7 @@ export function topOfPlace(
 
   const map = mapLines(found.parts, textsOf(box.lines));
   if (map === null) {
+    onMismatch?.(found.key);
     return startOf(
       paragraphs.findIndex(({ parts }) => parts.some((part) => part.ayah === place.anchor)),
     );
