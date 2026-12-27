@@ -1,6 +1,6 @@
 # Mobil Ekranlar
 
-> **Sürüm:** 1.8 · **Tarih:** 25 Aralık 2026 · **Durum:** Taslak
+> **Sürüm:** 1.9 · **Tarih:** 27 Aralık 2026 · **Durum:** Taslak
 > **Bağlı kararlar:** [K-57](../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) · [K-53](../00-ozet/02-karar-defteri.md#k-53--hadis-hatları-metin-değişmezliği-kalıcı-hadis-kimliği-ve-arapça--türkçe-eşleme) · [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-07](../00-ozet/02-karar-defteri.md#k-07--mushaf-görünümü-üç-seçenek) · [K-09](../00-ozet/02-karar-defteri.md#k-09--mobil-teknoloji) · [K-15](../00-ozet/02-karar-defteri.md#k-15--hesap-ve-senkron-v1xte) · [K-18](../00-ozet/02-karar-defteri.md#k-18--depolama-yöneticisi-v1de) · [K-26](../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-35](../00-ozet/02-karar-defteri.md#k-35--çapa-api-ayrıntıları) · [K-29](../00-ozet/02-karar-defteri.md#k-29--mobil-arayüz-kitaplıkları) · [K-41](../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme) · [K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21)
 
 Bu dosya mobil uygulamanın sekmelerini, rotalarını, ekranlarını, alt sayfalarını, ilk açılışını, ayarlarını, derin bağlantılarını ve gezinme kurallarını tanımlar. Rota ağacının temeli [Mobil mimari §4](../06-mobil/01-mobil-mimari.md#4-rotalar-expo-router) dosyasıdır; bu dosya o ağaca yalnız ekleme yapar ve eklemeleri işaretler. Okuma davranışı [Okuma deneyimi](./02-okuma-deneyimi.md), görünüş [Tasarım sistemi](./04-tasarim-sistemi.md) dosyasındadır.
@@ -17,7 +17,7 @@ Bu dosya mobil uygulamanın sekmelerini, rotalarını, ekranlarını, alt sayfal
 
 - Sekme simgeleri her zaman yazılı etiketle birlikte görünür.
 - Mini oynatıcı sekme çubuğunun üstünde durur ([Mobil mimari §4](../06-mobil/01-mobil-mimari.md#4-rotalar-expo-router)).
-- Odak modunda sekme çubuğu gizlenir; sayfanın ortasına tek dokunuş geri getirir.
+- Odak modunda sekme çubuğu gizlenir; sayfaya tek dokunuş geri getirir ([Okuma deneyimi §4](./02-okuma-deneyimi.md#4-ekran-düzenleri)).
 - Etkin sekmenin simgesine yeniden dokunmak o sekmenin kök ekranına döner. Oku sekmesinde bu, geri dönüş zincirini bitirmeden kaldığın yere dönmektir (bölüm 8).
 
 ## 2. Rota ağacı
@@ -34,7 +34,7 @@ apps/mobile/src/app/
 │  ├─ _layout.tsx                           beş sekme + mini oynatıcı
 │  ├─ oku/_layout.tsx                    +  Stack
 │  ├─ oku/index.tsx                         Kur'an okuyucu (kaldığın yer)
-│  ├─ oku/fihrist.tsx                    +  sure, cüz, sayfa listesi; "2:255" ile git
+│  ├─ oku/fihrist.tsx                    +  sure listesi, cüz ızgarası; "2:255" ve sayfa numarası alanı
 │  ├─ oku/tefsir/[sure]/[ayet].tsx       +  telefonda tam ekran tefsir; Kütüphane'dekiyle aynı bileşen
 │  ├─ kutuphane/_layout.tsx              +  Stack
 │  ├─ kutuphane/index.tsx                   eser kataloğu
@@ -66,6 +66,7 @@ apps/mobile/src/app/
 │  ├─ ayarlar/gelistirici/index.tsx      +  yalnız dev ve internal
 │  ├─ ayarlar/gelistirici/vitrin.tsx     +  Tasarım vitrini
 │  ├─ ayarlar/gelistirici/veri-katmani.tsx + Veri katmanı ve cihaz sınaması
+│  ├─ ayarlar/gelistirici/cizim-sinamasi.tsx + İ-33 çizim sınaması
 │  ├─ ayarlar/gelistirici/arama-olcumu.tsx + arama süresi ölçer (öneri; A28)
 │  └─ ayarlar/gelistirici/oz-test.tsx    +  öz test, yalnız dev (öneri; A32)
 ├─ not/[id].tsx                          +  not düzenleyici, tam ekran modal (id = "yeni" ya da UUIDv7)
@@ -101,8 +102,8 @@ Her ekran bu kuralları izler; tabloda yalnız ekrana özgü durum yazılıdır.
 |---|---|---|---|
 | Tanıtım (`onboarding`) | Tema, okuma biçimi, isteğe bağlı paketler | Adım göstergesi, tema kartları, mushaf kartları, StorageRow listesi | Çevrimdışı: paket adımı "Sonra indir" der; tanıtım yine biter |
 | Kur'an okuyucu (`oku`) | Kaldığın yerden okuma | ReaderTopBar, SegmentedControl "Sayfa · Meal", PageView, AyahMarker, SelectionToolbar, PageNavButtons, BackChip | Mod A cüzü yoksa C ile çizim ve indirme şeridi; B derlemede yoksa seçenek yok. `page_map` eksikse açıklama ve "Âyet âyet oku" düğmesi; meal yoksa boş durum kartı; metin bütünlüğü bozuksa ya da Kur'an yazı tipi yoksa hata ve "Yeniden dene" ([K-57](../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24)) |
-| Fihrist (`oku/fihrist`) | Sure, cüz, sayfa ya da "2:255" ile gitme | SearchField, SurahRow listesi, cüz ızgarası | Geçersiz adres: "Bu adres bulunamadı" |
-| Tefsir (`oku/tefsir/…`, `kutuphane/tefsir/…`) | Etkin âyeti izleyen Elmalılı tefsiri | Âyet çipleri, paragraf listesi, FollowChip | Paket yok: "İndir (boyut)". Derlemede yok: "Tefsir hazırlanıyor" |
+| Fihrist (`oku/fihrist`) | Sure, cüz, sayfa numarası ya da "2:255" ile gitme | "Kapat"; "Âyet adresi" ve "Sayfa numarası" alanları, her birinde "Git"; "Sureler \| Cüzler"; SurahRow listesi ya da cüz ızgarası. 604 satırlık sayfa listesi yoktur | Geçersiz adres: alanın altında "Bu adres bulunamadı". `page_map` yoksa sayfa alanı görünmez; cüz başları yoksa cüz sekmesi görünmez |
+| Tefsir (`oku/tefsir/…`, `kutuphane/tefsir/…`) | Etkin âyeti izleyen Elmalılı tefsiri | Âyet çipleri, paragraf listesi, FollowChip. A24'te iskelet: "Kapat", başlık, çipler ve paket durumu; paragraflar ve "Takip et" içerikle A37'de gelir, uygulama içinden giriş henüz yoktur | Paket yok: "İndir (boyut)" (Depolama'yı açar). Derlemede yok ya da metni henüz gösterilemiyor: "Tefsir hazırlanıyor" |
 | Kütüphane (`kutuphane`) | Eserlere giriş | Eser kartları, paket durum rozeti | Hiç isteğe bağlı paket yoksa: "Paketleri Depolama'dan indirebilirsin" |
 | Tefsir içindekiler (`kutuphane/tefsir`) | Sure ve mukaddime listesi | Liste, okuma ilerlemesi | Paket yok: indirme kartı |
 | Hadis koleksiyonları, kitap ve bâb listesi | Tecrîd-i Sarîh ve Kütüb-i Sitte gezinmesi | Liste, arama alanı | Koleksiyon paketi yok: indirme kartı |
@@ -123,14 +124,15 @@ Her ekran bu kuralları izler; tabloda yalnız ekrana özgü durum yazılıdır.
 
 ## 4. Alt sayfalar ve pencereler
 
-Tek `SheetHost` aynı anda tek alt sayfa açar. Yeni sayfa eskisinin yerini alır, üst üste yığılmaz; her sayfada "Kapat" düğmesi vardır ([Mobil mimari §4](../06-mobil/01-mobil-mimari.md#4-rotalar-expo-router)). Android geri tuşu önce alt sayfayı kapatır.
+Tek `SheetHost` aynı anda tek alt sayfa açar. Yeni sayfa eskisinin yerini alır, üst üste yığılmaz; her sayfada "Kapat" düğmesi vardır ([Mobil mimari §4](../06-mobil/01-mobil-mimari.md#4-rotalar-expo-router)). Başlık ve "Kapat", içerik kayarken yerinde kalır. Android geri tuşu önce alt sayfayı kapatır.
 
 | Ad | Tür | Açan | Yükseklik | Not |
 |---|---|---|---|---|
 | Kelime kartı → Bağlantılar | Modal olmayan alt sayfa | Kelimeye dokunuş, "Bağlantılar" | %40 → %90 | Aynı sayfa büyür; panelin kendi iç geri yığını vardır |
 | Lügat, ibare, haşiye kartı | Modal olmayan alt sayfa | Risale'de dokunuş | İçerik kadar, en çok %50 | Genişleyince Bağlantılar'a döner |
-| Okuma ayarları | Modal olmayan alt sayfa | Üst çubuktaki "Aa" | %60 | Değişiklik arkada anında görünür |
+| Okuma ayarları | Modal olmayan alt sayfa | Üst çubuktaki "Aa" | %60 → %90 | Değişiklik arkada anında görünür |
 | Okuyucu menüsü | Modal olmayan alt sayfa | Üst çubuktaki "…" | İçerik kadar | "Bu sayfaya yer imi" (A30) ve "Kaynak" (A24): Tanzil atfı, bağlantısı ve bildirimi, Amiri Quran'ın lisans metni. Tam liste Ayarlar › Kaynaklar'dadır |
+| Kaynak | Modal olmayan alt sayfa | Menüdeki "Kaynak" | %60 → %90 | Menünün yerini alır |
 | Dinleme | Modal olmayan alt sayfa | Mini oynatıcı | %90 | Okuyucu listesi ve aralık seçici aynı sayfanın iç görünümleridir |
 | Seçim eylem çubuğu | Yüzen araç çubuğu | Seçim | Uygulanmaz | Alt sayfa sayılmaz; alt sayfayla birlikte görünebilir. "Yer imi" seçilen âyete, satıra ya da paragrafa konur (yeri A25, kaydı A30) |
 | Not düzenleyici | Tam ekran modal rota | Eylem çubuğu, Defterim | Tam ekran | Uzun yazı alt sayfaya konmaz |
@@ -197,7 +199,7 @@ Ayarlar
 │  └─ Hareketi azalt: Sistem* | Açık | Kapalı · Dokunsal geri bildirim: Açık
 ├─ Kaynaklar (ayarlar/kaynaklar): atıf satırları ve açık kaynak bağımlılık listesi
 ├─ Hakkında (ayarlar/hakkinda): sürüm, derleme türü, içerik sürümleri, ilkeler (K-25), tanıtımı yeniden göster
-└─ Geliştirici (yalnız dev ve internal): Tasarım vitrini, veri katmanı, çapa denetleyici, arama süresi ölçer, güven eşiklerini göster, öz test (yalnız dev; Test stratejisi §2)
+└─ Geliştirici (yalnız dev ve internal): Tasarım vitrini, veri katmanı, çizim sınaması, çapa denetleyici, arama süresi ölçer, güven eşiklerini göster, öz test (yalnız dev; Test stratejisi §2)
 ```
 
 Hizalama notları:

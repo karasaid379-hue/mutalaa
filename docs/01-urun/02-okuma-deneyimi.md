@@ -1,6 +1,6 @@
 # Okuma Deneyimi
 
-> **Sürüm:** 1.6 · **Tarih:** 25 Aralık 2026 · **Durum:** Taslak
+> **Sürüm:** 1.7 · **Tarih:** 27 Aralık 2026 · **Durum:** Taslak
 > **Bağlı kararlar:** [K-57](../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) · [K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) · [K-53](../00-ozet/02-karar-defteri.md#k-53--hadis-hatları-metin-değişmezliği-kalıcı-hadis-kimliği-ve-arapça--türkçe-eşleme) · [K-03](../00-ozet/02-karar-defteri.md#k-03--tefsir-önce-elmalılı-meali) · [K-04](../00-ozet/02-karar-defteri.md#k-04--hadis-kaynakları) · [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-07](../00-ozet/02-karar-defteri.md#k-07--mushaf-görünümü-üç-seçenek) · [K-16](../00-ozet/02-karar-defteri.md#k-16--senkron-çakışma-çözümü) · [K-25](../00-ozet/02-karar-defteri.md#k-25--i̇lkeler) · [K-26](../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-27](../00-ozet/02-karar-defteri.md#k-27--tek-bağlantı-tablosu) · [K-28](../00-ozet/02-karar-defteri.md#k-28--ses) · [K-41](../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme)
 
 Bu dosya okurun gördüğünü ve yaptığını tanımlar. Uygulama ayrıntısı [Mobil mimari](../06-mobil/01-mobil-mimari.md), rota ve ekran listesi [Mobil ekranlar](./03-mobil-ekranlar.md), görsel kurallar [Tasarım sistemi](./04-tasarim-sistemi.md) dosyasındadır.
@@ -30,7 +30,7 @@ Biçimler Quran.com'un üç okuma tercihine karşılık gelir ([QuranReader.ts](
 - Okuma biçimi Mushaf + Meal'dir; ürünün temel vaadi budur. Mobil mimarideki `readingLayout` varsayılanı `mushaf_meal` olur.
 - Telefonda meal gösterimi "Sayfa | Meal" sekmesidir.
 
-**Biçim değiştirme.** Üst çubuktaki "Aa" düğmesi Okuma ayarları alt sayfasını açar: biçim, çizim yolu, tema, Arapça ve Türkçe boyut. Değişiklik arkada anında görünür; ekrandaki ilk âyetin çapası korunur. Cüzü inmemiş Mod A ve derlemede görünmeyen Mod B için davranış [Mobil mimari §7.4](../06-mobil/01-mobil-mimari.md#74-mod-seçimi-ve-eksik-paket) dosyasındadır; okuma hiçbir zaman beklemez.
+**Biçim değiştirme.** Üst çubuktaki "Aa" düğmesi Okuma ayarları alt sayfasını açar: biçim, meal, "Panelleri bağla" (yalnız iki panel yan yanayken), tema, Arapça ve Türkçe boyut. Çizim yolu seçimi öteki çizimlerle (A26, A40) eklenir. Değişiklik arkada anında görünür; ekrandaki ilk âyetin çapası korunur. Cüzü inmemiş Mod A ve derlemede görünmeyen Mod B için davranış [Mobil mimari §7.4](../06-mobil/01-mobil-mimari.md#74-mod-seçimi-ve-eksik-paket) dosyasındadır; okuma hiçbir zaman beklemez.
 
 ## 3. Seçim
 
@@ -70,11 +70,13 @@ Jest gerektirmeyen yol üst çubuktaki **"Seç"** düğmesidir: "Başlangıç ke
 | 600–899 dp (tablet dikey) | Ortalı sütun | Ortalı sütunda sekme | Ortalı sütun |
 | ≥ 900 dp (tablet yatay) | Ortalı tek sayfa | Açık kitap: sağda sayfa, solda meal | Ortalı sütun |
 
-Ortalı Türkçe metin sütunu satır başına 60–75 karakterdir. Ekran döndüğünde, yazı boyutu ya da biçim değiştiğinde ve panel kapandığında okunan karakter geri yüklenir ([K-57](../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) madde 6). Sistem erişilebilirlik boyutlarında çok sütunlu düzen tek sütuna iner.
+Ortalı sütunun en geniş hâli Türkçe metinde 32 em'dir (satır başına yaklaşık 60–75 karakter), Arapça mushaf sayfasında 20 em'dir; Âyet âyet sütunu ikisinden geniş olanı alır. Ekran döndüğünde, yazı boyutu ya da biçim değiştiğinde ve panel kapandığında okunan karakter geri yüklenir ([K-57](../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) madde 6).
+
+**Büyük yazı.** Sistem yazı ölçeği 1,5 ve üstündeyken iki panel tek sütuna iner; geniş ekranda da "Sayfa | Meal" sekmesi görünür. Üst çubuk iki satıra bölünür: başlık ayrı satırdadır. Sayfa düğmeleri de iki satıra bölünür: sayfa numarası ayrı satıra geçer ve ok simgeleri kalkar. Böylece hiçbir sözcük ortasından bölünmez.
 
 ```
 +--------------------------------------+
-| Bakara · Cüz 3 · s. 42     Aa  Seç  ... |  Odak modunda gizlenir
+| Bakara · Cüz 3 · s. 42 Fihrist Aa Seç …|  Odak modunda gizlenir; Seç A25'te
 | [ Sayfa | Meal ]                     |  yalnız Mushaf + Meal
 |          (mushaf sayfası)            |
 | < Sonraki sayfa    42   Önceki >     |  sağdan sola düzende "Sonraki" solda
@@ -84,17 +86,17 @@ Ortalı Türkçe metin sütunu satır başına 60–75 karakterdir. Ekran dönd�
 +--------------------------------------+
 ```
 
-**Telefonda meal** Tanzil'in üç gösterimine karşılık gelen üç yolla görünür ([Tanzil](https://tanzil.net:443/docs/quran_navigator)): "Sayfa | Meal" sekmesi (vavtv'nin Kur'an ve Meal sekmeleri, [vavtv](https://www.vavtv.com.tr/kurani-kerim)); sayfanın altında etkin âyetin meali altyazı şeridi (dinlerken kullanışlı); Mushaf biçiminde âyete dokununca eylem çubuğunun üstünde mealin ilk satırları.
+**Telefonda meal** Tanzil'in üç gösterimine karşılık gelen üç yolla görünür ([Tanzil](https://tanzil.net:443/docs/quran_navigator)): "Sayfa | Meal" sekmesi (vavtv'nin Kur'an ve Meal sekmeleri, [vavtv](https://www.vavtv.com.tr/kurani-kerim)); sayfanın altında etkin âyetin meali altyazı şeridi (dinlerken kullanışlı); Mushaf biçiminde âyete dokununca eylem çubuğunun üstünde mealin ilk satırları. A24'te üçünden yalnız sekme vardır.
 
 **Tablet yatay.** Sol sayfanın başında "Meal | Tefsir" sekmesi vardır; ikisi de etkin âyeti izler (tefsir içeriği A37). Mushaf biçimi v1'de tek sayfadır; iki sayfanın [s2][s1] düzeni v1.x'tedir ([QuranInfo.kt](https://github.com/quran/quran_android/blob/main/common/data/src/main/java/com/quran/data/core/QuranInfo.kt)).
 
-**Odak modu.** Kaydırınca ya da sayfanın ortasına dokununca çubuklar gizlenir; tek dokunuş geri getirir. Ekran açık kalır.
+**Odak modu.** İçeriği aşağı kaydırınca ya da sayfada kelime olmayan bir yere dokununca üst çubuk, "Sayfa | Meal" sekmesi ve alt sekme çubuğu gizlenir; tek dokunuş geri getirir. Gizliyken kelimeye, meal kaydına ya da bağlantıya yapılan ilk dokunuş yalnız çubukları getirir. Sayfa düğmeleri hep görünür. Ekran açık kalır.
 
 **Sayfa çevirme yönü.** Mushafta varsayılan sağdan soladır: sonraki sayfa soldan gelir. Diyanet ise sağ ok tuşunu "sonraki sayfa"ya bağlar ([Diyanet](https://kuran.diyanet.gov.tr/mushaf)); bu yüzden Ayarlar › Mushaf'ta yön ayarı bulunur. Risale ve meal kitaplarında yön soldan sağadır. Etiketli "Önceki sayfa" ve "Sonraki sayfa" düğmeleri her zaman görünür ([Apple HIG RTL](https://developer.apple.com/design/human-interface-guidelines/right-to-left)). Uygulama: [Mobil mimari §8](../06-mobil/01-mobil-mimari.md#8-sağdan-sola-sayfalayıcı).
 
 **Sayfa içinde kaydırma** ([K-57](../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) madde 3 ve 5). Mod C basılı satır düzenini kopyalamaz; satırlar ekran genişliğine göre kırılır ve sığmayan sayfa kendi içinde dikey kayar. Bir hareket tek eksene aittir: ya sayfa çevirir ya içeriği kaydırır. Sayfa değişince, ileri ya da geri, yeni sayfa baştan açılır.
 
-**Sayfa bilgisi eksikse** (`page_map`; [K-57](../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) madde 4). Mushaf biçimi kapanır; kısa bir açıklama ve "Âyet âyet oku" düğmesi görünür, okuma konumu korunur. Biçim kendiliğinden değişmez.
+**Sayfa bilgisi eksikse** (`page_map`; [K-57](../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) madde 4). Mushaf biçimi kapanır; kısa bir açıklama ve "Âyet âyet oku" düğmesi görünür, okuma konumu korunur. Biçim kendiliğinden değişmez. Âyet âyet biçiminde sayfanın yerini sure içinde 20 âyetlik bölümler alır; bölüm sure sınırını aşmaz. Düğmeler "Önceki âyetler" ve "Sonraki âyetler" olur.
 
 ## 5. Meal hizalama
 
@@ -102,7 +104,7 @@ Ortalı Türkçe metin sütunu satır başına 60–75 karakterdir. Ekran dönd�
 - **İki yönlü eşleme.** Sayfadaki âyete dokunmak meal paragrafını işaretler ve görünür kılar. Meal paragrafına dokunmak âyeti sayfada tonlar: A'da kelime glifleri, B'de âyet kutuları, C'de metin zemini.
 - **Panelleri bağla** (varsayılan açık): 900 dp ve üstünde iki bölme âyet çapasına göre bağlıdır ([K-57](../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) madde 7). Dokunulan bölme sürücüdür; öteki, etkin âyet değişince aynı âyete hizalanır. Kapalıyken bölmeler bağımsız kayar; etkin âyet işareti iki tarafta kalır. İki durumda da tek okuma konumu kaydı vardır: bağlıyken sürücünün, kapalıyken son dokunulan bölmenin konumu.
 - **Birleşik meal.** Birden çok âyet tek paragrafta çevrilmişse paragraf bir kez, onu taşıyan âyette gösterilir. Öteki âyette "20:87 ile birlikte" biçimli bir bağlantı vardır; paragraf başka sayfadaysa bağlantı oraya götürür ([K-57](../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) madde 8). Orijinal mealde (`meal:elmalili`) 19 birleşik birim vardır, sadeleştirilmişte (`meal:elmalili-sade`) yoktur.
-- **Meal seçimi** (`mealId`; varsayılan orijinal meal). Pakette olmayan meal seçenek olarak listelenmez, kayıtlı seçim silinmez. Hiç meal yoksa boş durum kartı görünür. Onaysız meal `dev` ve `internal` derlemede "doğrulanmamış" rozeti taşır, `public` derlemede yoktur.
+- **Meal seçimi** (`mealId`; varsayılan orijinal meal). Pakette olmayan meal seçenek olarak listelenmez, kayıtlı seçim silinmez. Seçili meal içerikte yoksa öteki meal gösterilir; tercih değişmez. Hiç meal yoksa boş durum kartı görünür. Onaysız meal `dev` ve `internal` derlemede "doğrulanmamış" rozeti taşır, `public` derlemede yoktur.
 - **Sayfa sınırı.** ~~Medine düzeninde bölünen âyet olup olmadığı Doğrulanacak.~~ **Çözüldü (25 Aralık 2026):** bölünen âyet yoktur; 604 sayfanın hepsi âyet başında başlar, âyet sonunda biter ([K-57](../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24); [Çapa şeması §10](../03-veri/01-capa-semasi.md#10-sayfa-eşlemeleri)).
 - **Âyet âyet öğesi:** âyet numarası, Arapça, meal ve yer imi, not, vurgu, secde işaretleri.
 

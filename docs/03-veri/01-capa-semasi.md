@@ -1,6 +1,6 @@
 # Çapa Şeması
 
-> **Sürüm:** 1.15 · **Tarih:** 25 Aralık 2026 · **Durum:** Taslak
+> **Sürüm:** 1.16 · **Tarih:** 27 Aralık 2026 · **Durum:** Taslak
 > **Bağlı kararlar:** [K-57](../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) · [K-53](../00-ozet/02-karar-defteri.md#k-53--hadis-hatları-metin-değişmezliği-kalıcı-hadis-kimliği-ve-arapça--türkçe-eşleme) · [K-52](../00-ozet/02-karar-defteri.md#k-52--risale-altyapısı-kapsam-metin-baskı-sayfası-ve-onay-yolu) · [K-51](../00-ozet/02-karar-defteri.md#k-51--bağlantı-katmanı-ofsetli-tabloların-korunması-otomatik-türkçe--kök-onayı-değerlendirme-setleri-ve-yayın-kapısı) · [K-47](../00-ozet/02-karar-defteri.md#k-47--yayın-kapsamı-tutarlılığı-sarkan-bağlantı-ve-çapa-sürekliliği) · [K-26](../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-35](../00-ozet/02-karar-defteri.md#k-35--çapa-api-ayrıntıları) · [K-07](../00-ozet/02-karar-defteri.md#k-07--mushaf-görünümü-üç-seçenek) · [K-27](../00-ozet/02-karar-defteri.md#k-27--tek-bağlantı-tablosu) · [K-16](../00-ozet/02-karar-defteri.md#k-16--senkron-çakışma-çözümü) · [K-38](../00-ozet/02-karar-defteri.md#k-38--kaynak-edinimi-dijital-öncelikli-kanıtla-yükseltme) · [K-43](../00-ozet/02-karar-defteri.md#k-43--kuran-yapı-verisi-kelime-numarası-işaret-tablosu-ve-aday-satırları) · [K-49](../00-ozet/02-karar-defteri.md#k-49--elmalılı-mealleri-hazır-metin-yolu-ve-ocrın-proje-sonuna-ertelenmesi)
 
 Her metin birimi tek bir gramere göre kalıcı bir adres (çapa) alır. Vurgular, notlar, yer imleri, `xref` bağlantıları, sayfa eşlemeleri, derin bağlantılar ve arama sonuçları bu adresle çalışır. Eski plan aynı içerik için en az beş uyumsuz biçim kullanıyordu (`2:255`, `quran:2:255`, `sozler:32:612`, `risale:sozler:13:para:42`). Bu dosya hepsinin yerini alır (`quran-app-docs/03-veri-modeli/03-polymorphic-content-ref.md`, `quran-app-docs/03-veri-modeli/02-tam-sql-ddl.md`).
@@ -190,7 +190,7 @@ k    ^k:(?<yol>SEG(?::SEG)*):p(?<p>SAYI)ARA$
 - **Sınırlar.** Yazarken `0 ≤ from < to ≤ eski metin uzunluğu`, `0 ≤ from + delta` ve `to + delta ≤ hedef uzunluğu` aranır. Bölünmede eski uzunluk bölünmeden önceki metnindir.
 - **Bölme sondan yapılır.** Taşınan aralıklar kalan metnin uzunluğundan önce başlamaz ve en büyük `to` eski uzunluktur. İstemci aralığı yalnız birimin sonunu aşınca arar; ortadan taşınan bir parça yanlış metni gösterirdi. Denetimi yazma betiği yapar: kapı eski uzunluğu bilmez.
 - **Âyet hedefi.** `q:` hedefine aralık yazılmaz; böyle bir öge yalnız gezinmedir.
-- **Kapı şunları reddeder:** boş liste, geçersiz ya da kapsam dışı hedef, aynı listede yinelenen hedef, örtüşen kaynak aralığı, eksik alan üçlüsü, döngü, 8 geçişten uzun zincir (8 geçiş geçerlidir, 9 değildir).
+- **Kapı şunları reddeder:** yönlendirilmiş `q:` birimi (geri çekilen ya da bölünen Kur'an âyeti; âyet çapaları sabittir, alt kod `ayet-sabit`), boş liste, geçersiz ya da kapsam dışı hedef, aynı listede yinelenen hedef, örtüşen kaynak aralığı, eksik alan üçlüsü, döngü, 8 geçişten uzun zincir (8 geçiş geçerlidir, 9 değildir).
 - **Sonu aşan aralık yayını durdurmaz.** Hedef metin sonradan kısaldıysa `to + delta` sonu aşabilir. Kapı raporuna uyarı yazılır; istemci o aralığı yalnız gezinmeye indirir.
 
 Kayıt veritabanına [Editoryal veritabanı](./02-editoryal-veritabani.md#41-yönlendirme-yazma-yordamı) §4.1'deki yordamla yazılır.
@@ -339,6 +339,20 @@ export function toUnitSpan(r: AnchorRef): { unit: string; span?: [number, number
 export function cpToUtf16(text: string, cp: number): number; // cp ∉ [0, kod noktası sayısı] → hata
 export function utf16ToCp(text: string, i: number): number;  // i ∉ [0, UTF-16 uzunluğu] ya da vekil çiftin ortası → hata
 export function snapSpan(text: string, s: Span): Span;      // bölüm 8'deki Mn hizalaması; 0 ≤ start ≤ end ≤ uzunluk değilse hata
+export interface OffsetMap {                                 // bir metnin ofset dönüşümleri; sonuç ve hatalar tekil işlevlerle aynı
+  readonly text: string;
+  readonly length: number;                                   // kod noktası sayısı
+  cpToUtf16(cp: number): number;
+  utf16ToCp(i: number): number;
+  slice(start: number, end: number): string;                 // [start, end) kod noktası dilimi
+  snapSpan(s: Span): Span;
+}
+export function createOffsetMap(text: string): OffsetMap;    // metni bir kez okur; çok çağrı için
+export const SURAH_TOTAL: number;                            // 114
+export const AYAH_TOTAL: number;                             // 6236
+export function ayahCount(sure: number): number;             // sure ∉ 1..114 → RangeError
+export function ayahIndex(sure: number, ayet: number): number;          // genel âyet sırası, 1..6236
+export function ayahAt(index: number): { sure: number; ayet: number };  // ayahIndex'in tersi; aralık dışı → RangeError
 ```
 
 - **`compare`** belirlenimci bir anahtar sırasıdır (K-35). Önce Kur'an çapaları (`q`, `qa`) gelir, ardından türler `meal < tf < tfb < rn < h < ht < k < konu` sırasıyla.
@@ -354,6 +368,7 @@ export function snapSpan(text: string, s: Span): Span;      // bölüm 8'deki Mn
 - **Web rotası** yalnız aşağıdaki tablodaki biçimler için üretilir: Kur'an âyeti, kelime aralığı ve âyet aralığı; konu; aralıksız meal; aralıksız, âyetli tefsir paragrafı; Risale paragrafı (aralık atılır); aralıksız hadis. Diğer biçimler hata verir (ör. `tfb`, Risale cümlesi, `ht`, `k`, aralıklı meal, tefsir ya da hadis). Web rotaları ÇŞ-7 ile Faz 5'te kesinleşir.
 - **`fromRoute`** yalnız üç yerel şemayı (`mutalaa`, `mutalaa-internal`, `mutalaa-dev`) çözer; başka adreste `null` döner (K-35).
 - **Ofset işlevleri (K-35).** `snapSpan`, `0 ≤ başlangıç ≤ bitiş ≤ uzunluk` koşulu tutmazsa hata verir. `cpToUtf16`, ofset `[0, kod noktası sayısı]` dışındaysa hata verir. `utf16ToCp`, ofset `[0, UTF-16 uzunluğu]` dışındaysa ya da bir vekil çiftin (surrogate pair) ortasına düşüyorsa hata verir.
+- **Âyet sırası** (A24). `ayahIndex` değeri `unit.ayah_first` ve `quran_word.ayah_index` sütunlarının sayısıdır. Âyet sayıları üretilmiş tablodan gelir. `createOffsetMap` ve âyet sırası işlevleri yalnız TypeScript paketindedir.
 
 | Çapa | Yerel | Web (Faz 5'te kesinleşir) |
 |---|---|---|
