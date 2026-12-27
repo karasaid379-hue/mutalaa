@@ -3,7 +3,7 @@
 //
 // With a screen reader there are no word spans: it would stop at every word. Neither on a page that has not rested yet
 // (useWordNodes): React Native then makes one piece of the strings of an ayah. The ayah spans stay.
-import type { FlowPart } from '@mutalaa/reader-core';
+import { drawnText, type FlowPart } from '@mutalaa/reader-core';
 import { createContext, useContext } from 'react';
 import { Text } from 'react-native';
 
@@ -63,7 +63,8 @@ export function AyahFlow({ parts, activeAyah, activeWord, onWordPress, ...box }:
         part.text
       );
     }
-    const { word, text } = part;
+    const { word } = part;
+    const text = drawnText(part);
     if (word === null || screenReader || !spans) return text;
     return (
       <Text

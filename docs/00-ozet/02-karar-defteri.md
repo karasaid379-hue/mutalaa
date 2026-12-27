@@ -692,7 +692,7 @@ Eski planın okuyucu tasarımları, "okuma simetrisi" çekirdeği (son okunan ye
 
 ### K-57 · Okuyucu (A24)
 - **Karar:**
-  1. **Metin bütünlüğü.** Çizimin bağlayıcı kaynağı `unit.text`tir; kelimeler boşlukla birleştirilmez, normalizasyon uygulanmaz. Kanonik metin, çizim parçaları ve çapa ayrı modellerdir. Parçalar metni eksiksiz, sırayla ve örtüşmeden böler; hiçbir çizim düğümü birleştirici işaretle başlamaz. Bu bozulursa sayfa çizilmez, hata gösterilir. Ofset kuralı [Çapa şeması](../03-veri/01-capa-semasi.md) §8'dir.
+  1. **Metin bütünlüğü.** Çizimin bağlayıcı kaynağı `unit.text`tir; kelimeler boşlukla birleştirilmez, normalizasyon uygulanmaz. Kanonik metin, çizim parçaları ve çapa ayrı modellerdir. Parçalar metni eksiksiz, sırayla ve örtüşmeden böler; hiçbir çizim düğümü birleştirici işaretle başlamaz. Bu bozulursa sayfa çizilmez, hata gösterilir. Ofset kuralı [Çapa şeması](../03-veri/01-capa-semasi.md) §8'dir. Çizimde durak işaretinden (U+06D6–U+06DC) önceki boşluk bölünmez boşlukla (U+00A0) gösterilir; işaret kelimesinden ayrılmaz. Saklanan metin, ofsetler ve çapalar değişmez.
   2. **Besmele ve işaretler.** Besmele metin eşleştirmesiyle aranmaz: 1. âyetin ilk numaralı kelimesinden önceki parçadır, âyet numarası almaz. Fâtiha'da 1. âyettir, Tevbe'de yoktur. Secde işareti (U+06E9) metinde bulunduğu için ikinci kez çizilmez; `SecdeMarker` yalnız "Secde âyeti" yazısıdır.
   3. **Sayfa düzeni.** Mod C basılı mushafın satır düzenini kopyalamaz; sayfa sınırları `page_map`ten gelir, satırlar ekran genişliğine göre kırılır. Sığmayan sayfa kendi içinde dikey kayar.
   4. **`page_map` eksikliği** bir veri bütünlüğü sorunudur. Mushaf biçimi kapanır, açıklama ve "Âyet âyet oku" düğmesi görünür, konum korunur ve geliştirici günlüğüne yazılır. Biçim kendiliğinden değişmez.
@@ -706,7 +706,7 @@ Eski planın okuyucu tasarımları, "okuma simetrisi" çekirdeği (son okunan ye
   12. **Cihaz kabulü.** İ-33 (çizim, kaydırma ve alt sayfa denemesi) yalnız A24.3'ün ve A24.4'ün ekran kısmının önkoşuludur. A24 kod ve otomatik testlerle kapanır; İ-34 (okuyucunun cihaz kabulü) A25'in önkoşuludur.
 - **Gerekçe:** Yerel `core` 2026.12.2 ölçümü (25 Aralık 2026): kelimeleri boşlukla birleştirmek 6.236 âyetin yalnız 3.503'ünde kaynağı verir; NFC 5.782 âyeti değiştirir; `page_map` boşluksuzdur ve bölünen âyet yoktur; `meal:elmalili`de 19 birleşik birim vardır, `meal:elmalili-sade`de yoktur. Akan metinde âyetler aynı satırı paylaştığı ve yükseklik yazı boyutuyla değiştiği için konum pikselle değil karakterle ölçülür; aşağı yuvarlama 845.650 konumun 31.539'unda bir önceki karaktere düşer, en yakına yuvarlama hiçbirinde şaşmaz. React Native 0.88.2 kırpılma düzeltmesini taşımaz.
 - **Değerlendirilen alternatifler:** `page_map` yokken sessizce Âyet âyet biçimine geçmek. `inverted` liste. Konumu piksel oranıyla tutmak. Panel başına ayrı konum kaydı. Kırpılmaya karşı metni yalnız sağa dayamak (aynı hatayı veriyor).
-- **Kaynak:** Proje sahibinin kararları (25 Aralık 2026, A24 planı: dört inceleme, dört seçim sorusu ve plan onayı).
+- **Kaynak:** Proje sahibinin kararları (25 Aralık 2026, A24 planı: dört inceleme, dört seçim sorusu ve plan onayı; madde 1'in son iki cümlesi, 28 Aralık 2026, cihazda görülen kopuk durak işareti üzerine).
 
 ---
 
