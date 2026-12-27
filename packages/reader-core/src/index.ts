@@ -36,6 +36,7 @@ export type { Paragraph, ReadingView } from './paragraphs.js';
 export { ayahGroups, GROUP_AYAHS } from './groups.js';
 export type { BoxOf, LineBox, LineMap, LineRange, ParagraphBox, ReadingPlace } from './lines.js';
 export { juzOf } from './juz.js';
+export { ayahFromInput, ayahFromNumbers, pageFromInput } from './address.js';
 export {
   listMeals,
   loadAyahs,
