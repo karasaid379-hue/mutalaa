@@ -31,6 +31,7 @@ import {
 import { useFocusMode } from '@/lib/focus-mode';
 import { useScreenReader } from '@/lib/screen-reader';
 
+import { setMoving } from '../hooks/useReader';
 import type { Pane } from '../layout';
 import { MeasureContext, type PageMeasure } from './measure';
 
@@ -208,6 +209,7 @@ export function PaneScroller({
         sent.current = null;
         restoreRef.current = null;
         onTouch(pane);
+        setMoving(true);
       }}
       onScroll={(event) => {
         const y = offsetOf(event);
@@ -222,9 +224,14 @@ export function PaneScroller({
       }}
       onScrollEndDrag={(event) => {
         dragFrom.current = null;
+        setMoving(false);
         report(offsetOf(event));
       }}
-      onMomentumScrollEnd={(event) => report(offsetOf(event))}
+      onMomentumScrollBegin={() => setMoving(true)}
+      onMomentumScrollEnd={(event) => {
+        setMoving(false);
+        report(offsetOf(event));
+      }}
     >
       {/* Not an element of its own for a screen reader: it would read the whole page as one. */}
       <Pressable

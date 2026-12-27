@@ -38,6 +38,8 @@ export interface ReaderState {
   returnStack: readonly ReturnPoint[];
   /** A short press on a word; the word card comes with A25. */
   openWordCard: (anchor: string) => void;
+  /** A finger or a fling is moving the reader; the words of a page wait for it to end (useWordNodes). */
+  moving: boolean;
 }
 
 export const useReader = create<ReaderState>()(() => ({
@@ -50,4 +52,8 @@ export const useReader = create<ReaderState>()(() => ({
   jump: null,
   returnStack: [],
   openWordCard: () => {},
+  moving: false,
 }));
+
+/** Outside React, so that a gesture on the UI thread can hand it over as it is. */
+export const setMoving = (moving: boolean) => useReader.setState({ moving });

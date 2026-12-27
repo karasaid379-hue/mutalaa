@@ -352,25 +352,58 @@ describe('the words of a page', () => {
     within(screen.getByTestId(`sayfa-kaydirici-${page}`)).queryAllByTestId(testID);
   const words = (page: number) => inPage(page, /^kelime-/);
   const written = (page: number) => inPage(page, /^akis-q:/).map(textOf);
+  const LONG = 3 * WORDS_AFTER_MS;
 
-  it('are pieces of their own only once the page has rested, with the same text', async () => {
+  /** Page 1 open and page 2 beside it, with the clock of the test. */
+  async function twoPages() {
     await open();
+    jest.useFakeTimers();
     await showNeighbours(603);
     await screen.findByTestId('sayfa-kaydirici-2');
-    expect(words(1).length).toBeGreaterThan(0);
-    await waitFor(() => expect(written(2).length).toBeGreaterThan(0));
-    expect(words(2)).toEqual([]);
-    const joined = written(2);
+    await wait(LONG);
+  }
 
-    jest.useFakeTimers();
+  it('are pieces of their own only once the page has rested, with the same text', async () => {
+    await twoPages();
+    expect(words(1).length).toBeGreaterThan(0);
+    // A neighbour is never built word by word, however long it waits.
+    expect(words(2)).toEqual([]);
+    const text = written(2);
+    expect(text.length).toBeGreaterThan(0);
+
     await next();
     await wait(WORDS_AFTER_MS - 1);
     expect(words(2)).toEqual([]);
     await wait(1);
     expect(words(2).length).toBeGreaterThan(0);
-    expect(written(2)).toEqual(joined);
+    expect(written(2)).toEqual(text);
     // The page that was left keeps them: nothing is built again while it slides away.
     expect(words(1).length).toBeGreaterThan(0);
+  });
+
+  it('are not built on a page that is passed by', async () => {
+    await twoPages();
+    await next();
+    await wait(WORDS_AFTER_MS - 200);
+    await previous();
+    await wait(LONG);
+    expect(words(2)).toEqual([]);
+  });
+
+  it('wait until the finger and its fling have let the page go', async () => {
+    await twoPages();
+    await next();
+    const scroller = screen.getByTestId('sayfa-kaydirici-2');
+    await fireEvent(scroller, 'scrollBeginDrag', at(0));
+    await wait(LONG);
+    expect(words(2)).toEqual([]);
+    await fireEvent(scroller, 'scrollEndDrag', at(40));
+    await fireEvent(scroller, 'momentumScrollBegin', at(40));
+    await wait(LONG);
+    expect(words(2)).toEqual([]);
+    await fireEvent(scroller, 'momentumScrollEnd', at(80));
+    await wait(WORDS_AFTER_MS);
+    expect(words(2).length).toBeGreaterThan(0);
   });
 });
 

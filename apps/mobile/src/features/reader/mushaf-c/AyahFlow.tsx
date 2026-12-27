@@ -2,10 +2,9 @@
 // Spaces and signs stay plain strings between them, so the drawn text is the join of the parts and nothing else.
 //
 // With a screen reader there are no word spans: it would stop at every word. Neither on a page that has not rested yet
-// (useWordNodes): there the strings of an ayah are joined into one, since each string is a piece of its own for Android.
-// The ayah spans stay.
+// (useWordNodes): React Native then makes one piece of the strings of an ayah. The ayah spans stay.
 import type { FlowPart } from '@mutalaa/reader-core';
-import { createContext, useContext, type ReactNode } from 'react';
+import { createContext, useContext } from 'react';
 import { Text } from 'react-native';
 
 import { useScreenReader } from '@/lib/screen-reader';
@@ -33,17 +32,6 @@ const ignore = () => {};
 
 /** Whether the words are spans of their own. Outside the pager they are. */
 export const WordSpans = createContext(true);
-
-/** Joins the strings that stand side by side; nothing is added, dropped or changed. */
-function joined(nodes: readonly ReactNode[]): ReactNode[] {
-  const out: ReactNode[] = [];
-  for (const node of nodes) {
-    const last = out.at(-1);
-    if (typeof node === 'string' && typeof last === 'string') out[out.length - 1] = last + node;
-    else out.push(node);
-  }
-  return out;
-}
 
 /** The parts of each ayah; an ayah is one run of parts. */
 function byAyah(parts: readonly FlowPart[]): { anchor: string; parts: FlowPart[] }[] {
@@ -101,7 +89,7 @@ export function AyahFlow({ parts, activeAyah, activeWord, onWordPress, ...box }:
       {byAyah(parts).map(({ anchor, parts: own }) => {
         const ayah = (
           <Text key={anchor} testID={`ayet-${anchor}`}>
-            {joined(own.map(draw))}
+            {own.map(draw)}
           </Text>
         );
         if (anchor !== activeAyah) return ayah;
