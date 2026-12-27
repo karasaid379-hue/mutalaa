@@ -191,6 +191,30 @@ public sealed class UnitRedirectScriptTests(PostgresFixture postgres) : IAsyncLi
         }
     }
 
+    [Theory]
+    [InlineData(7, false)]
+    [InlineData(6, true)]
+    [InlineData(0, true)]
+    public async Task A_merge_with_a_delta_that_misses_the_text_is_written_with_a_warning(int delta, bool warned)
+    {
+        // Hedef "Deneme " (7 kod noktasi) + A'nin metnidir; A'nin son harfi BMP disidir, dilimler kod noktasiyla alinir.
+        await SetTextAsync(B, "Deneme " + Astral);
+
+        RedirectScriptResult result = await RunAsync(RedirectScript.Document(Row(A, ("kullanim_disi", Range(B, 0, 13, delta)))));
+
+        Assert.True(result.ExitCode == 0, result.Error);
+        Assert.Equal(1, result.Changed);
+        if (warned)
+        {
+            Assert.Contains("WARNING", result.Error, StringComparison.Ordinal);
+            Assert.Contains(A + ": tasinan dilim hedefteki dilimle tutmuyor", result.Error, StringComparison.Ordinal);
+        }
+        else
+        {
+            Assert.DoesNotContain("WARNING", result.Error, StringComparison.Ordinal);
+        }
+    }
+
     [Fact]
     public async Task A_split_needs_the_length_of_the_text_before_the_split()
     {

@@ -48,11 +48,14 @@
 --     zaten duran ögeler yeniden sınanmaz: ikinci bölme ve bölünmüş birimin geri çekilmesi eski ögeler listede tutularak yapılır. yon=geri eski değeri
 --     olduğu gibi geri koyar, içeriğini yeniden denetlemez.
 --   - Hedefi âyet (q:) olan ögede aralık olmaz.
+--   - Geri çekilen birimin yeni aralıklı ögesinde eski metnin dilimi hedefteki [from + delta, to + delta) dilimiyle karşılaştırılır (kod noktası).
+--     Tutmazsa UYARI yazılır, satır yine yazılır (hedef sonradan düzeltilmiş olabilir): uyarı görülünce delta elle doğrulanır, yanlışsa yon=geri.
+--     Bölmede eski metin artık olmadığı için bu karşılaştırma yapılmaz.
 --   - Birimin ve hedeflerin content_hash değeri metne uymuyorsa (SHA-256, UTF-8) hiçbir şey yazılmaz.
 --   - Kur'an âyeti (kind = 'ayet' ya da kaynağı kuran_metni) geri çekilmez ve bölünmez: çapaları sabittir.
 --   - Kaynağı metin_degismez olan birim bölünmez (K-53 madde 1); geri çekilebilir.
 --   - Döngü, zincir uzunluğu ve hedefin yayın kapsamı burada denetlenmez; onları yayın kapısı reddeder.
---   - Standart çıktıya yalnız JSON rapor yazılır (her satırın önceki ve sonraki değeri); hata iletileri standart hataya gider.
+--   - Standart çıktıya yalnız JSON rapor yazılır (her satırın önceki ve sonraki değeri); hata ve uyarı iletileri standart hataya gider.
 
 \set ON_ERROR_STOP on
 \set QUIET on
@@ -297,9 +300,19 @@ BEGIN
       v_delta := (v_oge ->> 'delta')::bigint;
       IF NOT (0 <= v_from AND v_from < v_to AND v_to <= v_uzunluk AND 0 <= v_from + v_delta AND v_to + v_delta <= v_hedef) THEN
         v_hatalar := v_hatalar || format('%s: aralik sinir disi: %s (eski uzunluk %s, hedef uzunlugu %s)', v_kayit.anchor, v_oge, v_uzunluk, v_hedef);
-      ELSIF v_kayit.hedef_status = 'etkin' AND v_from < v_birim.uzunluk THEN
+      ELSIF v_kayit.hedef_status = 'etkin' THEN
         -- Bolme sondan yapilir (Capa semasi §6): tasinan aralik kalan metnin icinde baslayamaz.
-        v_hatalar := v_hatalar || format('%s: bolunen aralik kalan metnin icinde basliyor: %s (kalan uzunluk %s)', v_kayit.anchor, v_oge, v_birim.uzunluk);
+        IF v_from < v_birim.uzunluk THEN
+          v_hatalar := v_hatalar || format('%s: bolunen aralik kalan metnin icinde basliyor: %s (kalan uzunluk %s)', v_kayit.anchor, v_oge, v_birim.uzunluk);
+        END IF;
+      ELSIF NOT EXISTS (
+              SELECT 1 FROM icerik.unit e JOIN icerik.unit h ON h.anchor = v_oge ->> 'anchor'
+              WHERE e.anchor = v_kayit.anchor
+                AND substr(e.metin, v_from::integer + 1, (v_to - v_from)::integer)
+                  = substr(h.metin, (v_from + v_delta)::integer + 1, (v_to - v_from)::integer)) THEN
+        -- Geri cekilen birimin metni durur: tasinan dilim hedefte from + delta konumunda aranir. Tutmamasi yanlis delta olabilir, hedefin sonradan
+        -- duzeltilmesi de olabilir; bu yuzden uyarilir, satir yine yazilir.
+        RAISE WARNING '%: tasinan dilim hedefteki dilimle tutmuyor (delta yanlis ya da hedef metni degismis olabilir): %', v_kayit.anchor, v_oge;
       END IF;
     END LOOP;
 
