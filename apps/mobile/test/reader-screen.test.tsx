@@ -30,6 +30,7 @@ import { mockGate } from './router-setup';
 import type { Databases } from '../src/db/open';
 import { openUserDb, type UserDb } from '../src/db/user';
 import { useReader } from '../src/features/reader';
+import { WORDS_AFTER_MS } from '../src/features/reader/hooks/useWordNodes';
 import { savePosition } from '../src/features/reader/reading-position';
 import { useSettings } from '../src/features/settings';
 import { DEFAULT_SETTINGS } from '../src/features/settings/defaults';
@@ -342,6 +343,34 @@ describe('the page that is left', () => {
     expect(scrollsOf('sayfa-kaydirici-1')).toEqual([]);
     await scrollList(602);
     expect(scrollsOf('sayfa-kaydirici-1')).toContainEqual(TOP);
+  });
+});
+
+// İ-34: the words are what makes a page dear to draw; a page that slides in must not have them yet.
+describe('the words of a page', () => {
+  const inPage = (page: number, testID: RegExp) =>
+    within(screen.getByTestId(`sayfa-kaydirici-${page}`)).queryAllByTestId(testID);
+  const words = (page: number) => inPage(page, /^kelime-/);
+  const written = (page: number) => inPage(page, /^akis-q:/).map(textOf);
+
+  it('are pieces of their own only once the page has rested, with the same text', async () => {
+    await open();
+    await showNeighbours(603);
+    await screen.findByTestId('sayfa-kaydirici-2');
+    expect(words(1).length).toBeGreaterThan(0);
+    await waitFor(() => expect(written(2).length).toBeGreaterThan(0));
+    expect(words(2)).toEqual([]);
+    const joined = written(2);
+
+    jest.useFakeTimers();
+    await next();
+    await wait(WORDS_AFTER_MS - 1);
+    expect(words(2)).toEqual([]);
+    await wait(1);
+    expect(words(2).length).toBeGreaterThan(0);
+    expect(written(2)).toEqual(joined);
+    // The page that was left keeps them: nothing is built again while it slides away.
+    expect(words(1).length).toBeGreaterThan(0);
   });
 });
 
