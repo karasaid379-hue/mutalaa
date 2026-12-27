@@ -19,6 +19,7 @@ public class VectorCoverageTests
         "normalize/ar.jsonl",        // NormalizeVectorTests
         "normalize/tr.jsonl",        // NormalizeVectorTests
         "offsets/offsets.jsonl",     // TextVectorTests
+        "successors/successors.jsonl", // SuccessorVectorTests
     ];
 
     // Acikca atlanan dosyalar (tek yer). Dosya adi -> gerekce.

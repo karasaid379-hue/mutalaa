@@ -52,6 +52,7 @@ ATLANAN: Final[dict[str, str]] = {
     "fts-query/query.jsonl": "yalniz TypeScript kosar (packages/search buildFtsQuery)",
     "manifest/schema.jsonl": "hat manifest yazmaz ve okumaz; TypeScript ve C# kosar",
     "hlc/hlc.jsonl": "hat kullanici verisi yazmaz; TypeScript kosar (C#: A35)",
+    "successors/successors.jsonl": "hat yonlendirme okumaz; TypeScript ve C# kosar (K-47 madde 4)",
 }
 # Klasor oneki -> gerekce.
 ATLANAN_KLASORLER: Final[dict[str, str]] = {
