@@ -10,6 +10,7 @@ import {
   type QuranMarker,
   type SegmentedAyah,
 } from '@mutalaa/reader-core';
+import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
 import type { AyahHighlight } from '../mushaf-c/AyahFlow';
@@ -53,14 +54,21 @@ type AyahListProps = Pick<MealEntryProps, 'onLink'> &
     page: number;
     items: readonly AyahItem[];
     surahs: Surahs;
+    /**
+     * A card above the ayahs. It is drawn inside the list: the ayahs are measured from the top of the list, which has
+     * to be the top of the pane.
+     */
+    notice?: ReactNode;
     /** There is no translation at all. */
     noMeal: boolean;
   };
 
-export function AyahList({ page, items, surahs, noMeal, onWordPress, onLink }: AyahListProps) {
+export function AyahList(props: AyahListProps) {
+  const { page, items, surahs, notice, noMeal, onWordPress, onLink } = props;
   const measure = useMeasure();
   return (
     <View testID={`ayet-listesi-${page}`} className="gap-2 overflow-visible py-3">
+      {notice}
       {noMeal ? <NoMeal /> : null}
       {items.map(({ ayah, blocks, meal }) => {
         const key = itemKey(ayah.anchor);

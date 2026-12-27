@@ -142,6 +142,7 @@ export function MealEntry({
   ) : (
     <Pressable
       {...shared}
+      accessibilityRole="button"
       accessibilityHint={t('okuyucu.sayfadaGoster')}
       accessibilityState={{ selected: active }}
       onPress={() => onPress(anchor)}

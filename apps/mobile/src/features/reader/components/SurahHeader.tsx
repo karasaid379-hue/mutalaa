@@ -32,6 +32,7 @@ export function SurahHeader({
               rol="okuma-ar-metin-ici"
               accessibilityLanguage="ar"
               className="text-center"
+              style={{ writingDirection: 'rtl' }}
               selectable={false}
             >
               {arabic}

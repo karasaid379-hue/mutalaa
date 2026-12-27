@@ -39,6 +39,9 @@ export const tr = {
   // The top bar of the reader; without the juz while it is not known.
   'okuyucu.ustBaslik': '{sure} · Cüz {cuz} · s. {sayfa}',
   'okuyucu.ustBaslikCuzsuz': '{sure} · s. {sayfa}',
+  // The same for a screen reader, which would spell the "s.".
+  'okuyucu.ustBaslikSesli': '{sure}, Cüz {cuz}, sayfa {sayfa}',
+  'okuyucu.ustBaslikSesliCuzsuz': '{sure}, sayfa {sayfa}',
   'okuyucu.fihrist': 'Fihrist',
   'okuyucu.sonrakiSayfa': 'Sonraki sayfa',
   'okuyucu.oncekiSayfa': 'Önceki sayfa',

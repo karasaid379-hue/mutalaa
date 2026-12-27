@@ -1,10 +1,11 @@
 // The one sheet of the reader (A24.5; Mobil ekranlar 4; K-29: TrueSheet). One at a time: another one takes its
 // place. It is not modal, so that a change is seen behind it; it closes with "Kapat", by dragging it down and with the
-// back key of Android, which the library listens to by itself.
+// back key of Android, which the library listens to by itself. Its title and "Kapat" are the header of the sheet: they
+// stay while the content scrolls below them.
 import { TrueSheet, type SheetDetent } from '@lodev09/react-native-true-sheet';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useRef } from 'react';
-import { ScrollView, View, type ScrollViewInstance } from 'react-native';
+import { ScrollView, View, type ScrollViewInstance, type ViewStyle } from 'react-native';
 
 import { t, type MessageKey } from '@/lib/i18n';
 import { useReduceMotion } from '@/lib/motion';
@@ -27,6 +28,9 @@ const SHEETS: Record<ReaderSheet, Look> = {
   menu: { name: 'okuyucu.menu', detents: ['auto'], scrolls: false },
   kaynak: { name: 'okuyucu.kaynak', detents: [0.6, 0.9], scrolls: true },
 };
+
+/** The library asks for it where the content scrolls: it bounds the scroll view below the header. */
+const fill: ViewStyle = { flex: 1 };
 
 /** The actions of the page; the bookmark comes with A25. */
 function Menu() {
@@ -62,19 +66,25 @@ export function SheetHost() {
   if (sheet === null) return null;
   const { name, detents, scrolls } = SHEETS[sheet];
   const title = t(name);
+  const header = (
+    // With large letters "Kapat" takes the next line before a word of the title is cut.
+    <View
+      testID="alt-sayfa-baslik"
+      className="flex-row flex-wrap items-center justify-end gap-2 px-4 pt-4"
+    >
+      <ThemedText rol="alt-baslik" accessibilityRole="header" className="shrink grow">
+        {title}
+      </ThemedText>
+      <Button
+        testID="alt-sayfa-kapat"
+        variant="ghost"
+        label={t('genel.kapat')}
+        onPress={() => void host.current?.dismiss(!reduceMotion)}
+      />
+    </View>
+  );
   const content = (
     <View testID={`alt-sayfa-${sheet}`} className="gap-4 p-4">
-      <View className="flex-row items-center gap-2">
-        <ThemedText rol="alt-baslik" accessibilityRole="header" className="flex-1">
-          {title}
-        </ThemedText>
-        <Button
-          testID="alt-sayfa-kapat"
-          variant="ghost"
-          label={t('genel.kapat')}
-          onPress={() => void host.current?.dismiss(!reduceMotion)}
-        />
-      </View>
       {sheet === 'ayarlar' ? <SettingsSheet /> : sheet === 'menu' ? <Menu /> : <SourceSheet />}
     </View>
   );
@@ -88,11 +98,13 @@ export function SheetHost() {
       dimmed={false}
       scrollableRef={scrolls ? scroller : undefined}
       backgroundColor={tokens.yuzeyUst}
+      header={header}
+      style={scrolls ? fill : undefined}
       accessibilityOptions={{ grabberLabel: t('altSayfa.tutamac'), paneTitle: title }}
       onDidDismiss={closed}
     >
       {scrolls ? (
-        <ScrollView ref={scroller} nestedScrollEnabled>
+        <ScrollView ref={scroller} testID="alt-sayfa-kaydirici" nestedScrollEnabled>
           {content}
         </ScrollView>
       ) : (

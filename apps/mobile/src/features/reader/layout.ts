@@ -13,7 +13,10 @@ export type MealTab = 'sayfa' | 'meal';
 export const COLUMN_FROM = 600;
 /** From this width the page and its meal stand side by side. */
 export const TWO_PANES_FROM = 900;
-/** At the accessibility sizes of the system font two columns become one. */
+/**
+ * At the accessibility sizes of the system font two columns become one, and the bars of the reader take a second row
+ * so that no word is cut in two.
+ */
 export const ONE_COLUMN_SCALE = 1.5;
 
 export interface ReaderLayout {

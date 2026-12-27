@@ -15,7 +15,7 @@ import {
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, AppState, useWindowDimensions, View } from 'react-native';
+import { AccessibilityInfo, AppState, ScrollView, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useDatabases } from '@/db/DbGate';
@@ -217,11 +217,16 @@ function Reader({ unit, pages, surahs, juzStarts }: ReaderProps) {
   const sure = surahShort(first.sure, surahs);
   const juz = juzOf(juzStarts, range.first);
   let title: string;
+  let spokenTitle: string | undefined;
   if (unit === 'sayfa') {
     title =
       juz === null
         ? t('okuyucu.ustBaslikCuzsuz', { sure, sayfa: page })
         : t('okuyucu.ustBaslik', { sure, cuz: juz, sayfa: page });
+    spokenTitle =
+      juz === null
+        ? t('okuyucu.ustBaslikSesliCuzsuz', { sure, sayfa: page })
+        : t('okuyucu.ustBaslikSesli', { sure, cuz: juz, sayfa: page });
   } else {
     title = juz === null ? sure : t('okuyucu.ustBaslikBolum', { sure, cuz: juz });
   }
@@ -233,7 +238,7 @@ function Reader({ unit, pages, surahs, juzStarts }: ReaderProps) {
 
   return (
     <>
-      <ReaderTopBar title={title} hidden={barsHidden} />
+      <ReaderTopBar title={title} spokenTitle={spokenTitle} hidden={barsHidden} />
       {layout.tabs && width > 0 ? <ReaderTabs hidden={barsHidden} /> : null}
       <View
         testID="sayfa-alani"
@@ -309,13 +314,16 @@ function Content() {
   if (noMap && form !== 'ayet_ayet') return <NoPageMap onRetry={retry} />;
   if (surahs.isError) {
     return (
-      <EmptyState
-        testID="okuyucu-hata"
-        title={t('hata.baslik')}
-        description={t('okuyucu.sayfaGosterilemedi')}
-      >
-        <Button testID="okuyucu-yeniden-dene" label={t('hata.yenidenDene')} onPress={retry} />
-      </EmptyState>
+      // With large letters the way out stays in reach.
+      <ScrollView testID="okuyucu-hata-kaydirici">
+        <EmptyState
+          testID="okuyucu-hata"
+          title={t('hata.baslik')}
+          description={t('okuyucu.sayfaGosterilemedi')}
+        >
+          <Button testID="okuyucu-yeniden-dene" label={t('hata.yenidenDene')} onPress={retry} />
+        </EmptyState>
+      </ScrollView>
     );
   }
   return (

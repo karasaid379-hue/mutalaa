@@ -11,11 +11,13 @@ import {
   jest,
 } from '@jest/globals';
 import { readingPosition } from '@mutalaa/content-schema/user';
+import type { SqlExecutor, SqlValue } from '@mutalaa/reader-core';
 import { router as appRouter } from 'expo-router';
 import { act, fireEvent, renderRouter, screen, waitFor, within } from 'expo-router/testing-library';
 import {
   AccessibilityInfo,
   AppState,
+  Dimensions,
   ScrollView,
   StyleSheet,
   type AppStateStatus,
@@ -60,6 +62,7 @@ jest.mock('expo-keep-awake', () => ({
 
 const WIDTH = 360;
 const HEIGHT = 600;
+const window = Dimensions.get('window');
 
 let core: SyntheticCore;
 let user: UserDb;
@@ -73,6 +76,9 @@ const scrollTo = (
 
 beforeAll(() => {
   core = syntheticCore();
+  // Jest starts at twice the system font size; the reader is drawn at the usual one.
+  const usual = { ...window, fontScale: 1 };
+  Dimensions.set({ window: usual, screen: usual });
 });
 
 beforeEach(async () => {
@@ -106,6 +112,7 @@ afterEach(() => {
 });
 
 afterAll(() => {
+  Dimensions.set({ window, screen: window });
   for (const each of opened) each.$client.closeSync();
   removeDocumentRoots();
 });
@@ -235,6 +242,20 @@ describe('opening', () => {
     await fireEvent.press(screen.getByTestId('okuyucu-yeniden-dene'));
     expect(screen.getByTestId('ekran-oku')).toBeOnTheScreen();
   });
+
+  it('keeps the way out in reach when the surahs cannot be read', async () => {
+    const sql: SqlExecutor = {
+      get: core.sql.get,
+      all: <Row extends object>(query: string, params?: readonly SqlValue[]) =>
+        query.includes('FROM sure')
+          ? Promise.reject(new Error('Deneme'))
+          : core.sql.all<Row>(query, params),
+    };
+    mockGate.databases = { ...databasesOf(sql, '2000.1.3'), user } as Databases;
+    await renderRouter('./src/app', { initialUrl: '/oku' });
+    const scroller = within(await screen.findByTestId('okuyucu-hata-kaydirici'));
+    expect(scroller.getByTestId('okuyucu-yeniden-dene')).toBeOnTheScreen();
+  });
 });
 
 describe('the page buttons', () => {
@@ -255,6 +276,13 @@ describe('the page buttons', () => {
     useSettings.setState({ turnDirection: 'ltr' });
     await open();
     expect(buttons()).toEqual(['onceki-sayfa', 'sayfa-numarasi', 'sonraki-sayfa']);
+  });
+
+  it('are said with the title of the page in whole words', async () => {
+    await open();
+    expect(screen.getByRole('header', { name: 'Deneme A, Cüz 1, sayfa 1' })).toHaveTextContent(
+      'Deneme A · Cüz 1 · s. 1',
+    );
   });
 
   it('turn a page and back, with the title of the new page', async () => {
@@ -424,6 +452,22 @@ describe('the reading position', () => {
       ratio: 7 / 13,
       view: 'mushaf-c',
     });
+  });
+
+  it('tells a developer which paragraph has lines that do not join, and no text', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    await open();
+    await measurePage(1, 3, 50);
+    const paragraph = within(screen.getByTestId('sayfa-kaydirici-1')).getAllByTestId(
+      /^akis-q:[0-9]+:[0-9]+$/,
+    )[0]!;
+    const lines = [{ text: 'Deneme', y: 0, height: 50 }];
+    await fireEvent(paragraph, 'textLayout', { nativeEvent: { lines } });
+    await drag(1, 110);
+    await drag(1, 120);
+    expect(warn.mock.calls).toEqual([
+      [`Satirlar metinle eslesmedi: ${String(paragraph.props.testID)}`],
+    ]);
   });
 
   it('is written at once when the app goes to the background', async () => {

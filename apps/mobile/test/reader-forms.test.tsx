@@ -11,6 +11,7 @@ import {
   jest,
 } from '@jest/globals';
 import { readingPosition } from '@mutalaa/content-schema/user';
+import type { SqlExecutor, SqlValue } from '@mutalaa/reader-core';
 import { router as appRouter } from 'expo-router';
 import { act, fireEvent, renderRouter, screen, waitFor, within } from 'expo-router/testing-library';
 import { readFileSync } from 'node:fs';
@@ -196,8 +197,8 @@ afterAll(() => {
 });
 
 /** Opens the reader and gives it its width, which makes the list. */
-async function open(width = PHONE) {
-  setWindow(width);
+async function open(width = PHONE, fontScale = 1) {
+  setWindow(width, fontScale);
   const router = await renderRouter('./src/app', { initialUrl: '/oku' });
   await fireEvent(await screen.findByTestId('sayfa-alani'), 'layout', layoutOf(width, HEIGHT));
   return router;
@@ -338,6 +339,35 @@ describe('the sheet', () => {
   });
 });
 
+describe('the header of the sheet', () => {
+  it.each([
+    ['okuma-ayarlari-ac', undefined, 'alt-sayfa-ayarlar'],
+    ['okuyucu-menu-ac', 'menu-kaynak', 'alt-sayfa-kaynak'],
+  ])('holds the title and "Kapat" above what scrolls (%s)', async (button, then, sheet) => {
+    await open(PHONE, 2);
+    await press(button);
+    if (then !== undefined) await press(then);
+    await found(sheet);
+    const header = within(screen.getByTestId('alt-sayfa-baslik'));
+    expect(header.getByRole('header')).toBeOnTheScreen();
+    expect(header.getByTestId('alt-sayfa-kapat')).toHaveAccessibleName('Kapat');
+    const scroller = within(screen.getByTestId('alt-sayfa-kaydirici'));
+    expect(scroller.getByTestId(sheet)).toBeOnTheScreen();
+    expect(scroller.queryByTestId('alt-sayfa-kapat')).toBeNull();
+    // Bounded by the sheet, so that the content scrolls below the header.
+    expect(sheetProps().style).toEqual({ flex: 1 });
+  });
+
+  it('leaves the menu as high as its content', async () => {
+    await open();
+    await press('okuyucu-menu-ac');
+    expect(screen.getByTestId('alt-sayfa-baslik')).toBeOnTheScreen();
+    expect(sheetProps()).toMatchObject({ detents: ['auto'], dimmed: false });
+    expect(sheetProps().style).toBeUndefined();
+    absent('alt-sayfa-kaydirici');
+  });
+});
+
 describe('the reading settings', () => {
   async function openSettings(width = PHONE) {
     await open(width);
@@ -457,6 +487,23 @@ describe('the forms', () => {
     expect(item.getByTestId('kelime-q:1:2:1')).toBeOnTheScreen();
     expect(item.getByTestId('meal-q:1:2')).toHaveTextContent(meal(1, 2));
     absent('okuyucu-sekmeler');
+  });
+
+  // The ayahs are measured from the top of their list: nothing of the pane may stand above it.
+  it('keep the card of an unreadable meal inside the list of ayahs', async () => {
+    const sql: SqlExecutor = {
+      get: core.sql.get,
+      all: <Row extends object>(query: string, params?: readonly SqlValue[]) =>
+        query.includes("kind = 'meal'")
+          ? Promise.reject(new Error('Deneme'))
+          : core.sql.all<Row>(query, params),
+    };
+    mockGate.databases = { ...databasesOf(sql, '2000.1.4'), user } as Databases;
+    useSettings.setState({ readingLayout: 'ayet_ayet' });
+    await open();
+    const list = within(await found('ayet-listesi-1'));
+    expect(list.getByTestId('meal-hata')).toBeOnTheScreen();
+    expect(list.getByTestId('oge-q:1:1')).toBeOnTheScreen();
   });
 });
 
@@ -578,6 +625,18 @@ describe('two panes', () => {
     expect(scrollsOf('meal-kaydirici-1')).toEqual([]);
   });
 
+  it('take nothing about the place from the pane that follows', async () => {
+    await openBoth();
+    await drag('meal-kaydirici-1', 400);
+    const place = useReader.getState().place;
+    expect(place).toMatchObject({ anchor: 'q:1:3', view: 'meal' });
+    // The page reports where the app took it, at another character of its own text.
+    await fireEvent(screen.getByTestId('sayfa-kaydirici-1'), 'momentumScrollEnd', at(100));
+    expect(useReader.getState().place).toEqual(place);
+    await toBackground();
+    expect(rows()).toEqual([expect.objectContaining({ anchor: 'q:1:3', view: 'meal' })]);
+  });
+
   it('are not moved by the app under a screen reader', async () => {
     jest.mocked(AccessibilityInfo.isScreenReaderEnabled).mockResolvedValueOnce(true);
     await openBoth();
@@ -587,6 +646,7 @@ describe('two panes', () => {
 
   it('mark an ayah that is pressed in the meal and show it in the page', async () => {
     await openBoth();
+    expect(screen.getByTestId('meal-ayet-q:1:3')).toHaveProp('accessibilityRole', 'button');
     await press('meal-ayet-q:1:3');
     expect(screen.getByTestId('meal-ayet-q:1:3').props.accessibilityState).toMatchObject({
       selected: true,
@@ -607,6 +667,47 @@ describe('two panes', () => {
   });
 });
 
+describe('focus mode', () => {
+  const hide = () => act(() => useFocusMode.setState({ hidden: true }));
+  const hidden = () => useFocusMode.getState().hidden;
+  const selected = () =>
+    (screen.getByTestId('meal-ayet-q:1:3').props.accessibilityState as { selected: boolean })
+      .selected;
+
+  it('brings the bars back with the first tap on a meal entry, which does nothing else', async () => {
+    useSettings.setState({ readingLayout: 'mushaf_meal' });
+    await open(TABLET);
+    await found('meal-etiket-q:1:1');
+    await found('sayfa-icerik-1');
+    await measureMeal('meal-kaydirici-1');
+    await measurePage(1);
+    await hide();
+    scrollTo.mockClear();
+    await press('meal-ayet-q:1:3');
+    expect(hidden()).toBe(false);
+    expect(selected()).toBe(false);
+    expect(scrollsOf('sayfa-kaydirici-1')).toEqual([]);
+    await press('meal-ayet-q:1:3');
+    expect(selected()).toBe(true);
+    expect(scrollsOf('sayfa-kaydirici-1').length).toBeGreaterThan(0);
+  });
+
+  it('brings the bars back with the first tap on "… ile birlikte"', async () => {
+    savePosition(user, { anchor: 'q:2:4', offsetRatio: 0, view: 'meal', page: 2 });
+    useSettings.setState({ readingLayout: 'mushaf_meal' });
+    useReader.setState({ tab: 'meal' });
+    await open();
+    await found('meal-bagli-q:2:4');
+    await hide();
+    await press('meal-bagli-q:2:4');
+    expect(hidden()).toBe(false);
+    expect(screen.getByTestId('sayfa-numarasi')).toHaveTextContent('2');
+    await press('meal-bagli-q:2:4');
+    await found('meal-etiket-q:2:3');
+    expect(screen.getByTestId('sayfa-numarasi')).toHaveTextContent('1');
+  });
+});
+
 describe('a core without a page map', () => {
   beforeEach(() => {
     jest.spyOn(console, 'warn').mockImplementation(() => {});
@@ -619,6 +720,9 @@ describe('a core without a page map', () => {
     expect(useSettings.getState().readingLayout).toBe('mushaf_meal');
     expect(console.warn).toHaveBeenCalled();
     absent('sayfa-alani');
+    // With large letters the buttons stay in reach.
+    const scroller = within(screen.getByTestId('okuyucu-hata-kaydirici'));
+    expect(scroller.getByTestId('ayet-ayet-oku')).toBeOnTheScreen();
   });
 
   it('opens ayah by ayah on request, by groups, at the stored ayah', async () => {

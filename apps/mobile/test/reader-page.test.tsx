@@ -113,6 +113,7 @@ describe('the blocks of page 1', () => {
     expect(screen.getByRole('header', { name: `${SURAH_NAME} Sûresi, 7 âyet` })).toBeOnTheScreen();
     expect(screen.getByRole('header', { name: '2. sûre, 286 âyet' })).toBeOnTheScreen();
     expect(screen.getByText(SURAH_NAME_AR)).toHaveProp('accessibilityLanguage', 'ar');
+    expect(styleOf(screen.getByText(SURAH_NAME_AR))).toMatchObject({ writingDirection: 'rtl' });
   });
 
   it('draw the parts of a paragraph and nothing between them', async () => {

@@ -3,7 +3,7 @@
 // index) is kept and written: "Âyet âyet oku" opens at it.
 import { ayahAddress, type SurahInfo } from '@mutalaa/reader-core';
 import { useCallback } from 'react';
-import { AccessibilityInfo } from 'react-native';
+import { AccessibilityInfo, ScrollView } from 'react-native';
 
 import { useDatabases } from '@/db/DbGate';
 import { useSettings } from '@/features/settings';
@@ -45,23 +45,26 @@ export function NoPageMap({ onRetry }: { onRetry: () => void }) {
   useJump(keep);
 
   return (
-    <EmptyState
-      testID="okuyucu-hata"
-      title={t('hata.baslik')}
-      description={t('okuyucu.sayfaBilgisiYok')}
-    >
-      {place === null ? null : (
-        <ThemedText testID="okuyucu-konum" rol="aciklama">
-          {nameOf(place.anchor)}
-        </ThemedText>
-      )}
-      <Button
-        testID="ayet-ayet-oku"
-        variant="default"
-        label={t('okuyucu.ayetAyetOku')}
-        onPress={() => useSettings.getState().update({ readingLayout: 'ayet_ayet' })}
-      />
-      <Button testID="okuyucu-yeniden-dene" label={t('hata.yenidenDene')} onPress={onRetry} />
-    </EmptyState>
+    // With large letters the buttons stay in reach.
+    <ScrollView testID="okuyucu-hata-kaydirici">
+      <EmptyState
+        testID="okuyucu-hata"
+        title={t('hata.baslik')}
+        description={t('okuyucu.sayfaBilgisiYok')}
+      >
+        {place === null ? null : (
+          <ThemedText testID="okuyucu-konum" rol="aciklama">
+            {nameOf(place.anchor)}
+          </ThemedText>
+        )}
+        <Button
+          testID="ayet-ayet-oku"
+          variant="default"
+          label={t('okuyucu.ayetAyetOku')}
+          onPress={() => useSettings.getState().update({ readingLayout: 'ayet_ayet' })}
+        />
+        <Button testID="okuyucu-yeniden-dene" label={t('hata.yenidenDene')} onPress={onRetry} />
+      </EmptyState>
+    </ScrollView>
   );
 }

@@ -266,7 +266,9 @@ describe('an address that is not there', () => {
   ] as const)('is said so and goes nowhere: %s %j', async (field, text) => {
     const router = await openIndex();
     await type(field, text);
-    expect(screen.getByTestId('fihrist-hata')).toHaveTextContent('Bu adres bulunamadı');
+    // It is said below the field that was submitted, and nowhere else.
+    expect(screen.getAllByText('Bu adres bulunamadı')).toHaveLength(1);
+    expect(screen.getByTestId(`${field}-hata`)).toHaveTextContent('Bu adres bulunamadı');
     expect(AccessibilityInfo.announceForAccessibility).toHaveBeenLastCalledWith(
       'Bu adres bulunamadı',
     );
@@ -278,7 +280,15 @@ describe('an address that is not there', () => {
     await openIndex();
     await type('fihrist-ayet', '2:287');
     await fireEvent.changeText(screen.getByTestId('fihrist-ayet'), '2:28');
-    expect(screen.queryByTestId('fihrist-hata')).toBeNull();
+    expect(screen.queryByText('Bu adres bulunamadı')).toBeNull();
+  });
+
+  it('moves with the field that is wrong now', async () => {
+    await openIndex();
+    await type('fihrist-ayet', '2:287');
+    await press('fihrist-sayfa-git');
+    expect(screen.getByTestId('fihrist-sayfa-hata')).toBeOnTheScreen();
+    expect(screen.queryByTestId('fihrist-ayet-hata')).toBeNull();
   });
 });
 

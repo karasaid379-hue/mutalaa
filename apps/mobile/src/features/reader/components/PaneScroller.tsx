@@ -113,6 +113,15 @@ export function PaneScroller({
   const sent = useRef<number | null>(null);
   /** The ayah the app last scrolled to, while the reader has not moved since. */
   const aligned = useRef<string | null>(null);
+  /** Paragraphs whose lines were already said not to join, so that a pane says it once. */
+  const mismatched = useRef(new Set<string>());
+
+  // The place then falls back to the paragraph (K-57 item 6); a developer build says where, never the text.
+  const mismatch = useCallback((key: string) => {
+    if (!__DEV__ || mismatched.current.has(key)) return;
+    mismatched.current.add(key);
+    console.warn(`Satirlar metinle eslesmedi: ${key}`);
+  }, []);
 
   const scrollTo = useCallback((y: number) => {
     sent.current = y;
@@ -139,7 +148,7 @@ export function PaneScroller({
     const show = () => {
       const target = restoreRef.current;
       if (target?.page !== page || target.done.has(pane) || paragraphs === undefined) return;
-      const y = topOfPlace(paragraphs, boxOf, target.place);
+      const y = topOfPlace(paragraphs, boxOf, target.place, mismatch);
       if (y === null) return;
       target.done.add(pane);
       if (y > 0) scrollTo(y);
@@ -154,7 +163,7 @@ export function PaneScroller({
         show();
       },
     };
-  }, [boxOf, page, pane, paragraphs, restoreRef, scrollTo]);
+  }, [boxOf, mismatch, page, pane, paragraphs, restoreRef, scrollTo]);
 
   useImperativeHandle(
     ref,
@@ -165,21 +174,22 @@ export function PaneScroller({
       },
       alignTo: (anchor, view) => {
         if (paragraphs === undefined || aligned.current === anchor) return;
-        const y = topOfPlace(paragraphs, boxOf, { anchor, ratio: 0, view });
+        const y = topOfPlace(paragraphs, boxOf, { anchor, ratio: 0, view }, mismatch);
         if (y === null) return;
         aligned.current = anchor;
         scrollTo(y);
       },
-      place: () => (paragraphs === undefined ? null : placeAtTop(paragraphs, boxOf, top.current)),
+      place: () =>
+        paragraphs === undefined ? null : placeAtTop(paragraphs, boxOf, top.current, mismatch),
     }),
-    [boxOf, paragraphs, scrollTo],
+    [boxOf, mismatch, paragraphs, scrollTo],
   );
 
   const report = (y: number) => {
     top.current = y;
     aligned.current = null;
     if (paragraphs === undefined) return;
-    const place = placeAtTop(paragraphs, boxOf, y);
+    const place = placeAtTop(paragraphs, boxOf, y, mismatch);
     if (place !== null) onPlace(pane, place);
   };
 

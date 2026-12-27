@@ -47,6 +47,14 @@ function ayahOfWord(word: string): string | null {
   return ref?.t === 'q' ? format({ anchor: { t: 'q', sure: ref.sure, ayet: ref.ayet } }) : null;
 }
 
+/** While the bars are hidden a single tap brings them back, also on what has an action of its own. */
+function broughtBarsBack(screenReader: boolean): boolean {
+  // A screen reader always has the bars (useBarsHidden): no press is taken from it.
+  if (screenReader || !useFocusMode.getState().hidden) return false;
+  useFocusMode.setState({ hidden: false });
+  return true;
+}
+
 /** The meal could not be read; the Arabic above it or beside it stays. */
 function MealProblem({ onRetry }: { onRetry: () => void }) {
   return (
@@ -195,28 +203,31 @@ export const ReaderPage = memo(function ReaderPage({
     [keep, show],
   );
 
+  // Okuma deneyimi 4: the first tap in focus mode only brings the bars back, on a word, an entry or a link.
   const openWordCard = useReader((state) => state.openWordCard);
-  // While the bars are hidden a single tap brings them back, also on a word (Okuma deneyimi 4).
   const pressWord = useCallback(
     (word: string) => {
-      if (useFocusMode.getState().hidden) {
-        useFocusMode.setState({ hidden: false });
-        return;
-      }
+      if (broughtBarsBack(screenReader)) return;
       const ayah = two ? ayahOfWord(word) : null;
       if (ayah !== null) select('sayfa', ayah);
       openWordCard(word);
     },
-    [openWordCard, select, two],
+    [openWordCard, screenReader, select, two],
   );
 
   const pressEntry = useMemo(
-    () => (two ? (anchor: string) => select('meal', anchor) : undefined),
-    [select, two],
+    () =>
+      two
+        ? (anchor: string) => {
+            if (!broughtBarsBack(screenReader)) select('meal', anchor);
+          }
+        : undefined,
+    [screenReader, select, two],
   );
 
   const follow = useCallback(
     (carrier: string) => {
+      if (broughtBarsBack(screenReader)) return;
       const { index } = ayahAddress(carrier);
       if (index < range.first || index > range.last) {
         useReader.setState({ jump: { anchor: carrier, view: 'meal' } });
@@ -227,7 +238,7 @@ export const ReaderPage = memo(function ReaderPage({
       if (two) select('meal', carrier);
       else onPlace(page, { anchor: carrier, ratio: 0, view: 'meal' });
     },
-    [byAyah, onPlace, page, range.first, range.last, select, two],
+    [byAyah, onPlace, page, range.first, range.last, screenReader, select, two],
   );
 
   const paneWidth = width / panes.length;
@@ -280,17 +291,16 @@ export const ReaderPage = memo(function ReaderPage({
                 items === undefined ? (
                   <Ready content={WAITING}>{() => null}</Ready>
                 ) : (
-                  <>
-                    {meals.state === 'hata' ? <MealProblem onRetry={meals.retry} /> : null}
-                    <AyahList
-                      page={page}
-                      items={items}
-                      surahs={surahs}
-                      noMeal={meal === null}
-                      onWordPress={pressWord}
-                      onLink={follow}
-                    />
-                  </>
+                  <AyahList
+                    page={page}
+                    items={items}
+                    surahs={surahs}
+                    // Inside the list: its boxes are measured from the top of the pane.
+                    notice={meals.state === 'hata' ? <MealProblem onRetry={meals.retry} /> : null}
+                    noMeal={meal === null}
+                    onWordPress={pressWord}
+                    onLink={follow}
+                  />
                 )
               }
             </Ready>

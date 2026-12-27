@@ -38,6 +38,7 @@ import { useReader } from '../hooks/useReader';
 import { AddressField } from './AddressField';
 
 type Part = 'sure' | 'cuz';
+type Field = 'ayet' | 'sayfa';
 
 const SURAHS = Array.from({ length: SURAH_TOTAL }, (_, i) => i + 1);
 const NONE: readonly number[] = [];
@@ -131,32 +132,37 @@ export function FihristScreen() {
   const juz = useJuzStarts().data ?? NO_JUZ;
   const pages = map?.state === 'hazir' ? map.pages : undefined;
   const [part, setPart] = useState<Part>('sure');
-  const [notFound, setNotFound] = useState(false);
+  /** The field whose text names no address. */
+  const [wrong, setWrong] = useState<Field | null>(null);
   // Without its starts there is no juz to choose.
   const shown: Part = juz.length > 0 ? part : 'sure';
 
   // However the index is left, the keyboard goes with it.
   useFocusEffect(useCallback(() => () => Keyboard.dismiss(), []));
 
-  /** null: what was typed is no address. */
-  const go = useCallback((anchor: string | null) => {
-    if (anchor === null) {
-      setNotFound(true);
-      AccessibilityInfo.announceForAccessibility(t('adres.bulunamadi'));
-      return;
-    }
+  const go = useCallback((anchor: string) => {
     Keyboard.dismiss();
     useFocusMode.setState({ hidden: false });
     useReader.setState({ jump: { anchor } });
     toReader();
   }, []);
 
+  /** null: what was typed in the field is no address. */
+  const submit = (field: Field, anchor: string | null) => {
+    if (anchor !== null) {
+      go(anchor);
+      return;
+    }
+    setWrong(field);
+    AccessibilityInfo.announceForAccessibility(t('adres.bulunamadi'));
+  };
   const goToPage = (text: string) => {
     const page = pageFromInput(text);
     const range = page === null || pages === undefined ? null : pageRange(pages, page);
-    go(range === null ? null : ayahByIndex(range.first).anchor);
+    submit('sayfa', range === null ? null : ayahByIndex(range.first).anchor);
   };
-  const edit = () => setNotFound(false);
+  const edit = () => setWrong(null);
+  const errorOf = (field: Field) => (wrong === field ? t('adres.bulunamadi') : undefined);
 
   const header = (
     <View className="gap-3 pb-2">
@@ -179,8 +185,9 @@ export function FihristScreen() {
           action={t('fihrist.ayeteGit')}
           // Android has no keyboard with digits and a colon; it shows its usual one.
           keyboardType="numbers-and-punctuation"
+          error={errorOf('ayet')}
           onEdit={edit}
-          onSubmit={(text) => go(ayahFromInput(text))}
+          onSubmit={(text) => submit('ayet', ayahFromInput(text))}
         />
         {pages === undefined ? null : (
           <AddressField
@@ -189,15 +196,11 @@ export function FihristScreen() {
             placeholder={t('fihrist.sayfaOrnegi', { son: PAGE_COUNT })}
             action={t('fihrist.sayfayaGit')}
             keyboardType="number-pad"
+            error={errorOf('sayfa')}
             onEdit={edit}
             onSubmit={goToPage}
           />
         )}
-        {notFound ? (
-          <ThemedText testID="fihrist-hata" ton="isaret" accessibilityRole="alert">
-            {t('adres.bulunamadi')}
-          </ThemedText>
-        ) : null}
         {juz.length > 0 ? (
           <Tabs value={part} onValueChange={(next) => setPart(next as Part)}>
             <TabsList>

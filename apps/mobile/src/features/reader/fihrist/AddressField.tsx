@@ -1,5 +1,5 @@
-// One typed address of the index (A24.6): its label, the field and "Git". The keyboard's own key does the same; the
-// button is there for the keyboards without one.
+// One typed address of the index (A24.6): its label, the field, "Git" and, below them, what is wrong with what was
+// typed. The keyboard's own key does the same as "Git"; the button is there for the keyboards without one.
 import { radius, spacing, touchTarget } from '@mutalaa/ui-tokens/tokens';
 import { useState } from 'react';
 import { TextInput, View, type KeyboardTypeOptions, type ViewStyle } from 'react-native';
@@ -19,6 +19,8 @@ export interface AddressFieldProps {
   /** What "Git" does, for a screen reader: there is more than one. */
   action: string;
   keyboardType: KeyboardTypeOptions;
+  /** What is wrong with what was submitted here. */
+  error?: string;
   /** The text changed: what was said about it no longer holds. */
   onEdit: () => void;
   onSubmit: (text: string) => void;
@@ -30,6 +32,7 @@ export function AddressField({
   placeholder,
   action,
   keyboardType,
+  error,
   onEdit,
   onSubmit,
 }: AddressFieldProps) {
@@ -86,6 +89,11 @@ export function AddressField({
           <Text>{t('fihrist.git')}</Text>
         </Button>
       </View>
+      {error === undefined ? null : (
+        <ThemedText testID={`${testID}-hata`} ton="isaret" accessibilityRole="alert">
+          {error}
+        </ThemedText>
+      )}
     </View>
   );
 }
