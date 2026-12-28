@@ -1,16 +1,16 @@
 # İlerleme
 
-> **Sürüm:** 1.28 · **Tarih:** 27 Aralık 2026 · **Durum:** Canlı belge (`/asama` günceller)
+> **Sürüm:** 1.29 · **Tarih:** 28 Aralık 2026 · **Durum:** Canlı belge (`/asama` günceller)
 > **Bağlı kararlar:** [K-57](../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) · [K-56](../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) · [K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) · [K-53](../00-ozet/02-karar-defteri.md#k-53--hadis-hatları-metin-değişmezliği-kalıcı-hadis-kimliği-ve-arapça--türkçe-eşleme) · [K-52](../00-ozet/02-karar-defteri.md#k-52--risale-altyapısı-kapsam-metin-baskı-sayfası-ve-onay-yolu) · [K-51](../00-ozet/02-karar-defteri.md#k-51--bağlantı-katmanı-ofsetli-tabloların-korunması-otomatik-türkçe--kök-onayı-değerlendirme-setleri-ve-yayın-kapısı) · [K-31](../00-ozet/02-karar-defteri.md#k-31--geliştirme-aracı-claude-code) · [K-39](../00-ozet/02-karar-defteri.md#k-39--tanzil-alımı-simple-cleanin-yeri-kanonik-kaynakta-hat-yazma-kuralı-kilit) · [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-49](../00-ozet/02-karar-defteri.md#k-49--elmalılı-mealleri-hazır-metin-yolu-ve-ocrın-proje-sonuna-ertelenmesi)
 
 Bu dosya aşamaların durumunu tutar. Aşağıdaki durum bloğu her oturumun başında Claude Code'a otomatik verilir (`.claude/hooks/oturum-baslangici.mjs`). Bloğun işaret satırlarını (`<!-- durum:baslangic -->`, `<!-- durum:bitis -->`) silmeyin.
 
 <!-- durum:baslangic -->
 - Aktif aşama: A20 · Risale altyapısı ayrı ağaçta sürüyor, kalan: A20.5b yayın
-- Son tamamlanan: A24 · Okuyucu: Mushaf C (2026-12-27; PR birleştirme ve İ-34 kullanıcıda); ondan önce A23 · Cihaz veri katmanı (PR #55)
-- Sıradaki: A24 PR birleştirme ve İ-34, sonra /asama A25; A29 da başlayabilir; A11 onay ve dışa aktarma kalanı İ-23 sonrası /asama A11
-- Bekleyen insan adımları: İ-34 (A24 cihaz kabulü; A25 önkoşulu); İ-27 (Sentry, durdurmaz); A19 için kullanıcıda: panelin tarayıcıda gözle denetimi, İ-14 (künye ve mütercim), İ-11 hadis turu ve hadis birimlerinin onayı (kullanıcı yavaş yavaş yapacak, aşamaları bekletmez); ayrıca İ-11 meal turları, İ-12, İ-13, İ-16, İ-23, İ-24, İ-28 (ayrıntı İnsan adımları dosyasında; hiçbiri aşamayı bekletmez)
-- Son güncelleme: 2026-12-27
+- Son tamamlanan: A24 · Okuyucu: Mushaf C (2026-12-27; PR #57 birleşti; İ-34 tamam 2026-12-28); ondan önce A23 · Cihaz veri katmanı (PR #55)
+- Sıradaki: İ-34 düzeltmelerinin PR'ı birleşince /asama A25; A29 da başlayabilir; A11 onay ve dışa aktarma kalanı İ-23 sonrası /asama A11
+- Bekleyen insan adımları: İ-27 (Sentry, durdurmaz); A19 için kullanıcıda: panelin tarayıcıda gözle denetimi, İ-14 (künye ve mütercim), İ-11 hadis turu ve hadis birimlerinin onayı (kullanıcı yavaş yavaş yapacak, aşamaları bekletmez); ayrıca İ-11 meal turları, İ-12, İ-13, İ-16, İ-23, İ-24, İ-28 (ayrıntı İnsan adımları dosyasında; hiçbiri aşamayı bekletmez)
+- Son güncelleme: 2026-12-28
 <!-- durum:bitis -->
 
 ## Aşama tablosu
@@ -123,3 +123,5 @@ Her aşama oturumunun sonunda bir satır eklenir: `YYYY-AA-GG · Aşama · ne ya
 - 2026-12-27 · A24 · A24.5: üç okuma biçimi, meal, okuma ayarları ve "Kaynak" alt sayfası; gorhom kaldırıldı · sıradaki: A24.6
 - 2026-12-27 · A24 · A24.6: Fihrist, okuyucuya sıçrama ve tefsir iskeleti · sıradaki: A24.7
 - 2026-12-27 · A24 · A24.7: üç denetim, düzeltmeler, belge eşitlemesi; aşama tamam · sıradaki: PR birleştirme, İ-34, sonra /asama A25
+- 2026-12-28 · A24 · İ-34 ilk turu (alt sayfalar, iki panel, %200 ve 360 dp) hatasız geçti; K-47 madde 3 netleştirildi · sıradaki: İ-34 kalanı, sonra /asama A25
+- 2026-12-28 · A24 · İ-34 tamam: kayma takılması, durak ve secde işaretleri, TalkBack'in metni okumaması düzeltildi; Arapça sesli okuma sonraki derlemeye (K-57 madde 13) · sıradaki: PR birleştirme, sonra /asama A25

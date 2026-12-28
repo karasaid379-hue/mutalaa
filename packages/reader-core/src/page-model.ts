@@ -75,6 +75,18 @@ export function ayahEnd(ayet: number): { readonly mark: string; readonly space: 
   return { mark: `\u00A0\u06DD${digits}`, space: ' ' };
 }
 
+/** The space before a pause sign (U+06D6–U+06DC) or the prostration sign (U+06E9): a line must not break there. */
+const BEFORE_TRAILING_SIGN = / (?=[\u06D6-\u06DC\u06E9])/g;
+
+/**
+ * What a part draws. These signs are written after a space, where a line could break and leave the sign alone at the
+ * start of the next one; they are drawn after a no-break space (K-57 item 1). Both spaces are one code unit, so every
+ * offset of the part holds for the drawn text. The part itself stays the canonical text.
+ */
+export function drawnText(part: FlowPart): string {
+  return part.text.replace(BEFORE_TRAILING_SIGN, '\u00A0');
+}
+
 function textPart(ayah: string, piece: DrawPiece): TextPart {
   return {
     kind: 'metin',

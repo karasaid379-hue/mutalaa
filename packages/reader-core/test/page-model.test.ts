@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import {
   ayahEnd,
   buildPageBlocks,
+  drawnText,
+  mapLines,
   segmentAyah,
   type FlowPart,
   type PageBlock,
@@ -50,6 +52,33 @@ describe('ayahEnd', () => {
 
   it.each([0, -1, 1.5, Number.NaN])('rejects %s', (ayet) => {
     expect(() => ayahEnd(ayet)).toThrow(RangeError);
+  });
+});
+
+describe('drawnText', () => {
+  // Two synthetic words with a pause sign between them and a prostration sign behind them.
+  const text = 'Deneme \u06D7 iki \u06E9';
+  const rows = [
+    { anchor: 'q:3:5:1', word: 1, char_start: 0, char_end: 6, text_uthmani: 'Deneme' },
+    { anchor: 'q:3:5:2', word: 2, char_start: 9, char_end: 12, text_uthmani: 'iki' },
+  ];
+  const drawn = parts(buildPageBlocks([segmentAyah({ anchor: 'q:3:5', text }, rows)], []));
+  const shown = drawn.map(drawnText).join('');
+
+  it('holds a pause sign and the prostration sign to the word before, and changes nothing else', () => {
+    const end = ayahEnd(5);
+    expect(shown).toBe(`Deneme\u00A0\u06D7 iki\u00A0\u06E9${end.mark}${end.space}`);
+    // The model stays the canonical text.
+    expect(drawn.map((part) => part.text).join('')).toBe(`${text}${end.mark}${end.space}`);
+  });
+
+  it('traces the lines of the drawn text back to the canonical characters', () => {
+    const cut = shown.indexOf('iki');
+    const map = mapLines(drawn, [shown.slice(0, cut), shown.slice(cut)]);
+    expect(map?.map((line) => [line[0]?.start, line.at(-1)?.end])).toEqual([
+      [0, 9],
+      [9, text.length],
+    ]);
   });
 });
 

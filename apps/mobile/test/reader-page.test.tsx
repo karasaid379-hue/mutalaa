@@ -2,7 +2,7 @@
 // were proven on the phone (İ-33) are locked, the drawing is looked at in İ-34.
 import { afterEach, beforeAll, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { colors } from '@mutalaa/ui-tokens/tokens';
-import { ayahEnd, TextIntegrityError } from '@mutalaa/reader-core';
+import { ayahEnd, buildPageBlocks, segmentAyah, TextIntegrityError } from '@mutalaa/reader-core';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import type { ReactElement } from 'react';
@@ -12,6 +12,7 @@ import type { TestInstance } from 'test-renderer';
 import { mockGate } from './router-setup';
 
 import { MushafPage } from '../src/features/reader';
+import { AyahFlow } from '../src/features/reader/mushaf-c/AyahFlow';
 import { useSettings } from '../src/features/settings';
 import { ThemeProvider } from '../src/lib/theme';
 import {
@@ -202,6 +203,20 @@ describe('words', () => {
     await act(async () => listener(false));
     expect(screen.getByTestId('kelime-q:2:1:1')).toBeOnTheScreen();
     expect(textOf(paragraphOf('q:2:1'))).toBe(SECOND);
+  });
+});
+
+describe('a pause sign', () => {
+  // Cihaz: a line broke at the space and left the sign alone at the start of the next one (K-57 item 1).
+  it('is drawn after a no-break space, and nothing else changes', async () => {
+    const text = 'Deneme \u06D7 kelime';
+    const rows = [
+      { anchor: 'q:2:2:1', word: 1, char_start: 0, char_end: 6, text_uthmani: 'Deneme' },
+      { anchor: 'q:2:2:2', word: 2, char_start: 9, char_end: 15, text_uthmani: 'kelime' },
+    ];
+    const [block] = buildPageBlocks([segmentAyah({ anchor: 'q:2:2', text }, rows)], []);
+    await draw(<AyahFlow parts={block?.kind === 'akis' ? block.parts : []} />);
+    expect(textOf(screen.getByTestId('ayet-q:2:2'))).toBe(`Deneme\u00A0\u06D7 kelime${end(2)} `);
   });
 });
 

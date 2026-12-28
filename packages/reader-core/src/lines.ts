@@ -2,7 +2,7 @@
 // 6; Mobil mimari 5). Pure: the platform gives the texts of its lines and their positions as plain numbers. A place is
 // an ayah, a view and the ratio of a code point in the text of that view, so it survives another font size or width.
 import { createOffsetMap } from '@mutalaa/anchors';
-import type { FlowPart, TextPart } from './page-model.js';
+import { drawnText, type FlowPart, type TextPart } from './page-model.js';
 import type { Paragraph, ReadingView } from './paragraphs.js';
 import { offsetRatio, positionFromRatio } from './position.js';
 
@@ -35,7 +35,7 @@ function rangeOf(part: TextPart, from: number, to: number): LineRange | null {
  * lines do not join to the text of the parts, or when one cuts a character: then nothing is known about the lines.
  */
 export function mapLines(parts: readonly FlowPart[], lines: readonly string[]): LineMap | null {
-  if (lines.join('') !== parts.map((part) => part.text).join('')) return null;
+  if (lines.join('') !== parts.map(drawnText).join('')) return null;
   const map: LineRange[][] = [];
   let index = 0;
   /** UTF-16 units of the paragraph: where the part at `index` starts, and how far the lines have come. */

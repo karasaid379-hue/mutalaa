@@ -32,6 +32,8 @@ export interface PagerProps<T> {
   onScroll?: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
   /** Called once per swipe or turn with the item the pager comes to rest on. */
   onSettle: (index: number) => void;
+  /** A finger took the pager, or let it go. */
+  onDrag?: (held: boolean) => void;
 }
 
 export function Pager<T>({
@@ -45,6 +47,7 @@ export function Pager<T>({
   renderItem,
   onScroll,
   onSettle,
+  onDrag,
 }: PagerProps<T>) {
   const count = data.length;
   const list = useAnimatedRef<FlatList<T>>();
@@ -88,6 +91,10 @@ export function Pager<T>({
       if (axis === 'yatay') GestureStateManager.activate(event.handlerTag);
       else GestureStateManager.fail(event.handlerTag);
     },
+    onActivate: () => {
+      'worklet';
+      if (onDrag !== undefined) scheduleOnRN(onDrag, true);
+    },
     onUpdate: (event) => {
       'worklet';
       const from = rest.value;
@@ -110,6 +117,7 @@ export function Pager<T>({
       rest.set(target);
       scrollTo(list, target * width, 0, !reduceMotion);
       scheduleOnRN(onSettle, target);
+      if (onDrag !== undefined) scheduleOnRN(onDrag, false);
     },
   });
 

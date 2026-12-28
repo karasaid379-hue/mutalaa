@@ -5,6 +5,7 @@ import { ayahAt } from '@mutalaa/anchors';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   buildPageBlocks,
+  drawnText,
   lineOf,
   lineStart,
   listMeals,
@@ -147,6 +148,10 @@ describe.skipIf(!hasRealCore)('core.db', () => {
       else texts.push({ anchor, text });
     };
     const counts = { 'sure-basi': 0, besmele: 0, cuz: 0, secde: 0, akis: 0, ends: 0 };
+    // What is drawn differs from the model only by the spaces that keep a pause or prostration sign with its word.
+    let held = 0;
+    let otherwise = 0;
+    let loose = 0;
 
     for (const { first, last } of pages) {
       const range = { first, last };
@@ -159,6 +164,14 @@ describe.skipIf(!hasRealCore)('core.db', () => {
           for (const part of block.parts) {
             if (part.kind === 'metin') add(part.ayah, part.text);
             else if (part.role === 'ayet-sonu') counts.ends++;
+            const drawn = drawnText(part);
+            if (/ [\u06D6-\u06DC\u06E9]/.test(drawn)) loose++;
+            if (drawn.length !== part.text.length) otherwise++;
+            for (let i = 0; i < drawn.length; i++) {
+              if (drawn[i] === part.text[i]) continue;
+              if (drawn[i] === '\u00A0' && part.text[i] === ' ') held++;
+              else otherwise++;
+            }
           }
         }
       }
@@ -170,6 +183,8 @@ describe.skipIf(!hasRealCore)('core.db', () => {
       ({ anchor, text }, i) => texts[i]?.anchor !== anchor || texts[i]?.text !== text,
     );
     expect(bad.map(({ anchor }) => anchor)).toEqual([]);
+    // 4364 pause signs and the 15 prostration signs.
+    expect({ held, otherwise, loose }).toEqual({ held: 4379, otherwise: 0, loose: 0 });
     expect(counts).toMatchObject({
       'sure-basi': 114,
       besmele: 112,
@@ -209,9 +224,11 @@ describe.skipIf(!hasRealCore)('core.db', () => {
           let y = 10;
           return new Map<string, ParagraphBox>(
             paragraphs.map(({ key, parts }) => {
-              const boxed = breakInto(parts.map((part) => part.text).join(''), size).map(
-                (value, i) => ({ text: value, y: i * 100, height: 100 }),
-              );
+              const boxed = breakInto(parts.map(drawnText).join(''), size).map((value, i) => ({
+                text: value,
+                y: i * 100,
+                height: 100,
+              }));
               const box = { y, height: boxed.length * 100, lines: boxed };
               y += box.height + 20;
               return [key, box];

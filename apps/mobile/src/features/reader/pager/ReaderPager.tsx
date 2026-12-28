@@ -7,7 +7,7 @@ import type { TurnDirection } from '@/features/settings';
 import { useReduceMotion } from '@/lib/motion';
 
 import { ReaderPage, type ReaderPageProps, type RestoreTarget } from '../components/ReaderPage';
-import { useReader } from '../hooks/useReader';
+import { setMoving, useReader } from '../hooks/useReader';
 import { indexToPage, pagesOf, pageToIndex } from './mapping';
 import { Pager, type PagerHandle } from './Pager';
 
@@ -67,6 +67,7 @@ function DirectedPager({
       initialIndex={initialIndex}
       reduceMotion={reduceMotion}
       keyExtractor={String}
+      onDrag={setMoving}
       onScroll={({ nativeEvent }) => {
         offset.current = nativeEvent.contentOffset.x;
         clearAway();

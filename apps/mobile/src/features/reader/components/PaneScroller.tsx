@@ -31,6 +31,7 @@ import {
 import { useFocusMode } from '@/lib/focus-mode';
 import { useScreenReader } from '@/lib/screen-reader';
 
+import { setMoving } from '../hooks/useReader';
 import type { Pane } from '../layout';
 import { MeasureContext, type PageMeasure } from './measure';
 
@@ -208,6 +209,7 @@ export function PaneScroller({
         sent.current = null;
         restoreRef.current = null;
         onTouch(pane);
+        setMoving(true);
       }}
       onScroll={(event) => {
         const y = offsetOf(event);
@@ -222,13 +224,21 @@ export function PaneScroller({
       }}
       onScrollEndDrag={(event) => {
         dragFrom.current = null;
+        setMoving(false);
         report(offsetOf(event));
       }}
-      onMomentumScrollEnd={(event) => report(offsetOf(event))}
+      onMomentumScrollBegin={() => setMoving(true)}
+      onMomentumScrollEnd={(event) => {
+        setMoving(false);
+        report(offsetOf(event));
+      }}
     >
-      {/* Not an element of its own for a screen reader: it would read the whole page as one. */}
+      {/* Out of the tree of a screen reader. React Native gives every Pressable an accessibility state, and Android
+          then makes a description for the box out of all the text inside; TalkBack stops at the box and reads none of
+          the paragraphs. */}
       <Pressable
         accessible={false}
+        importantForAccessibility="no"
         focusable={false}
         android_disableSound
         style={grow}
