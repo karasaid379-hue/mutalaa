@@ -7,9 +7,9 @@ Bu dosya aşamaların durumunu tutar. Aşağıdaki durum bloğu her oturumun ba�
 
 <!-- durum:baslangic -->
 - Aktif aşama: A20 · Risale altyapısı ayrı ağaçta sürüyor, kalan: A20.5b yayın
-- Son tamamlanan: A24 · Okuyucu: Mushaf C (2026-12-27; PR #57 birleşti; İ-34 sürüyor); ondan önce A23 · Cihaz veri katmanı (PR #55)
-- Sıradaki: İ-34'ün kalanı, sonra /asama A25; A29 da başlayabilir; A11 onay ve dışa aktarma kalanı İ-23 sonrası /asama A11
-- Bekleyen insan adımları: İ-34 (A24 cihaz kabulü, sürüyor; A25 önkoşulu); İ-27 (Sentry, durdurmaz); A19 için kullanıcıda: panelin tarayıcıda gözle denetimi, İ-14 (künye ve mütercim), İ-11 hadis turu ve hadis birimlerinin onayı (kullanıcı yavaş yavaş yapacak, aşamaları bekletmez); ayrıca İ-11 meal turları, İ-12, İ-13, İ-16, İ-23, İ-24, İ-28 (ayrıntı İnsan adımları dosyasında; hiçbiri aşamayı bekletmez)
+- Son tamamlanan: A24 · Okuyucu: Mushaf C (2026-12-27; PR #57 birleşti; İ-34 tamam 2026-12-28); ondan önce A23 · Cihaz veri katmanı (PR #55)
+- Sıradaki: İ-34 düzeltmelerinin PR'ı birleşince /asama A25; A29 da başlayabilir; A11 onay ve dışa aktarma kalanı İ-23 sonrası /asama A11
+- Bekleyen insan adımları: İ-27 (Sentry, durdurmaz); A19 için kullanıcıda: panelin tarayıcıda gözle denetimi, İ-14 (künye ve mütercim), İ-11 hadis turu ve hadis birimlerinin onayı (kullanıcı yavaş yavaş yapacak, aşamaları bekletmez); ayrıca İ-11 meal turları, İ-12, İ-13, İ-16, İ-23, İ-24, İ-28 (ayrıntı İnsan adımları dosyasında; hiçbiri aşamayı bekletmez)
 - Son güncelleme: 2026-12-28
 <!-- durum:bitis -->
 
@@ -124,3 +124,4 @@ Her aşama oturumunun sonunda bir satır eklenir: `YYYY-AA-GG · Aşama · ne ya
 - 2026-12-27 · A24 · A24.6: Fihrist, okuyucuya sıçrama ve tefsir iskeleti · sıradaki: A24.7
 - 2026-12-27 · A24 · A24.7: üç denetim, düzeltmeler, belge eşitlemesi; aşama tamam · sıradaki: PR birleştirme, İ-34, sonra /asama A25
 - 2026-12-28 · A24 · İ-34 ilk turu (alt sayfalar, iki panel, %200 ve 360 dp) hatasız geçti; K-47 madde 3 netleştirildi · sıradaki: İ-34 kalanı, sonra /asama A25
+- 2026-12-28 · A24 · İ-34 tamam: kayma takılması, durak ve secde işaretleri, TalkBack'in metni okumaması düzeltildi; Arapça sesli okuma sonraki derlemeye (K-57 madde 13) · sıradaki: PR birleştirme, sonra /asama A25

@@ -548,7 +548,7 @@ Kelime aralığı seçimi ilk kelimeye uzun basıp parmağı son kelimeye sürü
 
 **Paralel Unicode katmanı.** Glif kodları kelimeyle ilgisiz sunum biçimi kod noktalarıdır (örneğin U+FB51; [sample-verse.json](https://github.com/quran/quran.com-frontend-next/blob/production/src/utils/sample-verse.json)). Bu yüzden:
 - Glif katmanı ekran okuyucudan gizlenir (`aria-hidden`).
-- Her âyet için, ölçülen kelime dikdörtgenlerinin birleşiminden hesaplanan görünmez erişilebilir öğeler sayfanın üstüne konur: Türkçe adres etiketi ("Bakara Sûresi, 255. âyet") ve Arapça Unicode metin. iOS'ta `accessibilityLanguage="ar"` kullanılır; Android'de dil geçişi Doğrulanacak.
+- Her âyet için, ölçülen kelime dikdörtgenlerinin birleşiminden hesaplanan görünmez erişilebilir öğeler sayfanın üstüne konur: Türkçe adres etiketi ("Bakara Sûresi, 255. âyet") ve Arapça Unicode metin. iOS'ta `accessibilityLanguage="ar"` kullanılır; Android'de metin yerel ek ile Arapça işaretlenir ([K-57](../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) madde 13).
 - Kopyalama seçilen çapaların Tanzil Unicode metnini kopyalar. Arama sonuçları ve kullanıcı vurguları kelime çapasıyla glife eşlenir.
 
 **Tecvid renkleri (V4).** COLRv1 renkli fonttur. QUL, V4'ün düzeltme okuması bitene kadar kapalı olduğunu yazar ([QUL glif fontları](https://qul.tarteel.ai/docs/glyph-based)). Yerel metin motorlarında COLRv1 desteği Doğrulanacak. Özellik `tecvidRenkleri` bayrağıyla kapalı kalır (bölüm 10).
@@ -919,8 +919,9 @@ Kurallar [Tasarım sistemi](../01-urun/04-tasarim-sistemi.md) dosyasından ve Ap
 | Gereksinim | Uygulama |
 |---|---|
 | Ekran okuyucu ile mushaf | `AccessibilityInfo.isScreenReaderEnabled()` ve `screenReaderChanged` dinlenir. Açıksa bir kez "Erişilebilir metin modu" (Âyet âyet + Unicode) önerilir. Mod A'da glif katmanı `aria-hidden`, âyet başına Türkçe etiket ve `ar` dilli metin |
-| Dil | Arayüz Türkçe. Arapça öğelerde iOS `accessibilityLanguage="ar"`; Android karşılığı Doğrulanacak |
+| Dil | Arayüz Türkçe. Arapça öğelerde iOS `accessibilityLanguage="ar"`. React Native 0.88.2'nin Android'de karşılığı yoktur (kaynağında `LocaleSpan` yok; 28 Aralık 2026'da bakıldı): TalkBack Arapça metinde sessiz kalır. Metni işaretleyen yerel ek sonraki derlemeye girer ([K-57](../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) madde 13) |
 | Okuma sırası | Âyet öğeleri görsel sırayla değil âyet sırasıyla dizilir |
+| Metni saran dokunma alanı | Kendisi öğe olmayan `Pressable`, `importantForAccessibility="no"` taşır. React Native her `Pressable`'a erişilebilirlik durumu ekler; Android de kaba içindeki bütün metinden bir açıklama yapar ve TalkBack paragrafları gezmez (İ-34'te görüldü) |
 | Özel eylemler | Âyet öğesinde `accessibilityActions`: "Dinle", "Meali oku", "Tefsir", "Vurgula", "Bağlantılar". "Tefsir" yalnız tefsir paketi kuruluyken görünür (tefsir v1.x) ([Okuma deneyimi §13](../01-urun/02-okuma-deneyimi.md#13-erişilebilirlik)) |
 | Dokunma hedefi | iOS 44×44 pt, Android 48×48 dp; uygulamada tek değer 48 ([K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) madde 7). Glif kelimelerinde isabet alanı genişletilir; "Âyet seç" modu büyük hedef verir |
 | Her jestin düğmesi | Sayfa çevirme için ‹ › düğmeleri, alt sayfalarda "Kapat", listelerde kaydırarak silmenin yanında "Sil" düğmesi |
