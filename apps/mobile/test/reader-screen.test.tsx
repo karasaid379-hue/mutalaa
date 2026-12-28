@@ -40,7 +40,13 @@ import { KV_KEYS } from '../src/lib/kv-keys';
 import { usePreview } from '../src/lib/preview';
 import { queryClient } from '../src/lib/query';
 import { newDocumentRoot, removeDocumentRoots } from './support/expo-file-system';
-import { databasesOf, noQuran, syntheticCore, type SyntheticCore } from './support/quran-core';
+import {
+  addMeal,
+  databasesOf,
+  noQuran,
+  syntheticCore,
+  type SyntheticCore,
+} from './support/quran-core';
 import { at, layoutOf, linesOf, textOf } from './support/reader-events';
 import { keepSharedValues } from './support/shared-values';
 
@@ -649,5 +655,28 @@ describe('what a screen reader is told', () => {
     expect(say).not.toHaveBeenCalled();
     await wait(1);
     expect(say.mock.calls).toEqual([[expect.stringContaining('Sayfa 3'), { queue: false }]]);
+  });
+
+  // İ-34: TalkBack read neither the Quran text nor the meal. Android gives a box that has an accessibility state and
+  // no label a description made of all the text inside, and TalkBack then does not go to the paragraphs.
+  it('is the paragraphs of a page, not what a box around them makes of them', async () => {
+    addMeal(core, { meal: 'elmalili', sure: 1, ayet: 1, text: 'Deneme meali 1:1', approved: true });
+    await open();
+    const boxes = (pane: string, paragraph: RegExp) => {
+      const found = [];
+      const first = within(screen.getByTestId(pane)).getAllByTestId(paragraph)[0]!;
+      for (let node = first.parent; node && node.props.testID !== pane; node = node.parent) {
+        const { accessibilityState, accessible, importantForAccessibility } = node.props;
+        if (accessibilityState !== undefined && accessible !== true) {
+          found.push(importantForAccessibility);
+        }
+      }
+      return found;
+    };
+    // The one box of this kind is what a tap on the pane lands on; it must be out of the tree.
+    expect(boxes('sayfa-kaydirici-1', /^akis-q:/)).toEqual(['no']);
+    await fireEvent.press(screen.getByTestId('sekme-meal'));
+    await within(screen.getByTestId('meal-kaydirici-1')).findAllByTestId(/^meal-ayet-/);
+    expect(boxes('meal-kaydirici-1', /^meal-ayet-/)).toEqual(['no']);
   });
 });

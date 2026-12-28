@@ -233,9 +233,12 @@ export function PaneScroller({
         report(offsetOf(event));
       }}
     >
-      {/* Not an element of its own for a screen reader: it would read the whole page as one. */}
+      {/* Out of the tree of a screen reader. React Native gives every Pressable an accessibility state, and Android
+          then makes a description for the box out of all the text inside; TalkBack stops at the box and reads none of
+          the paragraphs. */}
       <Pressable
         accessible={false}
+        importantForAccessibility="no"
         focusable={false}
         android_disableSound
         style={grow}
