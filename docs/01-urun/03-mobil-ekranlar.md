@@ -1,7 +1,7 @@
 # Mobil Ekranlar
 
-> **Sürüm:** 1.9 · **Tarih:** 27 Aralık 2026 · **Durum:** Taslak
-> **Bağlı kararlar:** [K-57](../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) · [K-53](../00-ozet/02-karar-defteri.md#k-53--hadis-hatları-metin-değişmezliği-kalıcı-hadis-kimliği-ve-arapça--türkçe-eşleme) · [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-07](../00-ozet/02-karar-defteri.md#k-07--mushaf-görünümü-üç-seçenek) · [K-09](../00-ozet/02-karar-defteri.md#k-09--mobil-teknoloji) · [K-15](../00-ozet/02-karar-defteri.md#k-15--hesap-ve-senkron-v1xte) · [K-18](../00-ozet/02-karar-defteri.md#k-18--depolama-yöneticisi-v1de) · [K-26](../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-35](../00-ozet/02-karar-defteri.md#k-35--çapa-api-ayrıntıları) · [K-29](../00-ozet/02-karar-defteri.md#k-29--mobil-arayüz-kitaplıkları) · [K-41](../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme) · [K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21)
+> **Sürüm:** 1.10 · **Tarih:** 29 Aralık 2026 · **Durum:** Taslak
+> **Bağlı kararlar:** [K-58](../00-ozet/02-karar-defteri.md#k-58--seçim-kelime-kartı-bağlantılar-ve-geri-dönüş-a25) · [K-57](../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) · [K-53](../00-ozet/02-karar-defteri.md#k-53--hadis-hatları-metin-değişmezliği-kalıcı-hadis-kimliği-ve-arapça--türkçe-eşleme) · [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-07](../00-ozet/02-karar-defteri.md#k-07--mushaf-görünümü-üç-seçenek) · [K-09](../00-ozet/02-karar-defteri.md#k-09--mobil-teknoloji) · [K-15](../00-ozet/02-karar-defteri.md#k-15--hesap-ve-senkron-v1xte) · [K-18](../00-ozet/02-karar-defteri.md#k-18--depolama-yöneticisi-v1de) · [K-26](../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-35](../00-ozet/02-karar-defteri.md#k-35--çapa-api-ayrıntıları) · [K-29](../00-ozet/02-karar-defteri.md#k-29--mobil-arayüz-kitaplıkları) · [K-41](../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme) · [K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21)
 
 Bu dosya mobil uygulamanın sekmelerini, rotalarını, ekranlarını, alt sayfalarını, ilk açılışını, ayarlarını, derin bağlantılarını ve gezinme kurallarını tanımlar. Rota ağacının temeli [Mobil mimari §4](../06-mobil/01-mobil-mimari.md#4-rotalar-expo-router) dosyasıdır; bu dosya o ağaca yalnız ekleme yapar ve eklemeleri işaretler. Okuma davranışı [Okuma deneyimi](./02-okuma-deneyimi.md), görünüş [Tasarım sistemi](./04-tasarim-sistemi.md) dosyasındadır.
 
@@ -18,7 +18,7 @@ Bu dosya mobil uygulamanın sekmelerini, rotalarını, ekranlarını, alt sayfal
 - Sekme simgeleri her zaman yazılı etiketle birlikte görünür.
 - Mini oynatıcı sekme çubuğunun üstünde durur ([Mobil mimari §4](../06-mobil/01-mobil-mimari.md#4-rotalar-expo-router)).
 - Odak modunda sekme çubuğu gizlenir; sayfaya tek dokunuş geri getirir ([Okuma deneyimi §4](./02-okuma-deneyimi.md#4-ekran-düzenleri)).
-- Etkin sekmenin simgesine yeniden dokunmak o sekmenin kök ekranına döner. Oku sekmesinde bu, geri dönüş zincirini bitirmeden kaldığın yere dönmektir (bölüm 8).
+- Etkin sekmenin simgesine yeniden dokunmak o sekmenin kök ekranına döner. Oku sekmesinde bu, okuyucu ekranına dönmektir; okunan yer ve geri dönüş zinciri değişmez (bölüm 8).
 
 ## 2. Rota ağacı
 
@@ -28,7 +28,7 @@ Bu dosya mobil uygulamanın sekmelerini, rotalarını, ekranlarını, alt sayfal
 apps/mobile/src/app/
 ├─ _layout.tsx                              kök Stack: sağlayıcılar, açılış kapısı, hata sınırı
 ├─ index.tsx                             +  `/` → `/oku`
-├─ +not-found.tsx                           çözülemeyen rota ya da derin bağlantı
+├─ [...capa].tsx                         +  çapa derin bağlantısı; başka her yol "Bulunamadı"
 ├─ onboarding/index.tsx                     ilk açılış; dört adım tek ekranda (bölüm 5)
 ├─ (tabs)/
 │  ├─ _layout.tsx                           beş sekme + mini oynatıcı
@@ -67,6 +67,8 @@ apps/mobile/src/app/
 │  ├─ ayarlar/gelistirici/vitrin.tsx     +  Tasarım vitrini
 │  ├─ ayarlar/gelistirici/veri-katmani.tsx + Veri katmanı ve cihaz sınaması
 │  ├─ ayarlar/gelistirici/cizim-sinamasi.tsx + İ-33 çizim sınaması
+│  ├─ ayarlar/gelistirici/meal-secimi.tsx + İ-35 meal seçimi denemesi
+│  ├─ ayarlar/gelistirici/baglanti-olcumu.tsx + Bağlantılar süresi ölçer (A25, İ-36)
 │  ├─ ayarlar/gelistirici/arama-olcumu.tsx + arama süresi ölçer (öneri; A28)
 │  └─ ayarlar/gelistirici/oz-test.tsx    +  öz test, yalnız dev (öneri; A32)
 ├─ not/[id].tsx                          +  not düzenleyici, tam ekran modal (id = "yeni" ya da UUIDv7)
@@ -75,7 +77,7 @@ apps/mobile/src/app/
 └─ sayfa/[no].tsx                        +  mushaf sayfası; çapa değildir (bölüm 7)
 ```
 
-Ağaç hedef ağaçtır. Şu rotalar henüz yoktur: `[...capa]` (A25), `ayarlar/gelistirici/arama-olcumu` (A28), `ayarlar/gelistirici/oz-test` (A32) ve `sayfa/[no]` (MM-14). Kök yığında `unstable_settings.anchor` `(tabs)`'tir; iç yığınlarda `anchor` yoktur. `not/[id]` tam ekran modal, `hatim/yeni` modaldır.
+Ağaç hedef ağaçtır. Şu rotalar henüz yoktur: `ayarlar/gelistirici/arama-olcumu` (A28), `ayarlar/gelistirici/oz-test` (A32) ve `sayfa/[no]` (aşaması atanmadı; A25'te yazılmaz, [K-58](../00-ozet/02-karar-defteri.md#k-58--seçim-kelime-kartı-bağlantılar-ve-geri-dönüş-a25) madde 10). Kök yığında `unstable_settings.anchor` `(tabs)`'tir; iç yığınlarda `anchor` yoktur. `not/[id]` tam ekran modal, `hatim/yeni` modaldır.
 
 Hizalama notları:
 - **Çözüldü (19 Ekim 2026):** not düzenleyici kök düzeyinde modal `not/[id].tsx`'tir ([Mobil mimari §4](../06-mobil/01-mobil-mimari.md#4-rotalar-expo-router)). Not okuyucudan açıldığında sekme değişmez; uzun yazı alt sayfaya konmaz ([NN/g](https://www.nngroup.com/articles/bottom-sheet/)).
@@ -120,7 +122,7 @@ Her ekran bu kuralları izler; tabloda yalnız ekrana özgü durum yazılıdır.
 | Kaynaklar (`ayarlar/kaynaklar`) | Her kaynağın atıf satırı ve açık kaynak bağımlılık listesi ([Yayın süreci](../07-yayin/01-yayin-sureci.md) §6) | Kaynak listesi (paketlerin `attribution` tablosundan: ad, sürüm, atıf satırı, kaynak bağlantısı, varsa `notice_text`), bağımlılık listesi | Çevrimdışı açılır |
 | Tasarım vitrini (`ayarlar/gelistirici/vitrin`) | Bileşenleri üç tema ve üç boyutta gösterir | [Tasarım sistemi §11](./04-tasarim-sistemi.md#11-tasarım-vitrini) | `public` derlemede rota yönlendirilir |
 | Veri katmanı (`ayarlar/gelistirici/veri-katmani`) | `core` sürümü, göçler, bağlı paketler, son manifest ve ağ durumu; cihaz sınaması ([A23](../10-claude-code/asamalar/A23-cihaz-veri-katmani.md) A23.6) | Bilgi satırları, "Manifesti yeniden denetle", "Cihaz sınamasını çalıştır", "JSON raporunu kopyala" | Yer tutucu `core`: "Sentetik yer tutucu" uyarısı. `public` derlemede rota yönlendirilir |
-| Bulunamadı (`+not-found`) | Çözülemeyen adres | Açıklama, "Ara'da dene", "Okumaya dön" | Uygulanmaz |
+| Bulunamadı (`[...capa]`) | Çözülemeyen adres | Açıklama, "Ara'da dene", "Okumaya dön" | Uygulanmaz |
 
 ## 4. Alt sayfalar ve pencereler
 
@@ -134,7 +136,7 @@ Tek `SheetHost` aynı anda tek alt sayfa açar. Yeni sayfa eskisinin yerini alı
 | Okuyucu menüsü | Modal olmayan alt sayfa | Üst çubuktaki "…" | İçerik kadar | "Bu sayfaya yer imi" (A30) ve "Kaynak" (A24): Tanzil atfı, bağlantısı ve bildirimi, Amiri Quran'ın lisans metni. Tam liste Ayarlar › Kaynaklar'dadır |
 | Kaynak | Modal olmayan alt sayfa | Menüdeki "Kaynak" | %60 → %90 | Menünün yerini alır |
 | Dinleme | Modal olmayan alt sayfa | Mini oynatıcı | %90 | Okuyucu listesi ve aralık seçici aynı sayfanın iç görünümleridir |
-| Seçim eylem çubuğu | Yüzen araç çubuğu | Seçim | Uygulanmaz | Alt sayfa sayılmaz; alt sayfayla birlikte görünebilir. "Yer imi" seçilen âyete, satıra ya da paragrafa konur (yeri A25, kaydı A30) |
+| Seçim eylem çubuğu | Alt araç çubuğu (sayfa düğmelerinin üstünde) | Seçim | Uygulanmaz | Alt sayfa sayılmaz; alt sayfayla birlikte görünebilir. "Yer imi" seçilen âyete, satıra ya da paragrafa konur (yeri A25, kaydı A30) |
 | Not düzenleyici | Tam ekran modal rota | Eylem çubuğu, Defterim | Tam ekran | Uzun yazı alt sayfaya konmaz |
 | Hatim oluştur | Modal rota | Defterim | Form sayfası | |
 | Paket indirme onayı | İletişim kutusu | Paket gerektiren eylem | Uygulanmaz | Boyut, ağ türü, "Yalnız Wi-Fi" durumu |
@@ -211,15 +213,18 @@ Hizalama notları:
 
 Şema derleme türüne göre değişir: `mutalaa` (public), `mutalaa-internal`, `mutalaa-dev` ([Mobil mimari §10](../06-mobil/01-mobil-mimari.md#10-derleme-türleri-ve-özellik-bayrakları)).
 
-**Biçim kuralı:** [Çapa şeması §11](../03-veri/01-capa-semasi.md#11-packagesanchors-api) `toRoute` kuralı geçerlidir: yol, çapadaki `:` ayraçlarının `/` ile yazılmış hâlidir; karakter aralığı (`@120-184`) `?aralik=` sorgusuna gider. Çapa bölümleri küçük harf ASCII ve tire taşıdığı için dönüşüm iki yönlüdür. Bütün türleri kök düzeyindeki tek yakalayıcı rota (`[...capa].tsx`) çözer. Biçim Çapa şemasının önerisidir ve mobil mimarideki MM-14 kapanınca kesinleşir. Arayüz durumu sorgu parametresiyle verilir.
+**Biçim kuralı** ([K-58](../00-ozet/02-karar-defteri.md#k-58--seçim-kelime-kartı-bağlantılar-ve-geri-dönüş-a25) madde 10): [Çapa şeması §11](../03-veri/01-capa-semasi.md#11-packagesanchors-api) `toRoute` kuralı geçerlidir: yol, çapadaki `:` ayraçlarının `/` ile yazılmış hâlidir; karakter aralığı (`@120-184`) `?aralik=` sorgusuna gider. Çapa bölümleri küçük harf ASCII ve tire taşıdığı için dönüşüm iki yönlüdür. Bütün türleri kök düzeyindeki tek yakalayıcı rota (`[...capa].tsx`) çözer. Biçim kesinleşti; MM-14 ve ME-1 kapandı (28 Aralık 2026). Arayüz durumu sorgu parametresiyle verilir.
+
+A25 yalnız Kur'an adreslerini açar. Öteki türler hedef ekranının aşamasında eklenir (`ara` A28'de).
 
 | Bağlantı | Açılan |
 |---|---|
 | `mutalaa://q/2/255` | Oku, Bakara 255, geçerli biçim |
 | `mutalaa://q/2/255/3` | Kelime seçili, kelime kartı açık |
 | `mutalaa://q/2/255/3-7` | Kelime aralığı seçili |
+| `mutalaa://q/2/285-286` | Âyet aralığı: ilk âyette açılır ve seçili gelir; 50 âyeti aşarsa seçilmez, uyarı verilir |
 | `mutalaa://q/2/255?panel=baglantilar` | Bağlantılar paneli açık |
-| `mutalaa://sayfa/42` | Mushaf sayfası 42 |
+| `mutalaa://sayfa/42` | Mushaf sayfası 42. Çapa değildir; ayrı rotadır ve A25'te yoktur |
 | `mutalaa://meal/elmalili/2/255` | Mushaf + Meal, meal paragrafı işaretli |
 | `mutalaa://tf/elmalili/2-255-257/p3` | Tefsir paragrafı |
 | `mutalaa://rn/sozler/soz-10/hakikat-3/p4?aralik=120-184` | Risale paragrafı, aralık işaretli |
@@ -227,9 +232,9 @@ Hizalama notları:
 | `mutalaa://ara?q=sabır&kapsam=kuran` | Ara, sorgu dolu |
 
 Çözüm kuralları:
-1. Bağlantı `packages/anchors` ile doğrulanır.
-2. Geçerli hedef bir atlamadır. Bulunulan konum önce geri dönüş yığınına başlangıç olarak yazılır, sonra hedef açılır; "↩ Okuduğun yere dön" çipi görünür ([Okuma deneyimi §9](./02-okuma-deneyimi.md#9-atla-ve-dön)). Mobil mimarideki işleyici `router.replace('/oku')` öncesinde bu kaydı yazacak biçimde genişler.
-3. Geçersiz ya da aralık dışı adres (`q/2/300`) en yakın âyete yuvarlanmaz. Oku açılır ve "Bağlantı geçersiz" uyarısı görünür.
+1. `?panel=baglantilar` rotada ayrılır ve paneli bağlantıdaki çapayla açar. Yol `packages/anchors` ile doğrulanır.
+2. Geçerli hedef bir atlamadır. Açılış sırası zamanlayıcıya değil duruma bağlıdır: bağlantı bekletilir, okuyucu konumu okuduktan sonra işlenir. Okuyucu hazır olmadan iki bağlantı gelirse sonuncusu açılır. Kayıt varsa ve yer farklıysa eski konum başlangıç olur; sıcak açılışta bulunulan konum başlangıçtır. Kayıt yoksa "↩ Okuduğun yere dön" çipi çıkmaz ([K-58](../00-ozet/02-karar-defteri.md#k-58--seçim-kelime-kartı-bağlantılar-ve-geri-dönüş-a25) madde 10; [Okuma deneyimi §9](./02-okuma-deneyimi.md#9-atla-ve-dön)).
+3. Olmayan sure, âyet ya da kelime (`q/2/300`) en yakın âyete yuvarlanmaz. Oku açılır ve "Bağlantı geçersiz" uyarısı görünür. Çapa öneki olmayan yol "Bulunamadı" ekranında kalır.
 4. Hedefin paketi cihazda yoksa indirme önerisi açılır; derlemede hiç yoksa Oku açılır ve "Bu içerik bu sürümde yok" uyarısı görünür. Çapa yönlendirilmişse bütün hedefler sırayla sunulur; tek hedefe kendiliğinden gidilmez ([Çapa şeması §6](../03-veri/01-capa-semasi.md#6-kararlılık-kuralları)).
 5. `fromRoute` bugün yalnız üç yerel şemayı çözer ([K-35](../00-ozet/02-karar-defteri.md#k-35--çapa-api-ayrıntıları)). Web gelince `https://…/kuran/2/255` biçiminin bu çözücüye nasıl bağlanacağı web rotalarıyla birlikte A38'de kesinleşir ([belge çelişkileri](../10-claude-code/07-belge-celiskileri.md) BÇ-36). Evrensel bağlantılar alan adı seçilince kurulur ([Sonra yapılacaklar](../08-yol-haritasi/02-sonra-yapilacaklar.md)).
 
@@ -238,14 +243,14 @@ Hizalama notları:
 Geri dönüş yığını uygulama düzeyindedir ve `useReader` deposunda durur. Yönlendirici yalnız doğru ekranı gösterir. Davranışın okura görünen tarafı [Okuma deneyimi §9](./02-okuma-deneyimi.md#9-atla-ve-dön) dosyasındadır.
 
 1. **Hedefin açıldığı yer.** Kur'an hedefi Oku sekmesinde açılır: konum `useReader`'a yazılır, `router.navigate('/oku')` çağrılır. Tefsir, hadis ve Risale hedefleri Kütüphane rotalarında açılır. Telefonda okuyucudan açılan tefsir Oku yığınına itilir (`oku/tefsir/…`); sekme değişmez.
-2. **Atlama kaydı.** Her atlamadan önce `{ rota, çapa, ofset, seçim, biçim, gerekçe }` yığına yazılır. Sayfa çevirme, kaydırma ve biçim değişimi atlama sayılmaz.
-3. **Geri tuşu sırası (Android):** alt sayfayı kapat → seçimi temizle → geri dönüş yığınında bir adım geri git → yönlendiricide geri git → Oku kökünde uygulamayı arka plana al.
+2. **Atlama kaydı.** Atlama: derin bağlantı, panel sonucu, başka sayfadaki birleşik meal. Her atlamadan önce `{ rota, yer, sayfa, seçim, panel, gerekçe }` yığına yazılır; `yer` `{ çapa, oran, görünüm }` tipidir. Fihrist, sayfa çevirme, kaydırma ve biçim değişimi atlama sayılmaz. Başarısız ya da aynı yere giden istek zinciri değiştirmez ([K-58](../00-ozet/02-karar-defteri.md#k-58--seçim-kelime-kartı-bağlantılar-ve-geri-dönüş-a25) madde 8 ve 9).
+3. **Geri tuşu sırası (Android):** alt sayfayı kapat → seçimi temizle → geri dönüş yığınında bir adım geri git → yönlendiricide geri git → Oku kökünde uygulamayı arka plana al. Başlangıca varınca zincir kapanır. Uygulama tek ve sabit bir dinleyici kullanır; TrueSheet'e `onBackPress` verilmez.
 4. **iOS kenar kaydırması** yönlendiricinin yığınını izler. Geri dönüş yığını etkilenmez ve çip görünür kalır.
-5. **"↩ Okuduğun yere dön"** başlangıç kaydının rotasına gider, çapa ve ofseti geri yükler, yığını temizler. Zincir başka sekmede başladıysa o sekmeye geçer.
-6. **"Burada kal"** zinciri bitirir. Bulunulan yer Kur'an ise `reading_position` olur; Risale ya da hadis ise o kitabın kaldığın yeri olur.
-7. **Zincir açıkken** `reading_position` yazılmaz.
+5. **"↩ Okuduğun yere dön"** başlangıç kaydının rotasına gider, çapa ve oranı geri yükler, yığını temizler. Dönüş yalnız konumu getirir: seçim temizlenir, alt sayfa kapanır. Zincir başka sekmede başladıysa o sekmeye geçer. Fihrist ya da bağlantıyla başlangıç yerini seçmek de zinciri kapatır; kaydırarak başlangıca varmak kapatmaz. Zincir kapanınca bulunulan yer hemen yazılır.
+6. **"Burada kal"** önce bulunulan yeri yazar, yazılırsa zinciri siler; yazılamazsa çip kalır ve hata söylenir. Bulunulan yer Kur'an ise `reading_position` olur; Risale ya da hadis ise o kitabın kaldığın yeri olur.
+7. **Zincir açıkken** `reading_position` yazılmaz; süre dolması, arka plana geçiş ve Fihrist de buna dahildir ([K-58](../00-ozet/02-karar-defteri.md#k-58--seçim-kelime-kartı-bağlantılar-ve-geri-dönüş-a25) madde 7).
 8. **Sekme değişimi** her sekmenin yönlendirici yığınını korur. Geri dönüş çipi bütün okuyucu ekranlarında görünür; Ara, Defterim ve Ayarlar ekranlarında görünmez. Çip, okuyucunun tek çip yuvasında ses çipinden önce gelir; iki çip birlikte görünmez ([Okuma deneyimi §9](./02-okuma-deneyimi.md#9-atla-ve-dön)).
-9. **Derinlik sınırı** 12 adımdır (öneri). Aşılınca başlangıç korunur, en eski ara kayıt düşer.
+9. **Derinlik sınırı:** zincir başlangıç dahil en çok 12 kayıttır. Aşılınca en eski ara kayıt düşer ([K-58](../00-ozet/02-karar-defteri.md#k-58--seçim-kelime-kartı-bağlantılar-ve-geri-dönüş-a25) madde 8).
 10. **Alt sayfalar rota değildir.** Bağlantılar panelinin iç adımları (kelime → kök → lemma) panelin kendi yığınındadır. Panel kapanınca bu iç yığın silinir; atlama yığını kalır.
 11. **Paketi olmayan hedefe** atlanmaz. Sonuç satırında "paket gerekli" etiketi ve indirme önerisi görünür.
 
@@ -269,7 +274,7 @@ sequenceDiagram
 
 | No | Soru | Sahibi |
 |---|---|---|
-| ME-1 | Diğer çapa türlerinin derin bağlantı biçimi (öneri: Çapa şeması §11 `toRoute`; bölüm 7 ona uyar; MM-14) | [Çapa şeması](../03-veri/01-capa-semasi.md#11-packagesanchors-api) |
+| ME-1 | Çözüldü (28 Aralık 2026): derin bağlantı biçimi `toRoute`'tur; A25 Kur'an adreslerini açar, öteki türler hedef ekranının aşamasındadır (MM-14) | [K-58](../00-ozet/02-karar-defteri.md#k-58--seçim-kelime-kartı-bağlantılar-ve-geri-dönüş-a25) madde 10; [Çapa şeması §11](../03-veri/01-capa-semasi.md#11-packagesanchors-api) |
 | ME-2 | Çözüldü (22 Aralık 2026): mini oynatıcı `expo-router/js-tabs` `tabBar` yuvasındadır; cihaz denemesi İ-30 | [Mobil mimari §4](../06-mobil/01-mobil-mimari.md#4-rotalar-expo-router) (MM-9) |
 | ME-3 | Çözüldü (22 Aralık 2026): rota yönlendirilir, Metro çözücüsü kodu `public` paketinden çıkarır; gerçek paket testiyle kanıtlanır | [Mobil mimari §10](../06-mobil/01-mobil-mimari.md#10-derleme-türleri-ve-özellik-bayrakları), [K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) |
 | ME-4 | Çözüldü (21 Aralık 2026): hata raporu varsayılan açık, kapatılabilir | [K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21), [Gizlilik](../07-yayin/02-gizlilik.md) |

@@ -1,6 +1,6 @@
 # A33 · Uçtan uca testler, performans, iç dağıtım
 
-> **Sürüm:** 1.3 · **Tarih:** 24 Aralık 2026 · **Durum:** Taslak · **Bağlı kararlar:** [K-54](../../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) · [K-42](../../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-17](../../00-ozet/02-karar-defteri.md#k-17--arama-sqlite-fts5) · [K-15](../../00-ozet/02-karar-defteri.md#k-15--hesap-ve-senkron-v1xte) · [K-09](../../00-ozet/02-karar-defteri.md#k-09--mobil-teknoloji)
+> **Sürüm:** 1.4 · **Tarih:** 28 Aralık 2026 · **Durum:** Taslak · **Bağlı kararlar:** [K-58](../../00-ozet/02-karar-defteri.md#k-58--seçim-kelime-kartı-bağlantılar-ve-geri-dönüş-a25) · [K-54](../../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) · [K-42](../../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-17](../../00-ozet/02-karar-defteri.md#k-17--arama-sqlite-fts5) · [K-15](../../00-ozet/02-karar-defteri.md#k-15--hesap-ve-senkron-v1xte) · [K-09](../../00-ozet/02-karar-defteri.md#k-09--mobil-teknoloji)
 > **Faz:** 2 · **Önkoşul:** [A24](./A24-okuyucu-mushaf-c.md) · [A25](./A25-secim-kelime-karti-baglantilar.md) · [A26](./A26-mushaf-a.md) · [A27](./A27-ses-sistemi.md) · [A28](./A28-arama-ekrani.md) · [A29](./A29-kutuphane-ve-depolama.md) · [A30](./A30-defterim-ve-ilerleme.md) · [A31](./A31-hadis-ve-risale-okuyuculari.md) · [A32](./A32-ayarlar-erisilebilirlik-oz-test.md) · **İnsan adımı:** İ-21
 > **Ajanlar:** `test-yazari` · `arayuz-denetcisi` · `arastirmaci` · `mobil-gelistirici` · `inceleyici` · `belge-bekcisi` · **Beceriler:** `mobil-ekran` · `paket-yayini` · `windows-sorun` · **Tahmini oturum:** 3–5
 > **Başlat:** `/asama A33`
@@ -110,6 +110,7 @@ Kendimiz yapacağımız işler: dokuz Maestro akışı ve göç akışı, eksik 
   - Sentry: `release` ve `dist` kaynak eşlemesiyle tutuyor mu, fonksiyon adları geri geliyor mu; ProGuard/R8 ile yerel kitaplıklar açılıyor mu.
   - Sentry yerel katmanı yeniden değerlendirilir (K-54 madde 10; `/karar`).
 - Dış test: davetli kullanıcılar aynı `internal` derlemeyi kullanır. Android'de EAS iç dağıtım bağlantısı verilir; iOS'ta cihaz `eas device:create` ile kaydedilir ya da kullanıcı derlemeyi TestFlight'a elle yükler. Davet listesi ve geri bildirim kanalı kullanıcının işidir.
+- **A25'ten iOS cihaz listesi** ([K-58](../../00-ozet/02-karar-defteri.md#k-58--seçim-kelime-kartı-bağlantılar-ve-geri-dönüş-a25) madde 11). iOS derlemesi olunca kullanıcı yürütür: "Seç" kipi, VoiceOver ile seçim, kelime kartı ve Bağlantılar paneli, dinamik yazı boyutu, kenardan geri kaydırma, alt sayfa hareketleri, derin bağlantı ve paylaşım. Liste yürütülmeden iOS desteği ilan edilmez.
 - **Bitti sayılır:** `internal` derleme ekip cihazında açılıyor; kalite kapısı temiz; dış test durumu ilerleme dosyasında yazılı.
 
 ### A33.6 · B tablosu ve rapor
@@ -125,6 +126,7 @@ Kendimiz yapacağımız işler: dokuz Maestro akışı ve göç akışı, eksik 
 - [ ] `pnpm --filter @mutalaa/ui-tokens test` yeşil; elle erişilebilirlik listesi hazır.
 - [ ] `verify --flavor internal` 0 ile bitiyor; `internal` derleme ekip cihazına kurulup açıldı.
 - [ ] Dış test durumu ilerleme dosyasında yazılı.
+- [ ] A25'in iOS listesi yürütüldü; yürütülmediyse raporda yazılı ve iOS desteği ilan edilmedi (K-58 madde 11).
 - [ ] B-01…B-04 ve B-07…B-13 tablosunda her satır durum ve kanıt taşıyor.
 
 ## Doğrulama

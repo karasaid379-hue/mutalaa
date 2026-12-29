@@ -1,7 +1,7 @@
 # Bağlantı Modeli
 
-> **Sürüm:** 2.0 · **Tarih:** 25 Aralık 2026 · **Durum:** Taslak
-> **Bağlı kararlar:** [K-57](../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) · [K-51](../00-ozet/02-karar-defteri.md#k-51--bağlantı-katmanı-ofsetli-tabloların-korunması-otomatik-türkçe--kök-onayı-değerlendirme-setleri-ve-yayın-kapısı) · [K-47](../00-ozet/02-karar-defteri.md#k-47--yayın-kapsamı-tutarlılığı-sarkan-bağlantı-ve-çapa-sürekliliği) · [K-46](../00-ozet/02-karar-defteri.md#k-46--yayın-kaydı-içerik-özetleri-ve-fikstürler) · [K-27](../00-ozet/02-karar-defteri.md#k-27--tek-bağlantı-tablosu) · [K-26](../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-35](../00-ozet/02-karar-defteri.md#k-35--çapa-api-ayrıntıları) · [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-15](../00-ozet/02-karar-defteri.md#k-15--hesap-ve-senkron-v1xte) · [K-25](../00-ozet/02-karar-defteri.md#k-25--i̇lkeler)
+> **Sürüm:** 2.1 · **Tarih:** 29 Aralık 2026 · **Durum:** Taslak
+> **Bağlı kararlar:** [K-58](../00-ozet/02-karar-defteri.md#k-58--seçim-kelime-kartı-bağlantılar-ve-geri-dönüş-a25) · [K-57](../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) · [K-51](../00-ozet/02-karar-defteri.md#k-51--bağlantı-katmanı-ofsetli-tabloların-korunması-otomatik-türkçe--kök-onayı-değerlendirme-setleri-ve-yayın-kapısı) · [K-47](../00-ozet/02-karar-defteri.md#k-47--yayın-kapsamı-tutarlılığı-sarkan-bağlantı-ve-çapa-sürekliliği) · [K-46](../00-ozet/02-karar-defteri.md#k-46--yayın-kaydı-içerik-özetleri-ve-fikstürler) · [K-27](../00-ozet/02-karar-defteri.md#k-27--tek-bağlantı-tablosu) · [K-26](../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-35](../00-ozet/02-karar-defteri.md#k-35--çapa-api-ayrıntıları) · [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-15](../00-ozet/02-karar-defteri.md#k-15--hesap-ve-senkron-v1xte) · [K-25](../00-ozet/02-karar-defteri.md#k-25--i̇lkeler)
 
 Bu dosya bağlantıların veri modelini, puanlamasını, yayın kuralını, seçim çözümleme akışlarını, **Bağlantılar** panelinin sözleşmesini ve geri dönüş yığınını tanımlar. Ayrıntılar: [iktibas tespiti](./02-iktibas-tespiti.md), [kök ve lemma](./03-kok-ve-lemma.md), [anlamsal katman](./04-anlamsal-katman.md).
 
@@ -202,15 +202,17 @@ flowchart TD
 | Türkçe ifade | Normalize FTS5 ifade sorgusu bütün `ATTACH` paketlerde, bm25 ve `snippet()` ile KWIC. İzafet zinciri ("rahmet-i İlâhiye") parçalanır, kökler "Kökler" alt grubuna girer. |
 | Risale'de ya da tefsirde Arapça ibare | `xref_idx`'te `src_start`–`src_end` aralığı seçimle örtüşen `iktibas`/`atif` → âyet; kart âyet adresini, Arapça âyeti, Elmalılı mealini, "Âyete git" ve "Karşılaştır" eylemlerini gösterir. Satır yoksa cihazdaki Kur'an trigram tablosunda aranır, sonuç "otomatik eşleşme" çipiyle katlı gelir. Kur'an'da yoksa yüklü hadis paketleri aranır; hadiste kart `h:` adresini ve varsa Türkçesini gösterir. Yine yoksa kart "Kaynak bulunamadı" der ve Bağlantılar paneline geçiş sunar. Kartın metinleri [Okuma deneyimi §12](../01-urun/02-okuma-deneyimi.md#12-risale-i-nur-okuyucu)'dedir. |
 
+**Kaynak tablo** ([K-58](../00-ozet/02-karar-defteri.md#k-58--seçim-kelime-kartı-bağlantılar-ve-geri-dönüş-a25) madde 6). Kelime, kelime aralığı, kök ve lemma sorgularında kök ve lemma sonuçları yalnız `word_morph`'tan, öteki türler `xref_idx`'ten gelir; `xref_idx` iki yönlü sorgulanır. Âyetin tamamı sorgulanınca bütün türler `xref_idx`'ten gelir.
+
 Normalizasyon ve FTS5: [arama](../03-veri/05-arama-fts5.md). Eski plandaki kök sorgusu Kur'an içi sonuçları dışarıda bırakıyordu (`source_type != 'quran'`); kelime kartının "bu kökten geçen diğer âyetler" düğmesi tam bunları istediği için burada dahil edilir (rapor).
 
 ## 10. "Bağlantılar" paneli: arayüz sözleşmesi
 
 - **Kap.** Telefonda modal olmayan tek alt sayfa (TrueSheet; K-29), %40 ve %90 tutunma noktası ([Mobil ekranlar §4](../01-urun/03-mobil-ekranlar.md#4-alt-sayfalar-ve-pencereler)), görünür "Kapat" düğmesi. Alt sayfalar üst üste açılmaz; yeni sorgu içeriği değiştirir ve yığına girer ([NN/g](https://www.nngroup.com/articles/bottom-sheet/)). Tablette (≥ 900 px) yan panel, masaüstünde üçüncü sütun (rapor).
 - **Başlık.** Seçim özeti (`صَبْر · kök ص ب ر` ya da "rahmet-i İlâhiye"), kırıntı satırı, "Kapat".
-- **Gruplar sabit sırayla:** Önerilen (v1.x, §7), Kur'an, Meal, Tefsir, Hadis, Risale-i Nur, Kitaplar. Grup adları [Okuma deneyimi §8](../01-urun/02-okuma-deneyimi.md#8-bağlantılar-paneli)'den gelir. Boş grup gizlenir. Başlıkta toplam sayı, ilk üç öğe açık, sonra "Tümünü göster (N)". Her grubun sonunda katlı "Daha fazla (otomatik) · N".
-- **Öğe.** Eser rozeti, okunur adres, en çok iki satır parça (eşleşen aralık vurgulu), en çok iki gerekçe çipi ve "+N", güven etiketi. Dokunma hedefe atlar ve aralığı vurgular. Uzun basma: "Aç", "Bağlantıyı kopyala", "Not ekle"; v1.x'te "Yararlı", "Yararsız", "Hata bildir".
-- **Durumlar.** Gruplar bağımsız yüklenir. Derlemede olup yüklü olmayan paket için "Risale-i Nur paketi yüklü değil · İndir" satırı Depolama ekranına götürür; derlemede olmayan içerik görünmez.
+- **Gruplar sabit sırayla:** Önerilen (v1.x, §7), Kur'an, Meal, Tefsir, Hadis, Risale-i Nur, Kitaplar. Grup adları [Okuma deneyimi §8](../01-urun/02-okuma-deneyimi.md#8-bağlantılar-paneli)'den gelir. Boş grup gizlenir. Başlıkta toplam sayı, ilk üç öğe açık, sonra "Tümünü göster (N)" (20'şer yükler). Her grubun sonunda katlı "Daha fazla (otomatik) · N"; katlı satırlar ayrı sayılır.
+- **Öğe.** Eser rozeti, okunur adres, en çok iki satır parça (eşleşen aralık vurgulu), en çok iki gerekçe çipi ve "+N", güven etiketi. Satır anahtarı hedefin birimidir (`q:2:255:3` ile `q:2:255` tek satırdır); açılış çapası ayrı alandır. Gerekçe anahtarı ve birleştirme [K-58](../00-ozet/02-karar-defteri.md#k-58--seçim-kelime-kartı-bağlantılar-ve-geri-dönüş-a25) madde 6'dadır. `word_morph` sonuçları "doğrulanmış sözlük" etiketi taşır; onaylı `xref_idx` satırında "kesin" kalır. Dokunma hedefe atlar ve aralığı vurgular. Meal grubu yalnız okuyucuda gösterilen mealin satırlarını listeler; Mushaf biçiminde meal satırı ve okuyucusu henüz olmayan hedeflerin satırı atlamaz, metni yerinde açar ([K-58](../00-ozet/02-karar-defteri.md#k-58--seçim-kelime-kartı-bağlantılar-ve-geri-dönüş-a25) madde 6). "Aynı ifade" araması numarasız besmeledeki eşleşmeyi saymaz. Uzun basma: "Aç", "Bağlantıyı kopyala", "Not ekle"; v1.x'te "Yararlı", "Yararsız", "Hata bildir".
+- **Durumlar.** Gruplar bağımsız yüklenir. Derlemede olup yüklü olmayan paket için "Risale-i Nur paketi yüklü değil · İndir" satırı Depolama ekranına götürür; derlemede olmayan içerik görünmez. `kelime-kok` yoksa "Kelime bilgisi paketi yüklü değil · İndir" satırı görünür ([K-58](../00-ozet/02-karar-defteri.md#k-58--seçim-kelime-kartı-bağlantılar-ve-geri-dönüş-a25) madde 5).
 - **Erişilebilirlik.** 48×48 dokunma hedefi (K-54), metinli etiket, Arapça boyut ayarı. Ekran okuyucu "Sözler, 10. Söz, 3. Hakikat, 4. paragraf. Doğrudan iktibas yüzde 100. Kesin." okur.
 
 | Kaynak | Gerekçe çipi |
@@ -234,23 +236,23 @@ Adres slug'dan türetilmez. `readableAddress(anchor)` paketteki birim başlıkla
 
 ## 11. Geri dönüş yığını
 
-Davranış [Okuma deneyimi §9](../01-urun/02-okuma-deneyimi.md#9-atla-ve-dön) ve [Mobil ekranlar §8](../01-urun/03-mobil-ekranlar.md#8-gezinme-kuralları), durumun yeri [Mobil mimari §5](../06-mobil/01-mobil-mimari.md#5-durum-yönetimi) dosyasındadır; bu bölüm onları özetler. Her atlamadan önce `{ rota, çapa, ofset, seçim, biçim, gerekçe }` yığına itilir. Panelde "Bakara 255 › Kök: ح ي ي › Âl-i İmrân 2" gibi bir kırıntı izi görünür. Okuma konumu başlangıçtan farklı olduğu sürece "↩ Okuduğun yere dön (Bakara 255)" çipi kalır (rapor).
+Davranış [Okuma deneyimi §9](../01-urun/02-okuma-deneyimi.md#9-atla-ve-dön) ve [Mobil ekranlar §8](../01-urun/03-mobil-ekranlar.md#8-gezinme-kuralları), durumun yeri [Mobil mimari §5](../06-mobil/01-mobil-mimari.md#5-durum-yönetimi) dosyasındadır; bu bölüm onları özetler. Kural [K-58](../00-ozet/02-karar-defteri.md#k-58--seçim-kelime-kartı-bağlantılar-ve-geri-dönüş-a25) madde 8'dedir. Her atlamadan önce `{ rota, yer, sayfa, seçim, panel, gerekçe }` yığına itilir. Panelde "Bakara 255 › Kök: ح ي ي › Âl-i İmrân 2" gibi bir kırıntı izi görünür. Zincir açık olduğu sürece "↩ Okuduğun yere dön (Bakara 255)" çipi kalır.
 
 ```ts
-// Tipler ve saf işlevler packages/reader-core'da; durum Zustand useReader deposunda, bellekte (Mobil mimari §5)
-type ReadingLocation = { anchor: string; offsetRatio: number;   // birim içinde 0–1; yazı boyutu ve döndürmeye dayanıklı
-  view: 'mushaf-a'|'mushaf-b'|'mushaf-c'|'meal'|'tefsir'|'risale'|'hadis'; page?: number };
+// Tipler ve saf işlevler packages/reader-core'da; durum Zustand useReader deposunda, bellekte (Mobil mimari §5).
+// Yer tipi A24'ün ReadingPlace'idir: { anchor, ratio, view }. Öteki adlar taslaktır; kesin hâli A25 kodundadır.
 type PanelQuery = { kind: 'word'|'selection'; anchor: string; span?: [number, number] }
   | { kind: 'root'; rootId: number } | { kind: 'lemma'; lemmaId: number } | { kind: 'phrase'; text: string; lang: 'tr'|'ar' };
-// Atlama kaydı: rota, çapa + ofset + biçim (location), seçim ve o anki panel sorgusu, gerekçe (label)
-type BackStackEntry = { id: string; at: number; route: string; location: ReadingLocation;
-  selection?: PanelQuery; label: string };
-interface BackStackState { origin: BackStackEntry | null; entries: BackStackEntry[] }   // en çok 12 kayıt
 type PanelStack = PanelQuery[];   // panelin iç yığını (kelime → kök → lemma); panel kapanınca silinir
+// Atlama kaydı (K-58 madde 8): rota, yer (location), sayfa, seçim, panel, gerekçe (label)
+// Selection: K-58 madde 1 ({ kind: 'kuran'|'meal', segments })
+type BackStackEntry = { route: string; location: ReadingPlace; page?: number;
+  selection?: Selection; panel?: PanelStack; label: string };
+interface BackStackState { origin: BackStackEntry | null; entries: BackStackEntry[] }   // başlangıç dahil en çok 12 kayıt
 ```
 
-- **Atlama:** bulunulan konum yığına itilir; zincirin ilk kaydı köken olur. Telefonda alt sayfa en alçak noktaya iner. Derinlik en çok 12 adımdır; aşılınca köken korunur, en eski ara kayıt düşer.
-- **Geri:** Android geri tuşu önce alt sayfayı kapatır, sonra seçimi temizler, sonra yığında bir adım geri gider (Mobil ekranlar §8 kural 3). Panelin iç adımları ayrı yığındadır; panel kapanınca silinir, atlama yığını kalır (kural 10). **Okuduğun yere dön** kökene gider ve yığını temizler; **Burada kal** zinciri bitirir.
+- **Atlama:** derin bağlantı, panel sonucu ve başka sayfadaki birleşik meal; Fihrist, sayfa çevirme ve kaydırma atlama değildir. Bulunulan konum yığına itilir; zincirin ilk kaydı başlangıçtır. Atlamada alt sayfa kapanır. Zincir başlangıç dahil en çok 12 kayıttır; aşılınca en eski ara kayıt düşer.
+- **Geri:** Android geri tuşu önce alt sayfayı kapatır, sonra seçimi temizler, sonra yığında bir adım geri gider (Mobil ekranlar §8 kural 3). Panelin iç adımları ayrı yığındadır; panel kapanınca silinir, atlama yığını kalır (kural 10). **Okuduğun yere dön** başlangıca gider ve yığını temizler; dönüş yalnız konumu getirir. **Burada kal** önce konumu yazar, yazılırsa zinciri siler.
 - Yığın kalıcı değildir; bellekte durur. Zincir açıkken `reading_position` yazılmaz, "Burada kal" yazar (Okuma deneyimi §9 kural 4–5). Konum kaydı derin bağlantıya çevrilir (`mutalaa://q/2/255`).
 
 ## 12. Geri bildirim oyları ve inceleme kuyruğu (v1.x)
@@ -279,7 +281,7 @@ WHERE dst_anchor = 'q:2:255' AND type IN ('atif','iktibas','ima')
   AND (dst_start IS NULL OR (dst_start < 8 AND dst_end > 3));
 ```
 
-Hedef: ilk grup orta seviye Android'de 100 ms, bütün gruplar 300 ms altında (öneri); FTS5 50 ms altında (K-17). `shared/test-vectors/` çapa → okunur adres, RRF sırası ve yayın süzgeci için sabit örnekler taşır; ölçüm [test stratejisinde](../07-yayin/03-test-stratejisi.md).
+Hedef: ilk grup orta seviye Android'de 100 ms ([K-58](../00-ozet/02-karar-defteri.md#k-58--seçim-kelime-kartı-bağlantılar-ve-geri-dönüş-a25) madde 12), bütün gruplar 300 ms altında (öneri); FTS5 50 ms altında (K-17). `shared/test-vectors/` çapa → okunur adres, RRF sırası ve yayın süzgeci için sabit örnekler taşır; ölçüm [test stratejisinde](../07-yayin/03-test-stratejisi.md).
 
 ## 14. Açık sorular
 

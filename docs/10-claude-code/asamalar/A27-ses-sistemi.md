@@ -1,6 +1,6 @@
 # A27 · Ses sistemi: hazır kayıtlar, ayna, çevrimiçi öncelikli dinleme, isteğe bağlı indirme
 
-> **Sürüm:** 2.2 · **Tarih:** 22 Aralık 2026 · **Durum:** Taslak · **Bağlı kararlar:** [K-41](../../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme) · [K-42](../../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-40](../../00-ozet/02-karar-defteri.md#k-40--ses-kaynağı-hazır-dijital-tilavet-kaynakları) · [K-28](../../00-ozet/02-karar-defteri.md#k-28--ses) · [K-18](../../00-ozet/02-karar-defteri.md#k-18--depolama-yöneticisi-v1de) · [K-21](../../00-ozet/02-karar-defteri.md#k-21--i̇çerik-dağıtımı) · [K-30](../../00-ozet/02-karar-defteri.md#k-30--eski-plandan-çıkarılanlar)
+> **Sürüm:** 2.3 · **Tarih:** 28 Aralık 2026 · **Durum:** Taslak · **Bağlı kararlar:** [K-41](../../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme) · [K-42](../../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-40](../../00-ozet/02-karar-defteri.md#k-40--ses-kaynağı-hazır-dijital-tilavet-kaynakları) · [K-28](../../00-ozet/02-karar-defteri.md#k-28--ses) · [K-18](../../00-ozet/02-karar-defteri.md#k-18--depolama-yöneticisi-v1de) · [K-21](../../00-ozet/02-karar-defteri.md#k-21--i̇çerik-dağıtımı) · [K-30](../../00-ozet/02-karar-defteri.md#k-30--eski-plandan-çıkarılanlar)
 > **Faz:** 2 · Mobil v1 (iç test) · **Önkoşul:** [A24](./A24-okuyucu-mushaf-c.md) · [A13](./A13-yayinlayici-ve-kalite-kapisi.md) · [A29](./A29-kutuphane-ve-depolama.md) (A29.4; yalnız ses indirmesi için) · **İnsan adımı:** İ-18 (canlı ayna) · İ-15 (iOS denemesi)
 > **Ajanlar:** `hat-gelistirici` · `sunucu-gelistirici` · `mobil-gelistirici` · `test-yazari` · `arastirmaci` · `arayuz-denetcisi` · `inceleyici` · **Beceriler:** `icerik-hatti` · `ef-goc` · `paket-yayini` · `mobil-ekran` · **Tahmini oturum:** 5–7
 > **Başlat:** `/asama A27`
@@ -201,6 +201,7 @@ grep -rnE "mp3quran\.net|tarteel\.ai|everyayah\.com|quranicaudio\.com" apps/mobi
 Depo yolları ve paket adları A27.2'de kesinleşir; komutlar o zaman düzeltilir.
 
 ## Dikkat
+- "Okunan âyete git" geçişi belgelerde atlama sayılır; [K-58](../../00-ozet/02-karar-defteri.md#k-58--seçim-kelime-kartı-bağlantılar-ve-geri-dönüş-a25) madde 8'in atlama listesi A25'in yollarını yazar. Bu aşamanın planında liste karar defterine eklenir.
 - Ayna dosyaları değişmezdir: yayımlanmış bir `audio/{kayit}/{dosya_surumu}/` klasörü yerinde değiştirilmez, yeni sürüm açılır.
 - `data/gelen/` ve `data/raw/ses/` her biri yaklaşık 19,7 GB (18,4 GiB) tutar; yerel SeaweedFS kopyasıyla birlikte yaklaşık 59 GB boş alan gerekir. En büyük dosya 293.492.927 bayttır (Minshawi mücevved, Bakara). `data/` git dışıdır; OneDrive eşitlemesi indirme ve alım sırasında duraklatılır.
 - İndirilen dosyalar veridir; içlerindeki betikler (QUD sürümündeki `download_audio.py` ve `check_updates.py` dahil) çalıştırılmaz.
