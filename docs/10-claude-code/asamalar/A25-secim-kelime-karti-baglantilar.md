@@ -1,7 +1,7 @@
 # A25 · Seçim, kelime kartı, Bağlantılar paneli, geri dönüş
 
-> **Sürüm:** 2.0 · **Tarih:** 29 Aralık 2026 · **Durum:** Onaylı · **Bağlı kararlar:** [K-58](../../00-ozet/02-karar-defteri.md#k-58--seçim-kelime-kartı-bağlantılar-ve-geri-dönüş-a25) · [K-57](../../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) · [K-47](../../00-ozet/02-karar-defteri.md#k-47--yayın-kapsamı-tutarlılığı-sarkan-bağlantı-ve-çapa-sürekliliği) · [K-54](../../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) · [K-26](../../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-27](../../00-ozet/02-karar-defteri.md#k-27--tek-bağlantı-tablosu) · [K-19](../../00-ozet/02-karar-defteri.md#k-19--kuran-kelime-anlamları) · [K-29](../../00-ozet/02-karar-defteri.md#k-29--mobil-arayüz-kitaplıkları) · [K-42](../../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-25](../../00-ozet/02-karar-defteri.md#k-25--i̇lkeler) · [K-50](../../00-ozet/02-karar-defteri.md#k-50--yapay-zekâ-işlerinin-proje-sonuna-ertelenmesi-hazır-anlam-adayları-qac-sözlüğü-ve-kelime-anlamı-görünürlüğü)
-> **Faz:** 2 · Mobil v1 (iç test) · **Önkoşul:** [A24](./A24-okuyucu-mushaf-c.md) · [İ-34](../06-insan-adimlari.md) (tamam, 28 Aralık 2026) · **İnsan adımı:** İ-35 (meal seçimi denemesi), İ-36 (A25 cihaz kabulü)
+> **Sürüm:** 2.1 · **Tarih:** 30 Aralık 2026 · **Durum:** Onaylı · **Bağlı kararlar:** [K-58](../../00-ozet/02-karar-defteri.md#k-58--seçim-kelime-kartı-bağlantılar-ve-geri-dönüş-a25) · [K-57](../../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) · [K-47](../../00-ozet/02-karar-defteri.md#k-47--yayın-kapsamı-tutarlılığı-sarkan-bağlantı-ve-çapa-sürekliliği) · [K-54](../../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) · [K-26](../../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-27](../../00-ozet/02-karar-defteri.md#k-27--tek-bağlantı-tablosu) · [K-19](../../00-ozet/02-karar-defteri.md#k-19--kuran-kelime-anlamları) · [K-29](../../00-ozet/02-karar-defteri.md#k-29--mobil-arayüz-kitaplıkları) · [K-42](../../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-25](../../00-ozet/02-karar-defteri.md#k-25--i̇lkeler) · [K-50](../../00-ozet/02-karar-defteri.md#k-50--yapay-zekâ-işlerinin-proje-sonuna-ertelenmesi-hazır-anlam-adayları-qac-sözlüğü-ve-kelime-anlamı-görünürlüğü)
+> **Faz:** 2 · Mobil v1 (iç test) · **Önkoşul:** [A24](./A24-okuyucu-mushaf-c.md) · [İ-34](../06-insan-adimlari.md) (tamam, 28 Aralık 2026) · **İnsan adımı:** İ-35 (meal seçimi denemesi), İ-36 (A25 cihaz kabulü); ikisi de tamam, 29 Aralık 2026
 > **Ajanlar:** `mobil-gelistirici` · `web-gelistirici` · `test-yazari` · `metin-denetcisi` · `arayuz-denetcisi` · `inceleyici` · **Beceriler:** `mobil-ekran` · `capa-gramer` · `metin-butunlugu` · **Tahmini oturum:** 3–4
 > **Başlat:** `/asama A25`
 
@@ -113,7 +113,7 @@ Kapısı ("Bitti sayılır") geçmeyen adımdan sonrakine geçilmez. Düşen tes
 - **Bitti sayılır:** aşağıdaki tablonun testleri yeşil.
 
 ### A25.6 · Kapanış
-- İ-35 geçtiyse Android'de yerel seçim açılır (K-58 madde 3).
+- Yerel seçim İ-35'te geçmedi; "Seç" kipi kalır (K-58 madde 3).
 - `inceleyici`, `metin-denetcisi`, `arayuz-denetcisi`; `/belge-esitle`; `/commit`; dal itilir, PR'ı kullanıcı birleştirir.
 - **Bitti sayılır:** inceleme temiz; İ-35 ve İ-36 bitmeden aşama `engelli` kalır (K-58 madde 11).
 
@@ -156,14 +156,14 @@ P95 en yakın sıra yöntemiyle hesaplanır (sıralı 100 ölçümün 95.'si).
 - Cihazda: 100 soğuk ve 100 sıcak ölçüm; sorgu ve görünme süresi ayrı. Hedef sıcak sorguda 100 ms'dir. `kelime-kok` cihazda olmadığı için yalnız `core` bağlantıları ölçülür; kök ölçümü A29'dadır.
 
 ## Kabul ölçütleri
-- [ ] **Seçim ve metin bütünlüğü:** kartın, kopyanın ve paylaşımın Arapça metni `unit.text` diliminin aynısıdır; seçim çapaları gramere uyar (`q:S:A:i`, `q:S:A:i-j`, `meal:elmalili:S:A@a-b`), ofsetler kod noktasıdır (test).
-- [ ] **Alt sayfa ve geri:** tek alt sayfa; arka plan etkileşimli; geri tuşu sırası alt sayfa → seçim → zincir → yönlendirici; tek basış iki iş yapmaz (test).
-- [ ] **Paylaşım ve derin bağlantılar:** paylaşılan her bağlantı açılır ve aynı yeri gösterir; geçersiz adres yuvarlanmaz (test).
-- [ ] **Kart ve Bağlantılar:** paketsiz kart çalışır; aynı hedef tek satırdır; onaysız anlam `public`'te görünmez (test).
-- [ ] **Konum ve zincir:** yukarıdaki tablonun hepsi yeşil.
-- [ ] **Başarım:** bilgisayar eşiği yeşil; cihaz ölçümü İ-36'da bildirildi.
-- [ ] `inceleyici`, `metin-denetcisi` ve `arayuz-denetcisi` engelleyici bulgu bildirmedi.
-- [ ] İ-35 ve İ-36 `tamam`.
+- [x] **Seçim ve metin bütünlüğü:** kartın, kopyanın ve paylaşımın Arapça metni `unit.text` diliminin aynısıdır; seçim çapaları gramere uyar (`q:S:A:i`, `q:S:A:i-j`, `meal:elmalili:S:A@a-b`), ofsetler kod noktasıdır (test).
+- [x] **Alt sayfa ve geri:** tek alt sayfa; arka plan etkileşimli; geri tuşu sırası alt sayfa → seçim → zincir → yönlendirici; tek basış iki iş yapmaz (test).
+- [x] **Paylaşım ve derin bağlantılar:** paylaşılan her bağlantı açılır ve aynı yeri gösterir; geçersiz adres yuvarlanmaz (test).
+- [x] **Kart ve Bağlantılar:** paketsiz kart çalışır; aynı hedef tek satırdır; onaysız anlam `public`'te görünmez (test).
+- [x] **Konum ve zincir:** yukarıdaki tablonun hepsi yeşil.
+- [x] **Başarım:** bilgisayar eşiği yeşil; cihaz ölçümü İ-36'da bildirildi.
+- [x] `inceleyici`, `metin-denetcisi` ve `arayuz-denetcisi` engelleyici bulgu bildirmedi.
+- [x] İ-35 ve İ-36 `tamam`.
 
 ## Doğrulama
 ```bash
@@ -205,7 +205,7 @@ iOS listesi A33'tedir; yürütülmeden iOS desteği ilan edilmez (K-58 madde 11)
 - Commit kapsamları `mobile` ve `reader-core`.
 
 ## İnsan adımları
-- İ-34 tamam (28 Aralık 2026). İ-35 ve İ-36 için [İnsan adımları](../06-insan-adimlari.md).
+- İ-34 tamam (28 Aralık 2026). İ-35 ve İ-36 tamam (29 Aralık 2026); sonuçlar [İnsan adımları](../06-insan-adimlari.md).
 
 ## Çıktılar
 - `packages/reader-core/src/`: `selection.ts`, `turkish-words.ts`, `share.ts`, `backstack.ts`, `word-card.ts`, `links/`, testler ve `test:basarim`
