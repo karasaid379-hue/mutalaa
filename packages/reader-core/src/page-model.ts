@@ -84,7 +84,12 @@ const BEFORE_TRAILING_SIGN = / (?=[\u06D6-\u06DC\u06E9])/g;
  * offset of the part holds for the drawn text. The part itself stays the canonical text.
  */
 export function drawnText(part: FlowPart): string {
-  return part.text.replace(BEFORE_TRAILING_SIGN, '\u00A0');
+  return bindSigns(part.text);
+}
+
+/** A Quran text as it is drawn outside a page: the same length, so that offsets hold. */
+export function bindSigns(text: string): string {
+  return text.replace(BEFORE_TRAILING_SIGN, '\u00A0');
 }
 
 function textPart(ayah: string, piece: DrawPiece): TextPart {

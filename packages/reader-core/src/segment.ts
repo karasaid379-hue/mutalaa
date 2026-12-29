@@ -108,6 +108,10 @@ const BESMELE_WORDS = 4;
 /** Surahs whose first ayah has no besmele in front: it is the ayah itself (1), or there is none (9). */
 const WITHOUT_BESMELE: ReadonlySet<number> = new Set([1, 9]);
 const LEADING_MARK = /^\p{M}/u;
+
+/** unit.text of this ayah starts with the unnumbered besmele, which is not a part of the ayah. */
+export const opensWithBesmele = (sure: number, ayet: number): boolean =>
+  ayet === 1 && !WITHOUT_BESMELE.has(sure);
 /** K-43 item 1: signs are U+06D6–U+06ED tokens, separated by spaces. */
 const BETWEEN_WORDS = /^ (?:[ \u06D6-\u06ED]* )?$/;
 const AFTER_WORDS = /^(?: [ \u06D6-\u06ED]*)?$/;
@@ -152,7 +156,7 @@ export function segmentAyah(ayah: AyahText, words: readonly WordSlice[]): Segmen
 
   // The besmele is everything before the first numbered word; it is not looked up in the text.
   const bodyStart = first.char_start;
-  if (address.ayet === 1 && !WITHOUT_BESMELE.has(address.sure)) {
+  if (opensWithBesmele(address.sure, address.ayet)) {
     if (bodyStart < 1) throw fail('besmele');
     const besmele = range(0, bodyStart - 1);
     const space = range(bodyStart - 1, bodyStart);

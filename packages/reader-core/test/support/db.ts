@@ -96,6 +96,71 @@ export function addAyah(
   });
 }
 
+/** Attaches an empty pack of one kind, made with the DDL of the Publisher, under `schema`. */
+export function attachPack(db: DatabaseSync, kind: 'kelime-kok', schema: string): void {
+  const { turler } = JSON.parse(readFileSync(join(SQL_DIR, 'paketler.json'), 'utf8')) as {
+    turler: Record<string, { ddl: string[] }>;
+  };
+  db.exec(`ATTACH DATABASE ':memory:' AS ${schema}`);
+  for (const file of turler[kind]!.ddl) {
+    const ddl = readFileSync(join(SQL_DIR, file), 'utf8');
+    db.exec(ddl.replace(/^CREATE (TABLE|INDEX) /gm, `CREATE $1 ${schema}.`));
+  }
+}
+
+/** The search row of a unit, as the Publisher writes it. */
+export function indexUnit(
+  db: DatabaseSync,
+  anchor: string,
+  columns: { tr_wide?: string; tr_stem?: string; ar_norm?: string },
+): void {
+  const { rowid } = db.prepare('SELECT rowid FROM unit WHERE anchor = ?').get(anchor) as {
+    rowid: number;
+  };
+  const values = [rowid, columns.tr_wide ?? '', columns.tr_stem ?? '', columns.ar_norm ?? ''];
+  for (const table of ['unit_search', 'unit_fts']) {
+    db.prepare(`INSERT INTO ${table} (rowid, tr_wide, tr_stem, ar_norm) VALUES (?, ?, ?, ?)`).run(
+      ...values,
+    );
+  }
+}
+
+export interface XrefInput {
+  src: string;
+  dst: string;
+  srcSpan?: [number, number];
+  dstSpan?: [number, number];
+  type: string;
+  score?: number;
+  confidence?: number;
+  approved?: boolean;
+  folded?: boolean;
+  evidence?: object;
+}
+
+let xrefs = 0;
+
+export function addXref(db: DatabaseSync, schema: string, row: XrefInput): void {
+  xrefs += 1;
+  db.prepare(
+    `INSERT INTO ${schema}.xref_idx VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '1')`,
+  ).run(
+    `x${String(xrefs).padStart(6, '0')}`,
+    row.src,
+    row.srcSpan?.[0] ?? null,
+    row.srcSpan?.[1] ?? null,
+    row.dst,
+    row.dstSpan?.[0] ?? null,
+    row.dstSpan?.[1] ?? null,
+    row.type,
+    row.score ?? 0.6,
+    row.confidence ?? row.score ?? 0.6,
+    row.approved === true ? 1 : 0,
+    row.folded === true ? 1 : 0,
+    JSON.stringify(row.evidence ?? {}),
+  );
+}
+
 const CORE = new URL('../../../../apps/mobile/assets/db/', import.meta.url);
 
 /** True when the real core pack is on this machine: it is not in git, and CI puts a synthetic one there. */

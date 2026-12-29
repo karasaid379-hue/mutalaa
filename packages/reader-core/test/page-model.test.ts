@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   ayahEnd,
   buildPageBlocks,
+  bindSigns,
   drawnText,
   mapLines,
   segmentAyah,
@@ -148,5 +149,14 @@ describe('buildPageBlocks', () => {
 
   it('gives nothing for no ayahs', () => {
     expect(buildPageBlocks([], [])).toEqual([]);
+  });
+});
+
+describe('bindSigns', () => {
+  it('keeps a sign on the line of its word and the length of the text', () => {
+    const text = 'abc \u06D6 def \u06E9 ghi';
+    const bound = bindSigns(text);
+    expect(bound).toBe('abc\u00A0\u06D6 def\u00A0\u06E9 ghi');
+    expect(Array.from(bound)).toHaveLength(Array.from(text).length);
   });
 });
