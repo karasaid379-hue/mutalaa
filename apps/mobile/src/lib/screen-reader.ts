@@ -1,5 +1,5 @@
 // Is a screen reader (TalkBack, VoiceOver) running (A24.3): the system setting, followed while it changes.
-import { useSyncExternalStore } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 import { AccessibilityInfo } from 'react-native';
 
 let running = false;
@@ -29,4 +29,11 @@ function subscribe(listener: () => void): () => void {
 
 export function useScreenReader(): boolean {
   return useSyncExternalStore(subscribe, () => running);
+}
+
+/** A message that appears on the screen is said too: Android does not announce a role `alert` by itself. */
+export function useAnnounced(message: string | null): void {
+  useEffect(() => {
+    if (message !== null) AccessibilityInfo.announceForAccessibility(message);
+  }, [message]);
 }

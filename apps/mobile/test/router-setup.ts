@@ -28,6 +28,12 @@ jest.mock('../src/lib/env', () => ({
       .manifestUrl;
   },
   sentryDsn: null,
+  // The same table as src/lib/env.ts; env.test.ts holds that one against app.config.ts.
+  get linkScheme() {
+    const { flavor } =
+      jest.requireActual<typeof import('./router-setup')>('./router-setup').mockEnv;
+    return { dev: 'mutalaa-dev', internal: 'mutalaa-internal', public: 'mutalaa' }[flavor];
+  },
 }));
 
 jest.mock('expo-network', () => ({

@@ -70,6 +70,16 @@ export function DevToolsScreen(): ReactNode {
             label={texts.cizimAc}
             onPress={() => router.push('/ayarlar/gelistirici/cizim-sinamasi')}
           />
+          <Button
+            testID="meal-secimi-ac"
+            label={texts.mealAc}
+            onPress={() => router.push('/ayarlar/gelistirici/meal-secimi')}
+          />
+          <Button
+            testID="baglanti-olcumu-ac"
+            label={texts.olcumAc}
+            onPress={() => router.push('/ayarlar/gelistirici/baglanti-olcumu')}
+          />
           <ThemedText rol="alt-baslik" accessibilityRole="header">
             {texts.moduller}
           </ThemedText>

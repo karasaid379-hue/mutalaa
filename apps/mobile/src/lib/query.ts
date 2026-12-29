@@ -26,6 +26,12 @@ export const qk = {
   meals: (meal: string, first: number, last: number, coreVersion: string) =>
     ['kuran', 'meal', meal, first, last, coreVersion] as const,
   credit: (sourceId: string, coreVersion: string) => ['atif', sourceId, coreVersion] as const,
+  card: (anchor: string, words: string, coreVersion: string) =>
+    ['baglanti', 'kart', anchor, words, coreVersion] as const,
+  links: (query: string, words: string, meal: string, coreVersion: string) =>
+    ['baglanti', 'sorgu', query, words, meal, coreVersion] as const,
+  rowTexts: (keys: string, selected: string, coreVersion: string) =>
+    ['baglanti', 'metin', keys, selected, coreVersion] as const,
 };
 
 export const queryClient = new QueryClient({

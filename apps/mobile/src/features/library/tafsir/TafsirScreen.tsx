@@ -8,7 +8,7 @@ import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useDatabases } from '@/db/DbGate';
-import { useSurahs } from '@/features/reader';
+import { ChipSlot, useSurahs } from '@/features/reader';
 import { formatSize, t } from '@/lib/i18n';
 import { useThemeTokens } from '@/lib/theme';
 import { Button, EmptyState } from '@/lib/ui';
@@ -82,6 +82,7 @@ export function TafsirReaderScreen() {
           )}
         </View>
       </ScrollView>
+      <ChipSlot />
     </SafeAreaView>
   );
 }

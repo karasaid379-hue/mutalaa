@@ -158,5 +158,7 @@ describe('empty module of a public build', () => {
     expect(empty.DeveloperScreen()).toBeNull();
     expect(empty.DatabaseScreen()).toBeNull();
     expect(empty.DrawingScreen()).toBeNull();
+    expect(empty.SelectionTrialScreen()).toBeNull();
+    expect(empty.TimingTrialScreen()).toBeNull();
   });
 });

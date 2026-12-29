@@ -1,6 +1,8 @@
 // One column of the reader with a scroll of its own (A24.4, A24.5): it measures what is drawn in it, says which place
 // is at its top, shows a stored place and takes the taps of focus mode.
 import {
+  lineOf,
+  mapLines,
   placeAtTop,
   topOfPlace,
   type LineBox,
@@ -21,6 +23,7 @@ import {
 import {
   Pressable,
   ScrollView,
+  useWindowDimensions,
   View,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
@@ -31,7 +34,7 @@ import {
 import { useFocusMode } from '@/lib/focus-mode';
 import { useScreenReader } from '@/lib/screen-reader';
 
-import { setMoving } from '../hooks/useReader';
+import { setMoving, useReader } from '../hooks/useReader';
 import type { Pane } from '../layout';
 import { MeasureContext, type PageMeasure } from './measure';
 
@@ -40,6 +43,12 @@ const HIDE_AFTER = 24;
 
 /** A short content fills the screen too, so that a tap below its text counts. */
 const grow: ViewStyle = { flexGrow: 1 };
+
+/** How much of a pane the card leaves free, and where the line of its word is put (K-58 item 5). */
+const SEEN = 0.45;
+const PLACED = 0.15;
+/** The height of the card as a part of the window: the room that is added below the text. */
+const CARD = 0.4;
 
 /** A long press on the page does nothing. */
 const ignore = () => {};
@@ -63,6 +72,8 @@ export interface PaneHandle {
   alignTo: (anchor: string, view: ReadingView) => void;
   /** The place at the top now; null while nothing is measured. */
   place: () => ReadingPlace | null;
+  /** Scrolls so that code point `offset` of an ayah stays above the card; nothing while it is not measured. */
+  reveal: (ayah: string, offset: number) => void;
 }
 
 export interface PaneScrollerProps {
@@ -104,6 +115,9 @@ export function PaneScroller({
   children,
 }: PaneScrollerProps) {
   const screenReader = useScreenReader();
+  const window = useWindowDimensions();
+  const covered = useReader((state) => state.sheet === 'kelime' && state.study?.word != null);
+  const height = useRef(0);
   const scroller = useRef<ScrollViewInstance>(null);
   const boxes = useRef(new Map<string, Box>());
   const lines = useRef(new Map<string, readonly LineBox[]>());
@@ -182,6 +196,25 @@ export function PaneScroller({
       },
       place: () =>
         paragraphs === undefined ? null : placeAtTop(paragraphs, boxOf, top.current, mismatch),
+      reveal: (ayah, offset) => {
+        for (const { key, view, parts } of paragraphs ?? []) {
+          const box = view === 'mushaf-c' ? boxOf(key) : undefined;
+          if (box?.lines === undefined) continue;
+          const map = mapLines(
+            parts,
+            box.lines.map((line) => line.text),
+          );
+          const found = map === null ? null : lineOf(map, ayah, offset);
+          if (found === null) continue;
+          const line = box.lines[found]!;
+          const y = box.y + line.y;
+          const seen = height.current * SEEN;
+          if (y < top.current || y + line.height > top.current + seen) {
+            scrollTo(Math.max(0, y - height.current * PLACED));
+          }
+          return;
+        }
+      },
     }),
     [boxOf, mismatch, paragraphs, scrollTo],
   );
@@ -199,7 +232,10 @@ export function PaneScroller({
       ref={scroller}
       testID={testID}
       style={{ width }}
-      contentContainerStyle={grow}
+      contentContainerStyle={covered ? [grow, { paddingBottom: window.height * CARD }] : grow}
+      onLayout={({ nativeEvent }) => {
+        height.current = nativeEvent.layout.height;
+      }}
       scrollEventThrottle={16}
       onTouchStart={() => onTouch(pane)}
       // The place is read where the pane stops, and only for what the reader does: a scroll of the app says nothing

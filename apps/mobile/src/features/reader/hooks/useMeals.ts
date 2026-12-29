@@ -58,7 +58,10 @@ export type Meals =
 
 const NONE: readonly MealResult[] = [];
 
-async function readMeals(sql: SqlExecutor, meal: MealId, range: PageRange, version: string) {
+/** Ayahs by global order; a page range is one. */
+type Range = Pick<PageRange, 'first' | 'last'>;
+
+async function readMeals(sql: SqlExecutor, meal: MealId, range: Range, version: string) {
   const report = (error: unknown, errorKind: string) =>
     captureError(error, { errorKind, packId: 'core', packVersion: version });
   try {
@@ -77,7 +80,7 @@ async function readMeals(sql: SqlExecutor, meal: MealId, range: PageRange, versi
 }
 
 /** `meal` null: none to read; undefined: not known yet. */
-export function useMeals(meal: MealId | null | undefined, range: PageRange | null): Meals {
+export function useMeals(meal: MealId | null | undefined, range: Range | null): Meals {
   const { sql, coreVersion } = useDatabases().content;
   const enabled = typeof meal === 'string' && range !== null;
   const query = useQuery({

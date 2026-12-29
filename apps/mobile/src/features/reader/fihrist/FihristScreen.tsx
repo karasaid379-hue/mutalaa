@@ -143,7 +143,7 @@ export function FihristScreen() {
   const go = useCallback((anchor: string) => {
     Keyboard.dismiss();
     useFocusMode.setState({ hidden: false });
-    useReader.setState({ jump: { anchor } });
+    useReader.setState({ jump: { kind: 'gecis', anchor } });
     toReader();
   }, []);
 

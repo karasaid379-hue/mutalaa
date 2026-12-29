@@ -11,36 +11,50 @@ import {
   type PageRange,
   type QuranMarker,
   type ReadingPlace,
+  MAX_SELECTION_AYAHS,
 } from '@mutalaa/reader-core';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, AppState, ScrollView, useWindowDimensions, View } from 'react-native';
+import {
+  AccessibilityInfo,
+  AppState,
+  BackHandler,
+  ScrollView,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useDatabases } from '@/db/DbGate';
+import { showsPanel } from '@/features/crossref';
 import { useSettings } from '@/features/settings';
 import { useBarsHidden, useFocusMode } from '@/lib/focus-mode';
 import { t } from '@/lib/i18n';
+import { useAnnounced } from '@/lib/screen-reader';
 import { useThemeTokens } from '@/lib/theme';
-import { Button, EmptyState, Skeleton, useFontScale } from '@/lib/ui';
+import { Button, EmptyState, Skeleton, ThemedText, useFontScale } from '@/lib/ui';
 
+import { backArrival, goBack, placeArrival } from '../chain';
 import { useJump } from '../hooks/useJump';
 import { useShownMeal } from '../hooks/useMeals';
 import { useJuzStarts, usePageMap, useSurahs } from '../hooks/useQuranIndex';
-import { useReader, type Jump, type PageUnit } from '../hooks/useReader';
+import { useReader, type Jump, type PageUnit, type ReaderState } from '../hooks/useReader';
 import { columnWidth, readerLayout, type Pane } from '../layout';
 import { pageToIndex } from '../pager/mapping';
 import type { PagerHandle } from '../pager/Pager';
 import { ReaderPager } from '../pager/ReaderPager';
 import { createSettle } from '../pager/settle';
 import { loadPosition, openingPlace, savePosition, type StoredPosition } from '../reading-position';
+import { dropOtherMeal, stopSelecting } from '../selection/pick';
+import { SelectionToolbar } from '../selection/SelectionToolbar';
 import { SheetHost } from '../sheets/SheetHost';
 import { NoPageMap } from './NoPageMap';
 import { pageAnnouncement, rangeName, surahShort, type Surahs } from './page-label';
 import { PageNavButtons } from './PageNavButtons';
 import { ReaderTabs } from './ReaderTabs';
 import { ReaderTopBar } from './ReaderTopBar';
+import { ReaderBreadcrumb, ChipSlot } from './ChipSlot';
 
 /** A page is said after it has rested this long, so that quick turns say only the last one. */
 export const ANNOUNCE_MS = 500;
@@ -77,6 +91,51 @@ function useInFront(): void {
   );
 }
 
+/**
+ * The back key of Android (K-58 item 8): the sheet, the selection, the chain, then the router. One listener that stays
+ * while the reader is in front.
+ */
+function useBackKey(): void {
+  useFocusEffect(
+    useCallback(() => {
+      const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+        const { sheet, selecting, from, selection, returnStack } = useReader.getState();
+        // An open sheet closes itself with the key; a press while it comes or goes goes nowhere else.
+        if (sheet !== null) return true;
+        if (selecting || from !== null || selection !== null) {
+          stopSelecting();
+          return true;
+        }
+        if (returnStack.length === 0) return false;
+        goBack();
+        return true;
+      });
+      return () => subscription.remove();
+    }, []),
+  );
+}
+
+/** What a link could not do (K-58 item 10). */
+function LinkWarning() {
+  const warning = useReader((state) => state.warning);
+  const message = warning === null ? null : t(warning, { sayi: MAX_SELECTION_AYAHS });
+  useAnnounced(message);
+  if (message === null) return null;
+  return (
+    <View testID="baglanti-uyarisi" className="flex-row flex-wrap items-center gap-2 px-3 py-2">
+      <ThemedText accessibilityRole="alert" className="shrink grow">
+        {message}
+      </ThemedText>
+      <Button
+        testID="baglanti-uyarisi-kapat"
+        variant="ghost"
+        label={t('genel.kapat')}
+        onPress={() => useReader.setState({ warning: null })}
+      />
+    </View>
+  );
+}
+
 interface ReaderProps {
   /** What `pages` holds. */
   unit: PageUnit;
@@ -97,6 +156,10 @@ function Reader({ unit, pages, surahs, juzStarts }: ReaderProps) {
   const window = useWindowDimensions();
   const page = useReader((state) => state.page);
   const counted = useReader((state) => state.unit);
+  // The panel shows the trail itself.
+  const panelOpen = useReader(
+    ({ sheet, study }) => sheet === 'kelime' && study !== null && showsPanel(study),
+  );
   const tab = useReader((state) => state.tab);
   const barsHidden = useBarsHidden();
   const announce = useAnnouncement();
@@ -106,6 +169,11 @@ function Reader({ unit, pages, surahs, juzStarts }: ReaderProps) {
   const pager = useRef<PagerHandle>(null);
   const shown = useShownMeal();
   useInFront();
+
+  // A selection of a translation that is no longer shown goes with it.
+  useEffect(() => {
+    if (shown.meal !== undefined) dropOtherMeal(shown.meal);
+  }, [shown.meal]);
 
   const layout = readerLayout(form, width || window.width, tab, window.fontScale);
   const panesKey = layout.panes.join(',');
@@ -198,15 +266,37 @@ function Reader({ unit, pages, surahs, juzStarts }: ReaderProps) {
     [arrive, pages, startView],
   );
 
-  // A place asked for by the index or by a link. The way back comes with A25.
+  // A place asked for by the index, by a link, by the panel or by the chain (K-58 items 8-10).
   const goTo = useCallback(
-    ({ anchor, view = startView }: Jump) => {
-      const next = pageOfAyah(pages, ayahAddress(anchor).index);
+    (jump: Jump) => {
+      let target: ReadingPlace;
+      let state: Partial<ReaderState>;
+      if (jump.kind === 'geri') {
+        const back = backArrival(jump);
+        if (back === null) return;
+        ({ target, state } = back);
+      } else {
+        // What waits is written before the reader leaves; from then on the record says where the reading is.
+        settle.flush();
+        target = { anchor: jump.anchor, ratio: jump.ratio ?? 0, view: jump.view ?? startView };
+        const known =
+          !jump.link || useReader.getState().returnStack.length > 0 || loadPosition(user) !== null;
+        state = placeArrival(jump, target, known);
+      }
+      const next = pageOfAyah(pages, ayahAddress(target.anchor).index);
       if (next === null) return;
-      arrive(next, { anchor, ratio: 0, view });
+      // With two tabs the one with the text of the target is shown.
+      const named = jump.kind === 'geri' || jump.view !== undefined;
+      useReader.setState({
+        ...state,
+        ...(named ? { tab: target.view === 'meal' ? 'meal' : 'sayfa' } : {}),
+      });
+      arrive(next, target);
+      // Written at once: a choice of the index, a link without a record, and the place where a chain ended.
+      settle.flush();
       setJumps((count) => count + 1);
     },
-    [arrive, pages, startView],
+    [arrive, pages, settle, startView, user],
   );
   // Not before the reader knows where it is: opening would take the place back.
   useJump(page !== null && counted === unit ? goTo : null);
@@ -239,6 +329,7 @@ function Reader({ unit, pages, surahs, juzStarts }: ReaderProps) {
   return (
     <>
       <ReaderTopBar title={title} spokenTitle={spokenTitle} hidden={barsHidden} />
+      {panelOpen ? null : <ReaderBreadcrumb hidden={barsHidden} />}
       {layout.tabs && width > 0 ? <ReaderTabs hidden={barsHidden} /> : null}
       <View
         testID="sayfa-alani"
@@ -269,6 +360,10 @@ function Reader({ unit, pages, surahs, juzStarts }: ReaderProps) {
           />
         ) : null}
       </View>
+      <SelectionToolbar
+        surahs={surahs}
+        preview={panes.every((pane) => pane === 'sayfa') ? (shown.meal ?? null) : null}
+      />
       <PageNavButtons
         page={page}
         count={pages.length}
@@ -278,6 +373,7 @@ function Reader({ unit, pages, surahs, juzStarts }: ReaderProps) {
         }
         onTurn={(next) => pager.current?.turnTo(pageToIndex(next, direction, pages.length))}
       />
+      <ChipSlot />
     </>
   );
 }
@@ -341,9 +437,11 @@ function Content() {
 
 export function ReaderScreen() {
   const tokens = useThemeTokens();
+  useBackKey();
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: tokens.yuzey }}>
       <View testID="ekran-oku" style={{ flex: 1 }}>
+        <LinkWarning />
         <Content />
       </View>
       {/* Outside the content: it stays while the form changes under it. */}

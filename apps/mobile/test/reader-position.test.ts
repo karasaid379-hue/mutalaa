@@ -120,6 +120,7 @@ describe('the stored place', () => {
   let open: UserDb[] = [];
 
   beforeEach(async () => {
+    jest.restoreAllMocks();
     newDocumentRoot();
     user = await openUserDb();
     open.push(user);
@@ -172,11 +173,51 @@ describe('the stored place', () => {
   });
 
   it('leaves the copy as it was when user.db does not take it', () => {
-    savePosition(user, FIRST);
+    expect(savePosition(user, FIRST)).toBe(true);
     user.$client.closeSync();
-    expect(() => savePosition(user, SECOND)).not.toThrow();
+    expect(savePosition(user, SECOND)).toBe(false);
     expect(copy()).toEqual(FIRST);
     expect(mockCapture).toHaveBeenCalledWith(expect.anything(), { errorKind: 'okuma_konumu' });
+  });
+
+  it('is saved when user.db took it, also when the copy did not', () => {
+    savePosition(user, FIRST);
+    jest.spyOn(kvStorage, 'setItem').mockImplementationOnce(() => {
+      throw new Error('Deneme hatasi: mmkv');
+    });
+    expect(savePosition(user, SECOND)).toBe(true);
+    expect(copy()).toEqual(FIRST);
+    // The next reading makes the copy equal again.
+    expect(loadPosition(user)).toMatchObject({ anchor: SECOND.anchor });
+    expect(copy()).toEqual(SECOND);
+  });
+
+  /** The next reading of user.db fails, once. */
+  const failOnce = () =>
+    jest.spyOn(user, 'select').mockImplementationOnce(() => {
+      throw new Error('Deneme hatasi: user.db');
+    });
+
+  it('writes the copy to user.db when the reading failed and there is no row', () => {
+    kvStorage.setItem(KV_KEYS.readingPosition, JSON.stringify(SECOND));
+    failOnce();
+    expect(loadPosition(user)).toMatchObject({ anchor: SECOND.anchor });
+    expect(rows()).toEqual([expect.objectContaining(SECOND)]);
+  });
+
+  it('takes the row over the copy when the second reading works', () => {
+    savePosition(user, FIRST);
+    kvStorage.setItem(KV_KEYS.readingPosition, JSON.stringify(SECOND));
+    failOnce();
+    expect(loadPosition(user)).toMatchObject({ anchor: FIRST.anchor });
+    expect(rows()).toHaveLength(1);
+    expect(rows()[0]).toMatchObject(FIRST);
+    expect(copy()).toEqual(FIRST);
+  });
+
+  it('keeps the anchor of a record with a view or a ratio it does not know', () => {
+    savePosition(user, { ...FIRST, view: 'akis', offsetRatio: 7 });
+    expect(loadPosition(user)).toEqual({ anchor: FIRST.anchor, offsetRatio: 7, view: 'akis' });
   });
 
   it('comes from the copy when user.db cannot be read', () => {

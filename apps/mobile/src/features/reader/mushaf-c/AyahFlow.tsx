@@ -2,14 +2,18 @@
 // Spaces and signs stay plain strings between them, so the drawn text is the join of the parts and nothing else.
 //
 // With a screen reader there are no word spans: it would stop at every word. Neither on a page that has not rested yet
-// (useWordNodes): React Native then makes one piece of the strings of an ayah. The ayah spans stay.
-import { drawnText, type FlowPart } from '@mutalaa/reader-core';
+// (useWordNodes): React Native then makes one piece of the strings of an ayah. The ayah spans stay. "Seç" needs the
+// words and builds them at once, for a screen reader too (K-58 item 2).
+import { tryParse } from '@mutalaa/anchors';
+import { drawnText, type FlowPart, type SelectionPart } from '@mutalaa/reader-core';
 import { createContext, useContext } from 'react';
 import { Text } from 'react-native';
 
 import { useScreenReader } from '@/lib/screen-reader';
 import { useThemeTokens } from '@/lib/theme';
 
+import { useReader } from '../hooks/useReader';
+import { useSelectedParts } from '../selection/pick';
 import { AyahMarker } from './AyahMarker';
 import { QuranText, type QuranTextProps } from './QuranText';
 
@@ -18,8 +22,10 @@ export interface AyahHighlight {
   activeAyah?: string;
   /** Anchor of the word of that moment. */
   activeWord?: string;
-  /** A short press on a word; the word card comes with A25. */
+  /** A short press on a word: the word card, or an end of a selection. */
   onWordPress?: (anchor: string) => void;
+  /** A press on the end sign of an ayah selects it. */
+  onEndPress?: (ayah: string) => void;
 }
 
 interface AyahFlowProps
@@ -44,10 +50,27 @@ function byAyah(parts: readonly FlowPart[]): { anchor: string; parts: FlowPart[]
   return ayahs;
 }
 
-export function AyahFlow({ parts, activeAyah, activeWord, onWordPress, ...box }: AyahFlowProps) {
+function isSelected(part: SelectionPart | undefined, word: string): boolean {
+  if (part === undefined) return false;
+  if (part.words === null) return true;
+  const ref = tryParse(word)?.anchor;
+  const no = ref?.t === 'q' ? ref.ilk : undefined;
+  return no !== undefined && no >= part.words.first && no <= part.words.last;
+}
+
+export function AyahFlow({
+  parts,
+  activeAyah,
+  activeWord,
+  onWordPress,
+  onEndPress,
+  ...box
+}: AyahFlowProps) {
   const tokens = useThemeTokens();
   const screenReader = useScreenReader();
   const spans = useContext(WordSpans);
+  const selecting = useReader((state) => state.selecting);
+  const selected = useSelectedParts('kuran');
 
   const draw = (part: FlowPart) => {
     if (part.kind === 'sus') {
@@ -57,7 +80,9 @@ export function AyahFlow({ parts, activeAyah, activeWord, onWordPress, ...box }:
           testID={`ayet-sonu-${part.ayah}`}
           ayet={part.ayet}
           active={part.ayah === activeAyah}
+          picked={selected?.get(part.ayah)?.words === null}
           secde={part.secde}
+          onPress={onEndPress && (() => onEndPress(part.ayah))}
         />
       ) : (
         part.text
@@ -65,19 +90,24 @@ export function AyahFlow({ parts, activeAyah, activeWord, onWordPress, ...box }:
     }
     const { word } = part;
     const text = drawnText(part);
-    if (word === null || screenReader || !spans) return text;
+    if (word === null || (!selecting && (screenReader || !spans))) return text;
+    const picked = isSelected(selected?.get(part.ayah), word);
     return (
       <Text
         key={word}
         testID={`kelime-${word}`}
-        accessibilityRole="text"
+        // No role is given: React Native then makes a pressable span a link, which is the only kind of span that
+        // Android lets a screen reader stop at.
         onPress={onWordPress && (() => onWordPress(word))}
         onLongPress={ignore}
+        accessibilityState={picked ? { selected: true } : undefined}
         // The line under the word says it without the colour.
         style={
-          word === activeWord
-            ? { backgroundColor: tokens.sesAyet, textDecorationLine: 'underline' }
-            : undefined
+          picked
+            ? { backgroundColor: tokens.secim, textDecorationLine: 'underline' }
+            : word === activeWord
+              ? { backgroundColor: tokens.sesAyet, textDecorationLine: 'underline' }
+              : undefined
         }
       >
         {text}

@@ -8,6 +8,7 @@ import { StyleSheet } from 'react-native';
 
 import { mockEnv, mockGate } from './router-setup';
 
+import type { Databases } from '../src/db/open';
 import { rows } from '../src/features/vitrin/components/ColorSection';
 import { parseParams, SECTIONS } from '../src/features/vitrin/params';
 import { texts } from '../src/features/vitrin/texts';
@@ -179,8 +180,17 @@ describe('controls', () => {
 
 describe('the parts of the reader', () => {
   it('draws the end of an ayah in its states and page 1 of Mod C', async () => {
+    const content = {
+      ...databasesOf(core.sql).content,
+      use: <R,>(_packs: unknown, query: (sql: unknown, schemas: string[]) => Promise<R>) =>
+        query(core.sql, []),
+    };
+    mockGate.databases = { content } as unknown as Databases;
     await renderRouter(APP_DIR, { initialUrl: `${ROUTE}?bolum=okuyucu` });
     expect(await screen.findByTestId('sayfa-icerik-1')).toBeOnTheScreen();
+    expect(await screen.findByTestId('kelime-karti-arapca')).toBeOnTheScreen();
+    expect(screen.getByTestId('baglanti-meal:elmalili:1:1')).toBeOnTheScreen();
+    expect(screen.getByTestId('geri-don-cipi')).toBeOnTheScreen();
     expect(screen.getByTestId('ayet-q:1:1')).toBeOnTheScreen();
     expect(styleOf('isaret-normal').color).toBeUndefined();
     expect(styleOf('isaret-etkin').textDecorationLine).toBe('underline');

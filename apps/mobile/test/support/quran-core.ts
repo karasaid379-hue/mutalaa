@@ -130,3 +130,18 @@ export const noQuran: SqlExecutor = { all: async () => [], get: async () => null
 export function databasesOf(sql: SqlExecutor, coreVersion = '2000.1.1'): Databases {
   return { content: { sql, coreVersion } } as unknown as Databases;
 }
+
+/** The schema under which the app attaches the word pack (schemaOf). */
+export const WORD_SCHEMA = 'p_kelime_kok';
+
+/** Attaches an empty `kelime-kok` pack to the database of a synthetic core, with the DDL of the Publisher. */
+export function attachWords(core: SyntheticCore): void {
+  const { turler } = JSON.parse(readFileSync(join(DDL_DIR, 'paketler.json'), 'utf8')) as {
+    turler: Record<string, { ddl: string[] }>;
+  };
+  core.db.exec(`ATTACH DATABASE ':memory:' AS ${WORD_SCHEMA}`);
+  for (const file of turler['kelime-kok']!.ddl) {
+    const ddl = readFileSync(join(DDL_DIR, file), 'utf8');
+    core.db.exec(ddl.replace(/^CREATE (TABLE|INDEX) /gm, `CREATE $1 ${WORD_SCHEMA}.`));
+  }
+}

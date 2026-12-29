@@ -1,9 +1,18 @@
 // The meal of one ayah (A24.5; K-57 item 8): its reference, the "doğrulanmamış" badge and the text; or the link to the
 // merged paragraph that carries it; or what is wrong with it. Nothing is left out silently.
-import { mealKey, type AyahAddress, type MealResult } from '@mutalaa/reader-core';
+import { createOffsetMap, format, tryParse } from '@mutalaa/anchors';
+import {
+  mealKey,
+  wordRanges,
+  type AyahAddress,
+  type MealResult,
+  type SelectionPart,
+} from '@mutalaa/reader-core';
 import { spacing, typography } from '@mutalaa/ui-tokens/tokens';
+import type { ReactNode } from 'react';
 import {
   Pressable,
+  Text,
   View,
   type LayoutChangeEvent,
   type TextProps,
@@ -12,9 +21,13 @@ import {
 
 import { useSettings } from '@/features/settings';
 import { t } from '@/lib/i18n';
+import { useScreenReader } from '@/lib/screen-reader';
 import { useThemeTokens } from '@/lib/theme';
 import { textStyle, ThemedText, UnverifiedBadge } from '@/lib/ui';
 
+import { broughtBarsBack } from '../bars';
+import { useReader } from '../hooks/useReader';
+import { touch, useSelectedParts } from '../selection/pick';
 import { useMeasure } from './measure';
 import { ayahRef, mealRef } from './page-label';
 
@@ -26,6 +39,54 @@ function useMealType() {
   const scale = useSettings((state) => state.turkishScale);
   const fontSize = textStyle('okuma-tr').fontSize * scale;
   return { fontSize, lineHeight: Math.round(fontSize * typography['okuma-tr'].lineRatio) };
+}
+
+/** The paragraph as spans of its words, for "Seç" (K-58 item 3); between them the text stays as it is. */
+function SelectableWords({
+  anchor,
+  text,
+  part,
+}: {
+  /** Anchor of the unit: `meal:elmalili:2:255`. */
+  anchor: string;
+  text: string;
+  part: SelectionPart | undefined;
+}) {
+  const tokens = useThemeTokens();
+  const screenReader = useScreenReader();
+  const ref = tryParse(anchor)?.anchor;
+  if (ref?.t !== 'meal') return text;
+  const { meal, sure, ayet } = ref;
+  const ayah = format({ anchor: { t: 'q', sure, ayet } });
+  const map = createOffsetMap(text);
+  const out: ReactNode[] = [];
+  let at = 0;
+  for (const { start, end } of wordRanges(text)) {
+    if (start > at) out.push(map.slice(at, start));
+    const picked =
+      part !== undefined &&
+      (part.span === null || (start < part.span.end && end > part.span.start));
+    out.push(
+      <Text
+        key={start}
+        testID={`${mealKey(ayah)}-${start}`}
+        accessibilityState={picked ? { selected: true } : undefined}
+        onPress={() => {
+          if (!broughtBarsBack(screenReader)) {
+            touch({ kind: 'meal', point: { meal, sure, ayet, text, start, end } });
+          }
+        }}
+        style={
+          picked ? { backgroundColor: tokens.secim, textDecorationLine: 'underline' } : undefined
+        }
+      >
+        {map.slice(start, end)}
+      </Text>,
+    );
+    at = end;
+  }
+  if (at < map.length) out.push(map.slice(at, map.length));
+  return out;
 }
 
 export interface MealEntryProps {
@@ -52,6 +113,8 @@ export function MealEntry({
   const tokens = useThemeTokens();
   const type = useMealType();
   const measure = useMeasure();
+  const selecting = useReader((state) => state.selecting);
+  const selected = useSelectedParts('meal');
   const { anchor } = ayah;
   const box = entryKey(anchor);
   const key = mealKey(anchor);
@@ -96,7 +159,11 @@ export function MealEntry({
         onLayout={laid(key, box)}
         onTextLayout={onTextLayout}
       >
-        {result.text}
+        {selecting ? (
+          <SelectableWords anchor={result.anchor} text={result.text} part={selected?.get(anchor)} />
+        ) : (
+          result.text
+        )}
       </ThemedText>
     );
   } else if (result.state === 'birlesik_devam') {
@@ -133,8 +200,9 @@ export function MealEntry({
     style: mark,
     onLayout: laid(box, parent),
   };
-  // A link inside a pressable entry would be out of reach for a screen reader, which reads the entry as one.
-  return onPress === undefined || result.state === 'birlesik_devam' ? (
+  // A link inside a pressable entry would be out of reach for a screen reader, which reads the entry as one; so would
+  // the words that "Seç" asks for.
+  return onPress === undefined || selecting || result.state === 'birlesik_devam' ? (
     <View {...shared}>
       {heading}
       {body}
