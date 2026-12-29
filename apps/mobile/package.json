@@ -41,8 +41,8 @@
     "@rn-primitives/toggle": "1.5.2",
     "@rn-primitives/toggle-group": "1.5.2",
     "@sentry/react-native": "8.28.1",
-    "@tanstack/react-query": "5.108.9",
-    "ajv": "8.20.0",
+    "@tanstack/react-query": "5.108.10",
+    "ajv": "8.21.0",
     "canonicalize": "5.1.0",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
@@ -73,7 +73,7 @@
     "expo-status-bar": "58.0.6",
     "expo-system-ui": "58.0.7",
     "expo-updates": "58.0.25",
-    "lucide-react-native": "1.94.0",
+    "lucide-react-native": "1.96.0",
     "nativewind": "4.2.7",
     "react": "19.3.0",
     "react-native": "0.88.2",
@@ -86,9 +86,9 @@
     "react-native-screens": "4.31.0",
     "react-native-svg": "15.16.0",
     "react-native-worklets": "0.13.3",
-    "tailwind-merge": "3.7.0",
+    "tailwind-merge": "3.7.3",
     "uuid": "14.0.3",
-    "zustand": "5.1.0"
+    "zustand": "5.1.1"
   },
   "devDependencies": {
     "@babel/plugin-transform-react-jsx": "7.29.17",
