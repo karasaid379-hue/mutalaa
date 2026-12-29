@@ -217,7 +217,8 @@ describe('only canonical text reaches the reader', () => {
       name.endsWith('.ts'),
     );
     expect(files.length).toBeGreaterThan(5);
-    for (const file of files) {
+    // The lookups by search key are checked on their own, below.
+    for (const file of files.filter((name) => name.replaceAll('\\', '/') !== 'links/lookup.ts')) {
       // Without comments: the stars of a block comment are no column lists.
       const source = readFileSync(new URL(file.replaceAll('\\', '/'), dir), 'utf8')
         .replace(/\/\*[\s\S]*?\*\//g, '')
@@ -226,5 +227,11 @@ describe('only canonical text reaches the reader', () => {
       for (const pattern of FORBIDDEN) expect(source, file).not.toMatch(pattern);
       expect(source, file).not.toMatch(/\.normalize\(/);
     }
+  });
+
+  it('the lookups by search key select no column of a search table', () => {
+    const source = readFileSync(new URL('../src/links/lookup.ts', import.meta.url), 'utf8');
+    const selected = [...source.matchAll(/SELECT\s+([\s\S]*?)\s+FROM\b/g)].map((match) => match[1]);
+    expect(selected).toEqual(['u.anchor', 'l.root_id, l.etymological_only']);
   });
 });

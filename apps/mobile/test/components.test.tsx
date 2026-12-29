@@ -22,6 +22,7 @@ import {
   Snackbar,
   TabIcon,
   SearchIcon,
+  withArabic,
 } from '../src/lib/ui';
 import { Dialog, DialogContent, DialogTrigger } from '../src/lib/ui/reusables/dialog';
 import { Popover, PopoverContent, PopoverTrigger } from '../src/lib/ui/reusables/popover';
@@ -87,6 +88,37 @@ beforeEach(() => {
 });
 
 afterEach(() => usePreview.setState(NO_PREVIEW));
+
+describe('a button of a set of choices', () => {
+  it('is said as selected when it is', async () => {
+    await renderWithCss(
+      <App>
+        <Button testID="secili" label="Deneme" selected onPress={() => {}} />
+      </App>,
+    );
+    expect(screen.getByTestId('secili').props.accessibilityState).toMatchObject({
+      selected: true,
+    });
+  });
+});
+
+describe('Arabic words inside a Turkish text', () => {
+  it('get a span of their own, with their language', async () => {
+    const letters = '\u0628 \u062a \u062b';
+    await renderWithCss(
+      <App>
+        <Text testID="karisik">{withArabic(`Deneme ${letters} sonu`)}</Text>
+      </App>,
+    );
+    const [span] = screen.getByTestId('karisik').queryAll((node) => node.type === 'Text');
+    expect(span?.props.accessibilityLanguage).toBe('ar');
+    expect(span?.children).toEqual([letters]);
+  });
+
+  it('leave a text without Arabic as it is', () => {
+    expect(withArabic('Deneme')).toBe('Deneme');
+  });
+});
 
 describe('dialog', () => {
   it('opens with a Turkish close button of 48 dp and closes with it', async () => {

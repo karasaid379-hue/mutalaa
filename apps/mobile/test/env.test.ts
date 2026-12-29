@@ -66,6 +66,21 @@ describe('env.ts', () => {
     expect(() => loadEnv({ extra: { flavor: {} } })).toThrow(/extra\.flavor/);
   });
 
+  it.each(['dev', 'internal', 'public'] as const)(
+    'uses the link scheme app.config.ts registers for the %s build',
+    (flavor) => {
+      const before = process.env.APP_FLAVOR;
+      process.env.APP_FLAVOR = flavor;
+      let registered: unknown;
+      jest.isolateModules(() => {
+        const config = jest.requireActual<typeof import('../app.config')>('../app.config');
+        registered = config.default({ config: {} } as never).scheme;
+      });
+      process.env.APP_FLAVOR = before;
+      expect(loadEnv({ extra: { flavor } }).linkScheme).toBe(registered);
+    },
+  );
+
   it('parseEnv works on a plain extra object', () => {
     const { parseEnv } = loadEnv({ extra: { flavor: 'dev' } });
     expect(parseEnv({ flavor: 'public', manifestUrl: 'https://example.invalid/m.json' })).toEqual({

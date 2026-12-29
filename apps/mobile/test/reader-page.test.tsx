@@ -179,7 +179,9 @@ describe('words', () => {
     await draw(<MushafPage page={1} onWordPress={onWordPress} />);
     await drawn();
     const word = screen.getByTestId('kelime-q:2:1:2');
-    expect(word).toHaveProp('accessibilityRole', 'text');
+    // No role is given: React Native then makes a pressable span a link (Text.js), the only kind of span that Android
+    // lets a screen reader stop at. The preset of Jest mocks Text, so only what is given can be read here.
+    expect(word.props.accessibilityRole).toBeUndefined();
     expect(word.props.onLongPress).toEqual(expect.any(Function));
     await fireEvent(word, 'longPress');
     expect(onWordPress).not.toHaveBeenCalled();

@@ -50,7 +50,7 @@ export function ayahParagraphs(items: readonly AyahItem[]): readonly Paragraph[]
 }
 
 type AyahListProps = Pick<MealEntryProps, 'onLink'> &
-  Pick<AyahHighlight, 'onWordPress'> & {
+  Pick<AyahHighlight, 'onWordPress' | 'onEndPress'> & {
     page: number;
     items: readonly AyahItem[];
     surahs: Surahs;
@@ -64,7 +64,7 @@ type AyahListProps = Pick<MealEntryProps, 'onLink'> &
   };
 
 export function AyahList(props: AyahListProps) {
-  const { page, items, surahs, notice, noMeal, onWordPress, onLink } = props;
+  const { page, items, surahs, notice, noMeal, onWordPress, onEndPress, onLink } = props;
   const measure = useMeasure();
   return (
     <View testID={`ayet-listesi-${page}`} className="gap-2 overflow-visible py-3">
@@ -89,6 +89,7 @@ export function AyahList(props: AyahListProps) {
                   surahs={surahs}
                   parent={key}
                   onWordPress={onWordPress}
+                  onEndPress={onEndPress}
                 />
               ))}
             </View>

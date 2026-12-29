@@ -1,7 +1,7 @@
 // A `core` without a complete page map (K-57 item 4): the mushaf form closes with an explanation. The reader chooses
 // the ayah by ayah form; nothing changes by itself, and the reading position stays. A place asked for meanwhile (the
-// index) is kept and written: "Âyet âyet oku" opens at it.
-import { ayahAddress, type SurahInfo } from '@mutalaa/reader-core';
+// index, a step back of the jump chain) is kept and written: "Âyet âyet oku" opens at it.
+import { ayahAddress, type ReadingPlace, type SurahInfo } from '@mutalaa/reader-core';
 import { useCallback } from 'react';
 import { AccessibilityInfo, ScrollView } from 'react-native';
 
@@ -10,13 +10,20 @@ import { useSettings } from '@/features/settings';
 import { t } from '@/lib/i18n';
 import { Button, EmptyState, ThemedText } from '@/lib/ui';
 
+import { backArrival } from '../chain';
 import { useJump } from '../hooks/useJump';
 import { useSurahs } from '../hooks/useQuranIndex';
-import { useReader, type Jump } from '../hooks/useReader';
+import { useReader, type Jump, type ReaderState } from '../hooks/useReader';
 import { savePosition } from '../reading-position';
 import { rangeName } from './page-label';
 
 const NO_SURAHS: ReadonlyMap<number, SurahInfo> = new Map();
+
+const placeOf = ({ anchor, ratio, view }: ReadingPlace) => ({
+  anchor,
+  offsetRatio: ratio,
+  view,
+});
 
 export function NoPageMap({ onRetry }: { onRetry: () => void }) {
   const { user } = useDatabases();
@@ -31,18 +38,28 @@ export function NoPageMap({ onRetry }: { onRetry: () => void }) {
   );
 
   const keep = useCallback(
-    ({ anchor }: Jump) => {
-      const view = 'mushaf-c';
-      // Without a page: the reader derives it, or the group of ayahs, from the place when it opens.
-      useReader.setState({ page: null, place: { anchor, ratio: 0, view } });
-      if (useReader.getState().returnStack.length === 0) {
-        savePosition(user, { anchor, offsetRatio: 0, view, page: null });
+    (jump: Jump) => {
+      let place: ReadingPlace;
+      let state: Partial<ReaderState> = {};
+      if (jump.kind === 'geri') {
+        const back = backArrival(jump);
+        if (back === null) return;
+        place = back.target;
+        state = back.state;
+      } else {
+        place = { anchor: jump.anchor, ratio: 0, view: 'mushaf-c' };
       }
-      AccessibilityInfo.announceForAccessibility(nameOf(anchor));
+      // Without a page: the reader derives it, or the group of ayahs, from the place when it opens.
+      useReader.setState({ ...state, page: null, place });
+      if (useReader.getState().returnStack.length === 0) {
+        savePosition(user, { ...placeOf(place), page: null });
+      }
+      AccessibilityInfo.announceForAccessibility(nameOf(place.anchor));
     },
     [nameOf, user],
   );
-  useJump(keep);
+  // A link stays asked for until the reader is there: it needs a place to come back to.
+  useJump(keep, 'atlama');
 
   return (
     // With large letters the buttons stay in reach.

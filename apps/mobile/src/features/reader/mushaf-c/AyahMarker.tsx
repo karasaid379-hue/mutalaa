@@ -10,22 +10,36 @@ export interface AyahMarkerProps {
   ayet: number;
   /** The ayah that is being read or listened to. */
   active?: boolean;
+  /** The whole ayah is selected. */
+  picked?: boolean;
   /** An ayah of prostration. */
   secde?: boolean;
   testID?: string;
+  /** Selects the ayah. */
+  onPress?: () => void;
 }
 
-export function AyahMarker({ ayet, active = false, secde = false, testID }: AyahMarkerProps) {
+export function AyahMarker({
+  ayet,
+  active = false,
+  picked = false,
+  secde = false,
+  testID,
+  onPress,
+}: AyahMarkerProps) {
   const tokens = useThemeTokens();
   return (
     <Text
       testID={testID}
       accessibilityLabel={t('okuyucu.ayetSonu', { no: ayet })}
+      accessibilityState={picked ? { selected: true } : undefined}
+      onPress={onPress}
       style={[
         // On the ground of the active ayah this red cannot be read in Gece, so there it keeps the text colour.
-        secde && !active ? { color: tokens.isaret } : null,
-        // Never the colour alone: the end of the active ayah is underlined too.
+        secde && !active && !picked ? { color: tokens.isaret } : null,
+        // Never the colour alone: the end of the active and of the selected ayah is underlined too.
         active ? { backgroundColor: tokens.sesAyet, textDecorationLine: 'underline' } : null,
+        picked ? { backgroundColor: tokens.secim, textDecorationLine: 'underline' } : null,
       ]}
     >
       {ayahEnd(ayet).mark}

@@ -1,7 +1,7 @@
 # Okuma Deneyimi
 
-> **Sürüm:** 1.7 · **Tarih:** 27 Aralık 2026 · **Durum:** Taslak
-> **Bağlı kararlar:** [K-57](../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) · [K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) · [K-53](../00-ozet/02-karar-defteri.md#k-53--hadis-hatları-metin-değişmezliği-kalıcı-hadis-kimliği-ve-arapça--türkçe-eşleme) · [K-03](../00-ozet/02-karar-defteri.md#k-03--tefsir-önce-elmalılı-meali) · [K-04](../00-ozet/02-karar-defteri.md#k-04--hadis-kaynakları) · [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-07](../00-ozet/02-karar-defteri.md#k-07--mushaf-görünümü-üç-seçenek) · [K-16](../00-ozet/02-karar-defteri.md#k-16--senkron-çakışma-çözümü) · [K-25](../00-ozet/02-karar-defteri.md#k-25--i̇lkeler) · [K-26](../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-27](../00-ozet/02-karar-defteri.md#k-27--tek-bağlantı-tablosu) · [K-28](../00-ozet/02-karar-defteri.md#k-28--ses) · [K-41](../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme)
+> **Sürüm:** 1.9 · **Tarih:** 30 Aralık 2026 · **Durum:** Taslak
+> **Bağlı kararlar:** [K-58](../00-ozet/02-karar-defteri.md#k-58--seçim-kelime-kartı-bağlantılar-ve-geri-dönüş-a25) · [K-57](../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) · [K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) · [K-53](../00-ozet/02-karar-defteri.md#k-53--hadis-hatları-metin-değişmezliği-kalıcı-hadis-kimliği-ve-arapça--türkçe-eşleme) · [K-03](../00-ozet/02-karar-defteri.md#k-03--tefsir-önce-elmalılı-meali) · [K-04](../00-ozet/02-karar-defteri.md#k-04--hadis-kaynakları) · [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-07](../00-ozet/02-karar-defteri.md#k-07--mushaf-görünümü-üç-seçenek) · [K-16](../00-ozet/02-karar-defteri.md#k-16--senkron-çakışma-çözümü) · [K-25](../00-ozet/02-karar-defteri.md#k-25--i̇lkeler) · [K-26](../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-27](../00-ozet/02-karar-defteri.md#k-27--tek-bağlantı-tablosu) · [K-28](../00-ozet/02-karar-defteri.md#k-28--ses) · [K-41](../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme)
 
 Bu dosya okurun gördüğünü ve yaptığını tanımlar. Uygulama ayrıntısı [Mobil mimari](../06-mobil/01-mobil-mimari.md), rota ve ekran listesi [Mobil ekranlar](./03-mobil-ekranlar.md), görsel kurallar [Tasarım sistemi](./04-tasarim-sistemi.md) dosyasındadır.
 
@@ -43,11 +43,11 @@ Seçim her zaman çapaya çevrilir ([Çapa şeması](../03-veri/01-capa-semasi.m
 | Türkçe metin (meal, tefsir, hadis çevirisi, Risale) | Kelime sınırına genişletilmiş karakter aralığı | `meal:elmalili:2:255@12-40` |
 | Hadis Arapçası | Aynı | `h:tecrid:15@30-58` |
 
-Kur'an vurguları kelime aralığıyla saklanır; aynı vurgu A'da ve C'de aynı kelimelerde, B'de âyet kutusunun kenarında işaret olarak görünür (K-07). İki âyete yayılan seçimin çapası gramerde tanımlı değil (Açık soru OD-1; öneri: âyet başına bir parça). Kayıtlarda böyle bir seçim birim başına satıra bölünür ve `group_id` ile bağlanır ([Kullanıcı verisi §2](../03-veri/04-kullanici-verisi-ve-senkron.md#2-şema-userdb)).
+Kur'an vurguları kelime aralığıyla saklanır; aynı vurgu A'da ve C'de aynı kelimelerde, B'de âyet kutusunun kenarında işaret olarak görünür (K-07). Birden çok âyete yayılan seçim âyet başına bir çapadır (OD-1; **Çözüldü (28 Aralık 2026):** [K-58](../00-ozet/02-karar-defteri.md#k-58--seçim-kelime-kartı-bağlantılar-ve-geri-dönüş-a25) madde 1). Sıralama, sınır ve sayfa çevirme kuralları aynı maddededir. Kayıtlarda böyle bir seçim birim başına satıra bölünür ve `group_id` ile bağlanır ([Kullanıcı verisi §2](../03-veri/04-kullanici-verisi-ve-senkron.md#2-şema-userdb)).
 
-**Mod C: "Seç" kipi.** Mod C'de ve Âyet âyet biçiminin Arapça metninde işletim sisteminin metin seçimi yoktur ([K-57](../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) madde 9); uzun basış bir şey açmaz. Aralık üst çubuktaki **"Seç"** düğmesiyle kurulur: başlangıç kelimesine, sonra bitiş kelimesine dokunulur ([Mobil mimari §7.3](../06-mobil/01-mobil-mimari.md#73-mod-c--akan-unicode)). Kopyalama eylem çubuğundaki "Kopyala" ile yapılır. Kip A25'te gelir.
+**Mod C: "Seç" kipi.** Mod C'de ve Âyet âyet biçiminin Arapça metninde işletim sisteminin metin seçimi yoktur ([K-57](../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) madde 9); uzun basış bir şey açmaz. Aralık üst çubuktaki **"Seç"** düğmesiyle kurulur: başlangıç kelimesine, sonra bitiş kelimesine dokunulur ([Mobil mimari §7.3](../06-mobil/01-mobil-mimari.md#73-mod-c--akan-unicode)). Kopyalama eylem çubuğundaki "Kopyala" ile yapılır. Dokunma kuralları [K-58](../00-ozet/02-karar-defteri.md#k-58--seçim-kelime-kartı-bağlantılar-ve-geri-dönüş-a25) madde 2'dedir. Kip A25'te gelir.
 
-**Türkçe metinler: yerel seçim.** Meal, tefsir ve Risale metninde uzun basış işletim sisteminin seçim tutamaçlarını açar; sistemin "Kopyala" menüsü her durumda çalışır. Seçim bitince uygulamanın eylem çubuğu açılır ve aralık kelime sınırına genişletilir. React Native `Text` seçilen aralığın ofsetini bildirmez (Doğrulanacak); eylem çubuğu için yerel bir seçim köprüsü ya da salt okunur metin alanı gerekir. Köprü hazır olana kadar burada da aralık "Seç" düğmesiyle kurulur. Kısa dokunuş Kur'an kelimesinde kelime kartını, Risale kelimesinde lügat kartını açar.
+**Türkçe metinler.** Meal metninde de aralık "Seç" kipiyle kurulur ve kelime sınırına genişletilir; kip iki platformda yazılır. İşletim sisteminin yerel seçimi (`TextInput`) kullanılmaz: cihaz denemesi [İ-35](../10-claude-code/06-insan-adimlari.md) (29 Aralık 2026) geçmedi ([K-58](../00-ozet/02-karar-defteri.md#k-58--seçim-kelime-kartı-bağlantılar-ve-geri-dönüş-a25) madde 3). ~~React Native `Text` seçilen aralığın ofsetini bildirmez (Doğrulanacak).~~ **Çözüldü (28 Aralık 2026):** `Text` seçim aralığı bildirmez, `TextInput` bildirir ([A25 Tedarik](../10-claude-code/asamalar/A25-secim-kelime-karti-baglantilar.md#tedarik)). Tefsir ve Risale metni için hedef, uzun basışla sistem seçimidir; K-58 bunları kapsamaz; A31 (Risale) ve A37 (tefsir) sırasında kesinleşir (Doğrulanacak). Yerel seçim kanıtlanana kadar bu metinlerde de aralık "Seç" kipiyle kurulur. Kısa dokunuş Kur'an kelimesinde kelime kartını, Risale kelimesinde lügat kartını açar.
 
 **Mod A: kelime aralığı.** Her glif bölünmez bir kelimedir.
 1. İlk kelimeye uzun basılır (350 ms). Kelime vurgulanır, kelime sınırlarında tutamaçlar belirir.
@@ -58,9 +58,9 @@ Jest gerektirmeyen yol üst çubuktaki **"Seç"** düğmesidir: "Başlangıç ke
 
 **Mod B: yalnız âyet.** Âyet kutusuna dokunmak âyeti seçer, kutuları tonlar ve eylem çubuğunu açar. "Seç" âyet aralığı kurar. Kelime kartı yoktur; "Kelimeler" düğmesi âyeti Âyet âyet biçiminde açar.
 
-**Eylem çubuğu** seçimin yanında yüzer; alt sayfa sayılmaz. Eylemler: Bağlantılar · Vurgula (beş adlı renk, [Tasarım sistemi](./04-tasarim-sistemi.md#23-vurgu-renkleri)) · Not · Yer imi (âyet, satır ya da paragraf) · Kopyala (Unicode metin ve adres; glif kodu asla kopyalanmaz) · Paylaş (metin ve `mutalaa://q/2/255`) · Kaynak kopyala (İSNAD; biçim kuralı Doğrulanacak) · Dinle · Tefsir · Kelimeler (yalnız B). Âyet sonu işaretine dokunmak âyeti seçip aynı çubuğu açar; âyetin bütün araçlarına tek dokunuşla ulaşılır.
+**Eylem çubuğu** okuyucunun altında, sayfa düğmelerinin üstünde durur; alt sayfa sayılmaz. Büyük yazıda kaydırılır, ekranın en çok %40'ını kaplar ve meal önizlemesi gizlenir. A25'teki eylemler: Bağlantılar · Kopyala (Unicode metin ve adres; glif kodu asla kopyalanmaz) · Paylaş (metin ve içinde `mutalaa://q/2/255` gibi bir bağlantı) · Tefsir · Kelime kartı (yalnız tek kelime seçiliyken) · Vazgeç. Sonra eklenenler: Vurgula (beş adlı renk, [Tasarım sistemi](./04-tasarim-sistemi.md#23-vurgu-renkleri)), Not ve Yer imi (âyet, satır ya da paragraf) A30'da; Dinle A27'de; Kaynak kopyala (İSNAD; biçim kuralı Doğrulanacak) sonraki sürümde (OD-8); Kelimeler yalnız B'de. A25 yer imi için yer ayırır, düğme A30'a kadar görünmez. Kopyalanan ve paylaşılan metin ile bağlantı biçimi [K-58](../00-ozet/02-karar-defteri.md#k-58--seçim-kelime-kartı-bağlantılar-ve-geri-dönüş-a25) madde 4'tedir. Âyet sonu işaretine dokunmak âyeti seçip aynı çubuğu açar; âyetin bütün araçlarına tek dokunuşla ulaşılır.
 
-**"…" menüsü** okuyucunun üst çubuğundadır ve sayfanın eylemlerini taşır: "Bu sayfaya yer imi" ve "Kaynak" (Tanzil atfı, bağlantısı ve bildirimi; Kur'an yazı tipinin lisans metni). Yer imi böylece hem seçimden hem sayfadan konur ([K-57](../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) madde 11). "Kaynak" A24'te, yer imi düğmeleri A25 ve A30'da gelir.
+**"…" menüsü** okuyucunun üst çubuğundadır ve sayfanın eylemlerini taşır: "Bu sayfaya yer imi" ve "Kaynak" (Tanzil atfı, bağlantısı ve bildirimi; Kur'an yazı tipinin lisans metni). Yer imi böylece hem seçimden hem sayfadan konur ([K-57](../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) madde 11). "Kaynak" A24'te geldi; yer imi düğmeleri A30'da gelir.
 
 ## 4. Ekran düzenleri
 
@@ -122,31 +122,33 @@ Rapor telefonda tefsirin uzun basışla açılmasını önerir. A'da uzun bası�
 
 ## 7. Kelime kartı
 
-Kısa dokunuş A'da, C'de ve Âyet âyet biçiminde kelime kartını açar. Kart modal olmayan bir alt sayfadır ve tek `SheetHost` içinde açılır ([Mobil mimari §4](../06-mobil/01-mobil-mimari.md#4-rotalar-expo-router)). Okuyucu, kelime kartın üstünde görünür kalacak biçimde kayar. Açılış bütçesi 100 ms'dir (öneri).
+Kısa dokunuş A'da, C'de ve Âyet âyet biçiminde kelime kartını açar. Kart modal olmayan bir alt sayfadır ve tek `SheetHost` içinde açılır ([Mobil mimari §4](../06-mobil/01-mobil-mimari.md#4-rotalar-expo-router)). Kart alt sayfanın %40 konumundadır. Okuyucu, kelime kartın üstünde görünür kalacak biçimde kayar. Açılış bütçesi 100 ms'dir (öneri).
+
+**İsteğe bağlı paket kuralı** ([K-58](../00-ozet/02-karar-defteri.md#k-58--seçim-kelime-kartı-bağlantılar-ve-geri-dönüş-a25) madde 5). Kart hiçbir isteğe bağlı pakete bağımlı değildir. `kelime-kok` yoksa kelime, konum ve eylemler çalışır; kök, lemma ve anlam gizlenir; panel `core` bağlantılarını ve "Kelime bilgisi paketi yüklü değil · İndir" satırını gösterir. Kartın Arapça metni `unit.text` dilimidir.
 
 | Satır | İçerik | Kaynak | Veri yoksa |
 |---|---|---|---|
-| 1 | Arapça kelime (büyük, Unicode), "Bakara 255 · 3. kelime" | Tanzil | Uygulanmaz |
-| 2 | Türkçe kelime anlamı | Onaylı lemma anlamı ([K-19](../00-ozet/02-karar-defteri.md#k-19--kuran-kelime-anlamları)); `kelime-kok` paketi | Paket var, anlam onaysızsa "Anlam henüz onaylanmadı"; `dev` ve `internal` derlemelerinde taslak "doğrulanmamış" rozetiyle (K-25, K-42). Paket yoksa satır gösterilmez |
+| 1 | Arapça kelime (büyük, Unicode), "Bakara 255 · 3. kelime" | Tanzil (`unit.text` dilimi) | Uygulanmaz |
+| 2 | Türkçe kelime anlamı | Onaylı lemma anlamı ([K-19](../00-ozet/02-karar-defteri.md#k-19--kuran-kelime-anlamları)); `kelime-kok` paketi | Paket var, lemmanın anlam satırı yoksa "Anlam henüz onaylanmadı"; `dev` ve `internal` derlemelerinde taslak "doğrulanmamış" rozetiyle (K-25, K-42); `public`'te uygulama onaysız anlamı ayrıca reddeder. Paket yoksa satır gösterilmez |
 | 3 | Kök harfleri (ح ي ي), "Bu kök Kur'an'da N yerde geçer" | `kelime-kok` paketi (QAC) | Paket kurulu değilse satır gösterilmez; kart Arapça kelimeyi, konumunu ve eylemleri gösterir ([Kapsam ve fazlar §3](./01-kapsam-ve-fazlar.md#3-i̇çerik-seti)). |
 | 4 | Lemma ve kısa morfoloji satırı | `kelime-kok` paketi (QAC) | Satır gösterilmez |
 | 5 | ▶ Kelimenin sesi | Ses paketi ve kelime zamanlaması | Satır gizlenir |
 
-**Eylemler:** Kökü incele (`kelime-kok` varsa) · Bu kelime nerede geçiyor? · Âyetin tefsiri · Kopyala · Not/Vurgu ekle.
+**Eylemler:** Kökü incele (`kelime-kok` varsa) · Bu kelime nerede geçiyor? · Âyetin tefsiri (tefsir ekranını açar) · Kopyala · Not/Vurgu ekle (A30). "Yer imi" A30'a kadar gösterilmez.
 
-Kart yukarı çekilince ya da "Bu kelime nerede geçiyor?" seçilince aynı alt sayfa Bağlantılar paneline dönüşür; ikinci sayfa açılmaz. "Kökü incele" paneli Kur'an grubu ve kök süzgeciyle açar. Başka kelimeye dokunmak içeriği değiştirir. "Kapat" ve Android geri tuşu kartı kapatır.
+Kart yukarı çekilince ya da "Bu kelime nerede geçiyor?" seçilince aynı alt sayfa Bağlantılar paneline dönüşür; ikinci sayfa açılmaz. "Kökü incele" paneli Kur'an grubu ve kök süzgeciyle açar. Başka kelimeye dokunmak içeriği değiştirir. "Kapat" ve Android geri tuşu kartı kapatır. Paneli küçültünce aynı kelimenin kartına dönülür ve panelin iç yığını korunur; alt sayfa kapanınca silinir ([K-58](../00-ozet/02-karar-defteri.md#k-58--seçim-kelime-kartı-bağlantılar-ve-geri-dönüş-a25) madde 5).
 
 ## 8. Bağlantılar paneli
 
-**Giriş ve çözümleyici.** Panel eylem çubuğundan, kelime kartından, lügat ve iktibas kartından açılır. Bağlantılar cihaza önceden hesaplanmış gelir; model çalıştırılmaz. Seçim nereden yapılırsa yapılsın aynı çözümleyici çalışır: Arapça kelime kök ve lemmaya, Kur'an ifadesi iktibas tablosuna, Türkçe kelime Türkçe → kök sözlüğüne, Türkçe ifade FTS5 ifade sorgusuna, Risale'deki Arapça ibare iktibas tespitiyle âyete gider ([Bağlantı modeli](../05-capraz-referans/01-baglanti-modeli.md)).
+**Giriş ve çözümleyici.** Panel eylem çubuğundan, kelime kartından, lügat ve iktibas kartından açılır. Bağlantılar cihaza önceden hesaplanmış gelir; model çalıştırılmaz. Seçim nereden yapılırsa yapılsın aynı çözümleyici çalışır: Arapça kelime kök ve lemmaya, Kur'an ifadesi iktibas tablosuna, Türkçe kelime Türkçe → kök sözlüğüne, Türkçe ifade FTS5 ifade sorgusuna, Risale'deki Arapça ibare iktibas tespitiyle âyete gider ([Bağlantı modeli](../05-capraz-referans/01-baglanti-modeli.md)). Kelime, kelime aralığı, kök ve lemma sorgularında kök ve lemma sonuçları yalnız `word_morph`'tan, öteki türler `xref_idx`'ten gelir; âyetin tamamında bütün türler `xref_idx`'tendir ([K-58](../00-ozet/02-karar-defteri.md#k-58--seçim-kelime-kartı-bağlantılar-ve-geri-dönüş-a25) madde 6).
 
 **Yerleşim.** Telefonda alt sayfanın büyük konumu (ekranın yaklaşık %90'ı), tablette sol sayfa. Başlıkta seçimin özeti ("sabr · kök ص ب ر · Bakara 2:153"), zincir varsa kırıntı izi ve "Kapat" durur.
-- Gruplar sabit sırayla gelir: **Kur'an, Meal, Tefsir, Hadis, Risale-i Nur, Kitaplar.** Boş grup gizlenir; Kitaplar kitaplar gelene kadar görünmez. Kur'an grubunda kök sonuçları lemma çipleriyle süzülür; `kelime-kok` paketi yoksa kök sonuçları gelmez.
+- Gruplar sabit sırayla gelir: **Kur'an, Meal, Tefsir, Hadis, Risale-i Nur, Kitaplar.** Boş grup gizlenir; Kitaplar kitaplar gelene kadar görünmez. Kur'an grubunda kök sonuçları lemma çipleriyle süzülür; `kelime-kok` paketi yoksa kök sonuçları gelmez ve "Kelime bilgisi paketi yüklü değil · İndir" satırı görünür.
 - Paket cihazda yoksa grup başlığında "Paketi indir (boyut)" durur; paket derlemede hiç yoksa grup gizlenir.
-- Grup içinde sıra: güven etiketi, puan, metin sırası. "Metin sırası" düğmesi mushaf ya da kitap sırasına geçirir. Puanları birleştiren "Önerilen" listesi (RRF) v1.x'tedir; gelince grupların başında durur ([Bağlantı modeli §7](../05-capraz-referans/01-baglanti-modeli.md#7-önerilen-listesi)).
-- Boş sonuç: "Bu seçim için bağlantı bulunamadı · Tam ifadeyi ara" (Ara sekmesini açar).
+- Grup içinde sıra: sınıf (onaylı ve doğrulanmış sözlük, yüksek, orta, düşük), lemma kökten önce, puan, metin sırası ([K-58](../00-ozet/02-karar-defteri.md#k-58--seçim-kelime-kartı-bağlantılar-ve-geri-dönüş-a25) madde 6). Grupta önce 3 satır görünür; "Tümünü göster (N)" 20'şer yükler. "Metin sırası" düğmesi mushaf ya da kitap sırasına geçirir. Puanları birleştiren "Önerilen" listesi (RRF) v1.x'tedir; gelince grupların başında durur ([Bağlantı modeli §7](../05-capraz-referans/01-baglanti-modeli.md#7-önerilen-listesi)).
+- Boş sonuç: "Bu seçim için bağlantı bulunamadı · Tam ifadeyi ara" (Ara sekmesini açar). "Tam ifadeyi ara" A28'den önce gösterilmez; A28 ekler ([K-58](../00-ozet/02-karar-defteri.md#k-58--seçim-kelime-kartı-bağlantılar-ve-geri-dönüş-a25) madde 5).
 
-**Sonuç satırı** okunabilir adres ("Sözler › 10. Söz › 3. Hakikat ¶4"), eşleşen aralığı vurgulanmış kısa alıntı, gerekçe çipi ve güven etiketi taşır; Risale satırı seçili baskının sayfasını da verir. Dokunuş hedefe atlar (bölüm 9); uzun basış satırı yerinde genişletip önizler.
+**Sonuç satırı** okunabilir adres ("Sözler › 10. Söz › 3. Hakikat ¶4"), eşleşen aralığı vurgulanmış kısa alıntı, gerekçe çipi ve güven etiketi taşır; Risale satırı seçili baskının sayfasını da verir. Dokunuş hedefe atlar (bölüm 9); uzun basış satırı yerinde genişletip önizler. Meal grubunda yalnız okuyucuda gösterilen mealin satırları vardır; Mushaf biçiminde (ekranda meal yokken) meal satırı ve okuyucusu henüz olmayan hedeflerin satırı atlamaz, metni yerinde açar ([K-58](../00-ozet/02-karar-defteri.md#k-58--seçim-kelime-kartı-bağlantılar-ve-geri-dönüş-a25) madde 6). Onaysız birim "doğrulanmamış" rozeti taşır. Aynı hedef birim tek satırdır. Satırda en çok iki gerekçe görünür, kalanı "+N"dir. Açılış yeri ve birleştirme kuralı [K-58](../00-ozet/02-karar-defteri.md#k-58--seçim-kelime-kartı-bağlantılar-ve-geri-dönüş-a25) madde 6'dadır.
 
 **Gerekçe çipleri:** `atif` "açık atıf" · `iktibas` "doğrudan iktibas %100" (kapsama oranı) · `ima` "îmâ (metin verilmeden)" · `kok` "aynı kök ص ب ر" · `lemma` "aynı kelime" · `konu` "konu: Haşir" · `benzer_ayet` "benzer âyet" · `anlamsal` "anlamca yakın · makine önerisi" (faz atanmadı) · âyet ↔ meal ve tefsir aralığı "bu âyetin tefsiri (255–257)" · FTS5 eşleşmesi "aynı ifade".
 
@@ -159,11 +161,13 @@ Kart yukarı çekilince ya da "Bu kelime nerede geçiyor?" seçilince aynı alt 
 | **orta** | Makul kanıtlı otomatik | Orta güven: otomatik, `0,70 ≤ confidence < 0,90` | İnce çerçeve, "otomatik" |
 | **düşük** | Zayıf kanıt: kısa ifade, kalıp söz | Düşük güven: otomatik, `0,50 ≤ confidence < 0,70` | Kesik çizgi; "Daha fazla (otomatik) · N" altında katlı |
 
+`word_morph`'tan gelen kök ve lemma sonuçları bu tablonun dışındadır: "doğrulanmış sözlük" etiketi taşır. Bağ onaylı sözlükten gelir; dilbilimsel kesinlik iddiası yoktur. Onaylı `xref_idx` satırında "kesin" kalır ([K-58](../00-ozet/02-karar-defteri.md#k-58--seçim-kelime-kartı-bağlantılar-ve-geri-dönüş-a25) madde 6).
+
 `anlamsal` satırlar "Makine önerisi" rozetiyle her zaman katlıdır. İç derlemede onay isteyen türdeki `aday` satır "Aday" rozetiyle açık görünür. `red` ve `confidence < 0,50` satırlar gösterilmez. Eski plan 0,6 altını gizliyordu (`quran-app-docs/04-okuma/03-risale-i-nur-okuyucu.md`); bu tasarım 0,50–0,70 arasını katlar ve okura bırakır. Yapay zekâ kaynaklı bağlantı "doğrulanmamış" rozeti taşır (K-25). Bağlantı oyu (beğen, beğenme) ve hata bildirimi sunucu gerektirdiği için v1.x'tedir.
 
 ## 9. Atla ve dön
 
-İncelenen araçların hiçbirinde açık bir geri dönüş yığını yok ([araştırma raporu](../09-kaynakca.md)). Yığın uygulama düzeyindedir ve `useReader` deposunda durur ([Mobil mimari §5](../06-mobil/01-mobil-mimari.md#5-durum-yönetimi)). Kayıt: `{ rota, çapa, ofset, seçim, biçim, gerekçe }`; gerekçe atlamanın nedenidir ("Kök: ح ي ي", "Açık atıf").
+İncelenen araçların hiçbirinde açık bir geri dönüş yığını yok ([araştırma raporu](../09-kaynakca.md)). Yığın uygulama düzeyindedir ve `useReader` deposunda durur ([Mobil mimari §5](../06-mobil/01-mobil-mimari.md#5-durum-yönetimi)). Kayıt `{ rota, yer, sayfa, seçim, panel, gerekçe }` alanlarını taşır; `yer` A24'ün `{ çapa, oran, görünüm }` tipidir ([K-58](../00-ozet/02-karar-defteri.md#k-58--seçim-kelime-kartı-bağlantılar-ve-geri-dönüş-a25) madde 8). Gerekçe atlamanın nedenidir ("Kök: ح ي ي", "Açık atıf").
 
 ```mermaid
 flowchart LR
@@ -172,14 +176,14 @@ flowchart LR
   R -. "Okuduğun yere dön" .-> O
 ```
 
-1. Her atlamadan önce bulunulan konum yığına yazılır.
+1. Her atlamadan önce bulunulan konum yığına yazılır. Atlama: derin bağlantı, panel sonucu, başka sayfadaki birleşik meal. Fihrist, sayfa çevirme ve kaydırma atlama değildir. Başarısız ya da aynı yere giden istek zinciri değiştirmez ([K-58](../00-ozet/02-karar-defteri.md#k-58--seçim-kelime-kartı-bağlantılar-ve-geri-dönüş-a25) madde 8 ve 9).
 2. **Kırıntı izi** panelin başında ve zincir açıkken okuyucunun üst çubuğu altında görünür: "Bakara 255 › Kök: ح ي ي › Âl-i İmrân 2". Konuma dokunmak oraya döner ve üstündeki kayıtları siler; gerekçeye dokunmak o konumdaki paneli aynı durumla açar.
-3. **"↩ Okuduğun yere dön (Bakara 255)" çipi** konum başlangıçtan farklı olduğu sürece her okuyucu ekranında durur. Dokunuş başlangıç çapasına, ofsetine ve biçimine döner, yığını temizler.
-4. Çipin yanındaki **"Burada kal"** zinciri bitirir ve bulunulan yeri yeni okuma konumu yapar.
-5. Zincir açıkken `reading_position` yazılmaz. Bu kural mobil mimarideki "sayfa durduktan 1 saniye sonra yaz" kuralını sınırlar.
-6. Android geri tuşu zincirde bir adım geri gider. iOS kenar kaydırması yönlendiricinin yığınını izler; geri dönüş yığını etkilenmez, çip görünür kalır.
-7. Derinlik sınırı 12 adımdır (öneri); aşılınca başlangıç korunur, en eski ara kayıt düşer.
-8. Derin bağlantı da bir atlamadır; açılmadan önce bulunulan konum başlangıç olarak yazılır ([Mobil ekranlar §7](./03-mobil-ekranlar.md#7-derin-bağlantılar)).
+3. **"↩ Okuduğun yere dön (Bakara 255)" çipi** zincir açık olduğu sürece her okuyucu ekranında durur. Dokunuş doğrudan başlangıca döner ve zinciri siler. Dönüş yalnız konumu getirir: seçim temizlenir, alt sayfa kapanır. Fihrist ya da bağlantıyla başlangıç yerini seçmek zinciri kapatır; kaydırarak başlangıca varmak kapatmaz.
+4. Çipin yanındaki **"Burada kal"** önce bulunulan yeri yeni okuma konumu olarak yazar. Yazılırsa zinciri siler; yazılamazsa çip kalır ve hata söylenir.
+5. Zincir açıkken `reading_position` yazılmaz; yalnız "Burada kal" yazar ([K-58](../00-ozet/02-karar-defteri.md#k-58--seçim-kelime-kartı-bağlantılar-ve-geri-dönüş-a25) madde 7). Bu kural mobil mimarideki "sayfa durduktan 1 saniye sonra yaz" kuralını sınırlar. "Burada kal" denmeden uygulama kapanırsa son kayıtlı konum açılır; bu bilinçlidir. Zincir kapanınca bulunulan yer hemen yazılır.
+6. Android geri tuşu sırası alt sayfa, seçim, zincir, yönlendiricidir. Zincirde bir adım geri gider; başlangıca varınca zincir kapanır. iOS kenar kaydırması yönlendiricinin yığınını izler; geri dönüş yığını etkilenmez, çip görünür kalır.
+7. Zincir bellektedir ve başlangıç dahil en çok 12 kayıttır; aşılınca en eski ara kayıt düşer.
+8. Derin bağlantı da bir atlamadır. Kayıt varsa ve yer farklıysa eski konum başlangıç olur; sıcak açılışta bulunulan konum başlangıçtır; kayıt yoksa çip çıkmaz ([K-58](../00-ozet/02-karar-defteri.md#k-58--seçim-kelime-kartı-bağlantılar-ve-geri-dönüş-a25) madde 10; [Mobil ekranlar §7](./03-mobil-ekranlar.md#7-derin-bağlantılar)).
 9. **Tek çip yuvası.** Okuyucu ekranının altında, mini oynatıcının hemen üstünde tek bir çip yuvası vardır. Öncelik sırası:
    1. Atlama zinciri açıkken "↩ Okuduğun yere dön" ve "Burada kal".
    2. Zincir yokken ve takip kapalıyken, çalan âyet ekranda değilse "Okunan âyete dön"; tefsir görünümünde "Etkin âyete git".
@@ -262,8 +266,8 @@ Kurallar [Tasarım sistemi §9](./04-tasarim-sistemi.md#9-erişilebilirlik-kontr
 
 | No | Soru | Sahibi |
 |---|---|---|
-| OD-1 | İki âyete yayılan seçimin çapası | [Çapa şeması](../03-veri/01-capa-semasi.md) |
-| OD-2 | Türkçe metinde yerel seçimin ofsetini almak (Mod C **çözüldü**, 25 Aralık 2026: "Seç" kipi, [K-57](../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) madde 9) | [Mobil mimari](../06-mobil/01-mobil-mimari.md) |
+| OD-1 | ~~İki âyete yayılan seçimin çapası~~ **Çözüldü (28 Aralık 2026):** âyet başına bir çapa | [K-58](../00-ozet/02-karar-defteri.md#k-58--seçim-kelime-kartı-bağlantılar-ve-geri-dönüş-a25) |
+| OD-2 | Türkçe metinde yerel seçimin ofsetini almak. Mod C **çözüldü** (25 Aralık 2026): "Seç" kipi, [K-57](../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) madde 9. Meal **çözüldü** (29 Aralık 2026): "Seç" kipi; yerel seçim [İ-35](../10-claude-code/06-insan-adimlari.md)'te geçmedi ([K-58](../00-ozet/02-karar-defteri.md#k-58--seçim-kelime-kartı-bağlantılar-ve-geri-dönüş-a25) madde 3). Tefsir ve Risale açık | [Mobil mimari](../06-mobil/01-mobil-mimari.md) |
 | OD-3 | ~~Medine düzeninde iki sayfaya bölünen âyet var mı~~ **Çözüldü (25 Aralık 2026):** yoktur | [K-57](../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) |
 | OD-4 | ~~Güven etiketlerinin kesin eşikleri~~ **Çözüldü (19 Ekim 2026):** koşullar ve eşikler Bağlantı modeli §6'dakilerdir; bölüm 8 onları ekrandaki etiketlere bağlar. | [Bağlantı modeli](../05-capraz-referans/01-baglanti-modeli.md#6-puanlama) |
 | OD-5 | Lügat kısa anlamının kelime üstünde (ruby) gösterimi | Prototip |

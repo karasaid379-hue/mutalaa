@@ -17,7 +17,8 @@ const APP_DIR = './src/app';
 /** Every route of Mobil ekranlar 2 that A21 builds, with an address and the screen it draws. */
 const ROUTES: readonly (readonly [string, string, string])[] = [
   ['index.tsx', '/', 'ekran-oku'],
-  ['+not-found.tsx', '/boyle/bir/adres/yok', 'ekran-bulunamadi'],
+  // Every path that no other route takes: not found, or the deep link of an anchor (test/reader-chain.test.tsx).
+  ['[...capa].tsx', '/boyle/bir/adres/yok', 'ekran-bulunamadi'],
   ['onboarding/index.tsx', '/onboarding', 'ekran-tanitim'],
   ['(tabs)/oku/index.tsx', '/oku', 'ekran-oku'],
   ['(tabs)/oku/fihrist.tsx', '/oku/fihrist', 'ekran-fihrist'],
@@ -73,6 +74,16 @@ const ROUTES: readonly (readonly [string, string, string])[] = [
     '(tabs)/ayarlar/gelistirici/cizim-sinamasi.tsx',
     '/ayarlar/gelistirici/cizim-sinamasi',
     'ekran-cizim-sinamasi',
+  ],
+  [
+    '(tabs)/ayarlar/gelistirici/meal-secimi.tsx',
+    '/ayarlar/gelistirici/meal-secimi',
+    'ekran-meal-secimi',
+  ],
+  [
+    '(tabs)/ayarlar/gelistirici/baglanti-olcumu.tsx',
+    '/ayarlar/gelistirici/baglanti-olcumu',
+    'ekran-baglanti-olcumu',
   ],
   ['not/[id].tsx', '/not/yeni', 'ekran-not'],
   ['hatim/yeni.tsx', '/hatim/yeni', 'ekran-hatim-yeni'],
@@ -212,7 +223,7 @@ describe('tabs', () => {
   });
 });
 
-describe('+not-found', () => {
+describe('a path that is not there', () => {
   it.each([
     ['bulunamadi-arada-dene', '/ara', 'ekran-ara'],
     ['bulunamadi-okumaya-don', '/oku', 'ekran-oku'],

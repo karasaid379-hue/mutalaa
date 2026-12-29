@@ -6,14 +6,17 @@ import { useCallback } from 'react';
 
 import { useReader, type Jump } from './useReader';
 
-/** `go` makes the jump; null while it cannot be made yet. Give the same function as long as it does the same. */
-export function useJump(go: ((jump: Jump) => void) | null): void {
+/**
+ * `go` makes the jump; null while it cannot be made yet. Give the same function as long as it does the same. With
+ * `except`, jumps of that kind stay asked for.
+ */
+export function useJump(go: ((jump: Jump) => void) | null, except?: Jump['kind']): void {
   const jump = useReader((state) => state.jump);
   useFocusEffect(
     useCallback(() => {
-      if (jump === null || go === null) return;
+      if (jump === null || go === null || jump.kind === except) return;
       useReader.setState({ jump: null });
       go(jump);
-    }, [go, jump]),
+    }, [except, go, jump]),
   );
 }

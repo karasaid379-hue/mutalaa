@@ -1,7 +1,7 @@
 # Test stratejisi
 
-> **Sürüm:** 1.22 · **Tarih:** 27 Aralık 2026 · **Durum:** Taslak
-> **Bağlı kararlar:** [K-56](../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) · [K-55](../00-ozet/02-karar-defteri.md#k-55--tasarım-jetonları-ve-tasarım-vitrini-a22) · [K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) · [K-52](../00-ozet/02-karar-defteri.md#k-52--risale-altyapısı-kapsam-metin-baskı-sayfası-ve-onay-yolu) · [K-51](../00-ozet/02-karar-defteri.md#k-51--bağlantı-katmanı-ofsetli-tabloların-korunması-otomatik-türkçe--kök-onayı-değerlendirme-setleri-ve-yayın-kapısı) · [K-50](../00-ozet/02-karar-defteri.md#k-50--yapay-zekâ-işlerinin-proje-sonuna-ertelenmesi-hazır-anlam-adayları-qac-sözlüğü-ve-kelime-anlamı-görünürlüğü) · [K-41](../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme) · [K-37](../00-ozet/02-karar-defteri.md#k-37--editoryal-şema-ayrıntıları) · [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-17](../00-ozet/02-karar-defteri.md#k-17--arama-sqlite-fts5) · [K-18](../00-ozet/02-karar-defteri.md#k-18--depolama-yöneticisi-v1de) · [K-26](../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-35](../00-ozet/02-karar-defteri.md#k-35--çapa-api-ayrıntıları) · [K-36](../00-ozet/02-karar-defteri.md#k-36--arama-normalizasyonu-ayrıntıları) · [K-27](../00-ozet/02-karar-defteri.md#k-27--tek-bağlantı-tablosu) · [K-33](../00-ozet/02-karar-defteri.md#k-33--net-test-çalıştırıcısı-xunitv3--microsofttestingplatform) · [K-39](../00-ozet/02-karar-defteri.md#k-39--tanzil-alımı-simple-cleanin-yeri-kanonik-kaynakta-hat-yazma-kuralı-kilit)
+> **Sürüm:** 1.23 · **Tarih:** 28 Aralık 2026 · **Durum:** Taslak
+> **Bağlı kararlar:** [K-58](../00-ozet/02-karar-defteri.md#k-58--seçim-kelime-kartı-bağlantılar-ve-geri-dönüş-a25) · [K-56](../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) · [K-55](../00-ozet/02-karar-defteri.md#k-55--tasarım-jetonları-ve-tasarım-vitrini-a22) · [K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) · [K-52](../00-ozet/02-karar-defteri.md#k-52--risale-altyapısı-kapsam-metin-baskı-sayfası-ve-onay-yolu) · [K-51](../00-ozet/02-karar-defteri.md#k-51--bağlantı-katmanı-ofsetli-tabloların-korunması-otomatik-türkçe--kök-onayı-değerlendirme-setleri-ve-yayın-kapısı) · [K-50](../00-ozet/02-karar-defteri.md#k-50--yapay-zekâ-işlerinin-proje-sonuna-ertelenmesi-hazır-anlam-adayları-qac-sözlüğü-ve-kelime-anlamı-görünürlüğü) · [K-41](../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme) · [K-37](../00-ozet/02-karar-defteri.md#k-37--editoryal-şema-ayrıntıları) · [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-17](../00-ozet/02-karar-defteri.md#k-17--arama-sqlite-fts5) · [K-18](../00-ozet/02-karar-defteri.md#k-18--depolama-yöneticisi-v1de) · [K-26](../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-35](../00-ozet/02-karar-defteri.md#k-35--çapa-api-ayrıntıları) · [K-36](../00-ozet/02-karar-defteri.md#k-36--arama-normalizasyonu-ayrıntıları) · [K-27](../00-ozet/02-karar-defteri.md#k-27--tek-bağlantı-tablosu) · [K-33](../00-ozet/02-karar-defteri.md#k-33--net-test-çalıştırıcısı-xunitv3--microsofttestingplatform) · [K-39](../00-ozet/02-karar-defteri.md#k-39--tanzil-alımı-simple-cleanin-yeri-kanonik-kaynakta-hat-yazma-kuralı-kilit)
 
 Bu dosya neyin, hangi araçla, ne zaman test edildiğini tanımlar. Eşik değerlerinin çoğu bu dosyanın önerisidir; ilk ölçümden sonra kalibre edilir ve öyle işaretlidir.
 
@@ -278,11 +278,13 @@ name: Sayfa aç, kelimeye dokun, bağlantıya git, geri dön
 - tapOn: { id: "kelime-q:2:255:3" }
 - assertVisible: { id: "kelime-karti" }
 - tapOn: "Bağlantılar"
-- tapOn: { id: "baglanti-0" }
+- tapOn: { id: "baglanti-.*", index: 0 }
 - assertVisible: { id: "geri-don-cipi" }
 - tapOn: { id: "geri-don-cipi" }
 - assertVisible: { id: "ayet-q:2:255" }
 ```
+
+Panel satırının `testID`'si `baglanti-{satır anahtarı}` biçimindedir ([K-58](../00-ozet/02-karar-defteri.md#k-58--seçim-kelime-kartı-bağlantılar-ve-geri-dönüş-a25) madde 6); sıra numarası taşımaz. Akış bu yüzden ilk satırı `baglanti-.*` ve `index: 0` ile seçer (Maestro'da `id` için düzenli ifade ve `index` seçicisi Doğrulanacak, A33).
 
 | Akış | Adımlar ve doğrulama |
 |---|---|
@@ -298,7 +300,7 @@ Android'de ASCII dışı karakter girişi Doğrulanacak; arama akışı bu yüzd
 |---|---|---|
 | Arama | 50 ms altı (p95 < 50 ms), orta seviye Android ([K-17](../00-ozet/02-karar-defteri.md#k-17--arama-sqlite-fts5)) | `dev` ve `internal` derlemedeki "Arama ölçümü" ekranı, `shared/test-vectors/arama/olcum.jsonl` ([Arama](../03-veri/05-arama-fts5.md) §6) |
 | Sayfa çevirme | 60 fps; takılan kare oranı ≤ %5 (öneri) | Android `gfxinfo`, iOS Instruments |
-| Kelime kartı, Bağlantılar ilk sonuç | ≤ 100 ms (öneri) | Kıyas ekranı |
+| Kelime kartı, Bağlantılar ilk sonuç | ≤ 100 ms (sıcak sorgu, P95; [K-58](../00-ozet/02-karar-defteri.md#k-58--seçim-kelime-kartı-bağlantılar-ve-geri-dönüş-a25) madde 12) | Kıyas ekranı |
 | Soğuk açılış | Açık soru: eski plan iki değer veriyor (TTI < 3 s; iPhone 12'de < 1,5 s, düşük seviye Android'de < 2,5 s) | Sürüm ölçümü |
 | Bellek | < 200 MB (eski plan; öneri) | Sürüm ölçümü |
 | Uygulama boyutu | Açık soru: eski plandaki < 30 MB bütçesi gömülü `core` paketiyle uyuşmayabilir | Her sürümde kaydedilir |

@@ -11,16 +11,17 @@ import {
   type PageRange,
   type ReadingPlace,
   type ReadingView,
+  type WordPoint,
 } from '@mutalaa/reader-core';
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { View } from 'react-native';
 
 import type { MealId } from '@/features/settings';
-import { useFocusMode } from '@/lib/focus-mode';
 import { t } from '@/lib/i18n';
 import { useScreenReader } from '@/lib/screen-reader';
 import { Button, ThemedText } from '@/lib/ui';
 
+import { broughtBarsBack } from '../bars';
 import { useAyahs } from '../hooks/useAyahs';
 import { useMeals, type Meals } from '../hooks/useMeals';
 import { useBlocks } from '../hooks/usePageContent';
@@ -28,6 +29,7 @@ import { useReader } from '../hooks/useReader';
 import { useWordNodes } from '../hooks/useWordNodes';
 import type { Pane } from '../layout';
 import { WordSpans } from '../mushaf-c/AyahFlow';
+import { touch as touchSelection, touchEnd } from '../selection/pick';
 import { ayahItems, AyahList, ayahParagraphs } from './AyahList';
 import { entryKey } from './MealEntry';
 import { MealList } from './MealList';
@@ -47,14 +49,6 @@ const WAITING = { state: 'yukleniyor' } as const;
 function ayahOfWord(word: string): string | null {
   const ref = tryParse(word)?.anchor;
   return ref?.t === 'q' ? format({ anchor: { t: 'q', sure: ref.sure, ayet: ref.ayet } }) : null;
-}
-
-/** While the bars are hidden a single tap brings them back, also on what has an action of its own. */
-function broughtBarsBack(screenReader: boolean): boolean {
-  // A screen reader always has the bars (useBarsHidden): no press is taken from it.
-  if (screenReader || !useFocusMode.getState().hidden) return false;
-  useFocusMode.setState({ hidden: false });
-  return true;
 }
 
 /** The meal could not be read; the Arabic above it or beside it stays. */
@@ -162,6 +156,21 @@ export const ReaderPage = memo(function ReaderPage({
     };
   }, [page, topsRef]);
 
+  // The word of an open card stays above the sheet (K-58 item 5). The room below the text has to be there first.
+  const studied = useReader((state) =>
+    state.sheet === 'kelime' ? (state.study?.word ?? null) : null,
+  );
+  useEffect(() => {
+    const ayah = studied === null ? null : ayahOfWord(studied);
+    const found = ayahs?.find((a) => a.address.anchor === ayah);
+    const piece = found?.pieces.find((p) => p.kind === 'kelime' && p.anchor === studied);
+    if (ayah === null || piece === undefined) return;
+    const frame = requestAnimationFrame(() => {
+      for (const handle of Object.values(handles.current)) handle?.reveal(ayah, piece.start);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [ayahs, studied]);
+
   const show = useCallback((pane: Pane, anchor: string) => {
     handles.current[pane]?.alignTo(anchor, viewOf(pane));
   }, []);
@@ -206,16 +215,44 @@ export const ReaderPage = memo(function ReaderPage({
     [keep, show],
   );
 
+  /** An end of a selection: a word of an ayah of this page, or its end sign (`word` null). */
+  const pointOf = useCallback(
+    (anchor: string, word: number | null): WordPoint | null => {
+      const found = ayahs?.find((a) => a.address.anchor === anchor);
+      if (found === undefined) return null;
+      const { sure, ayet } = found.address;
+      const words = found.pieces.filter((piece) => piece.kind === 'kelime').length;
+      return { sure, ayet, word, words };
+    },
+    [ayahs],
+  );
+
   // Okuma deneyimi 4: the first tap in focus mode only brings the bars back, on a word, an entry or a link.
   const openWordCard = useReader((state) => state.openWordCard);
   const pressWord = useCallback(
     (word: string) => {
       if (broughtBarsBack(screenReader)) return;
+      if (useReader.getState().selecting) {
+        const ref = tryParse(word)?.anchor;
+        const ayah = ayahOfWord(word);
+        const point = ayah !== null && ref?.t === 'q' ? pointOf(ayah, ref.ilk ?? null) : null;
+        if (point !== null) touchSelection({ kind: 'kuran', point });
+        return;
+      }
       const ayah = two ? ayahOfWord(word) : null;
       if (ayah !== null) select('sayfa', ayah);
       openWordCard(word);
     },
-    [openWordCard, screenReader, select, two],
+    [openWordCard, pointOf, screenReader, select, two],
+  );
+
+  const pressEnd = useCallback(
+    (ayah: string) => {
+      if (broughtBarsBack(screenReader)) return;
+      const point = pointOf(ayah, null);
+      if (point !== null) touchEnd(point);
+    },
+    [pointOf, screenReader],
   );
 
   const pressEntry = useMemo(
@@ -233,7 +270,9 @@ export const ReaderPage = memo(function ReaderPage({
       if (broughtBarsBack(screenReader)) return;
       const { index } = ayahAddress(carrier);
       if (index < range.first || index > range.last) {
-        useReader.setState({ jump: { anchor: carrier, view: 'meal' } });
+        useReader.setState({
+          jump: { kind: 'atlama', anchor: carrier, view: 'meal', reason: t('zincir.birlesikMeal') },
+        });
         return;
       }
       const pane: Pane = byAyah ? 'ayetler' : 'meal';
@@ -267,7 +306,12 @@ export const ReaderPage = memo(function ReaderPage({
             onPlace={moved}
           >
             {pane === 'sayfa' ? (
-              <PageView content={drawn} activeAyah={marked} onWordPress={pressWord} />
+              <PageView
+                content={drawn}
+                activeAyah={marked}
+                onWordPress={pressWord}
+                onEndPress={pressEnd}
+              />
             ) : pane === 'meal' ? (
               <Ready content={content}>
                 {({ ayahs: shownAyahs }) =>
@@ -303,6 +347,7 @@ export const ReaderPage = memo(function ReaderPage({
                       notice={meals.state === 'hata' ? <MealProblem onRetry={meals.retry} /> : null}
                       noMeal={meal === null}
                       onWordPress={pressWord}
+                      onEndPress={pressEnd}
                       onLink={follow}
                     />
                   )

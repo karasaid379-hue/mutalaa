@@ -555,7 +555,14 @@ describe('the reading position', () => {
 
   it('is not written while a jump can be taken back', async () => {
     await open();
-    const back = { anchor: 'q:1:1', ratio: 0, view: 'mushaf-c' } as const;
+    const back = {
+      route: '/oku',
+      place: { anchor: 'q:1:1', ratio: 0, view: 'mushaf-c' },
+      page: 1,
+      selection: null,
+      panel: null,
+      reason: null,
+    } as const;
     await act(() => useReader.setState({ returnStack: [back] }));
     await next();
     await appTo('background');

@@ -1,3 +1,4 @@
+export { withArabic } from './arabic-runs';
 export { Button } from './Button';
 export { EmptyState } from './EmptyState';
 export { useFontScale } from './font-scale';

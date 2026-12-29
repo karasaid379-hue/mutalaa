@@ -19,7 +19,7 @@ const LEVELS = ['fatal', 'error', 'warning', 'log', 'info', 'debug'] as const;
 
 /** Segments of the route tree (Mobil ekranlar 2). Any other segment of a navigation breadcrumb is a value. */
 const ROUTE_SEGMENTS = new Set([
-  ...['(tabs)', '+not-found', '_sitemap', 'index', 'onboarding', 'not', 'hatim', 'yeni', 'sayfa'],
+  ...['(tabs)', '[...capa]', '_sitemap', 'index', 'onboarding', 'not', 'hatim', 'yeni', 'sayfa'],
   ...['oku', 'fihrist', 'tefsir', 'kutuphane', 'hadis', 'risale', 'ara', 'defterim', 'koleksiyon'],
   ...[
     'ayarlar',
@@ -32,7 +32,7 @@ const ROUTE_SEGMENTS = new Set([
     'erisilebilirlik',
   ],
   ...['kaynaklar', 'hakkinda', 'gelistirici', 'vitrin', 'veri-katmani', 'cizim-sinamasi'],
-  ...['arama-olcumu', 'oz-test'],
+  ...['arama-olcumu', 'oz-test', 'meal-secimi', 'baglanti-olcumu'],
   ...['[sure]', '[ayet]', '[koleksiyon]', '[no]', '[kitap]', '[...bolum]', '[id]', '[packId]'],
   ...['[...capa]', '[param]'],
 ]);

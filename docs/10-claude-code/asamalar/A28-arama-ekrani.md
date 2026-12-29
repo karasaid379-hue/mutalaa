@@ -1,6 +1,6 @@
 # A28 · Arama ekranı
 
-> **Sürüm:** 1.4 · **Tarih:** 24 Aralık 2026 · **Durum:** Taslak · **Bağlı kararlar:** [K-17](../../00-ozet/02-karar-defteri.md#k-17--arama-sqlite-fts5) · [K-26](../../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-42](../../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-15](../../00-ozet/02-karar-defteri.md#k-15--hesap-ve-senkron-v1xte)
+> **Sürüm:** 1.6 · **Tarih:** 28 Aralık 2026 · **Durum:** Taslak · **Bağlı kararlar:** [K-58](../../00-ozet/02-karar-defteri.md#k-58--seçim-kelime-kartı-bağlantılar-ve-geri-dönüş-a25) · [K-17](../../00-ozet/02-karar-defteri.md#k-17--arama-sqlite-fts5) · [K-26](../../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-42](../../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-15](../../00-ozet/02-karar-defteri.md#k-15--hesap-ve-senkron-v1xte)
 > **Faz:** 2 · Mobil v1 (iç test) · **Önkoşul:** [A12](./A12-arama-indeksi-ve-paket-semasi.md) · [A24](./A24-okuyucu-mushaf-c.md) · **İnsan adımı:** —
 > **Ajanlar:** `mobil-gelistirici` · `test-yazari` · `hat-gelistirici` (ölçüm kümesi) · `arastirmaci` · `arayuz-denetcisi` · `inceleyici` · **Beceriler:** `mobil-ekran` · `test-vektoru` · `capa-gramer` · `metin-butunlugu` · **Tahmini oturum:** 3–4
 > **Başlat:** `/asama A28`
@@ -21,6 +21,7 @@ Ara sekmesini kurar. Arama cihazda, ATTACH edilmiş bütün metin paketlerinin F
 **Yapılır**
 - `src/features/search`: sorgu yürütücü, esere göre gruplama, "Tümü" listesi (ağırlıklı RRF), "Daha fazla", sonuç satırı; `src/app/(tabs)/ara/index.tsx` (A21'in yer tutucusu) doldurulur.
 - `ara` derin bağlantısının `q` ve `kapsam` parametreleri (A25 bu türü A28'e bırakır).
+- Bağlantılar panelinin boş sonucuna "Tam ifadeyi ara" bağlantısı. A25 bunu göstermez; panele bu aşama ekler ([K-58](../../00-ozet/02-karar-defteri.md#k-58--seçim-kelime-kartı-bağlantılar-ve-geri-dönüş-a25) madde 5; [Okuma deneyimi §8](../../01-urun/02-okuma-deneyimi.md#8-bağlantılar-paneli)). Bu aşama A25'ten önce yürütülürse bağlantı panel hazır olunca eklenir.
 - Adla adres çözümü ("Bakara 255", "Âl-i İmrân 7") ve "2:255" için en üstte "Git: …" satırı.
 - Kapsam süzgeci, tırnaklı ifade, "Tam yazımla ara" anahtarı, Arapça trigram yedeği, `kök:` süzgecinin arayüzü.
 - Son aramalar: v1 özelliği, yalnız cihazda (01-urun/01 §4.7; Gizlilik §2.1); ayrıntıları A28.1'de karara bağlanır.
@@ -129,6 +130,7 @@ adb exec-out screencap -p > .tmp/a28/ara-adres.png
 ```
 
 ## Dikkat
+- Arama sonucuna dokunmanın atlama olup olmadığı [K-58](../../00-ozet/02-karar-defteri.md#k-58--seçim-kelime-kartı-bağlantılar-ve-geri-dönüş-a25) madde 8'de yazmaz; bu aşamanın planında karara bağlanır.
 - Kanonik metin değişmez; sonuç parçası ve işaretleme yalnız kanonik metinden üretilir (K-26; `metin-butunlugu`). Kur'an'da eşleşme Simple Clean normalize metniyle, gösterim Uthmani metinle yapılır; işaretlenemeyen eşleşmede satır yine gösterilir (AR-4).
 - Türkçe küçük harf açık eşlemeyle yapılır (`packages/search`); `toLocaleLowerCase()` argümansız kullanılmaz. Hermes davranışı A32'deki öz testte ölçülür.
 - Kullanıcı girdisindeki her sözcük FTS5 dizgisi olarak çift tırnağa alınır (tırnaksız `2:255` ya da `alfa-beta` FTS5'te "no such column" hatası verir; Node SQLite 3.53.4 ölçümü); SQL metnine yalnız ATTACH takma adı girer, değerler parametredir.

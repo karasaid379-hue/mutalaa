@@ -224,7 +224,14 @@ describe('a choice of the index', () => {
   });
 
   it('writes nothing while a jump can be taken back', async () => {
-    const back = { anchor: 'q:1:1', ratio: 0, view: 'mushaf-c' } as const;
+    const back = {
+      route: '/oku',
+      place: { anchor: 'q:1:1', ratio: 0, view: 'mushaf-c' },
+      page: 1,
+      selection: null,
+      panel: null,
+      reason: null,
+    } as const;
     await openIndex();
     await act(() => useReader.setState({ returnStack: [back] }));
     await type('fihrist-ayet', '2:255');

@@ -41,3 +41,11 @@ export function parseEnv(extra: Record<string, unknown> | null | undefined): App
 }
 
 export const { flavor, manifestUrl, sentryDsn } = parseEnv(Constants.expoConfig?.extra);
+
+/** Scheme of the deep links of each build; app.config.ts registers the same one (K-35 item 6). */
+export const LINK_SCHEMES: Readonly<Record<Flavor, string>> = {
+  dev: 'mutalaa-dev',
+  internal: 'mutalaa-internal',
+  public: 'mutalaa',
+};
+export const linkScheme = LINK_SCHEMES[flavor];

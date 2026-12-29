@@ -1,6 +1,6 @@
-// The top bar of the reader (A24.4, A24.5; Okuma deneyimi 4): where the reading is, the way to the index, the reading
-// settings and the menu of the page. "Seç" comes with A25. At the accessibility sizes of the system font the title takes
-// a row of its own.
+// The top bar of the reader (A24.4, A24.5; Okuma deneyimi 4): where the reading is, the way to the index, "Seç", the
+// reading settings and the menu of the page. At the accessibility sizes of the system font the title takes a row of its
+// own.
 import { touchTarget } from '@mutalaa/ui-tokens/tokens';
 import { router } from 'expo-router';
 import { View, type ViewStyle } from 'react-native';
@@ -12,6 +12,7 @@ import { Text } from '@/lib/ui/reusables/text';
 
 import { useReader, type ReaderSheet } from '../hooks/useReader';
 import { ONE_COLUMN_SCALE } from '../layout';
+import { startSelecting, stopSelecting } from '../selection/pick';
 
 // In style, not in a class: the target holds also where no class is compiled.
 const target: ViewStyle = { minWidth: touchTarget, minHeight: touchTarget };
@@ -38,6 +39,24 @@ function SheetButton({
       onPress={() => useReader.setState({ sheet })}
     >
       <Text>{t(letters)}</Text>
+    </BaseButton>
+  );
+}
+
+/** "Seç": the next words are the ends of a selection; pressed again it ends. */
+function SelectButton() {
+  const selecting = useReader((state) => state.selecting);
+  return (
+    <BaseButton
+      testID="secim-ac"
+      variant={selecting ? 'secondary' : 'ghost'}
+      accessibilityLabel={t('secim.sec')}
+      accessibilityState={{ selected: selecting }}
+      className="px-2"
+      style={target}
+      onPress={selecting ? stopSelecting : startSelecting}
+    >
+      <Text>{t('secim.sec')}</Text>
     </BaseButton>
   );
 }
@@ -81,6 +100,7 @@ export function ReaderTopBar({ title, spokenTitle, hidden }: ReaderTopBarProps) 
           label={t('okuyucu.fihrist')}
           onPress={() => router.push('/oku/fihrist')}
         />
+        <SelectButton />
         <SheetButton
           testID="okuma-ayarlari-ac"
           sheet="ayarlar"

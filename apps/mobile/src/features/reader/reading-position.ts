@@ -1,5 +1,5 @@
-// The stored reading position of the Quran (K-57 item 6): the row of this device in user.db is the truth; MMKV holds a
-// copy of the last one that user.db took, for the case that user.db cannot be read.
+// The stored reading position of the Quran (K-57 item 6, K-58 item 7): the row of this device in user.db is the truth;
+// MMKV holds a copy of the last one that user.db took, for the case that user.db cannot be read.
 import { readingPosition } from '@mutalaa/content-schema/user';
 import {
   ayahAddress,
@@ -51,42 +51,79 @@ function ownRow(user: UserDb) {
 }
 
 /** The copy in MMKV; null when there is none or it is damaged. */
-function copy(): SavedPlace | null {
+function copy(): StoredPosition | null {
   try {
     const value: unknown = JSON.parse(kvStorage.getItem(KV_KEYS.readingPosition) ?? 'null');
     if (typeof value !== 'object' || value === null) return null;
-    const { anchor, offsetRatio, view } = value as Partial<StoredPosition>;
+    const { anchor, offsetRatio, view, page } = value as Partial<StoredPosition>;
     return typeof anchor === 'string' && typeof offsetRatio === 'number' && typeof view === 'string'
-      ? { anchor, offsetRatio, view }
+      ? { anchor, offsetRatio, view, page: typeof page === 'number' ? page : null }
       : null;
   } catch {
     return null;
   }
 }
 
-/** The position to open with. No row in user.db means none, whatever the copy says. */
-export function loadPosition(user: UserDb): SavedPlace | null {
+/** The copy follows user.db; its own failure is told and changes nothing else (K-58 item 7). */
+function keepCopy(position: StoredPosition): void {
   try {
-    const row = ownRow(user);
-    return row ? { anchor: row.anchor, offsetRatio: row.offsetRatio, view: row.view } : null;
+    const text = JSON.stringify(position);
+    if (kvStorage.getItem(KV_KEYS.readingPosition) !== text) {
+      kvStorage.setItem(KV_KEYS.readingPosition, text);
+    }
   } catch (error) {
     captureError(error, { errorKind: 'okuma_konumu' });
-    return copy();
   }
 }
 
-/** Writes user.db and, only when that succeeded, the copy. It does not throw. */
-export function savePosition(user: UserDb, position: StoredPosition): void {
+/** The row as a position; the copy is made equal to it. */
+function fromRow(row: NonNullable<ReturnType<typeof ownRow>>): SavedPlace {
+  const { anchor, offsetRatio, view, page } = row;
+  keepCopy({ anchor, offsetRatio, view, page });
+  return { anchor, offsetRatio, view };
+}
+
+/**
+ * The position to open with. No row in user.db means none, whatever the copy says. When user.db cannot be read the
+ * copy stands in, and user.db is asked once more: a row that is there wins; without one the copy is written to it.
+ */
+export function loadPosition(user: UserDb): SavedPlace | null {
+  try {
+    const row = ownRow(user);
+    return row ? fromRow(row) : null;
+  } catch (error) {
+    captureError(error, { errorKind: 'okuma_konumu' });
+  }
+  const stored = copy();
+  if (stored === null) return null;
+  const { anchor, offsetRatio, view } = stored;
+  try {
+    const row = ownRow(user);
+    if (row) return fromRow(row);
+    savePosition(user, stored);
+  } catch (error) {
+    captureError(error, { errorKind: 'okuma_konumu' });
+  }
+  return { anchor, offsetRatio, view };
+}
+
+/**
+ * Writes user.db and, only when that succeeded, the copy. It does not throw; true when user.db took the position,
+ * which is what "saved" means (K-58 item 7).
+ */
+export function savePosition(user: UserDb, position: StoredPosition): boolean {
   try {
     const row = ownRow(user);
     writeUser(user, (writer) => {
       if (row) writer.update('reading_position', row.id, position);
       else writer.insert('reading_position', { context: CONTEXT, ...position });
     });
-    kvStorage.setItem(KV_KEYS.readingPosition, JSON.stringify(position));
   } catch (error) {
     captureError(error, { errorKind: 'okuma_konumu' });
+    return false;
   }
+  keepCopy(position);
+  return true;
 }
 
 /**

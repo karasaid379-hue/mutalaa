@@ -28,7 +28,10 @@ export type AyahContent =
       readonly surahs: Surahs;
     };
 
-async function readRange(sql: SqlExecutor, range: PageRange, version: string) {
+/** Ayahs by global order; a page range is one. */
+type Range = Pick<PageRange, 'first' | 'last'>;
+
+async function readRange(sql: SqlExecutor, range: Range, version: string) {
   try {
     const [ayahs, markers] = await Promise.all([loadAyahs(sql, range), loadMarkers(sql, range)]);
     return { ayahs, markers };
@@ -44,7 +47,7 @@ async function readRange(sql: SqlExecutor, range: PageRange, version: string) {
 }
 
 /** A range is never empty, so `ayahs` of a ready content has at least one. null while the range is not known. */
-export function useAyahs(range: PageRange | null): AyahContent {
+export function useAyahs(range: Range | null): AyahContent {
   const { sql, coreVersion } = useDatabases().content;
   const surahs = useSurahs();
   const body = useQuery({
