@@ -213,6 +213,20 @@ Kapı geçmeden sonraki adım başlamaz.
 6. **Tarama ve `centered`** (30 Aralık 2026: geçti; `tarama.py`, `veri/tarama.json`, `veri/ortali.json`). Sayfa p, görüntü p + 4'tür; 602 sayfanın basılı numarası gözle okundu. Başlık yerleri ve satır başına işaret sayısı 604 sayfada tutar. 20 satır ortalıdır, ikinci düzenin listesiyle aynıdır; kuralın karar veremediği 299 satıra gözle bakıldı. Önce taramanın aynı düzen olduğu kanıtlanır: 604 sayfada satır sayısı ve başlık yerleri tutar, 20 sayfada satır başı ve sonu gözle karşılaştırılır. 177. ve 443. sayfadaki bölünme farkı burada çözülür. Sonra satırların mürekkep sınırları bulunur: orta kayması %1,5'ten az ve iki yan boşluk %3'ten fazlaysa ortalanmış; iki yan boşluk %1'den azsa tam satır; kalanlar elle karara bağlanır.
 7. **Bilgisayarda 604 sayfa çizimi** taramayla kıyaslanır (30 Aralık 2026: geçti). 3–604. sayfalardaki 6.224 âyet işaretinin satırdaki yeri baskıdan ortalama %2, P95 %6,4, en çok %17,8 ayrılır; neden baskının harfi uzatmasıdır. En ayrık 28 satır, %10'dan çok küçülen 34 satır, 1,2 em'den çok açılan 84 satır ve ortalı 7 satır tek tek bakıldı: kelimeler hepsinde aynı satırda ve aynı sıradadır. Plandaki tanım: 26 kısa ve 123 geniş satır ile küçülen, ortalanan ya da sınıra yaklaşan bütün satırlar tek tek incelenir.
 8. **Başarım ön ölçümü** telefonda, [Mobil mimari §9](../../06-mobil/01-mobil-mimari.md#9-performans-bütçeleri) sınırlarıyla yapılır. Sayfa süresi istekle başlar, bütün öğelerin yeri belli olduktan iki kare sonra biter (yerleşim bildirimi görünümler oluşmadan gelir). Sûre adları `core`'daki `sure` tablosu boşken (İ-23) yazıyla "N. sûre" görünür; başlık çiziminin denemesi İ-38'e kalır.
+
+   **Sonuç (31 Aralık 2026; Samsung SM-S938B, Android 17; JS üretim kipinde, yerel kod geliştirme derlemesinde):**
+
+   | Ölçüt | Sonuç | Sınır |
+   |---|---|---|
+   | İlk sayfa, yazı tipi dahil (tek açılış) | 169 ms | geçti (500 ms) |
+   | Sayfanın çizilmesi, 604 sayfa × 2 | ortalama 106 ve 107 ms, P95 139 ve 137 ms | **aşıyor** (P95 100 ms) |
+   | Bellek (PSS) | 1. dolaşım sonu yaklaşık 730 MB, 2. dolaşım sonu yaklaşık 800 MB | **aşıyor** (ortalama 200 MB, artış %5) |
+
+   Bellekteki artışın iki nedeni bulundu:
+   - `react-native-css-interop` 0.2.7, `className` taşıyan bir bileşenin eski çizimlerini bellekte tutuyordu. Bütün uygulamayı etkiler. `patches/react-native-css-interop@0.2.7.patch` düzeltir; `test/node/css-interop-patch.test.mjs` yamanın kurulu olduğunu denetler. Yamadan sonra JS yığınında biriken nesne kalmadı.
+   - React Native'in `LeakChecker` sınıfı her öğe için bir kayıt tutar. Çöp toplamadan sonra kalan 30,9 MB'nin 22 MB'si bu kayıtlardır (`heapprofd`). Yalnız geliştirme derlemesinde vardır (`REACT_NATIVE_DEBUG`); sürüm derlemesinin sonucu İ-38'de ölçülür.
+
+   Örnek 18 sayfaya ve 46 harf biçimine telefon görüntüsünde bakıldı: taşma, kırpılma, kopuk birleşim ve yanlış yerde işaret yok. 565, 577 ve 597. sayfalarda satırlar sıkışık ama okunur.
 - **Kapı:** 1–8 geçer ve İ-37 tamamdır. Bilgisayar çizimi telefon çiziminin yerine geçmez.
 
 ### A26.2 · Veri ve `core` (`hat-gelistirici`, `sunucu-gelistirici`)
