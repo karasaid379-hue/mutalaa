@@ -19,7 +19,7 @@ Kaynaklar: [Mobil ekranlar](../../../docs/01-urun/03-mobil-ekranlar.md), [Okuma 
 - **Metin:** Türkçe metin i18n dosyasından; arayüzde sabit Türkçe dize yok. Arapça metin sağdan sola ve `accessibilityLanguage="ar"`; Arapça ve Türkçe yazı boyutu ayrı ayarlanır.
 - **Durumlar:** yükleniyor, boş, hata ve çevrimdışı durumları [Mobil ekranlar](../../../docs/01-urun/03-mobil-ekranlar.md) §3.1 kurallarına göre.
 - **Erişilebilirlik:** dokunma hedefi en az 48×48 dp (K-54); Türkçe `accessibilityLabel`; her kaydırma jestinin görünür düğme karşılığı; alt sayfada görünür Kapat düğmesi; Hareketi Azalt açıkken solma; renk tek başına anlam taşımaz; metin %200 büyür ve kesilmez.
-- **Mushaf A:** glif kelimeler ekran okuyucudan gizlidir; her âyet Unicode metin ve "Bakara Sûresi, 255. âyet" gibi etiketle tek öğedir.
+- **Mushaf A:** çizim katmanı ekran okuyucudan gizlidir; kardeş katmanda âyet başına "Bakara Sûresi, 255. âyet" gibi etiketli tek öğe vardır. Android'de öğe Arapça metin taşımaz, iOS'ta Tanzil metnini `accessibilityLanguage="ar"` ile taşır (K-59 madde 9).
 - **Test kimliği:** çapa grameriyle: `ayet-q:2:255`, `kelime-q:2:255:3`, `kelime-karti`, `geri-don-cipi`.
 - **Sure adı:** her etiket (başlık, konum, çip, duyuru, erişilebilirlik etiketi) adı `core`'daki `sure` tablosundan alır. Tablo boşsa (sure adları İ-23 onayını bekliyor) sayısal biçim kullanılır: "2:255", "2. sûre". Ad elle yazılmaz; ad gerektiren testler `shared/data/sure-adlari.json` yokken atlanır ve ilerleme notuna yazılır.
 - **İçerik:** ekranda yalnız paketten gelen kanonik metin; örnek ya da yer tutucu Kur'an, meal, hadis, Risale metni yazılmaz. Geliştirme için açıkça sentetik `test-` fikstürü kullanılır.
