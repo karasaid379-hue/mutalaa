@@ -15,7 +15,7 @@ from typing import Final
 from mutalaa_pipeline.export.ortak import depo_koku
 from mutalaa_pipeline.mushaf_a.duzen import duzeni_denetle, duzeni_oku, satir_ogeleri
 from mutalaa_pipeline.mushaf_a.metin import metni_oku
-from mutalaa_pipeline.mushaf_a.olcu import oge_metni, olc
+from mutalaa_pipeline.mushaf_a.olcu import oge_genisligi, olc
 from mutalaa_pipeline.mushaf_a.sekil import FONT_SHA256, PROFIL, Sekillendirici, fontu_oku
 from mutalaa_pipeline.mushaf_a.yollar import CORE, DUZEN, FONT, ORTALI, ortalananlar
 
@@ -30,7 +30,7 @@ def uret(kok: Path, ortali_yolu: Path = ORTALI) -> str:
     ortali = ortalananlar(ortali_yolu)
     govde = []
     for satir, ogeler in satir_ogeleri(satirlar, metin):
-        genislikler = [round(sek.genislik(oge_metni(o, metin)) * 1000 / sek.upem) for o in ogeler]
+        genislikler = [round(oge_genisligi(o, metin, sek) * 1000 / sek.upem) for o in ogeler]
         govde.append(
             [
                 satir.page,

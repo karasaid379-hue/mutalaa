@@ -22,6 +22,7 @@ __all__ = [
     "SUTUN",
     "Olcu",
     "Yerlesim",
+    "oge_genisligi",
     "oge_metni",
     "olc",
     "yerlestir",
@@ -57,8 +58,17 @@ def oge_metni(oge: Oge, metin: Metin) -> str:
     return ayet_sonu(int(oge.capa.rsplit(":", 1)[1]))
 
 
+def oge_genisligi(oge: Oge, metin: Metin, sek: Sekillendirici) -> int:
+    """Telefondaki genislik. Android metni bosluklardan bolup cizer: ogenin icindeki bosluk (secde
+    isaretinden once, birlesik kelimede) komsu harfe yaklastirilmaz. Bugun yalniz `q:27:26:8`i
+    etkiler (150 birim; telefonda olculdu, 2026-12-31)."""
+    parcalar = oge_metni(oge, metin).split(" ")
+    bosluk = (len(parcalar) - 1) * sek.genislik(" ")
+    return sum(sek.genislik(p) for p in parcalar) + bosluk
+
+
 def olc(satir: Satir, ogeler: tuple[Oge, ...], metin: Metin, sek: Sekillendirici) -> Olcu:
-    birim = sum(sek.genislik(oge_metni(o, metin)) for o in ogeler)
+    birim = sum(oge_genisligi(o, metin, sek) for o in ogeler)
     genislik = round(birim * 1000 / sek.upem) + (len(ogeler) - 1) * ARA
     obek = sum(o.tur == "kelime" for o in ogeler) + (ogeler[0].tur == "isaret")
     return Olcu(satir.page, satir.line, genislik, len(ogeler), obek)
