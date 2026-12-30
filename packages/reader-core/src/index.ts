@@ -107,3 +107,17 @@ export type {
   ResolveFault,
   ResolveResult,
 } from './resolve.js';
+export { drawnWord } from './mushaf-a/drawn-word.js';
+export { COLUMN_MILLI, MIN_SPACE_MILLI, rowLayout, SPACE_MILLI } from './mushaf-a/row-layout.js';
+export type { RowLayout, RowSize } from './mushaf-a/row-layout.js';
+export { drawnMark, drawnWords, rowItems, startsGroup } from './mushaf-a/row-items.js';
+export type { DrawnWord, RowItem, RowWords } from './mushaf-a/row-items.js';
+export {
+  drawnRow,
+  itemPositions,
+  MIN_ROW_EMS,
+  PAGE_ROWS,
+  PAGE_SIDE,
+  pageSize,
+} from './mushaf-a/page-size.js';
+export type { DrawnRow, PageSize } from './mushaf-a/page-size.js';

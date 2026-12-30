@@ -5,6 +5,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/apps/mobile/assets/db/core.json",
+        "$TURBO_ROOT$/apps/mobile/src/features/dev-tools/mushaf-a-olcum.json",
         "$TURBO_ROOT$/packages/content-schema/sql/**",
         "$TURBO_ROOT$/shared/test-vectors/**/*.jsonl"
       ]
