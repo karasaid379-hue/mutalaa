@@ -2,7 +2,8 @@
 // and not in the public one. The bundles are the ones `verify` has just exported (dist/dev, dist/internal,
 // dist/public); running this file alone needs those exports first.
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -40,6 +41,20 @@ function needle(text) {
   return /^[\x20-\x7e]+$/.test(text) ? Buffer.from(text, 'latin1') : Buffer.from(text, 'utf16le');
 }
 
+/** SHA-256 of the font of Mushaf A; until A26.3 only the developer tools load it. */
+const MUSHAF_A_FONT = createHash('sha256')
+  .update(read('assets', 'fonts', 'loaded', 'DigitalKhattOldMadina-VF.ttf'))
+  .digest('hex');
+
+/** The font is an asset of the export, under a name made of its digest. */
+function holdsMushafAFont(flavor) {
+  const folder = resolve(projectDir, 'dist', flavor, 'assets');
+  return readdirSync(folder, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => readFileSync(resolve(entry.parentPath, entry.name)))
+    .some((bytes) => createHash('sha256').update(bytes).digest('hex') === MUSHAF_A_FONT);
+}
+
 /** What only the two folders hold: markers, component names, texts, and a colour space name of culori. */
 function needles() {
   const texts = [
@@ -49,10 +64,14 @@ function needles() {
     'DrawTestScreen',
     'MealSelectionScreen',
     'LinkTimingScreen',
+    'MushafAScreen',
+    // mushaf-a-olcum.json: it starts with the digest of the font that it was measured with.
+    MUSHAF_A_FONT,
     featureText('dev-tools', 'matrisAc'),
     featureText('dev-tools', 'mealAc'),
     featureText('dev-tools', 'olcumAc'),
     featureText('dev-tools', 'sinamaCalistir'),
+    featureText('dev-tools', 'dolasimBaslat'),
     featureText('dev-tools', 'animasyonOynat'),
     featureText('dev-tools', 'moduller'),
     marker('vitrin', 'SHOWCASE_MARKER'),
@@ -72,6 +91,7 @@ for (const flavor of ['dev', 'internal']) {
     const bytes = bundle(flavor);
     for (const [name, value] of needles())
       assert.ok(bytes.includes(value), `missing in ${flavor}: ${name}`);
+    assert.ok(holdsMushafAFont(flavor), `missing in ${flavor}: the font of Mushaf A`);
   });
 }
 
@@ -80,6 +100,7 @@ test('the public bundle holds neither of them', () => {
   for (const [name, value] of needles()) {
     assert.ok(!bytes.includes(value), `found in public: ${name}`);
   }
+  assert.ok(!holdsMushafAFont('public'), 'found in public: the font of Mushaf A');
   // The search itself works on this bundle: a text of the shared screens is found.
   assert.ok(bytes.includes('ekran-ayarlar'), 'the public bundle does not look like the app bundle');
 });

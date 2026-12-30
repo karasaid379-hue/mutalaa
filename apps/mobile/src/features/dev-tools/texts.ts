@@ -24,6 +24,7 @@ export const texts = {
   cizimAc: 'Çizim sınaması',
   mealAc: 'Meal seçimi',
   olcumAc: 'Bağlantı ölçümü',
+  mushafAAc: 'Mushaf A sınaması',
   olcum: {
     baslik: 'Bağlantı ölçümü',
     amac: 'Âyetin tamamı için bağlantılar {sayi} kez yeni açılmış içerik bağlantısında, {sayi} kez açık olanda sorulur (İ-36). Hedef, sıcak sorguda 100 ms.',
@@ -37,6 +38,108 @@ export const texts = {
     sicakSorgu: 'Sıcak sorgu',
     sicakGorunme: 'Sıcak görünme',
     hata: 'Ölçüm yapılamadı.',
+  },
+  mushafA: {
+    baslik: 'Mushaf A sınaması',
+    amac: 'Medine düzeni telefonda ölçülür ve gözle denenir (İ-37). Önce “Başarım” bölümünde ilk sayfayı ölçün: bu ölçüm uygulama her açıldığında bir kez yapılabilir.',
+    bolum: {
+      basarim: 'Başarım',
+      olcum: 'Ölçüm',
+      sayfalar: 'Örnek sayfalar',
+      ayrisma: 'Ayrışan harfler',
+    },
+    // In front of the chosen one of a set of buttons: not by colour alone.
+    secili: '✓ ',
+    hazirlaniyor: 'Yazı tipi yükleniyor.',
+    fontHata: 'Yazı tipi yüklenemedi. Aynı düğmeye yeniden basın.',
+    veriHata: 'Sayfa core paketinden okunamadı.',
+    okunamadi: '{sayfa}. sayfa core paketinden okunamadı. Ölçüm durdu; bu iletiyi bildirin.',
+    uymuyor:
+      '{sayfa}. sayfanın {satir}. satırı ölçüm verisine uymuyor. Ölçüm durdu; bu iletiyi bildirin.',
+    yanitYok:
+      '{sayfa}. sayfa {saniye} saniyede çizilip ölçülemedi. Ölçüm durdu; bu iletiyi bildirin.',
+    yarimKaldi: 'Ölçüm {sayfa}. sayfada durdu, sonuç yazılmadı. Baştan başlatın.',
+    beklenen:
+      'Ölçüm sürerken bu ekrandan ve uygulamadan çıkmayın, telefonu döndürmeyin; ölçüm durur.',
+    durdur: 'Durdur',
+    ilerleme: 'Sayfa {sayfa} / {toplam}',
+    ilerlemeDolasim: '{tur}. dolaşım · sayfa {sayfa} / {toplam}',
+    raporKopyala: 'Raporu kopyala',
+    kopyalandi: 'Rapor panoya kopyalandı.',
+    kopyalanamadi: 'Rapor kopyalanamadı.',
+    gecti: 'GEÇTİ',
+    kaldi: 'KALDI',
+    // Measuring.
+    olcumAmac:
+      '8.820 satırın her kelimesi çizilir ve bilgisayarda hesaplanan (HarfBuzz) değerlerle karşılaştırılır.',
+    olcumAdimlar: [
+      '“Bütün satırları ölç” düğmesine basın. Bitince raporu kopyalayıp sohbete yapıştırın.',
+      'Telefonun dilini Arapça yapın. Uygulamayı tümüyle kapatıp açın.',
+      'Bu bölümde “Telefon dili” satırı “ar” ile başlamalı. Başlamıyorsa uygulamayı yeniden kapatıp açın.',
+      'Ölçümü bir kez daha çalıştırın, ikinci raporu da yapıştırın. Sonra dili geri alın.',
+    ],
+    olcumBaslat: 'Bütün satırları ölç',
+    sonuc: 'Ölçüm sonucu',
+    olcut: {
+      genislik: 'Kelime genişliği',
+      dogal: 'Satırın doğal genişliği',
+      yer: 'Kelimenin yatay yeri',
+      sira: 'Satırdaki sıra',
+    },
+    olcutSatiri:
+      '{ad}: {sonuc} · sınır {sinir} dp · en büyük fark {cok}, {yer} · P95 {p} dp · aşan {asan} / {sayi}',
+    siraSatiri: '{ad}: {sonuc} · bozuk {asan} / {sayi}',
+    ikiSatir: 'kelime iki satıra bölündü',
+    dil: 'Telefon dili',
+    sagdanSola: 'arayüz sağdan sola',
+    piksel: '1 piksel {dp} dp; yerler tam piksele yuvarlanır, genişlikler yuvarlanmaz',
+    sutun: 'Sütun',
+    yazi: 'yazı boyutu',
+    zaman: 'Zaman (UTC)',
+    bilinmiyor: 'bilinmiyor',
+    // Sample pages.
+    sayfaAmac:
+      'Düğmelerdeki {sayi} sayfaya sırayla bakın. İsterseniz başka bir sayfanın numarasını yazın. Çizim yalnız sınama içindir.',
+    sayfaAdimlar: [
+      'Satırların uçları sağda ve solda aynı hizada mı? Kısa satır ortada duruyorsa sorun değildir.',
+      'Kelimeler ya da harekeler birbirinin üstüne biniyor mu? Alt ve üst satırlara da bakın (özellikle 45. sayfanın 3. ve 4. satırı).',
+      'Ekrandan taşan ya da kesik çizilen harf, boş kutu veya noktalı daire var mı?',
+      'Kelimelerin arası göze batacak kadar açık ya da sıkışık mı?',
+      'Sorun gördüğünüzde sayfa ve satır numarasını not edin, ekran görüntüsünü sohbette gösterin.',
+    ],
+    sayfaNo: 'Sayfa numarası, 1–604',
+    sayfayiAc: 'Sayfayı aç',
+    sayfaGecersiz: '1 ile 604 arasında bir sayı yazın.',
+    onceki: 'Önceki sayfa',
+    sonraki: 'Sonraki sayfa',
+    sayfa: 'Sayfa {no}',
+    cizimSuresi: 'Çizim {sure} ms',
+    sureAdiYok: '{no}. sûre',
+    // Speed.
+    basarimSinir:
+      'Sınırlar: ilk sayfa, yazı tipi dahil, en çok {ilk} ms; sonraki sayfaların %95’i (P95) en çok {sayfa} ms. Geliştirme derlemesindeki sonuç ön elemedir.',
+    ilkSayfaOlc: 'İlk sayfayı ölç',
+    ilkSayfaYapildi:
+      'Yazı tipi bu açılışta yüklenmiş. Yeniden ölçmek için uygulamayı tümüyle kapatıp açın.',
+    ilkSayfaSonucu: 'İlk sayfa: {sonuc} · yazı tipi {font} ms · yazı tipi dahil sayfa {sayfa} ms',
+    dolasimAmac:
+      '604 sayfa iki kez dolaşılır. Belleği bilgisayar ölçer: telefonu USB ile bağlayın ve düğmeye basmadan önce bilgisayarda “node apps/mobile/scripts/olcum-bellek.mjs” komutunu başlatın. Dolaşım bitince bilgisayarda Ctrl+C’ye basın.',
+    dolasimBaslat: '604 sayfayı iki kez dolaş',
+    dolasimBitti: '{no}. dolaşım, bitişi {zaman}',
+    metinSuresi: 'Metnin okunması',
+    sayfaSuresi: 'Sayfanın çizilmesi',
+    sureSatiri: '{ad}: ortalama {ortalama} ms · P95 {p} ms · en çok {cok} ms · {sayi} sayfa',
+    // Letters that come apart.
+    ayrismaAmac:
+      'Bu {sayi} kelimede yan yana iki harfin çizgileri tam üst üste gelmiyor. Her kelime önce sayfadaki boyutunda, altında üç kat büyük çizilir.',
+    ayrismaAdimlar: [
+      'Üstteki, normal boydaki çizime bakın; kararı ona göre verin. Büyük çizim yalnız yerini bulmaya yarar.',
+      'Harflerin birleştiği yerde boşluk, kırık ya da basamak görüyorsanız kelimenin adresini (ör. q:1:7:5) not edin.',
+      'Not ettiğiniz adresleri, sorun yoksa “hepsi temiz” diye sohbette bildirin.',
+    ],
+    ayrismaOkunuyor: 'Kelimeler okunuyor.',
+    kelimeHata: 'Bu kelime core paketinden okunamadı.',
+    ayrismaYok: 'Liste henüz üretilmedi.',
   },
   veri: {
     baslik: 'Veri katmanı',

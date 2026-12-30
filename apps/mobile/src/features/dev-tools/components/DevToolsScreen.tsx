@@ -80,6 +80,11 @@ export function DevToolsScreen(): ReactNode {
             label={texts.olcumAc}
             onPress={() => router.push('/ayarlar/gelistirici/baglanti-olcumu')}
           />
+          <Button
+            testID="mushaf-a-ac"
+            label={texts.mushafAAc}
+            onPress={() => router.push('/ayarlar/gelistirici/mushaf-a')}
+          />
           <ThemedText rol="alt-baslik" accessibilityRole="header">
             {texts.moduller}
           </ThemedText>

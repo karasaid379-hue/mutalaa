@@ -6,6 +6,7 @@ const empty = {
   DrawingScreen: () => null,
   SelectionTrialScreen: () => null,
   TimingTrialScreen: () => null,
+  MushafTrialScreen: () => null,
 } satisfies typeof import('./index');
 
 export const {
@@ -14,4 +15,5 @@ export const {
   DrawingScreen,
   SelectionTrialScreen,
   TimingTrialScreen,
+  MushafTrialScreen,
 } = empty;

@@ -10,6 +10,7 @@ export { useSurahs } from './hooks/useQuranIndex';
 export { useReader, type Jump, type ReturnPoint } from './hooks/useReader';
 export { DeepLinkScreen } from './link/DeepLinkScreen';
 export { isAnchorPath } from './link/read-link';
+export { MushafRow, type RowText } from './mushaf-a/MushafRow';
 export type { AyahHighlight } from './mushaf-c/AyahFlow';
 export { AyahMarker } from './mushaf-c/AyahMarker';
 export { QuranText } from './mushaf-c/QuranText';
