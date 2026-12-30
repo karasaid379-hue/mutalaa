@@ -1,0 +1,27 @@
+diff --git a/dist/runtime/native/native-interop.js b/dist/runtime/native/native-interop.js
+index 254b7ba65bd7e77982db73d793b157b15272f434..86ac13734e8335df0e8ff3965c5d81d10a535f62 100644
+--- a/dist/runtime/native/native-interop.js	
++++ b/dist/runtime/native/native-interop.js
+@@ -194,6 +194,12 @@ function initReducer({ dispatch, config, reducer, className, }) {
+         },
+     }, { type: "new-declarations", className });
+ }
++// Outside getDeclarations: a closure made there keeps the previous state and the props of that render, and so every
++// state before it, for as long as the component is mounted.
++function declarationGuard(config, className, inline) {
++    return (refs) => !Object.is(refs.props?.[config.source], className) ||
++        !Object.is((0, resolve_value_1.getTarget)(refs.props, config), inline);
++}
+ function getDeclarations(previousState, refs, action) {
+     const config = previousState.config;
+     (0, observable_1.cleanupEffect)(previousState.declarationTracking.effect);
+@@ -215,8 +221,7 @@ function getDeclarations(previousState, refs, action) {
+     if (action.type === "new-declarations") {
+         state.className = action.className;
+     }
+-    state.declarationTracking.guards.push((refs) => !Object.is(refs.props?.[config.source], state.className) ||
+-        !Object.is((0, resolve_value_1.getTarget)(refs.props, config), state.inline));
++    state.declarationTracking.guards.push(declarationGuard(config, state.className, state.inline));
+     const normalRules = [];
+     const importantRules = [];
+     if (state.className) {
