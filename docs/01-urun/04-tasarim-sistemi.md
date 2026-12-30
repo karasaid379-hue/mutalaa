@@ -1,7 +1,7 @@
 # Tasarım Sistemi: Sade Osmanlı
 
-> **Sürüm:** 1.6 · **Tarih:** 25 Aralık 2026 · **Durum:** Taslak
-> **Bağlı kararlar:** [K-57](../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) · [K-13](../00-ozet/02-karar-defteri.md#k-13--editör-paneli) · [K-14](../00-ozet/02-karar-defteri.md#k-14--web) · [K-24](../00-ozet/02-karar-defteri.md#k-24--tasarım-dili) · [K-25](../00-ozet/02-karar-defteri.md#k-25--i̇lkeler) · [K-29](../00-ozet/02-karar-defteri.md#k-29--mobil-arayüz-kitaplıkları) · [K-41](../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme) · [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) · [K-55](../00-ozet/02-karar-defteri.md#k-55--tasarım-jetonları-ve-tasarım-vitrini-a22)
+> **Sürüm:** 1.7 · **Tarih:** 30 Aralık 2026 · **Durum:** Taslak
+> **Bağlı kararlar:** [K-59](../00-ozet/02-karar-defteri.md#k-59--mushaf-a-a26) · [K-57](../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) · [K-13](../00-ozet/02-karar-defteri.md#k-13--editör-paneli) · [K-14](../00-ozet/02-karar-defteri.md#k-14--web) · [K-24](../00-ozet/02-karar-defteri.md#k-24--tasarım-dili) · [K-25](../00-ozet/02-karar-defteri.md#k-25--i̇lkeler) · [K-29](../00-ozet/02-karar-defteri.md#k-29--mobil-arayüz-kitaplıkları) · [K-41](../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme) · [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) · [K-55](../00-ozet/02-karar-defteri.md#k-55--tasarım-jetonları-ve-tasarım-vitrini-a22)
 
 Bu dosya "Sade Osmanlı" tasarım dilinin jetonlarını, tipografisini, ölçeklerini, hareket kurallarını, bileşenlerini, motif ve simge kurallarını, erişilebilirlik kontrol listesini ve jetonların koda nasıl aktığını tanımlar. Brifteki ve rapordaki değerler aynen kullanılır; bu dosyanın eklediği değerler "öneri" diye işaretlidir. Kontrast oranları WCAG formülüyle hesaplandı; rapordaki değerler yeniden hesaplanınca aynı çıktı.
 
@@ -77,7 +77,7 @@ Hesaplanan değerler: metnin zemine karşı kontrastı Kâğıt'ta en az 13,0:1,
 - 17 pt'ye kadar metin en az 4,5:1, 18 pt ve üstü ya da kalın metin en az 3:1 ([Apple HIG Erişilebilirlik](https://developer.apple.com/design/human-interface-guidelines/accessibility)). Giriş kenarı ve odak halkası gibi bileşen sınırları en az 3:1.
 - Quran.com'un turkuaz vurgusu (#2ca4ab) beyazda yalnız 3,00:1 verir; küçük metne uygun değildir ([Quran.com _light.scss](https://github.com/quran/quran.com-frontend-next/blob/production/src/styles/themes/_light.scss)). Bu yüzden `etkin` koyulaştırıldı.
 - `sus` açık temalarda metin için kullanılmaz (2,96:1 ve 3,33:1).
-- Tecvid renkleri (QPC V4) yazı tipine gömülüdür; her tema yüzeyine karşı ayrıca ölçülür (v1.x).
+- Tecvid renkleri v1'de yoktur; gelirse her tema yüzeyine karşı ayrıca ölçülür (v1.x).
 - Mod B'nin boyanan ya da ters çevrilen sayfa görselleri Gece temasında okunurluk için elle denetlenir.
 - Her jeton çifti `packages/ui-tokens` derlemesinde test edilir (bölüm 10). 4,5:1 altında kalan metin ve zemin çiftleri yasaktır; `tokens.json` içinde listelenir ve uygulamada kullanılmaz ([K-55](../00-ozet/02-karar-defteri.md#k-55--tasarım-jetonları-ve-tasarım-vitrini-a22) madde 7).
 
@@ -91,7 +91,7 @@ Hesaplanan değerler: metnin zemine karşı kontrastı Kâğıt'ta en az 13,0:1,
 | Arayüz | IBM Plex Sans, statik TTF | Brifin seçimi. Rapor Inter önermişti (Açık soru). Çözüldü (21 Aralık 2026, A21.0): Türkçe harf kapsamı %100 (`scripts/fonts/check_fonts.py`) |
 | Kur'an Unicode metni | Amiri Quran ([google/fonts](https://github.com/google/fonts/tree/main/ofl/amiriquran)); KFGQPC Hafs dağıtım izni belirsiz olduğu için paketlenmez ([K-57](../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) madde 10) | 65 Kur'an kod noktasının 53'ü; Türkçe Latin harfi yok, yalnız Arapça dizide kullanılır |
 | Metin içi Arapça | Amiri ya da Noto Naskh Arabic; hadis Arapçasında Noto Naskh Arabic ([K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) madde 6) ([Amiri](https://github.com/google/fonts/tree/main/ofl/amiri), [Noto Arabic](https://github.com/notofonts/arabic)) | İkisi de 65 kod noktasının tamamını içerir |
-| Mushaf A | QPC V2 sayfa yazı tipleri (tecvid V4) | Sayfa başına, cüz paketiyle; kaynağı A26'da tedarikle sabitlenir |
+| Mushaf A | DigitalKhatt Old Madina | Tek dosya, uygulamayla gelir, çalışma anında yüklenir; sure başlığı, besmele ve âyet sonu işareti de bununla çizilir ([K-59](../00-ozet/02-karar-defteri.md#k-59--mushaf-a-a26)) |
 | Sure adı hattı | Açık soru | Quran.com ayrı bir sure adları yazı tipi taşır; kaynağı tedarikle araştırılır |
 
 Scheherazade New ve IBM Plex Sans Arabic Türkçe metinde kullanılmaz; ikisinde de ğ, ş ve İ eksik ([google/fonts](https://github.com/google/fonts/tree/main/ofl/scheherazadenew)). Latin IBM Plex Sans ayrı bir ailedir ve ayrıca ölçülür.
@@ -244,7 +244,7 @@ Her ekran yayından önce bu listeden geçer. Kaynaklar: [Apple HIG Erişilebili
 - [ ] Zamanlayıcıyla kendiliğinden kaybolan kontrol yok.
 
 **Ekran okuyucu**
-- [ ] Mod A ve B'de glif ve görsel katmanı gizli; her âyet Türkçe etiketli ve Arapça Unicode metinli tek öğe.
+- [ ] Mod A ve B'de çizim ve görsel katmanı gizli; her âyet Türkçe etiketli ve Arapça Unicode metinli tek öğe (Android'de Mod A yalnız Türkçe adres; [K-59](../00-ozet/02-karar-defteri.md#k-59--mushaf-a-a26)).
 - [ ] Âyet öğelerinde Dinle, Meali oku, Tefsir (tefsir paketi kuruluyken), Vurgula, Bağlantılar eylemleri var.
 - [ ] Ekran okuyucu açılınca Erişilebilir metin modu önerilir.
 - [ ] VoiceOver ve TalkBack ile Fâtiha ve Bakara 255 üç çizim yolunda okunur.

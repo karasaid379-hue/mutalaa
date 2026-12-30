@@ -62,7 +62,7 @@ Kendimiz yazacaklarımız: seçim modeli, sözcük sınırı, paylaşım metni, 
 ## Adımlar
 Kapısı ("Bitti sayılır") geçmeyen adımdan sonrakine geçilmez. Düşen test, yeniden üretme adımı ve düzelmiş sonucuyla raporlanır.
 
-### A25.0 · Karar, belgeler, tedarik
+### A25.0 · Tedarik, karar, belgeler
 - K-58; BÇ-24 ve OD-1 kapanır; bu dosya ve bağlı belgeler eşitlenir.
 - **Bitti sayılır:** belgeler K-58 ile tutarlı, açık karar yok, bağlantı denetimi temiz.
 

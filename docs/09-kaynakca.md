@@ -1,7 +1,7 @@
 # Kaynakça
 
-> **Sürüm:** 1.4 · **Tarih:** 25 Aralık 2026 · **Durum:** Taslak
-> **Bağlı kararlar:** [K-57](00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) · [K-42](00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-23](00-ozet/02-karar-defteri.md#k-23--doküman-yeri)
+> **Sürüm:** 1.5 · **Tarih:** 30 Aralık 2026 · **Durum:** Taslak
+> **Bağlı kararlar:** [K-59](00-ozet/02-karar-defteri.md#k-59--mushaf-a-a26) · [K-57](00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) · [K-42](00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-23](00-ozet/02-karar-defteri.md#k-23--doküman-yeri)
 
 Bu liste Ekim 2026 araştırma raporundaki bağlantılardan seçildi. İki Expo belge sayfası (FileSystem ve Font) raporda yok; mobil dosyalarında kullanıldıkları için eklendi. Notlar kaynakların araştırma tarihindeki hâlini özetler; bir olgu kullanılmadan önce kaynak yeniden açılır. Eski plan dosyaları `quran-app-docs/` altında arşivdedir ve burada listelenmez.
 
@@ -11,7 +11,8 @@ Bu liste Ekim 2026 araştırma raporundaki bağlantılardan seçildi. İki Expo 
 
 - [Tanzil indirme sayfası](https://tanzil.net/download/). Uthmani ve Simple Clean metin dosyalarının indirme seçenekleri ve bildirim bloğu (okuma 28 Ekim 2026).
 - [KFGQPC Uthmanic Hafs v0.09 font dosyası](https://raw.githubusercontent.com/mustafa0x/qpc-fonts/f93bf5f3/various-woff2/UthmanicHafs1%20Ver09.woff2). Hafs Kur'an yazı tipi dosyası; Mushaf C için incelenen aday. Dağıtım izni belirsiz olduğu için kullanılmaz ([K-57](00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) madde 10).
-- [QCF_P001 sayfa fontu](https://raw.githubusercontent.com/mustafa0x/qpc-fonts/f93bf5f3/mushaf-woff2/QCF_P001.woff2). QPC sayfa yazı tipi örneği (1. sayfa; Mushaf A).
+- [QCF_P001 sayfa fontu](https://raw.githubusercontent.com/mustafa0x/qpc-fonts/f93bf5f3/mushaf-woff2/QCF_P001.woff2). QPC sayfa yazı tipi örneği (1. sayfa). Dağıtım izni belirsiz olduğu için kullanılmaz ([K-59](00-ozet/02-karar-defteri.md#k-59--mushaf-a-a26)).
+- [DigitalKhatt Old Madina](https://github.com/DigitalKhatt/oldmadinafont). Mushaf A'nın yazı tipi; SIL OFL 1.1 (okuma 30 Aralık 2026).
 - [QF sayfa düzeni](https://api-docs.quran.foundation/docs/tutorials/fonts/page-layout/). Dokuz mushaf düzeni; Türk düzeni yok.
 - [QF ses](https://api-docs.quran.foundation/docs/sdk/audio/). Âyet zaman damgaları ve kelime segmentleri.
 - [QUL mushaf düzenleri](https://qul.tarteel.ai/mushaf_layouts). 31 düzen; Türk düzeni yok.

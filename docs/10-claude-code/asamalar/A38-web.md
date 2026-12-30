@@ -1,6 +1,6 @@
 # A38 · Web (Next.js)
 
-> **Sürüm:** 1.2 · **Tarih:** 22 Aralık 2026 · **Durum:** Taslak · **Bağlı kararlar:** [K-14](../../00-ozet/02-karar-defteri.md#k-14--web) · [K-08](../../00-ozet/02-karar-defteri.md#k-08--platform-sırası) · [K-26](../../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-42](../../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-17](../../00-ozet/02-karar-defteri.md#k-17--arama-sqlite-fts5)
+> **Sürüm:** 1.3 · **Tarih:** 30 Aralık 2026 · **Durum:** Taslak · **Bağlı kararlar:** [K-59](../../00-ozet/02-karar-defteri.md#k-59--mushaf-a-a26) · [K-14](../../00-ozet/02-karar-defteri.md#k-14--web) · [K-08](../../00-ozet/02-karar-defteri.md#k-08--platform-sırası) · [K-26](../../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-42](../../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-17](../../00-ozet/02-karar-defteri.md#k-17--arama-sqlite-fts5)
 > **Faz:** 5 · Web · **Önkoşul:** [A34](./A34-magaza-yayini.md) · **İnsan adımı:** İ-18
 > **Ajanlar:** `web-gelistirici` · `arayuz-denetcisi` · `arastirmaci` · `test-yazari` · `metin-denetcisi` · `inceleyici` · **Beceriler:** `capa-gramer` · `test-vektoru` · `metin-butunlugu` · `paket-yayini` · `windows-sorun` · **Tahmini oturum:** 4–6
 > **Başlat:** `/asama A38`
@@ -29,7 +29,7 @@ Next.js 16 ile her âyete (`/kuran/[sure]/[ayet]`, 6.236 sayfa) ve her mushaf sa
 
 **Yapılmaz**
 - Web'de hesap ve senkron: Fazlar Faz 5'e göre "hesap web'de istenirse" Faz 4'e bağlı; istenirse ayrı plan (`/karar`).
-- Mushaf A (QPC sayfa yazı tipleri ve düzen verisi) web'de: kapsam dışı (öneri); `/mushaf/[sayfa]` Mod C mantığıyla Unicode metinden üretilir.
+- Mushaf A (Medine satır düzeni) web'de: kapsam dışı (öneri); `/mushaf/[sayfa]` Mod C mantığıyla Unicode metinden üretilir.
 - Mobil uygulamada evrensel bağlantının yayımlanması: yeni uygulama sürümüyle (A34 yordamı).
 
 ## Tedarik

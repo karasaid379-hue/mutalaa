@@ -1,7 +1,7 @@
 # Depolama yöneticisi
 
-> **Sürüm:** 1.7 · **Tarih:** 24 Aralık 2026 · **Durum:** Taslak
-> **Bağlı kararlar:** [K-56](../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) · [K-18](../00-ozet/02-karar-defteri.md#k-18--depolama-yöneticisi-v1de) · [K-21](../00-ozet/02-karar-defteri.md#k-21--i̇çerik-dağıtımı) · [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-26](../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-15](../00-ozet/02-karar-defteri.md#k-15--hesap-ve-senkron-v1xte) · [K-28](../00-ozet/02-karar-defteri.md#k-28--ses) · [K-41](../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme) · [K-49](../00-ozet/02-karar-defteri.md#k-49--elmalılı-mealleri-hazır-metin-yolu-ve-ocrın-proje-sonuna-ertelenmesi)
+> **Sürüm:** 1.8 · **Tarih:** 30 Aralık 2026 · **Durum:** Taslak
+> **Bağlı kararlar:** [K-59](../00-ozet/02-karar-defteri.md#k-59--mushaf-a-a26) · [K-56](../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) · [K-18](../00-ozet/02-karar-defteri.md#k-18--depolama-yöneticisi-v1de) · [K-21](../00-ozet/02-karar-defteri.md#k-21--i̇çerik-dağıtımı) · [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-26](../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-15](../00-ozet/02-karar-defteri.md#k-15--hesap-ve-senkron-v1xte) · [K-28](../00-ozet/02-karar-defteri.md#k-28--ses) · [K-41](../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme) · [K-49](../00-ozet/02-karar-defteri.md#k-49--elmalılı-mealleri-hazır-metin-yolu-ve-ocrın-proje-sonuna-ertelenmesi)
 
 [K-18](../00-ozet/02-karar-defteri.md#k-18--depolama-yöneticisi-v1de) proje sahibinin önerisidir (18 Ekim 2026): Ayarlar › Depolama ekranı v1'de bulunur; paket listesi, boyut, sürüm, tek dokunuşla silme, okuyucu başına ses silme, yalnız Wi-Fi ile indirme ve duraklatılabilir indirme kuyruğu içerir. Bu dosya ekranı, yerel tabloları, kuyruğu, eşikleri, otomatik temizliği, manifest güncellemelerini ve kenar durumları tanımlar. Kod `src/features/storage` ve `src/packs` içindedir ([Mobil mimari](./01-mobil-mimari.md)). Paket biçimleri [İçerik paketleri](../03-veri/03-icerik-paketleri.md) dosyasında kesinleşir.
 
@@ -23,7 +23,7 @@
 | INDIRME KUYRUGU (2)     [Tümünü duraklat]  |
 | Alafasy - Bakara  %62  74/120 MB           |
 |                     [Duraklat] [İptal]     |
-| Mushaf A - 5. cüz   Wi-Fi bekleniyor       |
+| Elmalılı Tefsiri    Wi-Fi bekleniyor       |
 |                  [Hücresel veriyle indir]  |
 +--------------------------------------------+
 | METIN PAKETLERI                            |
@@ -34,7 +34,7 @@
 |   Güncelleme var (+1,2 MB)     [Güncelle]  |
 +--------------------------------------------+
 | MUSHAF                                     |
-| Mushaf A - 12/30 cüz - 41 MB             > |
+| Mushaf B - indirilmedi            [İndir]  |
 +--------------------------------------------+
 | OKUYUCU SESLERI                            |
 | Alafasy murattal - 412 MB - 41 sure      > |
@@ -52,9 +52,9 @@ Değerler örnektir. Görünüş ayrıntısı [Mobil ekranlar](../01-urun/03-mob
 | İndirme ayarları | "Yalnız Wi-Fi ile indir" (varsayılan açık), "Kullanılmayan sesleri otomatik sil" (varsayılan kapalı) | Cihaza özgü; MMKV'de |
 | İndirme kuyruğu | İş başına ilerleme, Duraklat, Sürdür, İptal; "Tümünü duraklat"; Wi-Fi bekleyen işte "Hücresel veriyle indir" | Kuyruk boşsa bölüm gizlenir |
 | Metin paketleri | Ad, boyut, sürüm, son kullanım, Sabitle, Sil, varsa Güncelle | `core` kilitli |
-| Mushaf | Mushaf A için 30 cüzlük ızgara (indirildi, iniyor, yok), "Tümünü indir"; Mushaf B satırı | Paket manifestte varsa görünür |
+| Mushaf | Mushaf B satırı. Mushaf A'nın paketi yoktur; düzeni `core` ile, yazı tipi uygulamayla gelir ([K-59](../00-ozet/02-karar-defteri.md#k-59--mushaf-a-a26)) | Paket manifestte varsa görünür; yoksa bölüm gizlenir |
 | Okuyucu sesleri | Kayıt başına boyut ve sure sayısı ("Cihazda" rozeti 114 surede); ayrıntıda sure listesi, sure başına ve kayıt başına silme, "Bütün Kur'an'ı indir" | K-18, K-41 |
-| Önbellek | Çıkarılmış fontlar, ön yüklenen sesler, yarım dosyalar; "Temizle" | Kullanıcı verisine dokunmaz |
+| Önbellek | Ön yüklenen sesler, yarım dosyalar; "Temizle" | Kullanıcı verisine dokunmaz |
 
 - Boyutlar 1000 tabanlı ve Türkçe biçimde gösterilir ("12,4 MB"). İşletim sistemi ekranlarıyla küçük fark olabilir.
 - Son kullanım göreli yazılır: "bugün", "dün", "3 gün önce", "hiç açılmadı".
@@ -100,8 +100,8 @@ Bu tablolar `user.db` içinde durmaz. Cihaza özgüdür, senkrona girmez ve disk
 
 ```sql
 CREATE TABLE installed_pack (
-  pack_id           TEXT PRIMARY KEY,           -- 'core', 'tefsir-elmalili', 'mushaf-a-cuz-05', 'ses-katalog', 'ses-zaman-alafasy-murattal'
-  kind              TEXT NOT NULL,              -- core | tefsir | hadis | risale | kelime_kok | mushaf_a | mushaf_b | ses | test ('test-' önekli fikstür paketi)
+  pack_id           TEXT PRIMARY KEY,           -- 'core', 'tefsir-elmalili', 'mushaf-b', 'ses-katalog', 'ses-zaman-alafasy-murattal'
+  kind              TEXT NOT NULL,              -- core | tefsir | hadis | risale | kelime_kok | mushaf_a (A26.2'de kaldırılır) | mushaf_b | ses | test ('test-' önekli fikstür paketi)
   version           TEXT NOT NULL,
   sha256            TEXT NOT NULL,              -- doğrulanan dosyanın özeti
   size_bytes        INTEGER NOT NULL,           -- manifestteki boyut
@@ -170,7 +170,6 @@ Paths.document/mutalaa/
 ├─ audio/<kayit>/<dosya_surumu>/<sss>.mp3   sure başına tek dosya (K-41)
 └─ tmp/<iş_id>.part                       gömülü `core` aktarımı: tmp/core-gomulu.part
 Paths.cache/mutalaa/
-├─ qpc/        Mod A için çıkarılmış sayfa fontları
 └─ prefetch/   akışta ön yüklenen sesler
 ```
 
@@ -325,9 +324,8 @@ flowchart TD
 | 404 ya da 410 | Manifest yenilenir; paket yoksa iş "Bu paket artık dağıtılmıyor" ile iptal edilir |
 | İndirirken yer bitti | İş `paused` (`storage`); yarım dosya kalır, yer açılınca sürer |
 | Wi-Fi'dan hücresele geçiş | İş `waiting_wifi`; Wi-Fi gelince kendiliğinden sürer |
-| Sistem önbelleği temizledi | Fontlar paketten yeniden çıkarılır; ön yüklemeler yeniden iner |
+| Sistem önbelleği temizledi | Ön yüklemeler yeniden iner |
 | Yedekten yeni cihaza dönüş, iOS uygulama boşaltma | Uzlaştırma eksik dosyaları `broken` yapar; "Yeniden indir" önerilir |
-| Mushaf A cüzü silindi, kullanıcı o sayfada | Sayfa Mod C ile çizilir, şerit "İndir" önerir |
 | `dev`, `internal` ve `public` aynı cihazda | Ayrı uygulama kimlikleri, ayrı veri alanları ([Mobil mimari](./01-mobil-mimari.md), bölüm 10) |
 
 Yeniden indirilebilir paketlerin iCloud yedeğinden dışlanması için Expo FileSystem belgesinde bir ayar yok. Gerekli olup olmadığı ve nasıl yapılacağı Açık soru.
@@ -345,7 +343,7 @@ Ayrıntı [Test stratejisi](../07-yayin/03-test-stratejisi.md) dosyasındadır.
 | No | Konu | Tür |
 |---|---|---|
 | DY-1 | Manifest imzası | Kapandı: her derleme türünde imzalı (K-21, K-42); algoritma ve anahtar yönetimi İçerik paketleri'nde |
-| DY-2 | Paket biçimleri: Mushaf A font BLOB'u, sıkıştırma | Açık soru (ses paketleri K-41 ile kapandı: `ses-katalog`, `ses-zaman-{kayit}`) |
+| DY-2 | Paket biçimleri: ~~Mushaf A font BLOB'u~~, sıkıştırma | Mushaf A kısmı çözüldü (30 Aralık 2026, [K-59](../00-ozet/02-karar-defteri.md#k-59--mushaf-a-a26)): paket yoktur. Sıkıştırma Açık soru (ses paketleri K-41 ile kapandı: `ses-katalog`, `ses-zaman-{kayit}`) |
 | DY-3 | Sürüm biçimi, düşük sürüme dönüş, manifestten kalkan paket | Açık soru |
 | DY-4 | Arka planda indirme (Android; iOS'ta kapanış sonrası tamamlama) | Açık soru: SDK 58'de Android'de arka plan indirme mekanizması yok; iOS'ta `sessionType: 'background'` aktarımı sürdürür, JS görevi uygulama kapanınca geri gelmez ([Ses kaynağı araştırması](./04-ses-kaynak-arastirmasi.md) §5.9) |
 | DY-5 | iCloud yedeğinden dışlama | Açık soru: Expo'da API yok (SDK 58); seçim A27.6'da (küçük yerel modül ya da yedeğe girmeyi kabul) |
