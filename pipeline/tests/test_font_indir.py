@@ -3,6 +3,7 @@
 Reddetme testlerinde yazan islevler sahtelenir: denetim bozulsa bile proje disina yazilmaz.
 """
 
+import hashlib
 import importlib.util
 import sys
 from pathlib import Path
@@ -114,6 +115,40 @@ def test_goreli_yol_proje_kokune_yazar(
     assert (kok / "data" / "gelen" / "literata-font" / "2026-12-21" / "SHA256SUMS").is_file()
     assert (kok / ".tmp" / "ara" / "OFL.txt").read_bytes() == b"sentetik"
     assert [p.name for p in tmp_path.iterdir()] == ["proje"]
+
+
+def _iki_dosya(modul: ModuleType, ozet: str) -> None:
+    dosyalar = (
+        modul.Dosya("a.ttf", "a.ttf"),
+        modul.Dosya("LICENSE", "LICENSE", taban="https://github.com/baska/", sha256=ozet),
+    )
+    modul.KAYNAKLAR["deneme-font"] = modul.Kaynak("https://github.com/taban/", dosyalar)
+
+
+def test_dosyanin_kendi_tabani_kullanilir(
+    indir: ModuleType, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    adresler: list[str] = []
+
+    def al(adres: str) -> bytes:
+        adresler.append(adres)
+        return b"sentetik"
+
+    monkeypatch.setattr(indir, "indir", al)
+    _iki_dosya(indir, hashlib.sha256(b"sentetik").hexdigest())
+    assert indir.main(["--kaynak", "deneme-font"]) == 0
+    assert adresler == ["https://github.com/taban/a.ttf", "https://github.com/baska/LICENSE"]
+    klasor = tmp_path / "proje" / "data" / "gelen" / "deneme-font" / "2026-12-21"
+    assert {p.name for p in klasor.iterdir()} == {"a.ttf", "LICENSE", "SHA256SUMS"}
+
+
+def test_ozet_tutmazsa_klasor_acilmaz(
+    indir: ModuleType, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _iki_dosya(indir, "0" * 64)
+    assert indir.main(["--kaynak", "deneme-font"]) == 2
+    assert "SHA-256 beklenenle tutmuyor: LICENSE" in capsys.readouterr().err
+    assert list((tmp_path / "proje").iterdir()) == []
 
 
 @pytest.mark.parametrize("yol", GORELI + DISARI)

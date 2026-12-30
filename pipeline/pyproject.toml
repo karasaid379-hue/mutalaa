@@ -15,6 +15,8 @@ dependencies = [
   "mwparserfromhell==0.7.3",
   "quran-toolkit==0.1.0",
   "scikit-learn>=1.9.1,<2",
+  "uharfbuzz==0.57.0",
+  "fonttools==4.69.1",
 ]
 
 [project.optional-dependencies]
@@ -66,7 +68,13 @@ markers = [
 dev = [
     "ijaza==2.0.0",
     "mypy>=2.4.0",
+    "numpy>=2.5.4",
     "pytest>=9.1.1",
     "quran-search-in-text==0.1.3",
     "ruff>=0.17.1",
+]
+olcum = [
+    "numpy==2.5.4",
+    "pillow==13.0.0",
+    "skia-python==144.1",
 ]
