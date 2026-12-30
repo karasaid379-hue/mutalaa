@@ -775,6 +775,33 @@ const KINDS = new Map([
       escapes: true,
     },
   ],
+  // Drawn text of the words that Mushaf A maps (K-59): the closed list; TypeScript and Python run it.
+  [
+    'mushaf-a/cizim.jsonl',
+    {
+      input: object({ capa: req(string), metin: req(string) }),
+      expected: string,
+      escapes: true,
+    },
+  ],
+  // Row layout of Mushaf A (K-59); lengths are thousandths of an em. Numbers in a vector are integers:
+  // the scale is in millionths, the two spaces are in thousandths of a thousandth.
+  [
+    'mushaf-a/yerlesim.jsonl',
+    {
+      input: object({
+        genislik: req(positive),
+        oge: req(positive),
+        obek: req(positive),
+        ortali: req(boolean),
+      }),
+      expected: object({
+        olcek_milyonda: req(positive),
+        ara_binde: req(positive),
+        ek_binde: req(count),
+      }),
+    },
+  ],
   // FTS5 query builder (Arama 3). stems and sures are the fixed lookups the test injects.
   [
     'fts-query/query.jsonl',

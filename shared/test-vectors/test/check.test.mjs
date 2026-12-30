@@ -373,6 +373,8 @@ const NG = 'normalize/tr-govde.jsonl';
 const FQ = 'fts-query/query.jsonl';
 const EM = 'extract/meal.jsonl';
 const RC = 'extract/risale-cumle.jsonl';
+const MC = 'mushaf-a/cizim.jsonl';
+const MY = 'mushaf-a/yerlesim.jsonl';
 
 /**
  * @param {string} text
@@ -615,6 +617,22 @@ const fieldAccepted = [
  * @type {[string, string, string, Expect[]][]}
  */
 const fieldRejected = [
+  [
+    'mushaf-cizim-missing-metin',
+    MC,
+    jsonl({ id: 'a', input: { capa: 'q:2:1:1' }, expected: 'x' }),
+    [[/^input: missing key "metin"/, 1]],
+  ],
+  [
+    'mushaf-yerlesim-zero-width',
+    MY,
+    jsonl({
+      id: 'a',
+      input: { genislik: 0, oge: 1, obek: 1, ortali: false },
+      expected: { olcek_milyonda: 1, ara_binde: 1, ek_binde: 0 },
+    }),
+    [[/^input\.genislik: must be a positive integer/, 1]],
+  ],
   // Rules shared by every recognized file.
   [
     'common-unknown-top-level-key',
@@ -2192,10 +2210,10 @@ describe('test-vectors field checks (recognized files)', () => {
     rmSync(fieldScratch, { recursive: true, force: true });
   });
 
-  it('recognizes exactly the thirteen files of the specification', () => {
+  it('recognizes exactly the fifteen files of the specification', () => {
     assert.deepEqual(
       [...VECTOR_KINDS].sort(),
-      [CM, CT, I, RO, V, CH, OF, NT, NA, NG, FQ, EM, RC].sort(),
+      [CM, CT, I, RO, V, CH, OF, NT, NA, NG, FQ, EM, RC, MC, MY].sort(),
     );
   });
 
