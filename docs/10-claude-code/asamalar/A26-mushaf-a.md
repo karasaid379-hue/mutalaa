@@ -87,6 +87,7 @@ Saklanan metin, kopyalama, arama, çapa, ofset ve ekran okuyucu metni her zaman 
 3. **Karşılığı:** Bu kelimelerde ekrandaki işaret Tanzil'dekinden farklıdır (ör. iki hareke yerine tek hareke).
 4. Liste testle sabitlenir. Listeye kelime eklemek yeni karar ister.
 5. **Bilinen farklar:**
+   - Cezim baskıdaki gibi ح başı biçimindedir (`q:2:20:8`, tarama ile karşılaştırıldı); Mod C halka çizer. Yuvarlak cezim istenirse Akan metin kullanılır (31 Aralık 2026 kararı).
    - Basılı mushaf açık ve üst üste tenvini ayırır. Tanzil'de tek kodlama vardır; Mod A da Mod C gibi tek biçim çizer.
    - Baskıda hizb çeyreği işareti (۞) satırın içindedir; `core` metninde yoktur, bu yüzden Mod A çizmez.
    - `q:38:24:32` kelimesinin secde işareti baskıda sonraki satırın (454. sayfa, 12. satır) başındadır. Mod A onu kelimesiyle birlikte 11. satırda çizer; böyle tek yer vardır.
