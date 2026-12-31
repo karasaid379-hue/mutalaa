@@ -93,7 +93,7 @@ from mutalaa_pipeline.lineage import (
     RUN_ID_DESENI,
     UNITS_ADI,
 )
-from mutalaa_pipeline.qa import ATIF_KAYNAGI
+from mutalaa_pipeline.qa import ATIF_KAYNAGI, MUSHAF_A_KAYNAGI
 from mutalaa_pipeline.qa.rapor import QaRaporlari
 from mutalaa_pipeline.runctx import QaKaldi, RunContext, komut_calistir
 from mutalaa_pipeline.sources.kayit import Kaynak
@@ -110,6 +110,7 @@ TARIH_DESENI: Final = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 EK_KAYNAKLAR: Final[Mapping[str, tuple[str, ...]]] = {
     "tanzil-uthmani": ("tanzil-simple-clean",),
     "tanzil-ust-veri": (),  # yapi verisi: quran_marker ve page_map (export/pg_yapi.py)
+    MUSHAF_A_KAYNAGI: (),  # A26.2: Mushaf A satirlari, page_map (pg_mushaf_a.py)
     "sure-adlari-vikipedi": (),  # sure adi adaylari: surah_alias ve review (pg_sure_adlari.py)
     "qac-morfoloji": (),  # A17.3: root, lemma, lemma_dalga, quran_word QAC sutunlari (pg_qac.py)
     "quranwbw-tr": (),  # A17.6: lemma_gloss adaylari ve review (pg_glosses.py)
@@ -284,6 +285,22 @@ class SayfaSatiri:
 
 
 @dataclass(frozen=True)
+class MushafSatiri:
+    """`page_lines.jsonl` satiri (`page_map`; Mushaf A'nin bir satiri, K-59)."""
+
+    page: int
+    line: int
+    line_type: str
+    centered: bool
+    start_anchor: str
+    end_anchor: str
+    start_mark_ayah: str | None
+    width_milli: int | None
+    source_id: str
+    data_version: str
+
+
+@dataclass(frozen=True)
 class RisaleSayfaSatiri:
     """`page_map.jsonl` satiri (RNK baski sayfa esleme; `line`, `line_type`, `glyphs` NULL)."""
 
@@ -397,6 +414,7 @@ class Hazirlik:
     yapi: bool = False  # True: isaretler ve sayfalar yuklenir (units/quran_word yok)
     isaretler: list[IsaretSatiri] = field(default_factory=list)
     sayfalar: list[SayfaSatiri] = field(default_factory=list)
+    mushaf_satirlari: list[MushafSatiri] = field(default_factory=list)  # dolu: Mushaf A page_map
     sure_adi: bool = False  # True: adaylar yuklenir (surah_alias + review; units yok)
     adaylar: list[AdaySatiri] = field(default_factory=list)
     fikstur: bool = False  # True: fikstur birimleri yuklenir (taslak + tr_*; pg_fikstur.py)
@@ -806,6 +824,10 @@ def hazirla(
         from mutalaa_pipeline.export import pg_yapi
 
         return pg_yapi.hazirla(ctx, source_id, run, ek_kaynaklar)
+    if source_id == MUSHAF_A_KAYNAGI:  # A26.2: Mushaf A satir duzeni (page_map)
+        from mutalaa_pipeline.export import pg_mushaf_a
+
+        return pg_mushaf_a.hazirla(ctx, source_id, run, ek_kaynaklar)
     if source_id in SURE_ADI_KAYNAKLARI:
         from mutalaa_pipeline.export import pg_sure_adlari
 
@@ -1234,6 +1256,10 @@ def _yukle(conn: psycopg.Connection, ctx: RunContext, h: Hazirlik) -> dict[str, 
         from mutalaa_pipeline.export import pg_yapi
 
         sayilar.update(pg_yapi.yukle(conn, h))
+    elif h.mushaf_satirlari:
+        from mutalaa_pipeline.export import pg_mushaf_a
+
+        sayilar.update(pg_mushaf_a.yukle(conn, h))
     elif h.sure_adi:
         from mutalaa_pipeline.export import pg_sure_adlari
 

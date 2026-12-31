@@ -10,7 +10,7 @@ from typing import Any, Final
 import uharfbuzz as hb
 from fontTools.ttLib import TTFont
 
-__all__ = ["FONT_SHA256", "PROFIL", "FontHatasi", "Glif", "Sekillendirici", "fontu_oku"]
+__all__ = ["FONT_ADI", "FONT_SHA256", "PROFIL", "FontHatasi", "Glif", "Sekillendirici", "fontu_oku"]
 
 FONT_ADI: Final = "DigitalKhattOldMadina-VF.ttf"
 FONT_SHA256: Final = "3d9e680655a5412816abb4f75fc3df9bd8f42ab69c0af686a3478f2aa526ba37"

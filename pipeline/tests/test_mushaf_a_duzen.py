@@ -8,65 +8,29 @@ from collections.abc import Callable
 from dataclasses import replace
 
 import pytest
+from mushaf_a_yardimci import duzen_kur, kucult, metin_kur
 
 from mutalaa_pipeline.export.ortak import depo_koku
 from mutalaa_pipeline.mushaf_a import duzen as d
 from mutalaa_pipeline.mushaf_a.duzen import DuzenHatasi, Satir
-from mutalaa_pipeline.mushaf_a.metin import Kelime, Metin, metni_oku
+from mutalaa_pipeline.mushaf_a.metin import Metin, metni_oku
 from mutalaa_pipeline.mushaf_a.yollar import CORE, DUZEN
-
-# (sure, ayet, kelime sayisi)
-AYETLER = ((1, 1, 2), (1, 2, 3), (2, 1, 2), (2, 2, 2), (3, 1, 3))
-
-
-def _metin() -> Metin:
-    kelimeler: dict[str, Kelime] = {}
-    son: dict[str, str] = {}
-    for sure, ayet, sayi in AYETLER:
-        for k in range(1, sayi + 1):
-            capa = f"q:{sure}:{ayet}:{k}"
-            kelimeler[capa] = Kelime(capa, "x", "x")
-        son[f"q:{sure}:{ayet}"] = f"q:{sure}:{ayet}:{sayi}"
-    return Metin(kelimeler, son, {})
-
-
-def _duzen() -> list[Satir]:
-    return [
-        Satir(1, 1, "sure_adi", sure=1),
-        Satir(1, 2, "ayet", kelimeler=("q:1:1:1", "q:1:1:2", "q:1:2:1")),
-        Satir(2, 1, "ayet", kelimeler=("q:1:2:2", "q:1:2:3")),
-        Satir(2, 2, "sure_adi", sure=2),
-        Satir(2, 3, "besmele", sure=2),
-        Satir(3, 1, "ayet", kelimeler=("q:2:1:1", "q:2:1:2")),
-        Satir(3, 2, "ayet", None, ("q:2:2:1", "q:2:2:2"), "q:2:1"),
-        Satir(3, 3, "sure_adi", sure=3),
-        Satir(4, 1, "besmele", sure=3),
-        Satir(4, 2, "ayet", kelimeler=("q:3:1:1", "q:3:1:2")),
-        Satir(4, 3, "ayet", kelimeler=("q:3:1:3",)),
-    ]
 
 
 @pytest.fixture(autouse=True)
 def _kucuk(monkeypatch: pytest.MonkeyPatch, request: pytest.FixtureRequest) -> None:
-    if "gercek" in request.node.name:
-        return
-    monkeypatch.setattr(d, "SAYFA", 4)
-    monkeypatch.setattr(d, "KISA_SAYFALAR", frozenset({1}))
-    monkeypatch.setattr(d, "KISA_SATIR", 2)
-    monkeypatch.setattr(d, "SATIR", 3)
-    monkeypatch.setattr(d, "SURE", 3)
-    monkeypatch.setattr(d, "BESMELESIZ", frozenset({1}))
-    monkeypatch.setattr(d, "SATIR_BASI_ISARETI", 1)
+    if "gercek" not in request.node.name:
+        kucult(monkeypatch)
 
 
 def test_dogru_duzen_gecer() -> None:
-    d.duzeni_denetle(_duzen(), _metin())
+    d.duzeni_denetle(duzen_kur(), metin_kur())
 
 
 def test_isaret_bir_kez_ve_dogru_yerde() -> None:
     ogeler = {
         (s.page, s.line): [(o.tur, o.capa) for o in g]
-        for s, g in d.satir_ogeleri(_duzen(), _metin())
+        for s, g in d.satir_ogeleri(duzen_kur(), metin_kur())
     }
     assert ogeler[(1, 2)] == [
         ("kelime", "q:1:1:1"),
@@ -77,7 +41,7 @@ def test_isaret_bir_kez_ve_dogru_yerde() -> None:
     assert ogeler[(3, 1)] == [("kelime", "q:2:1:1"), ("kelime", "q:2:1:2")]
     assert ogeler[(3, 2)][0] == ("isaret", "q:2:1")
     isaretler = [c for g in ogeler.values() for t, c in g if t == "isaret"]
-    assert sorted(isaretler) == sorted(_metin().son_kelime)
+    assert sorted(isaretler) == sorted(metin_kur().son_kelime)
 
 
 def _degistir(i: int, **alan: object) -> Callable[[list[Satir]], list[Satir]]:
@@ -125,23 +89,23 @@ BOZUK: tuple[tuple[str, Callable[[list[Satir]], list[Satir]], str], ...] = (
 @pytest.mark.parametrize(("ad", "boz", "neden"), BOZUK, ids=[b[0] for b in BOZUK])
 def test_bozuk_duzen_durur(ad: str, boz: Callable[[list[Satir]], list[Satir]], neden: str) -> None:
     with pytest.raises(DuzenHatasi, match=neden):
-        d.duzeni_denetle(boz(_duzen()), _metin())
+        d.duzeni_denetle(boz(duzen_kur()), metin_kur())
 
 
 def test_satirlarin_sonunda_eksik_kelime_durur() -> None:
-    s = _duzen()
+    s = duzen_kur()
     s[10] = replace(s[10], kelimeler=("q:3:1:2",))
     s[9] = replace(s[9], kelimeler=("q:3:1:1",))
     with pytest.raises(DuzenHatasi, match="satirlarda eksik kelime: q:3:1:3"):
-        d.duzeni_denetle(s, _metin())
+        d.duzeni_denetle(s, metin_kur())
 
 
 def test_baskiya_uydur_son_kelimeyi_sonraki_satira_tasir(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(d, "SATIR_DUZELTMESI", {(4, 2): "q:3:1:2"})
-    s = d.baskiya_uydur(_duzen())
+    s = d.baskiya_uydur(duzen_kur())
     assert s[9].kelimeler == ("q:3:1:1",)
     assert s[10].kelimeler == ("q:3:1:2", "q:3:1:3")
-    d.duzeni_denetle(s, _metin())
+    d.duzeni_denetle(s, metin_kur())
 
 
 @pytest.mark.parametrize(
@@ -154,7 +118,7 @@ def test_baskiya_uydur_veri_degisirse_durur(
 ) -> None:
     monkeypatch.setattr(d, "SATIR_DUZELTMESI", duzeltme)
     with pytest.raises(DuzenHatasi, match="satir duzeltmesi"):
-        d.baskiya_uydur(_duzen())
+        d.baskiya_uydur(duzen_kur())
 
 
 @pytest.fixture(scope="module")

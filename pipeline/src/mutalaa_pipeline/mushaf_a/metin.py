@@ -6,13 +6,22 @@ Metin degistirilmez; her kelimenin yaninda ekranda cizilen bicimi (`cizim.cizim_
 import re
 import sqlite3
 from collections import defaultdict
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Final
 
 from mutalaa_pipeline.mushaf_a.cizim import cizim_metni
 
-__all__ = ["Kelime", "Metin", "MetinHatasi", "ayet_sonu", "metni_oku", "sure_adlari"]
+__all__ = [
+    "Kelime",
+    "Metin",
+    "MetinHatasi",
+    "ayet_sonu",
+    "metni_kur",
+    "metni_oku",
+    "sure_adlari",
+]
 
 
 class MetinHatasi(ValueError):
@@ -60,15 +69,22 @@ def metni_oku(core: Path) -> Metin:
         ayetler: dict[str, str] = dict(
             db.execute("SELECT anchor, text FROM unit WHERE anchor GLOB 'q:*'")
         )
-        satirlar: dict[int, list[tuple[str, int, int]]] = defaultdict(list)
-        sorgu = (
+        kelimeler: list[tuple[int, str, int, int]] = db.execute(
             "SELECT ayah_index, anchor, char_start, char_end FROM quran_word"
             " ORDER BY ayah_index, word"
-        )
-        for sira, capa, bas, son in db.execute(sorgu):
-            satirlar[sira].append((capa, bas, son))
+        ).fetchall()
     finally:
         db.close()
+    return metni_kur(ayetler, kelimeler)
+
+
+def metni_kur(
+    ayetler: Mapping[str, str], sirali_kelimeler: Iterable[tuple[int, str, int, int]]
+) -> Metin:
+    """`ayetler`: ayet capasi -> metin; kelimeler okuma sirasinda (ayah_index, capa, bas, son)."""
+    satirlar: dict[int, list[tuple[str, int, int]]] = defaultdict(list)
+    for sira, capa, bas, son in sirali_kelimeler:
+        satirlar[sira].append((capa, bas, son))
     kelimeler: dict[str, Kelime] = {}
     son_kelime: dict[str, str] = {}
     besmeleler: dict[str, str] = {}
