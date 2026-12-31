@@ -164,13 +164,14 @@ public static class PackAssembler
         }
 
         List<PackQuranWordRow> words = [];
+        List<PackPageLineRow> pageLines = AssemblePageLines(pack, snapshot, gate);
         List<PackQuranMarkerRow> markers = [];
         List<PackPageMapRow> pages = [];
         if (pack.CarriesQuranStructure)
         {
             foreach (QuranWordRow word in snapshot.QuranWords)
             {
-                if (contentSlugs.Contains(word.SourceId) && gate.IncludedUnits.Contains(AyahAnchorOfWord(word.Anchor)))
+                if (IsPackedWord(word, contentSlugs, gate))
                 {
                     words.Add(new PackQuranWordRow(word.Anchor, word.AyahIndex, word.Word, word.TextUthmani, word.Norm, word.CharStart, word.CharEnd));
                     sourcesWithRows.Add(word.SourceId);
@@ -194,6 +195,11 @@ public static class PackAssembler
                     sourcesWithRows.Add(page.SourceId);
                 }
             }
+        }
+
+        if (pageLines.Count > 0)
+        {
+            sourcesWithRows.Add(pack.Mushaf!.Source);
         }
 
         if (pack.IndexesBooks)
@@ -312,6 +318,9 @@ public static class PackAssembler
             QuranWords = words,
             QuranMarkers = markers,
             PageMaps = pages,
+            PageLines = pageLines,
+            PageLayouts = pageLines.Count > 0 ? [pack.Mushaf!.ToRow()] : [],
+            Mushaf = pack.Mushaf ?? MushafLayout.Default,
             Sures = [],
             TrRootIndex = lexicon.TrRootIndex,
             WordMorph = lexicon.WordMorph,
@@ -326,6 +335,63 @@ public static class PackAssembler
             GateSummary = GateSummaryFor(pack, snapshot),
         };
     }
+
+    /// <summary>
+    /// Mushaf A denetiminin girdisi, paket birlestirilmeden (onizleme: <c>SkipAssembly</c>). Satirlar ve kelimeler <see cref="Assemble"/> ile ayni kuralla
+    /// secilir; onizleme raporu bu yuzden gercek derlemeyle aynidir.
+    /// </summary>
+    internal static MushafLayoutData AssembleMushaf(PackDefinition pack, EditorialSnapshot snapshot, GateResult gate)
+    {
+        List<PackPageLineRow> lines = AssemblePageLines(pack, snapshot, gate);
+        if (lines.Count == 0)
+        {
+            return MushafLayoutData.Empty;
+        }
+
+        HashSet<string> contentSlugs = new(pack.ContentSources.Select(b => b.Slug).Where(gate.IncludedSources.Contains), StringComparer.Ordinal);
+        return new MushafLayoutData(
+            lines,
+            [pack.Mushaf!.ToRow()],
+            [.. snapshot.QuranWords.Where(w => IsPackedWord(w, contentSlugs, gate)).Select(w => new MushafWord(w.Anchor, w.AyahIndex, w.Word))],
+            snapshot.Sources.FirstOrDefault(s => string.Equals(s.Slug, pack.Mushaf.Source, StringComparison.Ordinal))?.Surum);
+    }
+
+    // Kaynagin page_map satirlari -> page_line. Donusum satiri atlamaz ve duzeltmez: bozuk satiri MushafLayoutCheck adiyla bildirir.
+    private static List<PackPageLineRow> AssemblePageLines(PackDefinition pack, EditorialSnapshot snapshot, GateResult gate)
+    {
+        if (pack.Mushaf is not { } layout
+            || !gate.IncludedSources.Contains(layout.Source)
+            || !pack.Sources.Any(b => b.Role == PackSourceRole.MushafLines && string.Equals(b.Slug, layout.Source, StringComparison.Ordinal)))
+        {
+            return [];
+        }
+
+        List<PackPageLineRow> lines = [];
+        foreach (PageMapRow row in snapshot.PageMaps)
+        {
+            if (!string.Equals(row.SourceId, layout.Source, StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            bool ayah = string.Equals(row.LineType, MushafLineKinds.Ayah, StringComparison.Ordinal);
+            lines.Add(new PackPageLineRow(
+                row.Page,
+                row.Line ?? 0,
+                row.LineType ?? string.Empty,
+                !ayah && AnchorRef.TryParse(row.StartAnchor, out AnchorRef? anchor) && anchor.Kind == AnchorKind.Q ? anchor.Sure : null,
+                ayah ? row.StartAnchor : null,
+                ayah ? row.EndAnchor : null,
+                row.StartMarkAyah,
+                row.Centered ? 1 : 0,
+                row.WidthMilli));
+        }
+
+        return lines;
+    }
+
+    private static bool IsPackedWord(QuranWordRow word, HashSet<string> contentSlugs, GateResult gate) =>
+        contentSlugs.Contains(word.SourceId) && gate.IncludedUnits.Contains(AyahAnchorOfWord(word.Anchor));
 
     /// <summary>
     /// risale-dizin lugat tablosu (K-52 madde 9, 10 ve 14). Satir yalniz kaynagi kapidan girmisse (P-01, P-12) ve madde P-09'dan gecmisse (IncludedLexicals) alinir; satir sirasi

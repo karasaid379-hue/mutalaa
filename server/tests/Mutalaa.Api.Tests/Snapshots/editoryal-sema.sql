@@ -370,6 +370,8 @@ CREATE TABLE icerik.page_map (
     end_offset integer,
     glyphs jsonb,
     data_version text NOT NULL,
+    start_mark_ayah text COLLATE pg_catalog."C",
+    width_milli integer,
     CONSTRAINT page_map_line_type_check CHECK ((line_type = ANY (ARRAY['ayet'::text, 'sure_adi'::text, 'besmele'::text])))
 );
 

@@ -40,6 +40,9 @@ internal static class EndToEndData
     public const string SyntheticRoot1 = "\u0628\u062A\u062B";
     public const string SyntheticRoot2 = "\u062C\u062D\u062E";
 
+    /// <summary>Mushaf A satir duzeninin kaynagi (surum: duzen commit'i).</summary>
+    public static string Duzen => MushafTestData.Slug;
+
     public const string TanzilDate = "2026-11-02";
 
     public const string KucukPack = "test-kucuk";
@@ -69,10 +72,16 @@ internal static class EndToEndData
     /// <summary>"Isik" sozcugu (test-kucuk metni; Turkce I/ı tuzagi): kod noktasiyla yazilir.</summary>
     public const string Light = "Işık";
 
-    /// <summary>Gercek katalog + sentetik hadis paketi (public'e girebilen, test- onekli olmayan kaynak).</summary>
+    /// <summary>Fiksturun kelimelerine uyan kucuk satir duzeni (tohum satirlari ve katalogdaki beklenen sayilar ayni kaynaktan).</summary>
+    public static MushafTestData Mushaf() => MushafTestData.Build(
+        TanzilRawFile.Parse(FixtureBytes("uthmani-parca.txt")).Verses.SelectMany(v => Enumerable
+            .Range(1, v.Text.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length)
+            .Select(w => string.Create(CultureInfo.InvariantCulture, $"q:{v.Sure}:{v.Ayet}:{w}"))));
+
+    /// <summary>Gercek katalog (core'un satir duzeni fikstur boyunda) + sentetik hadis paketi (public'e girebilen, test- onekli olmayan kaynak).</summary>
     public static Mutalaa.Infrastructure.Packs.PackCatalog Catalog() => new(
     [
-        .. Mutalaa.Infrastructure.Packs.PackCatalog.Default.All,
+        .. Mushaf().Catalog().All,
         new Mutalaa.Infrastructure.Packs.PackDefinition(
             SentetikPack,
             "Sentetik hadis (test)",
@@ -100,7 +109,7 @@ internal static class EndToEndData
         PlaceRaw(rawDir, Uthmani, "quran-uthmani.txt", uthmaniBytes);
         PlaceRaw(rawDir, SimpleClean, "quran-simple-clean.txt", simpleBytes);
         Directory.CreateDirectory(sourcesDir);
-        foreach (string slug in new[] { Uthmani, SimpleClean, UstVeri, Kucuk, Tefsir, Ses, Sentetik, Qac, Wbw })
+        foreach (string slug in new[] { Uthmani, SimpleClean, UstVeri, Kucuk, Tefsir, Ses, Sentetik, Qac, Wbw, Duzen })
         {
             RegisterSource(sourcesDir, slug);
         }
@@ -194,6 +203,31 @@ internal static class EndToEndData
 
                 from = end + 1;
             }
+        }
+
+        // --- Mushaf A satir duzeni (A26.2): kaynak surumu commit, satirlar fikstur kelimelerinin sentetik dizilimi.
+        await Exec(insertSource, ("slug", Duzen), ("tur", "mushaf_duzeni"), ("date", null), ("sha", null), ("notice", null));
+        await Exec(
+            "UPDATE icerik.source SET surum = @v WHERE slug = @s",
+            ("s", Duzen),
+            ("v", Mutalaa.Infrastructure.Packs.MushafLayout.Default.SourceCommit));
+        foreach (PageMapRow row in Mushaf().EditorialRows())
+        {
+            await Exec(
+                """
+                INSERT INTO icerik.page_map (source_id, volume, page, line, start_anchor, end_anchor, line_type, centered, start_mark_ayah, width_milli, data_version)
+                VALUES (@s, NULL, @page, @line, @start, @end, @type, @centered, @mark, @width, @dv)
+                """,
+                ("s", row.SourceId),
+                ("page", row.Page),
+                ("line", row.Line),
+                ("start", row.StartAnchor),
+                ("end", row.EndAnchor),
+                ("type", row.LineType),
+                ("centered", row.Centered),
+                ("mark", row.StartMarkAyah),
+                ("width", row.WidthMilli),
+                ("dv", row.DataVersion));
         }
 
         // --- Yapi: bir isaret ve bir sayfa (tanzil-ust-veri).

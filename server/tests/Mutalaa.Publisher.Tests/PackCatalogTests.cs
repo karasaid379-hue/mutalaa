@@ -23,6 +23,7 @@ public class PackCatalogTests
             [
                 ("elmalili-meal", PackSourceRole.Content),
                 ("elmalili-sade-meal", PackSourceRole.Content),
+                ("medine-604-duzen", PackSourceRole.MushafLines),
                 ("qursim", PackSourceRole.Attribution),
                 ("tanzil-simple-clean", PackSourceRole.Attribution),
                 ("tanzil-ust-veri", PackSourceRole.Structure),
@@ -33,9 +34,13 @@ public class PackCatalogTests
         Assert.Equal(["tanzil-uthmani", "elmalili-meal", "elmalili-sade-meal"], core.ContentSources.Select(s => s.Slug));
 
         // K-49: mealler istege bagli (Required: false); Tanzil kaynaklari zorunlu kalir.
-        Assert.Equal(["elmalili-meal", "elmalili-sade-meal", "qursim"], core.Sources.Where(s => !s.Required).Select(s => s.Slug).Order(StringComparer.Ordinal));
+        Assert.Equal(["elmalili-meal", "elmalili-sade-meal", "medine-604-duzen", "qursim"], core.Sources.Where(s => !s.Required).Select(s => s.Slug).Order(StringComparer.Ordinal));
         Assert.All(core.Sources.Where(s => s.Slug.StartsWith("tanzil-", StringComparison.Ordinal)), s => Assert.True(s.Required));
         Assert.Equal("Kur'an ve Elmalılı mealleri", core.Title);
+
+        // A26.2: satir duzeninin beklenen kimligi ve sayilari yalniz core'dadir ve gomulu dosyadan gelir.
+        Assert.Same(MushafLayout.Default, core.Mushaf);
+        Assert.All(Catalog.All.Where(p => p.PackId != "core"), p => Assert.Null(p.Mushaf));
     }
 
     [Fact]

@@ -60,6 +60,37 @@ public sealed record PackQuranMarkerRow(string Kind, long No, string Anchor, str
 
 public sealed record PackPageMapRow(string Layout, long? Volume, long Page, long? Line, string StartAnchor, long? StartOffset, string EndAnchor, long? EndOffset);
 
+/// <summary>
+/// page_line satiri (yalniz core; K-59): Mushaf A'nin bir satiri. Kind ayet, sure_adi ya da besmele; Sure yalniz baslik ve besmelede, kelime capalari (ikisi de
+/// dahil), isaret ve genislik yalniz ayet satirinda doludur. Kurallar <see cref="MushafLayoutCheck"/> ile denetlenir.
+/// </summary>
+public sealed record PackPageLineRow(
+    long Page,
+    long Line,
+    string Kind,
+    long? Sure,
+    string? FirstWord,
+    string? LastWord,
+    string? StartMarkAyah,
+    long Centered,
+    long? WidthMilli);
+
+/// <summary>page_layout satiri (yalniz core; tek satir): duzenin kimligi ve olcum profili (shared/data/mushaf-a-duzen.json; <see cref="MushafLayout.ToRow"/>).</summary>
+public sealed record PackPageLayoutRow(
+    long Id,
+    string Layout,
+    string Source,
+    string SourceCommit,
+    string FontSha256,
+    long FontWght,
+    string Harfbuzz,
+    string Direction,
+    string Script,
+    string Language,
+    string Features,
+    string WordSeparator,
+    string TextRule);
+
 /// <summary>sure satiri. A13'te sure adlari onayli degildir (Ad uydurulmaz): tablo bos kalir.</summary>
 public sealed record PackSureRow(long No, string Name, string NameAr, long AyahCount, string Variants);
 
@@ -130,7 +161,7 @@ public sealed record PackTrFormRow(string KeyWide, string KeyNarrow, long TrLemm
 /// Bir paketin yazilacak butun satirlari ve ozet basliklari. Liste sirasi onemsizdir: PackRows satirlari kanonik sirada (anahtar bayt sirasi) sayar;
 /// ozet de yazici da onu kullanir. version, built_at, data_version ve content_digest icerik degildir (ozete girmez).
 /// </summary>
-public sealed class PackContent
+public sealed record PackContent
 {
     public required string PackId { get; init; }
 
@@ -159,6 +190,21 @@ public sealed class PackContent
     public IReadOnlyList<PackQuranMarkerRow> QuranMarkers { get; init; } = [];
 
     public IReadOnlyList<PackPageMapRow> PageMaps { get; init; } = [];
+
+    /// <summary>Mushaf A satirlari (yalniz core); <see cref="PageMaps"/> listesine girmez.</summary>
+    public IReadOnlyList<PackPageLineRow> PageLines { get; init; } = [];
+
+    /// <summary>Mushaf A duzen kimligi (yalniz core): satir duzeni varsa tek satir.</summary>
+    public IReadOnlyList<PackPageLayoutRow> PageLayouts { get; init; } = [];
+
+    /// <summary>Satir duzeninin denetlendigi beklenen kimlik ve sayilar; paketin tanimindan gelir (<see cref="PackDefinition.Mushaf"/>).</summary>
+    public MushafLayout Mushaf { get; init; } = MushafLayout.Default;
+
+    /// <summary>
+    /// page_line ve page_layout tablolari hic olusturulmaz. Yalniz <see cref="Releases.GatePlanner"/> verir: tablosuz yayimlanmis bir internal yayinin terfisi
+    /// (K-59). Disaridan verilemez; yeni uretimde satir duzeni zorunludur.
+    /// </summary>
+    public bool OmitsMushafTables { get; internal init; }
 
     public IReadOnlyList<PackSureRow> Sures { get; init; } = [];
 

@@ -15,7 +15,6 @@ public class PackDefinitionsTests
     [InlineData("risale-sozler", "risale-kitap")]
     [InlineData("risale-dizin", "risale-dizin")]
     [InlineData("kelime-kok", "kelime-kok")]
-    [InlineData("mushaf-a-cuz-30", "mushaf-a-cuz")]
     [InlineData("ses-zaman-alafasy", "ses-zaman")]
     public void Resolve_returns_exactly_one_type(string packId, string expected)
     {
@@ -30,7 +29,6 @@ public class PackDefinitionsTests
     [InlineData("core\n")]
     [InlineData("test-")]
     [InlineData("test_kucuk")]
-    [InlineData("mushaf-a-cuz-31")]
     [InlineData("bilinmeyen")]
     [InlineData("../core")]
     public void Resolve_rejects_ids_matching_no_type(string packId)
@@ -64,7 +62,7 @@ public class PackDefinitionsTests
 
         Assert.Equal(1, definitions.Version);
         Assert.Equal(
-            ["core", "metin", "risale-kitap", "risale-dizin", "kelime-kok", "mushaf-a-cuz", "mushaf-b", "ses-katalog", "ses-zaman"],
+            ["core", "metin", "risale-kitap", "risale-dizin", "kelime-kok", "mushaf-b", "ses-katalog", "ses-zaman"],
             definitions.Types.Select(t => t.Name));
         PackType metin = definitions.Resolve("test-kucuk");
         Assert.Equal("^(tefsir|hadis|test)-[a-z0-9-]+$", metin.Pattern);
@@ -104,7 +102,7 @@ public class PackDefinitionsTests
         IReadOnlyList<string> core = definitions.ExpectedTables(definitions.Resolve("core"));
         IReadOnlyList<string> metin = definitions.ExpectedTables(definitions.Resolve("test-kucuk"));
 
-        string[] expectedCore = ["attribution", "page_map", "pack_meta", "pack_source", "quran_marker", "quran_word", "sure", "unit", "unit_fts", "unit_redirect", "unit_search", "unit_tri", "xref_idx"];
+        string[] expectedCore = ["attribution", "page_layout", "page_line", "page_map", "pack_meta", "pack_source", "quran_marker", "quran_word", "sure", "unit", "unit_fts", "unit_redirect", "unit_search", "unit_tri", "xref_idx"];
         Assert.Equal(expectedCore.Order(StringComparer.Ordinal), core);
         Assert.Contains("tr_root_index", metin);
         Assert.DoesNotContain("quran_word", metin);

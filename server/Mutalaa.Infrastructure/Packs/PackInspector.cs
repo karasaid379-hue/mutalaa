@@ -118,6 +118,68 @@ public static class PackInspector
         return rows;
     }
 
+    /// <summary>
+    /// Mushaf A satir duzeni denetiminin girdisi (page_line, page_layout, quran_word anahtarlari ve duzen kaynaginin attribution.version degeri). Kelime metni
+    /// okunmaz. Tablolar yoksa bos girdi doner.
+    /// </summary>
+    public static MushafLayoutData ReadMushaf(string path, string sourceId)
+    {
+        using SqliteConnection connection = Open(path);
+        return TableExists(connection, PackTables.PageLine) && TableExists(connection, PackTables.PageLayout)
+            ? ReadMushaf(connection, sourceId)
+            : MushafLayoutData.Empty;
+    }
+
+    internal static MushafLayoutData ReadMushaf(SqliteConnection connection, string sourceId)
+    {
+        List<PackPageLineRow> lines = Rows(
+            connection,
+            PackTables.PageLine,
+            r => new PackPageLineRow(r.GetInt64(0), r.GetInt64(1), r.GetString(2), Long(r, 3), Text(r, 4), Text(r, 5), Text(r, 6), r.GetInt64(7), Long(r, 8)));
+        List<PackPageLayoutRow> layouts = Rows(
+            connection,
+            PackTables.PageLayout,
+            r => new PackPageLayoutRow(
+                r.GetInt64(0),
+                r.GetString(1),
+                r.GetString(2),
+                r.GetString(3),
+                r.GetString(4),
+                r.GetInt64(5),
+                r.GetString(6),
+                r.GetString(7),
+                r.GetString(8),
+                r.GetString(9),
+                r.GetString(10),
+                r.GetString(11),
+                r.GetString(12)));
+        List<MushafWord> words = Rows(connection, PackTables.QuranWord, r => new MushafWord(r.GetString(0), r.GetInt64(1), r.GetInt64(2)));
+
+        using SqliteCommand command = connection.CreateCommand();
+        command.CommandText = "SELECT version FROM attribution WHERE source_id = $id";
+        command.Parameters.AddWithValue("$id", sourceId);
+        return new MushafLayoutData(lines, layouts, words, command.ExecuteScalar() as string);
+    }
+
+    // Sutun adlari ve sirasi PackTables.Columns'tadir.
+    private static List<T> Rows<T>(SqliteConnection connection, string table, Func<SqliteDataReader, T> map)
+    {
+        using SqliteCommand command = connection.CreateCommand();
+        command.CommandText = $"SELECT {string.Join(", ", PackTables.Columns(table))} FROM {table}";
+        using SqliteDataReader reader = command.ExecuteReader();
+        List<T> rows = [];
+        while (reader.Read())
+        {
+            rows.Add(map(reader));
+        }
+
+        return rows;
+    }
+
+    private static long? Long(SqliteDataReader reader, int column) => reader.IsDBNull(column) ? null : reader.GetInt64(column);
+
+    private static string? Text(SqliteDataReader reader, int column) => reader.IsDBNull(column) ? null : reader.GetString(column);
+
     private static List<string> Column(SqliteConnection connection, string table, string sql)
     {
         List<string> values = [];

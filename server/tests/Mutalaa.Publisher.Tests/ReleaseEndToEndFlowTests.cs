@@ -210,7 +210,7 @@ public class ReleaseEndToEndFlowTests(PostgresFixture postgres, SeaweedFixture s
         Assert.Contains("BULGU [gomulu-core-yok]", missing.Out, StringComparison.Ordinal);
 
         // core degisip yeniden yayinlaninca: yeni surumun baytlari kabul, eski surumun baytlari (manifest gecmisi) de kabul, bozuk hala red.
-        await harness.Database.ExecuteAsync("UPDATE icerik.page_map SET page = 2", ct);
+        await harness.Database.ExecuteAsync("UPDATE icerik.page_map SET page = 2 WHERE source_id = 'tanzil-ust-veri'", ct);
         Assert.Equal(0, (await harness.RunCliAsync("publish", "--flavor", "dev")).Code);
         Manifest next = await harness.ReadManifestAsync(BuildFlavor.Dev, ct);
         Assert.Equal("2026.11.1", next.Packs.Single(p => p.PackId == "core").Version);

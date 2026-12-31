@@ -98,7 +98,8 @@ public sealed class ReleaseDigests
 
 /// <summary>
 /// Kaynak ozeti hesabi (K-46 madde 1, Yayin sureci 2.2): kaynagin etkin birimleri <see cref="ContentDigest"/> kuraliyla; birimi olmayan kaynakta
-/// (tanzil-ust-veri) page_map ve quran_marker satirlari kanonik JSON satirlari (UTF-8 bayt sirasinda, LF'li) olarak ozetlenir; sozluk kaynaklarinda
+/// (tanzil-ust-veri) page_map ve quran_marker satirlari kanonik JSON satirlari (UTF-8 bayt sirasinda, LF'li) olarak ozetlenir; Mushaf A satirlari
+/// (line_type dolu) tur, ortalama, isaret ve genislikle birlikte "page_line" satiri olur, oteki kaynaklarin ozeti degismez; sozluk kaynaklarinda
 /// (K-46 madde 1) qac-morfoloji icin root, lemma, quran_word'un QAC sutunlari ve quran_word_fix satirlari (butun durumlar), kaikki-tr icin Turkce lemma, tr_root_index ve tr_form satirlari (onay yolu, kanit varligi ve unit_hash dahil), quranwbw-tr icin lemma_gloss
 /// satirlari (butun durumlar, status ve origin dahil; kuran_anlamlari RFC 8785 kanonik bicimiyle) ayni bicimde ozetlenir; hicbiri yoksa girdisiz SHA-256. Derleme turunden bagimsizdir: butun anlik goruntuden hesaplanir.
 /// </summary>
@@ -147,7 +148,22 @@ public static class SourceDigests
         {
             if (string.Equals(page.SourceId, slug, StringComparison.Ordinal))
             {
-                lines.Add(Line(PackTables.PageMap, slug, Wide(page.Volume), page.Page, Wide(page.Line), page.StartAnchor, Wide(page.StartOffset), page.EndAnchor, Wide(page.EndOffset)));
+                lines.Add(page.LineType is null
+                    ? Line(PackTables.PageMap, slug, Wide(page.Volume), page.Page, Wide(page.Line), page.StartAnchor, Wide(page.StartOffset), page.EndAnchor, Wide(page.EndOffset))
+                    : Line(
+                        PackTables.PageLine,
+                        slug,
+                        Wide(page.Volume),
+                        page.Page,
+                        Wide(page.Line),
+                        page.LineType,
+                        page.StartAnchor,
+                        Wide(page.StartOffset),
+                        page.EndAnchor,
+                        Wide(page.EndOffset),
+                        page.StartMarkAyah,
+                        page.Centered ? 1L : 0L,
+                        Wide(page.WidthMilli)));
             }
         }
 

@@ -141,6 +141,11 @@ public sealed class SqlitePackWriter
 
             foreach (string ddl in type.Ddl)
             {
+                if (content.OmitsMushafTables && string.Equals(ddl, PackDefinitions.MushafDdl, StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
                 Exec(connection, _definitions.ReadSql(ddl), ddl);
             }
 
@@ -168,7 +173,9 @@ public sealed class SqlitePackWriter
                 request.Version,
                 _definitions.ExpectedTables(type),
                 ExpectedMeta(content, request, flavor, digest),
-                [.. request.Sources.Where(s => content.PackSources.Any(p => string.Equals(p.SourceId, s.Slug, StringComparison.Ordinal)))]);
+                [.. request.Sources.Where(s => content.PackSources.Any(p => string.Equals(p.SourceId, s.Slug, StringComparison.Ordinal)))],
+                Mushaf: content.Mushaf,
+                AllowsMissingMushaf: content.OmitsMushafTables);
             return PackSelfCheck.Run(connection, expectations);
         }
         catch (SqliteException ex)

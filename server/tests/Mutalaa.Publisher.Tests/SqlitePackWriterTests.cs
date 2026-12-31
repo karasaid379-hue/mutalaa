@@ -5,6 +5,7 @@ using Mutalaa.Api.Tests.Support;
 using Mutalaa.Domain.Releases;
 using Mutalaa.Infrastructure.Packs;
 using Mutalaa.Infrastructure.Releases;
+using Mutalaa.Publisher.Tests.Support;
 
 namespace Mutalaa.Publisher.Tests;
 
@@ -297,11 +298,13 @@ public class SqlitePackWriterTests
             QuranMarkers = [new PackQuranMarkerRow("cuz", 1, "q:2:254", null)],
             PageMaps = [new PackPageMapRow("medine-604", null, 42, null, "q:2:254", null, "q:2:255", null)],
         };
+        core = MushafTestData.Attach(core);
         SourceRow[] sources =
         [
             PackTestData.Source("tanzil-uthmani", atifMetni: "kredi 1", notice: "bildirim\nsatiri"),
             PackTestData.Source("tanzil-simple-clean", atifMetni: "kredi 2"),
             PackTestData.Source("tanzil-ust-veri", atifMetni: "kredi 3"),
+            MushafTestData.Source(),
         ];
 
         PackFile file = await Writer().WriteAsync(core, PackTestData.Request(temp.Path, "2026.11.0", sources), ct);
@@ -313,6 +316,9 @@ public class SqlitePackWriterTests
         Assert.Equal(["q:2:255:1|0|6"], Strings(connection, "SELECT anchor || '|' || char_start || '|' || char_end FROM quran_word"));
         Assert.Equal(["cuz|1|q:2:254"], Strings(connection, "SELECT kind || '|' || no || '|' || anchor FROM quran_marker"));
         Assert.Equal(["medine-604|42"], Strings(connection, "SELECT layout || '|' || page FROM page_map"));
+        Assert.Equal(["1|1|sure_adi|2", "1|2|besmele|2"], Strings(connection, "SELECT page || '|' || line || '|' || kind || '|' || sure FROM page_line WHERE sure IS NOT NULL ORDER BY page, line"));
+        Assert.Equal(["1|3|q:2:255:1|q:2:255:1"], Strings(connection, "SELECT page || '|' || line || '|' || first_word || '|' || last_word FROM page_line WHERE kind = 'ayet'"));
+        Assert.Equal([MushafLayout.Default.Layout + "|[]"], Strings(connection, "SELECT layout || '|' || features FROM page_layout"));
         Assert.Equal(["0"], Strings(connection, "SELECT count(*) FROM sure"));
         Assert.Equal(["bildirim\nsatiri"], Strings(connection, "SELECT notice_text FROM attribution WHERE source_id = 'tanzil-uthmani'"));
         Assert.Equal(["public"], [Meta(connection)["flavor"]]);

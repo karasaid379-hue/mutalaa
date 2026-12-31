@@ -179,7 +179,8 @@ public class EntityDocumentTests
 
     private static Type ClrType(string table, DdlColumn column)
     {
-        if (string.Equals(column.Name, "anchor", StringComparison.Ordinal) || column.Name.EndsWith("_anchor", StringComparison.Ordinal))
+        // page_map.start_mark_ayah da capadir (ayet sonu isaretinin ayeti; K-59).
+        if (column.Name is "anchor" or "start_mark_ayah" || column.Name.EndsWith("_anchor", StringComparison.Ordinal))
         {
             Assert.Equal("text", column.Type);
             return typeof(AnchorRef);

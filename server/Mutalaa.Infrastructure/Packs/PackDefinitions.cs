@@ -54,6 +54,9 @@ public sealed class PackDefinitions
 {
     public const string FileName = "paketler.json";
 
+    /// <summary>page_line ve page_layout tablolarinin DDL dosyasi (yalniz core; A26.2).</summary>
+    public const string MushafDdl = "32-page-line.sql";
+
     private static readonly UTF8Encoding StrictUtf8 = new(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
 
     // Paket kimligi gramer: kucuk harf ASCII, rakam ve tire. "$" son satir sonundan once de eslesir; bu yuzden \z kullanilir ve desenler yalniz bu denetimden gecen kimliklere uygulanir.

@@ -22,6 +22,8 @@ public static class PackTables
     public const string QuranWord = "quran_word";
     public const string QuranMarker = "quran_marker";
     public const string PageMap = "page_map";
+    public const string PageLine = "page_line";
+    public const string PageLayout = "page_layout";
     public const string Sure = "sure";
     public const string TrRootIndex = "tr_root_index";
     public const string WordMorph = "word_morph";
@@ -34,10 +36,11 @@ public static class PackTables
     /// <summary>
     /// Ozet ve yazim sirasi (K-46 madde 1: kelime-kok tablolari tr_root_index'ten sonra gelir; Icerik paketleri 6). unit_ref (yalniz risale-dizin, A20.4)
     /// unit'ten hemen sonra gelir; dizinde unit_search satirlari icerigi olmayan unit_fts ve unit_tri tablolarina yazilir. Bu tablolarin satiri olmayan
-    /// paketlerin ozeti degismez. unit_redirect (metin paketleri, K-47 madde 3) unit'ten hemen sonra gelir. lugat (yalniz risale-dizin, A20.6) en sondadir.
+    /// paketlerin ozeti degismez. unit_redirect (metin paketleri, K-47 madde 3) unit'ten hemen sonra gelir.
+    /// page_line ve page_layout (yalniz core, A26.2) page_map'ten hemen sonra gelir. lugat (yalniz risale-dizin, A20.6) en sondadir.
     /// </summary>
     public static IReadOnlyList<string> Order { get; } =
-        [PackSource, Attribution, Unit, UnitRedirect, UnitRef, UnitSearch, XrefIdx, QuranWord, QuranMarker, PageMap, Sure, TrRootIndex, WordMorph, Root, Lemma, LemmaGloss, TrForm, Lugat];
+        [PackSource, Attribution, Unit, UnitRedirect, UnitRef, UnitSearch, XrefIdx, QuranWord, QuranMarker, PageMap, PageLine, PageLayout, Sure, TrRootIndex, WordMorph, Root, Lemma, LemmaGloss, TrForm, Lugat];
 
     private static readonly Dictionary<string, string[]> ColumnMap = new(StringComparer.Ordinal)
     {
@@ -51,6 +54,11 @@ public static class PackTables
         [QuranWord] = ["anchor", "ayah_index", "word", "text_uthmani", "norm", "char_start", "char_end"],
         [QuranMarker] = ["kind", "no", "anchor", "secde_turu"],
         [PageMap] = ["layout", "volume", "page", "line", "start_anchor", "start_offset", "end_anchor", "end_offset"],
+        [PageLine] = ["page", "line", "kind", "sure", "first_word", "last_word", "start_mark_ayah", "centered", "width_milli"],
+        [PageLayout] =
+        [
+            "id", "layout", "source", "source_commit", "font_sha256", "font_wght", "harfbuzz", "direction", "script", "language", "features", "word_separator", "text_rule",
+        ],
         [Sure] = ["no", "name", "name_ar", "ayah_count", "variants"],
         [TrRootIndex] = ["anchor", "span_start", "span_end", "root_id", "tr_lemma_id", "etymological_only"],
         [WordMorph] = ["anchor", "root_id", "lemma_id", "pos", "features"],
@@ -73,6 +81,7 @@ public readonly record struct PackRow(string Table, object?[] Values);
 /// Tek kanonik satir sayici. Hem <see cref="PackDigest"/> hem <see cref="SqlitePackWriter"/> bu akisi kullanir: tablolar <see cref="PackTables.Order"/> sirasinda,
 /// satirlar tablonun anahtarina gore UTF-8 bayt sirasinda (giris listesinin sirasi onemsizdir) akar. Anahtarlar: pack_source ve attribution source_id;
 /// unit, unit_redirect, unit_ref, unit_search ve quran_word anchor; xref_idx id; quran_marker (kind, no); page_map (layout, volume, page, line, start_anchor, end_anchor);
+/// page_line (page, line); page_layout id;
 /// sure no; tr_root_index (anchor, span_start); word_morph anchor; root id; lemma id; lemma_gloss lemma_id; tr_form (key_narrow, tr_lemma_id); lugat (basliksoz, kaynak, anlam_no).
 /// </summary>
 public static class PackRows
@@ -157,6 +166,20 @@ public static class PackRows
             yield return new PackRow(PackTables.PageMap, [r.Layout, r.Volume, r.Page, r.Line, r.StartAnchor, r.StartOffset, r.EndAnchor, r.EndOffset]);
         }
 
+        foreach (PackPageLineRow r in content.PageLines.OrderBy(r => r.Page).ThenBy(r => r.Line).ThenBy(r => r.FirstWord, Utf8Order.Instance))
+        {
+            yield return new PackRow(PackTables.PageLine, [r.Page, r.Line, r.Kind, r.Sure, r.FirstWord, r.LastWord, r.StartMarkAyah, r.Centered, r.WidthMilli]);
+        }
+
+        foreach (PackPageLayoutRow r in content.PageLayouts.OrderBy(r => r.Id))
+        {
+            yield return new PackRow(
+                PackTables.PageLayout,
+                [
+                    r.Id, r.Layout, r.Source, r.SourceCommit, r.FontSha256, r.FontWght, r.Harfbuzz, r.Direction, r.Script, r.Language, r.Features, r.WordSeparator, r.TextRule,
+                ]);
+        }
+
         foreach (PackSureRow r in content.Sures.OrderBy(r => r.No))
         {
             yield return new PackRow(PackTables.Sure, [r.No, r.Name, r.NameAr, r.AyahCount, r.Variants]);
@@ -217,6 +240,8 @@ public static class PackRows
             [PackTables.QuranWord] = content.QuranWords.Count,
             [PackTables.QuranMarker] = content.QuranMarkers.Count,
             [PackTables.PageMap] = content.PageMaps.Count,
+            [PackTables.PageLine] = content.PageLines.Count,
+            [PackTables.PageLayout] = content.PageLayouts.Count,
             [PackTables.Sure] = content.Sures.Count,
             [PackTables.TrRootIndex] = content.TrRootIndex.Count,
             [PackTables.WordMorph] = content.WordMorph.Count,
