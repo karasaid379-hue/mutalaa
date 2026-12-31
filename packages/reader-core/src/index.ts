@@ -121,3 +121,30 @@ export {
   pageSize,
 } from './mushaf-a/page-size.js';
 export type { DrawnRow, PageSize } from './mushaf-a/page-size.js';
+export {
+  checkLineLayout,
+  LINE_LAYOUT,
+  linesOnPage,
+  loadPageLines,
+} from './mushaf-a/line-layout.js';
+export type {
+  AyahLine,
+  HeadLine,
+  LineLayoutFault,
+  LineLayoutState,
+  PageLine,
+} from './mushaf-a/line-layout.js';
+export {
+  MAX_ZOOM,
+  MIN_ZOOM,
+  settle,
+  toPage,
+  toScreen,
+  ZOOM_STEP,
+  zoomAt,
+} from './mushaf-a/page-view.js';
+export type { PageSpace, PageTransform, Point } from './mushaf-a/page-view.js';
+export { hitTest, TARGET_WIDTH } from './mushaf-a/hit-test.js';
+export type { ItemBox, RowBox } from './mushaf-a/hit-test.js';
+export { HOLD_MS, NO_PRESS, press, PRESS_SLOP } from './mushaf-a/press.js';
+export type { PressAction, PressEvent, PressState, PressStep } from './mushaf-a/press.js';

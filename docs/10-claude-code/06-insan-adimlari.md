@@ -64,7 +64,7 @@ Dokunma ve sayfa geçişi iki telefonda da denenir. Dokunma sayıları telefon b
 
 - 604 sayfanın otomatik dolaşımı: iki telefonda da hata 0. Bellek ve soğuk açılış sınırları 1. telefonda (düşük donanımlı), düşen kare sınırı 2. telefonda tutar; öteki değerler de yazılır. Sınırlar [Mobil mimari §9](../06-mobil/01-mobil-mimari.md#9-performans-bütçeleri)'dadır.
 - Yakınlaştırmadan en az 40 dokunma, farklı sayfalarda: dar kelime, iki dar komşu, hareke bölgesi, satır sınırı, âyet sonu işareti. Yanlış kelime 0, komşu satır 0, yanlış işaret 0. Nedeni ne olursa olsun hata varsa kabul geçmez.
-- 597. sayfanın dört âyetli satırında dört işarete ayrı ayrı dokunma: her biri kendi âyetini seçer.
+- 585. sayfanın 6. satırında dört işarete ayrı ayrı dokunma: her biri kendi âyetini seçer (dört işaretli öteki satırlar: 575/10, 585/10).
 - TalkBack: düğmeler, adresler ve "Seç" akışı çalışıyor mu. Arapça okuma için "desteklenmiyor" yazılır.
 - Üç tema, seçim ve kopyalama (kapalı çizim listesinden bir kelimeyle de), uçak kipi, yazı tipi hatasında Mod C'ye dönüş.
 - Sûre başlığı: ad ince çerçevede, tek satırda ve tam çiziliyor mu (İ-37'de görülmedi: `sure` tablosu İ-23 bitene kadar boştur).
