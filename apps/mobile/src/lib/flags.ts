@@ -1,12 +1,19 @@
 // Feature flags per build type (A21.5; Mobil mimari 10). Flags are fixed at build time: v1 has no remote flag
 // service, so the matrix below is the whole truth.
+import { Platform } from 'react-native';
 import { readLastManifest } from '@/packs/last-manifest';
 import { flavor as currentFlavor, type Flavor } from './env';
 
-type Rule = boolean | 'paket'; // 'paket': open when the pack behind the flag is visible in this build (isFlagPackVisible)
+// 'paket': open when the pack behind the flag is visible in this build (isFlagPackVisible).
+type Rule = boolean | 'paket' | { android: boolean; ios: boolean };
 
 const MATRIX = {
-  mushafA: { dev: 'paket', internal: 'paket', public: 'paket' },
+  // K-59: Android opens in public after İ-38, iOS outside dev after İ-39. The reader also needs the line tables of core.
+  mushafA: {
+    dev: true,
+    internal: { android: true, ios: false },
+    public: { android: false, ios: false },
+  },
   mushafB: { dev: 'paket', internal: 'paket', public: 'paket' },
   kelimeKok: { dev: 'paket', internal: 'paket', public: 'paket' }, // every build; a separate, optional pack
   tecvidRenkleri: { dev: true, internal: false, public: false }, // V4 not verified
@@ -24,7 +31,6 @@ export type PackVisibilityLookup = (flag: FlagName, flavor: Flavor) => boolean;
 
 /** The packs behind the 'paket' flags. */
 const FLAG_PACKS: Partial<Record<FlagName, RegExp>> = {
-  mushafA: /^mushaf-a-cuz-[0-9]{2}$/,
   mushafB: /^mushaf-b$/,
   kelimeKok: /^kelime-kok$/,
 };
@@ -46,14 +52,21 @@ export const isFlagPackVisible: PackVisibilityLookup = (flag, flavor) => {
 export interface FlagOptions {
   /** Build type to evaluate; defaults to the build type of this app. */
   flavor?: Flavor;
+  /** Platform to evaluate; defaults to the platform of this app. */
+  platform?: 'android' | 'ios';
   /** Pack visibility lookup; defaults to isFlagPackVisible. */
   packVisible?: PackVisibilityLookup;
 }
 
 export function isFlagEnabled(
   flag: FlagName,
-  { flavor = currentFlavor, packVisible = isFlagPackVisible }: FlagOptions = {},
+  {
+    flavor = currentFlavor,
+    platform = Platform.OS === 'ios' ? 'ios' : 'android',
+    packVisible = isFlagPackVisible,
+  }: FlagOptions = {},
 ): boolean {
   const rule: Rule = MATRIX[flag][flavor];
+  if (typeof rule === 'object') return rule[platform];
   return rule === 'paket' ? packVisible(flag, flavor) : rule;
 }

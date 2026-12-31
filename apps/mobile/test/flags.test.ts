@@ -38,8 +38,7 @@ const FLAVORS: Flavor[] = ['dev', 'internal', 'public'];
 
 // Written out here on purpose: the test must not read its expectations from the module under test.
 // 'paket' = open only when the pack behind the flag is visible (isPackVisible).
-const EXPECTED: Record<FlagName, Record<Flavor, boolean | 'paket'>> = {
-  mushafA: { dev: 'paket', internal: 'paket', public: 'paket' },
+const EXPECTED: Record<Exclude<FlagName, 'mushafA'>, Record<Flavor, boolean | 'paket'>> = {
   mushafB: { dev: 'paket', internal: 'paket', public: 'paket' },
   kelimeKok: { dev: 'paket', internal: 'paket', public: 'paket' },
   tecvidRenkleri: { dev: true, internal: false, public: false },
@@ -50,8 +49,8 @@ const EXPECTED: Record<FlagName, Record<Flavor, boolean | 'paket'>> = {
   gelistiriciMenusu: { dev: true, internal: true, public: false },
 };
 
-const CASES = (Object.keys(EXPECTED) as FlagName[]).flatMap((flag) =>
-  FLAVORS.map((flavor): [FlagName, Flavor] => [flag, flavor]),
+const CASES = (Object.keys(EXPECTED) as (keyof typeof EXPECTED)[]).flatMap((flag) =>
+  FLAVORS.map((flavor): [keyof typeof EXPECTED, Flavor] => [flag, flavor]),
 );
 
 describe('flags.ts', () => {
@@ -78,22 +77,35 @@ describe('flags.ts', () => {
     }
   });
 
+  // K-59: Android and iOS open separately; an open Android must not open iOS.
+  it.each<[Flavor, 'android' | 'ios', boolean]>([
+    ['dev', 'android', true],
+    ['dev', 'ios', true],
+    ['internal', 'android', true],
+    ['internal', 'ios', false],
+    ['public', 'android', false],
+    ['public', 'ios', false],
+  ])('mushafA in the %s build on %s: %s', (flavor, platform, enabled) => {
+    const packVisible = () => true; // no pack stands behind it
+    expect(isFlagEnabled('mushafA', { flavor, platform, packVisible })).toBe(enabled);
+  });
+
   it("a 'paket' flag follows the pack visibility function", () => {
-    expect(isFlagEnabled('mushafA', { flavor: 'public', packVisible: () => false })).toBe(false);
-    expect(isFlagEnabled('mushafA', { flavor: 'public', packVisible: () => true })).toBe(true);
+    expect(isFlagEnabled('mushafB', { flavor: 'public', packVisible: () => false })).toBe(false);
+    expect(isFlagEnabled('mushafB', { flavor: 'public', packVisible: () => true })).toBe(true);
   });
 
   it("a 'paket' flag is closed until an accepted manifest of the build type lists its pack", () => {
-    const flags = ['mushafA', 'mushafB', 'kelimeKok'] as const;
+    const flags = ['mushafB', 'kelimeKok'] as const;
     const open = () => flags.filter((flag) => isFlagEnabled(flag, { flavor: 'dev' }));
     expect(open()).toEqual([]);
-    const packs = ['core', 'mushaf-a-cuz-30', 'kelime-kok'].map((pack_id) => ({ pack_id }));
+    const packs = ['core', 'mushaf-b', 'kelime-kok'].map((pack_id) => ({ pack_id }));
     mockStore.set(
       'paketler.manifest',
       JSON.stringify({ manifest: { flavor: 'dev', generated_at: '2026-12-01T00:00:00Z', packs } }),
     );
-    expect(open()).toEqual(['mushafA', 'kelimeKok']);
-    expect(isFlagPackVisible('mushafA', 'public')).toBe(false);
+    expect(open()).toEqual(['mushafB', 'kelimeKok']);
+    expect(isFlagPackVisible('mushafB', 'public')).toBe(false);
     mockStore.set('paketler.manifest', 'bozuk');
     expect(open()).toEqual([]);
   });

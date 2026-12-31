@@ -47,12 +47,20 @@ describe('validatePack', () => {
     'risale-deneme',
     'risale-dizin',
     'kelime-kok',
-    'mushaf-a-cuz-01',
     'mushaf-b',
     'ses-katalog',
     'ses-zaman-deneme',
   ])('accepts a sound pack: %s', async (packId) => {
     expect(await check({ packId })).toEqual({ ok: true });
+  });
+
+  // K-59: the line tables of Mushaf A are optional; without them, or with a damaged one, only Mushaf A stays closed.
+  it.each([
+    ['none', 'DROP TABLE page_line; DROP TABLE page_layout'],
+    ['page_line only', 'DROP TABLE page_layout'],
+    ['page_layout only', 'DROP TABLE page_line'],
+  ])('accepts a core with line tables: %s', async (_tables, damage) => {
+    expect(await check({ packId: 'core', damage })).toEqual({ ok: true });
   });
 
   // The schema matrix of K-47 item 6; "schema 2 with the table" and "schema 2 without it" for the other kinds are
