@@ -69,7 +69,7 @@ Tek geliştiricili dönemde bir kişi birden çok rolü taşır.
 - **Tetik.** Bir vektörün herhangi bir dilde kırılması; "bulunamadı" geri bildirimi.
 
 ### R-10 · Uygulama boyutu
-- **Açıklama.** Mushaf A tek yazı tipiyle (903.040 bayt) ve `core` içindeki satır düzeniyle gelir ([K-59](../00-ozet/02-karar-defteri.md#k-59--mushaf-a-a26)); düzenin `core`'a etkisi en çok 1 MB olmalıdır (A26.2'de ölçülür). Araştırma notu bütün metinlerin FTS indeksleriyle cihazda 60–120 MB tutabileceğini, bir hafızın tam kaydının 0,5–1,5 GB olabileceğini tahmin ediyor.
+- **Açıklama.** Mushaf A tek yazı tipiyle (903.040 bayt) ve `core` içindeki satır düzeniyle gelir ([K-59](../00-ozet/02-karar-defteri.md#k-59--mushaf-a-a26)); düzenin `core`'a etkisi 372.736 bayttır (A26.2; sınır 1 MB). Araştırma notu bütün metinlerin FTS indeksleriyle cihazda 60–120 MB tutabileceğini, bir hafızın tam kaydının 0,5–1,5 GB olabileceğini tahmin ediyor.
 - **Önlem.** `core` küçük tutulur; ses ve paketler isteğe bağlıdır; Depolama yöneticisi ([K-18](../00-ozet/02-karar-defteri.md#k-18--depolama-yöneticisi-v1de)); yalnız Wi-Fi ile indirme; her sürümde boyut kaydı. Boyut bütçesi Açık soru.
 - **Tetik.** İndirme boyutunun bütçeyi aşması; mağaza yorumlarında boyut şikâyeti.
 

@@ -240,8 +240,10 @@ Kapı geçmeden sonraki adım başlamaz.
   - 1. ve 2. sayfada tam 8, öteki 602 sayfanın her birinde tam 15 satır yok; numaralar 1'den başlamıyor ya da boşluklu;
   - işaret kuralı 5.670 ve 566 sonucunu vermiyor ya da bir işaret yanlış âyete bağlı;
   - Fâtiha ya da Tevbe'de ayrı besmele satırı var; `page_layout` tek satır değil.
-- Ölçülür: `core.db` en çok 1 MB büyür; sayfa sorgusu P95 en çok 10 ms (bilgisayarda).
+- Ölçülür: `core.db` en çok 1 MB büyür; sayfa sorgusu P95 en çok 10 ms (bilgisayarda; `apps/mobile/scripts/check-core.mjs`).
 - **Kapı:** `dev` yayını ve `public --dry-run` geçer; yeni `core` uygulamadadır.
+- **Sonuç (31 Aralık 2026):** kapı geçti. Editoryal `page_map`'te 9.046 satır var. `dev` 2026.12.4 yalnız `core` ile yayımlandı (Risale paketleri A20.5b'ye aittir); `verify` ve `public --dry-run` 0 ile bitti. `core.db` 28.717.056 bayttan 29.089.792 bayta çıktı (372.736 bayt). Sayfa sorgusu ortalama 0,25 ms, P95 0,31 ms (1.812 okuma).
+- A26.2'ye, İ-37'nin yalnız başarım ölçümü (sürüm derlemesi) kalmışken başlandı: veri yolu o ölçüme bağlı değildir.
 
 ### A26.3 · Çizim ve etkileşim (`mobil-gelistirici`, `test-yazari`)
 - Satır modeli, geometri, koordinat dönüşümü, `hitTest` ve jest geçişleri `packages/reader-core`'a; ekran `apps/mobile/src/features/reader/mushaf-a/` altına yazılır.
@@ -263,8 +265,8 @@ Kapı geçmeden sonraki adım başlamaz.
 - [x] Hiçbir satır %16 küçülmeyi ve 2,4 em ek boşluğu aşmıyor; komşu kelimelerde kabul listesi dışında temas yok.
 - [ ] İ-37 tamam: telefon ölçümleri sınırların içinde, ayrışan biçimler incelendi.
 - [ ] 6.236 işaretin her biri tam bir kez, doğru yerde ve doğru âyetle çiziliyor (5.670 ve 566).
-- [ ] A26.2'nin her durma koşulu için bir bozuk örnek testi var; `dev` yayını ve `public --dry-run` 0 ile bitiyor.
-- [ ] `mushaf-a-cuz` paket türü kod ve şemada yok.
+- [x] A26.2'nin her durma koşulu için bir bozuk örnek testi var; `dev` yayını ve `public --dry-run` 0 ile bitiyor.
+- [x] `mushaf-a-cuz` paket türü kod ve şemada yok.
 - [ ] Tablosuz, tam ve bozuk `core` için Yayınlayıcı ve uygulama testleri yeşil.
 - [ ] Kopyalama, arama ve çapa Tanzil metnini kullanıyor (kapalı listedeki kelimeler dahil; test).
 - [ ] İsabet ve jest testleri yakınlaştırma, kaydırma, taşıma ve yön değişiminden sonra da yeşil.

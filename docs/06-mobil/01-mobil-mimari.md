@@ -747,9 +747,9 @@ Manifest paket satırı kaynak bilgisi taşımaz (alanlar [İçerik paketleri](.
 
 ```ts
 // src/lib/flags.ts
-type Rule = boolean | 'paket';   // 'paket': son kabul edilen manifest paketi listeliyorsa (isFlagPackVisible) açık
+type Rule = boolean | 'paket' | { android: boolean; ios: boolean };   // 'paket': son kabul edilen manifest paketi listeliyorsa (isFlagPackVisible) açık
 const MATRIX = {
-  mushafA:           { dev: 'paket', internal: 'paket', public: 'paket' },   // A26.4'te platforma göre olur (aşağıda)
+  mushafA:           { dev: true, internal: { android: true, ios: false }, public: { android: false, ios: false } },   // platforma göre (aşağıda)
   mushafB:           { dev: 'paket', internal: 'paket', public: 'paket' },
   kelimeKok:         { dev: 'paket', internal: 'paket', public: 'paket' },   // her derlemede; ayrı ve isteğe bağlı paket
   tecvidRenkleri:    { dev: true,  internal: false,   public: false },   // V4 doğrulanmadı
@@ -764,7 +764,7 @@ const MATRIX = {
 Kurallar:
 - Bayraklar derleme anında sabitlenir. v1'de uzaktan bayrak servisi yoktur.
 - EAS Update yalnız JavaScript değişikliği için kullanılır. Gömülü `core` veritabanı EAS Update ile değiştirilmez; yeni içerik ya yeni ikiliyle ya da kalite kapısından geçen imzalı manifest güncellemesiyle gelir. `eas update` varlıkları da taşıdığı için kural kendiliğinden sağlanmaz: `core`'un özeti git'te izlenir ve `runtimeVersion` hesabına girer ([K-56](../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) madde 10; A33). İlk `eas update` bu önlemden önce çalıştırılmaz. Gömülü `core` her `public` sürümde Yayınlayıcının `verify --flavor public --embedded-core` komutuyla denetlenir; EAS Update bu denetimin dışında kalacağı için kural zorunludur ([Yayın süreci](../07-yayin/01-yayin-sureci.md)).
-- `mushafA` pakete bağlı değildir; A26.4'te platforma göre olur ([K-59](../00-ozet/02-karar-defteri.md#k-59--mushaf-a-a26)). `dev`: Android ve iOS açık. `internal`: Android açık, iOS İ-39 geçince. `public`: Android İ-38 geçince, iOS İ-39 geçince. Bayrak açık olsa da `core` tabloları denetimden geçmezse Mod A kapalıdır.
+- `mushafA` pakete bağlı değildir, platforma göredir ([K-59](../00-ozet/02-karar-defteri.md#k-59--mushaf-a-a26)). `dev`: Android ve iOS açık. `internal`: Android açık, iOS İ-39 geçince. `public`: Android İ-38 geçince, iOS İ-39 geçince. Bayrak açık olsa da `core` tabloları denetimden geçmezse Mod A kapalıdır.
 - Kütüphane sekmesi Elmalılı tefsiri, hadis ve Risale bölümlerini paket görünürlüğüne göre gösterir.
 
 ## 11. Hata ve çevrimdışı davranış
