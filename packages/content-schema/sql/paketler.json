@@ -10,7 +10,8 @@
         "13-yonlendirme.sql",
         "20-arama.sql",
         "30-core.sql",
-        "31-page-map.sql"
+        "31-page-map.sql",
+        "32-page-line.sql"
       ],
       "sonra": ["29-arama-sonrasi.sql"]
     },
@@ -48,11 +49,6 @@
     "kelime-kok": {
       "desen": "^kelime-kok$",
       "ddl": ["00-ortak.sql", "40-kelime-kok.sql", "11-xref.sql", "12-tr-root.sql"],
-      "sonra": []
-    },
-    "mushaf-a-cuz": {
-      "desen": "^mushaf-a-cuz-(0[1-9]|[12][0-9]|30)$",
-      "ddl": ["00-ortak.sql", "60-mushaf-a.sql"],
       "sonra": []
     },
     "mushaf-b": {
