@@ -232,7 +232,20 @@ Kapı geçmeden sonraki adım başlamaz.
 
    **Karar (proje sahibi, 31 Aralık 2026):** bellek sınırları aynı kalır; kesin sonuç İ-38'de düşük donanımlı telefonda alınır. A26.3 beklemeden başlar. Sınır orada da tutmazsa konu yeniden proje sahibine götürülür.
 
-   **Ön eleme (31 Aralık 2026; aynı telefon; JS üretim kipinde, yerel kod geliştirme derlemesinde):**
+   **Orta sınıf telefon, sürüm derlemesi (31 Aralık 2026; Xiaomi 22101316UP, Android 13, 12 GB, 1080 × 2400):**
+
+   | Ölçüt | Sonuç | Sınır |
+   |---|---|---|
+   | İlk sayfa, yazı tipi dahil (20 soğuk açılış) | ortalama 96 ms, P95 119 ms | geçti (P95 500 ms) |
+   | Sayfanın çizilmesi, 604 sayfa × 2 | ortalama 125 ve 128 ms, P95 164 ve 163 ms | **kaldı** (P95 100 ms) |
+   | Bellek (TOTAL PSS, 92 örnek) | ortalama 167, P95 176, tepe 179 MB | geçti; aşağıdaki kayıtla |
+
+   - Bu telefonda `dumpsys` pencere arabelleğini saymaz (`EGL mtrack` 0). En az üç arabellek (30 MB) eklenince ortalama yaklaşık 200 MB'tır. Mod C aynı telefonda ortalama 176 MB'tır.
+   - Pil %2–5 iken ve ölçüm sırasında bellek sorgulanırken çizim P95 290–424 ms çıktı; geçersiz sayıldı. Süre, pil doluyken ve araya sorgu koymadan ölçülür.
+   - 200 sayfalık denemede bugünkü çizim P95 145 ms, sarmalayıcısız `Text` 127 ms, satır başına düz metin 73 ms'dir. Kelime kelime çizim bu telefonda tek başına 100 ms'ye inmiyor.
+   - A26.3'e aktarılan çözüm: komşu sayfalar okur dururken, çevirmeden önce çizilir. Süre çevirmenin sonundan itibaren gerçek okuyucuda yeniden ölçülür (İ-38).
+
+   **Ön eleme (31 Aralık 2026; Samsung SM-S938B; JS üretim kipinde, yerel kod geliştirme derlemesinde):**
 
    | Ölçüt | Sonuç | Sınır |
    |---|---|---|
@@ -281,7 +294,7 @@ Kapı geçmeden sonraki adım başlamaz.
 - [x] 604 sayfa tarama eşleme tablosunda; 177. ve 443. sayfadaki fark baskıya göre çözüldü.
 - [x] Metin kapısı: eksik glif 0, noktalı daire 0; kapalı çizim listesi testle sabit.
 - [x] Hiçbir satır %16 küçülmeyi ve 2,4 em ek boşluğu aşmıyor; komşu kelimelerde kabul listesi dışında temas yok.
-- [x] İ-37 tamam: satır, ilk sayfa ve sayfa çizimi ölçümleri sınırların içinde, ayrışan biçimler incelendi. Bellek bu telefonda sınırı aştı; kesin sonucu İ-38'dedir (proje sahibi kararı).
+- [x] İ-37 tamam: satır ve ilk sayfa ölçümleri sınırların içinde, ayrışan biçimler incelendi. Sayfa çizimi SM-S938B'de geçti, orta sınıf telefonda kaldı; bellek SM-S938B'de kaldı. İkisinin kesin sonucu İ-38'dedir.
 - [ ] 6.236 işaretin her biri tam bir kez, doğru yerde ve doğru âyetle çiziliyor (5.670 ve 566).
 - [x] A26.2'nin her durma koşulu için bir bozuk örnek testi var; `dev` yayını ve `public --dry-run` 0 ile bitiyor.
 - [x] `mushaf-a-cuz` paket türü kod ve şemada yok.
