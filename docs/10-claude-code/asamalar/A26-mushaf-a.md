@@ -214,7 +214,25 @@ Kapı geçmeden sonraki adım başlamaz.
 7. **Bilgisayarda 604 sayfa çizimi** taramayla kıyaslanır (30 Aralık 2026: geçti). 3–604. sayfalardaki 6.224 âyet işaretinin satırdaki yeri baskıdan ortalama %2, P95 %6,4, en çok %17,8 ayrılır; neden baskının harfi uzatmasıdır. En ayrık 28 satır, %10'dan çok küçülen 34 satır, 1,2 em'den çok açılan 84 satır ve ortalı 7 satır tek tek bakıldı: kelimeler hepsinde aynı satırda ve aynı sıradadır. Plandaki tanım: 26 kısa ve 123 geniş satır ile küçülen, ortalanan ya da sınıra yaklaşan bütün satırlar tek tek incelenir.
 8. **Başarım ön ölçümü** telefonda, [Mobil mimari §9](../../06-mobil/01-mobil-mimari.md#9-performans-bütçeleri) sınırlarıyla yapılır. Sayfa süresi istekle başlar, bütün öğelerin yeri belli olduktan iki kare sonra biter (yerleşim bildirimi görünümler oluşmadan gelir). Sûre adları `core`'daki `sure` tablosu boşken (İ-23) yazıyla "N. sûre" görünür; başlık çiziminin denemesi İ-38'e kalır.
 
-   **Sonuç (31 Aralık 2026; Samsung SM-S938B, Android 17; JS üretim kipinde, yerel kod geliştirme derlemesinde):**
+   **Sürüm derlemesi (31 Aralık 2026; Samsung SM-S938B, Android 17, 1440 × 3120; `core` 2026.12.4):**
+
+   | Ölçüt | Sonuç | Sınır |
+   |---|---|---|
+   | İlk sayfa, yazı tipi dahil (20 soğuk açılış) | ortalama 51 ms, P95 60 ms | geçti (P95 500 ms) |
+   | Sayfanın çizilmesi, 604 sayfa × 2 | ortalama 66 ve 66 ms, P95 85 ve 83 ms | geçti (P95 100 ms) |
+   | Bellek (TOTAL PSS, 57 örnek) | ortalama 277, P95 289, tepe 293 MB | **kaldı** (ortalama 200, P95 250); tepe geçti (300) |
+   | Bellek artışı | iki dolaşımın sonu da yaklaşık 280 MB | geçti (%5) |
+
+   Yinelenen ölçümde bellek ortalama 256, P95 265, tepe 267 MB'tır. Karşılaştırma, aynı derleme ve telefon: Mod C 96 çevirmede ortalama 256 MB, ana ekran boşta 264 MB, "bulunamadı" ekranı 204 MB.
+
+   Belleği düşürme denemesi (aynı gün, proje sahibinin isteğiyle):
+   - Pencere arabelleği 70 MB'tır (dört tam ekran arabellek). Android ayırır, ekran çözünürlüğüne bağlıdır.
+   - Dolaşımda tutulan yerel belleğin (29 MB, `heapprofd`) yaklaşık 16 MB'ı React'in metin düğümleri, 7 MB'ı çizim listeleridir.
+   - Satır başına tek `Text` denendi. Aralıklar ayarlıyken kazanç yok (ortalama 252'ye karşı 250 MB; çizim P95 91 ms). Aralıksız düz metin 233 MB'ta kalır ve kullanılamaz. Çizim yöntemi bu yüzden değişmedi.
+
+   **Karar (proje sahibi, 31 Aralık 2026):** bellek sınırları aynı kalır; kesin sonuç İ-38'de düşük donanımlı telefonda alınır. A26.3 beklemeden başlar. Sınır orada da tutmazsa konu yeniden proje sahibine götürülür.
+
+   **Ön eleme (31 Aralık 2026; aynı telefon; JS üretim kipinde, yerel kod geliştirme derlemesinde):**
 
    | Ölçüt | Sonuç | Sınır |
    |---|---|---|
@@ -224,10 +242,10 @@ Kapı geçmeden sonraki adım başlamaz.
 
    Bellekteki artışın iki nedeni bulundu:
    - `react-native-css-interop` 0.2.7, `className` taşıyan bir bileşenin eski çizimlerini bellekte tutuyordu. Bütün uygulamayı etkiler. `patches/react-native-css-interop@0.2.7.patch` düzeltir; `test/node/css-interop-patch.test.mjs` yamanın kurulu olduğunu denetler. Yamadan sonra JS yığınında biriken nesne kalmadı.
-   - React Native'in `LeakChecker` sınıfı her öğe için bir kayıt tutar. Çöp toplamadan sonra kalan 30,9 MB'nin 22 MB'si bu kayıtlardır (`heapprofd`). Yalnız geliştirme derlemesinde vardır (`REACT_NATIVE_DEBUG`); sürüm derlemesinin sonucu İ-38'de ölçülür.
+   - React Native'in `LeakChecker` sınıfı her öğe için bir kayıt tutar. Çöp toplamadan sonra kalan 30,9 MB'nin 22 MB'si bu kayıtlardır (`heapprofd`). Yalnız geliştirme derlemesinde vardır (`REACT_NATIVE_DEBUG`).
 
    Örnek 18 sayfaya ve 46 harf biçimine telefon görüntüsünde bakıldı: taşma, kırpılma, kopuk birleşim ve yanlış yerde işaret yok. 565, 577 ve 597. sayfalarda satırlar sıkışık ama okunur.
-- **Kapı:** 1–8 geçer ve İ-37 tamamdır. Bilgisayar çizimi telefon çiziminin yerine geçmez.
+- **Kapı:** 1–8 geçer ve İ-37 tamamdır. Bilgisayar çizimi telefon çiziminin yerine geçmez. 31 Aralık 2026: bellek dışındaki maddeler geçti; bellek proje sahibinin kararıyla İ-38'e bırakıldı.
 
 ### A26.2 · Veri ve `core` (`hat-gelistirici`, `sunucu-gelistirici`)
 - EF göçü `page_map`'e `start_mark_ayah` ve `width_milli` ekler; `centered` sütunu zaten vardır.
@@ -263,7 +281,7 @@ Kapı geçmeden sonraki adım başlamaz.
 - [x] 604 sayfa tarama eşleme tablosunda; 177. ve 443. sayfadaki fark baskıya göre çözüldü.
 - [x] Metin kapısı: eksik glif 0, noktalı daire 0; kapalı çizim listesi testle sabit.
 - [x] Hiçbir satır %16 küçülmeyi ve 2,4 em ek boşluğu aşmıyor; komşu kelimelerde kabul listesi dışında temas yok.
-- [ ] İ-37 tamam: telefon ölçümleri sınırların içinde, ayrışan biçimler incelendi.
+- [x] İ-37 tamam: satır, ilk sayfa ve sayfa çizimi ölçümleri sınırların içinde, ayrışan biçimler incelendi. Bellek bu telefonda sınırı aştı; kesin sonucu İ-38'dedir (proje sahibi kararı).
 - [ ] 6.236 işaretin her biri tam bir kez, doğru yerde ve doğru âyetle çiziliyor (5.670 ve 566).
 - [x] A26.2'nin her durma koşulu için bir bozuk örnek testi var; `dev` yayını ve `public --dry-run` 0 ile bitiyor.
 - [x] `mushaf-a-cuz` paket türü kod ve şemada yok.

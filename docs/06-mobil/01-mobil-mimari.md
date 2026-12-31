@@ -623,7 +623,7 @@ export const indexToPage = (index: number, direction: TurnDirection, count = PAG
 - **Soğuk açılış ve ilk Mod A sayfası:** uygulama her seferinde zorla kapatılır; en az 20 açılış.
 - **Sayfa çizimi:** 604 sayfanın tamamı.
 - P95 en yakın sıra yöntemiyle hesaplanır ([K-58](../00-ozet/02-karar-defteri.md#k-58--seçim-kelime-kartı-bağlantılar-ve-geri-dönüş-a25) madde 12). Her ölçütte ortalama ve P95 birlikte yazılır. Rapor cihazı, Android sürümünü, derlemeyi ve örnek sayısını taşır. Aynı telefonda Mod C de ölçülür.
-- İ-34'te geliştirme derlemesinde Mod C açılışta 525 MB, 100 sayfadan sonra 724 MB ölçüldü. Bellek sınırının sürüm derlemesinde tuttuğu henüz gösterilmedi (Doğrulanacak, İ-38).
+- İ-34'te geliştirme derlemesinde Mod C açılışta 525 MB, 100 sayfadan sonra 724 MB ölçüldü. 31 Aralık 2026'da sürüm derlemesinde Mod C ortalama 256 MB, Mod A 277 MB ölçüldü; ana ekran boşta 264 MB'tır (SM-S938B, 1440 × 3120; pencere arabelleği 70 MB). Bellek sınırının düşük donanımlı telefonda tuttuğu henüz gösterilmedi (Doğrulanacak, İ-38; [A26](../10-claude-code/asamalar/A26-mushaf-a.md) A26.1 madde 8).
 
 Uygulama kuralları:
 - Sayfa bileşeni `React.memo` ile sarılır. Veri çizimden önce sorgudan gelir; ses ilerlemesi sayfa özelliklerine girmez.
