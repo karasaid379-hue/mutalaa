@@ -172,6 +172,10 @@ test('the fonts loaded at run time and the licence of Old Madina are the release
     assert.equal(sha256(resolve(loadedDir, name)), digest, name);
     assert.equal(sums.get(`loaded/${name}`), digest, name);
   }
+  // The app takes a copy of another size for a broken one.
+  const loader = readFileSync(resolve(fontsDir, '../../src/lib/mushaf-a-font.ts'), 'utf8');
+  const bytes = Number(/MUSHAF_A_BYTES = ([0-9_]+);/.exec(loader)[1].replaceAll('_', ''));
+  assert.equal(readFileSync(resolve(loadedDir, 'DigitalKhattOldMadina-VF.ttf')).length, bytes);
   const notice = resolve(noticesDir, 'DigitalKhattOldMadina-LICENSE.txt');
   assert.equal(sha256(notice), OLD_MADINA_NOTICE);
   assert.match(readFileSync(notice, 'utf8'), /Copyright © 2023-2026 DigitalKhatt contributors/);

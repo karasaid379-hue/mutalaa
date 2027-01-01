@@ -22,6 +22,7 @@ export const qk = {
   juz: (coreVersion: string) => ['kuran', 'cuzler', coreVersion] as const,
   ayahs: (first: number, last: number, coreVersion: string) =>
     ['kuran', 'ayetler', first, last, coreVersion] as const,
+  lineLayout: (coreVersion: string) => ['kuran', 'satir-duzeni', coreVersion] as const,
   pageLines: (page: number, coreVersion: string) =>
     ['kuran', 'satirlar', page, coreVersion] as const,
   mealIds: (coreVersion: string) => ['kuran', 'mealler', coreVersion] as const,

@@ -1,7 +1,7 @@
 // A synthetic `core` with all 6,236 ayahs on 604 pages, made with the real pack DDL, so that a page of the reader can
 // be drawn. Every word is made up ("Deneme ..."); no Quran text. Page 1 holds q:1:1-7 and q:2:1-3.
 import { ayahIndex } from '@mutalaa/anchors';
-import type { SqlExecutor } from '@mutalaa/reader-core';
+import { LINE_LAYOUT, linesOnPage, type SqlExecutor } from '@mutalaa/reader-core';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
@@ -180,6 +180,28 @@ export const LINES = [
     ...ayahLines(11, [19, 20, 21, 22, 23]),
   ],
 ] as const;
+
+/**
+ * Lines for all 604 pages and the identity of the layout, so that Mushaf A is offered. A page without LINES has headings
+ * only.
+ */
+export function completeLines(core: SyntheticCore): void {
+  addPageLines(core);
+  const heading = core.db.prepare(
+    "INSERT INTO page_line VALUES (?, ?, 'sure_adi', 114, NULL, NULL, NULL, 0, NULL)",
+  );
+  core.db.exec('BEGIN');
+  for (let page = LINES.length + 1; page <= 604; page++) {
+    for (let line = 1; line <= linesOnPage(page); line++) heading.run(page, line);
+  }
+  core.db.exec('COMMIT');
+  const { layout, source, source_commit, font_sha256, font_wght, text_rule } = LINE_LAYOUT;
+  core.db
+    .prepare(
+      "INSERT INTO page_layout VALUES (1, ?, ?, ?, ?, ?, '15.0.0', 'rtl', 'Arab', 'ar', '[]', ' ', ?)",
+    )
+    .run(layout, source, source_commit, font_sha256, font_wght, text_rule);
+}
 
 /** Writes LINES to the `page_line` table of a synthetic core. */
 export function addPageLines(core: SyntheticCore): void {

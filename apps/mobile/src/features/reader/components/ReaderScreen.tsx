@@ -184,7 +184,8 @@ function Reader({ unit, pages, surahs, juzStarts }: ReaderProps) {
   const panes = useMemo(() => panesKey.split(',') as Pane[], [panesKey]);
   // The lines of the Medina mushaf, when they are chosen. Without their font the page is the flowing text at the same
   // place, and the reader says so (K-59; A26 "Yazı tipi yükleme").
-  const lined = useMushafDrawing() === 'medine' && unit === 'sayfa' && panes.includes('sayfa');
+  const drawing = useMushafDrawing();
+  const lined = drawing !== 'akan' && unit === 'sayfa' && panes.includes('sayfa');
   const font = useMushafAFont(lined);
   const fontFailed = lined && font.state === 'hata';
   const medine = lined && !fontFailed;
@@ -372,8 +373,8 @@ function Reader({ unit, pages, surahs, juzStarts }: ReaderProps) {
           }));
         }}
       >
-        {/* No list before its width is known: its items are as wide as it is. */}
-        {width > 0 ? (
+        {/* No list before its width is known: its items are as wide as it is. Nor before it is known how it is drawn. */}
+        {width > 0 && !(lined && drawing === 'bekliyor') ? (
           <ReaderPager
             key={key}
             ref={pager}

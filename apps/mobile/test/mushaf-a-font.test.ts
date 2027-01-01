@@ -7,6 +7,18 @@ jest.mock('expo-font', () => ({
   loadAsync: (fonts: Record<string, unknown>) => mockLoad(fonts),
 }));
 
+const mockCopy: { localUri: string | null; size: number } = { localUri: null, size: 0 };
+jest.mock('expo-asset', () => ({
+  Asset: { fromModule: () => ({ downloadAsync: async () => ({ localUri: mockCopy.localUri }) }) },
+}));
+jest.mock('expo-file-system', () => ({
+  File: class {
+    get size() {
+      return mockCopy.size;
+    }
+  },
+}));
+
 type Loader = typeof import('../src/lib/mushaf-a-font');
 let loader: Loader;
 
@@ -16,6 +28,7 @@ beforeEach(() => {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     loader = require('../src/lib/mushaf-a-font') as Loader;
   });
+  Object.assign(mockCopy, { localUri: 'file:///deneme.ttf', size: loader.MUSHAF_A_BYTES });
 });
 
 it('asks for the font once, also for two calls at the same time and for later ones', async () => {
@@ -36,4 +49,19 @@ it('gives the error to every caller of the request, and the next call tries agai
   expect(mockLoad).toHaveBeenCalledTimes(1);
   await expect(loader.loadMushafAFont()).resolves.toBe(loader.MUSHAF_A_FAMILY);
   expect(mockLoad).toHaveBeenCalledTimes(2);
+});
+
+it.each([
+  ['missing', null, 0],
+  ['empty', 'file:///deneme.ttf', 0],
+  ['cut short', 'file:///deneme.ttf', 451_520],
+])('draws with no other font when the copy is %s', async (_name, localUri, size) => {
+  const whole = loader.MUSHAF_A_BYTES;
+  Object.assign(mockCopy, { localUri, size });
+  await expect(loader.loadMushafAFont()).rejects.toMatchObject({ code: 'unknown' });
+  expect(mockLoad).not.toHaveBeenCalled();
+  // A good copy is taken by the next call.
+  mockLoad.mockResolvedValue(undefined);
+  Object.assign(mockCopy, { localUri: 'file:///deneme.ttf', size: whole });
+  await expect(loader.loadMushafAFont()).resolves.toBe(loader.MUSHAF_A_FAMILY);
 });

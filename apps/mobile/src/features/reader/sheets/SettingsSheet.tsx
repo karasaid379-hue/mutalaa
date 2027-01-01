@@ -1,5 +1,5 @@
 // "Aa", the reading settings (A24.5; Okuma deneyimi 4): form, meal, linked panels, theme and the two sizes of the
-// letters. A change is seen at once behind the sheet. The other drawings of the mushaf come with A26 and A40.
+// letters. A change is seen at once behind the sheet. The drawing of the mushaf is asked where there are two (K-59).
 import { steps } from '@mutalaa/ui-tokens/tokens';
 import type { ReactNode } from 'react';
 import { useWindowDimensions, View } from 'react-native';
@@ -15,6 +15,7 @@ import { ToggleGroup, ToggleGroupItem } from '@/lib/ui/reusables/toggle-group';
 import { shownMeal, useMealIds } from '../hooks/useMeals';
 import { useReader } from '../hooks/useReader';
 import { readerLayout } from '../layout';
+import { useMedineOffered } from '../mushaf-a/drawing';
 
 const FORMS: Record<ReadingLayout, MessageKey> = {
   mushaf: 'ayarlar.bicimMushaf',
@@ -28,6 +29,11 @@ const THEMES: Record<ThemePreference, MessageKey> = {
   ahar: 'ayarlar.temaAhar',
   gece: 'ayarlar.temaGece',
 };
+
+const DRAWINGS = [
+  ['C', 'ayarlar.cizimAkan'],
+  ['A', 'ayarlar.cizimMedine'],
+] as const;
 
 const MEALS: Record<MealId, MessageKey> = {
   elmalili: 'meal.elmalili',
@@ -142,7 +148,11 @@ export function SettingsSheet() {
   const arabicScale = useSettings((state) => state.arabicScale);
   const turkishScale = useSettings((state) => state.turkishScale);
   const update = useSettings((state) => state.update);
+  const render = useSettings((state) => state.mushafRender);
   const meals = useMealIds().data ?? [];
+  // The ayah by ayah list has no mushaf page.
+  const offered = useMedineOffered() && form !== 'ayet_ayet';
+  const medine = offered && render === 'A';
   const { width, fontScale } = useWindowDimensions();
   // The room of the pages can be narrower than the window (a notch beside a turned screen).
   const room = useReader((state) => state.areaWidth) || width;
@@ -157,6 +167,15 @@ export function SettingsSheet() {
         options={Object.entries(FORMS) as [ReadingLayout, MessageKey][]}
         onChange={(readingLayout) => update({ readingLayout })}
       />
+      {offered ? (
+        <Choice
+          id="cizim"
+          title={t('ayarlar.mushafCizimi')}
+          value={medine ? 'A' : 'C'}
+          options={DRAWINGS}
+          onChange={(mushafRender) => update({ mushafRender })}
+        />
+      ) : null}
       {/* Only what the content has; the stored choice is not touched by what is missing. */}
       {meals.length > 0 ? (
         <Choice
@@ -190,13 +209,17 @@ export function SettingsSheet() {
         options={THEME_PREFERENCES.map((each) => [each, THEMES[each]] as const)}
         onChange={(next) => update({ theme: next })}
       />
-      <Size
-        id="arapca"
-        title={t('ayarlar.arapcaBoyut')}
-        scale={arabicScale}
-        sizes={steps.arapca}
-        onChange={(next) => update({ arabicScale: next })}
-      />
+      {medine ? (
+        <ThemedText testID="arapca-sabit">{t('ayarlar.medineBoyut')}</ThemedText>
+      ) : (
+        <Size
+          id="arapca"
+          title={t('ayarlar.arapcaBoyut')}
+          scale={arabicScale}
+          sizes={steps.arapca}
+          onChange={(next) => update({ arabicScale: next })}
+        />
+      )}
       <Size
         id="turkce"
         title={t('ayarlar.turkceBoyut')}

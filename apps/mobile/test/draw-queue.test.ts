@@ -1,8 +1,10 @@
 // When a page of Mushaf A is drawn (A26.3): never while something moves, one at a time, three at most.
-import { afterEach, beforeEach, expect, it, jest } from '@jest/globals';
+import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 
 import { useReader } from '../src/features/reader/hooks/useReader';
 import { createDrawQueue, NEIGHBOUR_AFTER_MS } from '../src/features/reader/mushaf-a/draw-queue';
+
+jest.mock('../src/lib/env', () => ({ flavor: 'dev' }));
 
 const PAGES = [3, 4, 5, 6, 7, 8];
 let queue: ReturnType<typeof createDrawQueue>;
@@ -86,4 +88,27 @@ it('tells its pages when something is drawn', () => {
   queue.join(6);
   rest();
   expect(listener).toHaveBeenCalledTimes(1);
+});
+
+describe('the log for the acceptance on the phone', () => {
+  const lines = () => jest.mocked(console.info).mock.calls.map(([line]) => String(line));
+  beforeEach(() => {
+    jest.spyOn(console, 'info').mockImplementation(() => {});
+  });
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it('says once how long an open page was waited for, and that a neighbour was ready', () => {
+    useReader.setState({ page: 6 });
+    for (const page of [5, 6, 7]) queue.join(page);
+    jest.advanceTimersByTime(40);
+    queue.shown(6);
+    queue.shown(6);
+    expect(lines()).toEqual(['mushaf-a sayfa 6 40 ms']);
+    rest();
+    queue.shown(7);
+    useReader.setState({ page: 7 });
+    expect(lines()).toEqual(['mushaf-a sayfa 6 40 ms', 'mushaf-a sayfa 7 hazirdi']);
+  });
 });

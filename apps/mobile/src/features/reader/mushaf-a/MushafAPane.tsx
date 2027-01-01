@@ -74,6 +74,7 @@ import { startHold, type Hold } from '../selection/pick';
 import type { DrawQueue } from './draw-queue';
 import { lineTop, PageDrawing, type DrawingHandle } from './PageDrawing';
 import { PageLayer } from './PageLayer';
+import { trace } from './trace';
 import { usePageGesture } from './usePageGesture';
 import { usePageLines, type LinedPage } from './usePageLines';
 
@@ -121,13 +122,22 @@ export function MushafAPane({ content, medine, ...props }: MushafAPaneProps) {
       </View>
     );
   }
-  return <DrawnPane {...props} drawn={lines.drawn} fontFamily={fontFamily} locked={locked} />;
+  return (
+    <DrawnPane
+      {...props}
+      drawn={lines.drawn}
+      fontFamily={fontFamily}
+      locked={locked}
+      onShown={queue.shown}
+    />
+  );
 }
 
 interface DrawnPaneProps extends Omit<MushafAPaneProps, 'content' | 'medine'> {
   drawn: LinedPage;
   fontFamily: string;
   locked: SharedValue<boolean>;
+  onShown: (page: number) => void;
 }
 
 /** What the two ways to move a page have in common: fingers, or the scrolling of a screen reader. */
@@ -281,6 +291,7 @@ function DrawnPane({
   drawn,
   fontFamily,
   locked,
+  onShown,
   activeAyah,
   restoreRef,
   onWordPress,
@@ -331,6 +342,14 @@ function DrawnPane({
   const viewRef = useRef(first);
   const goRef = useRef<(view: PageTransform) => void>(() => {});
   const drawing = useRef<DrawingHandle>(null);
+
+  // The first frame draws the page; the second begins when that is done.
+  useEffect(() => {
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => onShown(page));
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [onShown, page]);
 
   // A place is shown once.
   useEffect(() => {
@@ -404,6 +423,10 @@ function DrawnPane({
       // Not laid out in its new size yet: the finger means nothing.
       if (found === undefined) return;
       if (action.type === 'dokun') {
+        const { x, y } = action.at;
+        trace(
+          `dokunma sayfa ${page} x ${x.toFixed(1)} y ${y.toFixed(1)} kat ${scale.toFixed(2)} ${found === null ? 'bos' : `${found.kind} ${found.anchor}`}`,
+        );
         if (found === null) toggleBars();
         else if (found.kind === 'kelime') onWordPress(found.anchor);
         else onEndPress(ayahOfItem(found));
@@ -423,7 +446,7 @@ function DrawnPane({
         hold.current.selection.to(point);
       }
     },
-    [drawn, letGo, onEndPress, onWordPress, pointOf, size, width],
+    [drawn, letGo, onEndPress, onWordPress, page, pointOf, size, width],
   );
 
   const mover = {

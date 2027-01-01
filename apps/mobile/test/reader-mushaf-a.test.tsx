@@ -120,6 +120,7 @@ beforeEach(async () => {
   card.mockReset();
   measured.mockReset();
   Object.assign(phone, { item: ITEM, column: COLUMN, laidOut: true });
+  jest.spyOn(console, 'info').mockImplementation(() => {});
   keepSharedValues();
   liveAnimatedStyles();
   // The items of a row stand from its right end, one after the other.

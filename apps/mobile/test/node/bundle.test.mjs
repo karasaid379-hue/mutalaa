@@ -41,7 +41,7 @@ function needle(text) {
   return /^[\x20-\x7e]+$/.test(text) ? Buffer.from(text, 'latin1') : Buffer.from(text, 'utf16le');
 }
 
-/** SHA-256 of the font of Mushaf A; until A26.3 only the developer tools load it. */
+/** SHA-256 of the font of Mushaf A. Every bundle has the font, with its licence (K-59 item 2). */
 const MUSHAF_A_FONT = createHash('sha256')
   .update(read('assets', 'fonts', 'loaded', 'DigitalKhattOldMadina-VF.ttf'))
   .digest('hex');
@@ -65,8 +65,8 @@ function needles() {
     'MealSelectionScreen',
     'LinkTimingScreen',
     'MushafAScreen',
-    // mushaf-a-olcum.json: it starts with the digest of the font that it was measured with.
-    MUSHAF_A_FONT,
+    // A name in mushaf-a-olcum.json: 800 KB of measurements that only the trial screen reads.
+    'harfbuzz',
     featureText('dev-tools', 'matrisAc'),
     featureText('dev-tools', 'mealAc'),
     featureText('dev-tools', 'olcumAc'),
@@ -91,16 +91,24 @@ for (const flavor of ['dev', 'internal']) {
     const bytes = bundle(flavor);
     for (const [name, value] of needles())
       assert.ok(bytes.includes(value), `missing in ${flavor}: ${name}`);
-    assert.ok(holdsMushafAFont(flavor), `missing in ${flavor}: the font of Mushaf A`);
   });
 }
 
-test('the public bundle holds neither of them', () => {
+for (const flavor of ['dev', 'internal', 'public']) {
+  test(`the ${flavor} bundle holds the font of Mushaf A and its licence`, () => {
+    assert.ok(holdsMushafAFont(flavor), `missing in ${flavor}: the font of Mushaf A`);
+    const notice = read('assets', 'fonts', 'notices', 'DigitalKhattOldMadina-LICENSE.txt');
+    const [copyright] = notice.toString('utf8').split(/\r?\n/);
+    assert.match(copyright, /^Copyright /);
+    assert.ok(bundle(flavor).includes(needle(copyright)), `missing in ${flavor}: ${copyright}`);
+  });
+}
+
+test('the public bundle holds neither the developer tools nor the showcase', () => {
   const bytes = bundle('public');
   for (const [name, value] of needles()) {
     assert.ok(!bytes.includes(value), `found in public: ${name}`);
   }
-  assert.ok(!holdsMushafAFont('public'), 'found in public: the font of Mushaf A');
   // The search itself works on this bundle: a text of the shared screens is found.
   assert.ok(bytes.includes('ekran-ayarlar'), 'the public bundle does not look like the app bundle');
 });

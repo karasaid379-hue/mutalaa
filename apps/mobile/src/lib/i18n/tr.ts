@@ -205,6 +205,11 @@ export const tr = {
   'ayarlar.temaAhar': 'Âhar',
   'ayarlar.temaGece': 'Gece',
   'ayarlar.arapcaBoyut': 'Arapça yazı boyutu',
+  'ayarlar.mushafCizimi': 'Mushaf çizimi',
+  'ayarlar.cizimAkan': 'Akan metin',
+  'ayarlar.cizimMedine': 'Medine düzeni',
+  'ayarlar.medineBoyut':
+    'Medine düzeninde satırlar sabittir, Arapça yazı boyutu değişmez. Sayfayı “Büyüt” ile yakınlaştırın ya da “Akan metin”i seçin.',
   'ayarlar.turkceBoyut': 'Türkçe yazı boyutu',
   'ayarlar.kucult': '{ad}: küçült',
   'ayarlar.buyut': '{ad}: büyüt',
