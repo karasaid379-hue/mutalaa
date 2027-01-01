@@ -1,6 +1,6 @@
 # A26 · Mushaf A (Medine düzeni)
 
-> **Sürüm:** 2.0 · **Tarih:** 30 Aralık 2026 · **Durum:** Taslak · **Bağlı kararlar:** [K-59](../../00-ozet/02-karar-defteri.md#k-59--mushaf-a-a26) · [K-58](../../00-ozet/02-karar-defteri.md#k-58--seçim-kelime-kartı-bağlantılar-ve-geri-dönüş-a25) · [K-57](../../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) · [K-54](../../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) · [K-47](../../00-ozet/02-karar-defteri.md#k-47--yayın-kapsamı-tutarlılığı-sarkan-bağlantı-ve-çapa-sürekliliği) · [K-42](../../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-26](../../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-07](../../00-ozet/02-karar-defteri.md#k-07--mushaf-görünümü-üç-seçenek)
+> **Sürüm:** 2.1 · **Tarih:** 1 Ocak 2027 · **Durum:** Taslak · **Bağlı kararlar:** [K-59](../../00-ozet/02-karar-defteri.md#k-59--mushaf-a-a26) · [K-58](../../00-ozet/02-karar-defteri.md#k-58--seçim-kelime-kartı-bağlantılar-ve-geri-dönüş-a25) · [K-57](../../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) · [K-54](../../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) · [K-47](../../00-ozet/02-karar-defteri.md#k-47--yayın-kapsamı-tutarlılığı-sarkan-bağlantı-ve-çapa-sürekliliği) · [K-42](../../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-26](../../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-07](../../00-ozet/02-karar-defteri.md#k-07--mushaf-görünümü-üç-seçenek)
 > **Faz:** 2 · Mobil v1 (iç test) · **Önkoşul:** [A24](./A24-okuyucu-mushaf-c.md) · **İnsan adımı:** İ-37 (A26.2 ve sonrasını bekletir), İ-38 (`tamam` durumunu ve Android `public` görünürlüğünü bekletir)
 > **Ajanlar:** `belge-bekcisi` · `hat-gelistirici` · `sunucu-gelistirici` · `mobil-gelistirici` · `test-yazari` · `arayuz-denetcisi` · `inceleyici` · **Beceriler:** `mobil-ekran` · `metin-butunlugu` · `icerik-hatti` · `paket-yayini` · `ef-goc` · `capa-gramer` · **Tahmini oturum:** 5
 > **Başlat:** `/asama A26`
@@ -129,19 +129,21 @@ Elle verilen `centered` kararları gerekçesiyle depodaki bir dosyada tutulur; h
 
 Tablosuz `core` yalnız daha önce yayımlanmış paket doğrulanırken, terfide ve geri almada kabul edilir.
 
+Uygulama tablosuz `core`'da sessizce Akan metni çizer. Bozuk tabloda da Akan metin çizilir ve `satir_duzeni` hatası raporlanır. İki durumda da okurun kayıtlı seçimi değişmez; tablolar gelince Medine düzeni geri döner. Karar tek yerdedir: `mushaf-a/drawing.ts` (bayrak, tablolar, ayar).
+
 ### Geometri
 - **Temel yazı boyutu** bütün sayfalarda ortaktır: sütun genişliği **17,2 em**'dir.
 - Sığmayan satırda önce öğeler arasındaki boşluk 0,2 em'den **0,15 em**'e daralır, sonra yalnız o satırın yazısı küçülür. Harfler yatay ölçeklenmez.
 - Dar satırda öbekler arasına eşit boşluk eklenir ve satır sütunu doldurur: `(sütun − doğal genişlik) / (k − 1)`; `k` öbek sayısıdır. Âyet sonu işareti önündeki kelimeyle tek öbektir; satır başındaki işaret kendi başına öbektir. `centered` satıra boşluk eklenmez.
 - Kapı sınırları ölçülen uçların hemen üstündedir: küçülme en çok **%16** (ölçülen %15,6; 163 satır %5'i, 34 satır %10'u aşar), eklenen boşluk en çok **2,4 em** (ölçülen 2,32; 1.201 satır 0,6 em'i aşar). Aşan satır olursa kapı geçmez.
 - Kural `rowLayout` (`packages/reader-core/src/mushaf-a/row-layout.ts`) ve hattaki `yerlestir` işlevidir; ortak vektörü `shared/test-vectors/mushaf-a/yerlesim.jsonl` dosyasıdır.
-- Satır yüksekliği kullanılabilir yüksekliğin 1/15'idir; harekelerin sığacağı alt sınırın altına inmez, o zaman sayfa dikey kayar. Sekiz satırlı iki sayfa aynı satır yüksekliğini kullanır ve dikey ortalanır.
+- Satır yüksekliği kullanılabilir yüksekliğin 1/15'idir; harekelerin sığacağı alt sınırın altına inmez, o zaman sayfa dikey kayar. Sekiz satırlı iki sayfa aynı satır yüksekliğini kullanır ve dikey ortalanır. Kullanılabilir yükseklik kalıcı alandır (`useReader` `areaHeight`): odak kipi, seçim çubuğu ve uyarı geçici sayılır, satırların boyu onlarla değişmez.
 - **Yön.** Öğeler okuma sırasıyla verilir. Satır kapsayıcısı `direction: 'ltr'` ve `flexDirection: 'row-reverse'`, her metin `writingDirection: 'rtl'` taşır. `I18nManager` kullanılmaz; sıra başka yerde çevrilmez.
 - Sure başlığı, besmele ve âyet sonu işareti de DigitalKhatt Old Madina ile çizilir. Sure başlığının Mod A'da tek satırlık yalın biçimi vardır.
 
 ### Koordinat ve isabet
-- Her kelime ve işaret ayrı `Text`'tir. Yeri `onLayout` ile ölçülür ve yakınlaştırılmamış sayfa koordinatına çevrilir. Jest dinleyicisi dönüşümsüz dış görünümdedir; dönüşüm tek saf işlevdedir.
-- Yazı tipi yüklenince, panel boyutu ya da yön değişince yerler yeniden ölçülür. Yeni ölçü bitmeden isabet hesaplanmaz.
+- Her kelime ve işaret ayrı `Text`'tir. Yeri, parmak değince yalnız o satır için ekrandaki yerleşimden okunur (`measureLayout`) ve yakınlaştırılmamış sayfa koordinatındadır. Kelime başına `onLayout` istenmez: her sayfada yaklaşık 130 olay demektir. Jest dinleyicisi dönüşümsüz dış görünümdedir; dönüşüm tek saf işlevdedir.
+- Yerler saklanmaz, bu yüzden eski boyutun yeri kullanılmaz. Satır yeni boyutuyla henüz yerleşmediyse dokunma yok sayılır.
 
 1. Satır, y'nin düştüğü banttır. Sayfanın üstü, altı, başlık ve besmele kelime seçmez.
 2. Kelimenin ve işaretin alanı en az 48 dp genişliktedir. İşaret ayrı hedeftir.
@@ -161,10 +163,14 @@ Tablosuz `core` yalnız daha önce yayımlanmış paket doğrulanırken, terfide
 | Seçerken sürükleme | Seçim genişler |
 | İkinci parmak | Seçim iptal olur, yakınlaştırma başlar |
 
-Yakınlaştırma 1–3 kattır; "Büyüt" ve "Küçült" düğmeleri de vardır. Büyükken sürükleme sayfayı taşır. Yazı boyutu ayarı Mod A'da kapalıdır ve Akan metne yönlendirir.
+Yakınlaştırma 1–3 kattır. "Büyüt" ve "Küçült" düğmeleri büyüteç simgelidir, sayfa numarasının iki yanındadır ve yarım kat adımla çalışır; dar ekranda sayfa düğmeleri iki satıra geçer. Büyükken sürükleme sayfayı taşır ve çevirmez; yeni sayfa normal boyutta açılır. Yazı boyutu ayarı Mod A'da kapalıdır ve Akan metne yönlendirir.
+
+Basılı tutarken eylem çubuğu açılmaz, parmak kalkınca açılır. Seçili ve etkin kelimelerin zemini ayrı katmandadır ve bütün satırların altında çizilir; yoksa üst satırdan sarkan harfleri örter.
 
 ### Yazı tipi yükleme
 Yükleme beklenirken yer tutucu görünür; yanlış yazı tipiyle sayfa gösterilmez. Tek istek paylaşılır. Eski sayfanın sonucu yeni sayfayı etkilemez. Hatada Mod C ve kısa bir açıklama gelir, konum korunur.
+
+Yüklemeden önce cihazdaki dosyanın boyutu denetlenir (903.040 bayt); boş ya da yarım dosya hata sayılır, çünkü Android onun yerine başka yazı tipi çizer. Ayarlarda Medine düzenini yeniden seçmek yazı tipini yeniden dener.
 
 ### Erişilebilirlik
 Çizim katmanı ekran okuyucudan gizlidir; ekran okuyucu açıkken jestler kapalıdır. Kardeş katmanda âyet başına bir öğe vardır.
@@ -175,6 +181,9 @@ Yükleme beklenirken yer tutucu görünür; yanlış yazı tipiyle sayfa göster
 | "Seç" kipinde kelime | Türkçe adres ve kelime sırası | Aynısı, Arapça kelimeyle |
 
 Android'de Arapça, K-57 madde 13'teki yerel ek gelince eklenir.
+
+- Âyet öğesine basmak âyeti seçer, öğe yerinde kalır ve "… seçildi" duyurulur. Kelime öğeleri yalnız "Seç" düğmesine basılınca kurulur.
+- Ekran okuyucu açıkken sayfa kaydırılır, "Büyüt" ve "Küçült" görünmez.
 
 ### Görünürlük
 
@@ -243,7 +252,7 @@ Kapı geçmeden sonraki adım başlamaz.
    - Bu telefonda `dumpsys` pencere arabelleğini saymaz (`EGL mtrack` 0). En az üç arabellek (30 MB) eklenince ortalama yaklaşık 200 MB'tır. Mod C aynı telefonda ortalama 176 MB'tır.
    - Pil %2–5 iken ve ölçüm sırasında bellek sorgulanırken çizim P95 290–424 ms çıktı; geçersiz sayıldı. Süre, pil doluyken ve araya sorgu koymadan ölçülür.
    - 200 sayfalık denemede bugünkü çizim P95 145 ms, sarmalayıcısız `Text` 127 ms, satır başına düz metin 73 ms'dir. Kelime kelime çizim bu telefonda tek başına 100 ms'ye inmiyor.
-   - A26.3'e aktarılan çözüm: komşu sayfalar okur dururken, çevirmeden önce çizilir. Süre çevirmenin sonundan itibaren gerçek okuyucuda yeniden ölçülür (İ-38).
+   - A26.3'e aktarılan çözüm: komşu sayfalar okur dururken, çevirmeden önce çizilir. Süre çevirmenin sonundan itibaren gerçek okuyucuda yeniden ölçülür (İ-38). Bu telefonda ölçüldü: [A26.5](#a265--kapanış).
 
    **Ön eleme (31 Aralık 2026; Samsung SM-S938B; JS üretim kipinde, yerel kod geliştirme derlemesinde):**
 
@@ -279,30 +288,54 @@ Kapı geçmeden sonraki adım başlamaz.
 ### A26.3 · Çizim ve etkileşim (`mobil-gelistirici`, `test-yazari`)
 - Satır modeli, geometri, koordinat dönüşümü, `hitTest` ve jest geçişleri `packages/reader-core`'a; ekran `apps/mobile/src/features/reader/mushaf-a/` altına yazılır.
 - **Kapı:** `hitTest` testlerinde yanlış seçim 0; işaret testi tam; tip denetimi ve lint geçer.
+- **Sonuç (1 Ocak 2027):** kapı geçti.
+  - `packages/reader-core/src/mushaf-a/`: çizilen sayfa (`drawn-page.ts`), satır öğeleri, geometri, koordinat dönüşümü, `hitTest` ve jest geçişleri (`press.ts`).
+  - `apps/mobile/src/features/reader/mushaf-a/`: sayfa bölmesi, satır ve başlık çizimi, jest, ekran okuyucu katmanı, yazı tipi kancası.
+  - **Önceden çizim** (`draw-queue.ts`): açık sayfa hemen, sonraki ve önceki sayfa okur dururken 300 ms arayla çizilir. Parmak, kayma ya da çevirme sürerken çizim başlamaz. Dururken en çok üç çizili sayfa tutulur.
+  - **Cihaz kaydı** (`trace.ts`): dokunulan yer, bulunan çapa ve sayfanın bekleme süresi. Yalnız `gelistiriciMenusu` bayrağı açıkken ve yalnız telefonun kaydına yazılır; metin yazılmaz.
+  - OFL metni "Kaynak" alt sayfasındadır. Yazı tipi ve lisans metni üç derlemede de pakettedir.
 
 ### A26.4 · Ayar, bayrak ve Mod C'ye dönüş (`mobil-gelistirici`)
 - "Mushaf çizimi: Akan metin / Medine düzeni" ayarı (varsayılan Akan metin), platforma göre `mushafA` bayrağı, ölçüm ekranı.
 - **Kapı:** eski ve yeni `core` tablosunun her satırı ve bozuk yazı tipi testleri geçer.
+- **Sonuç (1 Ocak 2027):** kapı geçti (`reader-medine-setting.test.tsx`, `mushaf-a-font.test.ts`). Ayar "Aa" alt sayfasındadır. "Âyet âyet" biçiminde ve Medine düzeni çizilemediğinde (bayrak kapalı, tablo yok ya da bozuk) görünmez. Medine seçiliyken Arapça boyut yerine açıklama durur. Yazı tipi açılamadıysa sayfa Akan metindir ve boyut ayarı görünür.
 
 ### A26.5 · Kapanış
 - `/inceleme`, `/belge-esitle`, `/commit`, PR. `core` büyümesi ve sorgu süresi rapora yazılır.
 - İlerleme `engelli` olur: "teknik tamam; İ-38 bekleniyor". İ-38 geçmeden `tamam` olmaz; kalan madde düzeltilir ve yeniden denenir.
+- **`core` (A26.2):** +372.736 bayt (sınır 1 MB); sayfa sorgusu P95 0,31 ms (sınır 10 ms).
+- **Denetimler (1 Ocak 2027):** reader-core 880 test; mobil Jest 54 dosya; hat pytest 5.705 geçti, 4 atlandı; .NET 5.489 geçti, 1 atlandı; `sources check` 70 kayıt, 0 hata.
+
+**Gerçek okuyucuda ölçüm** (1 Ocak 2027; Xiaomi 22101316UP, Android 13, 1080 × 2400, 120 Hz; sürüm derlemesi). İ-38'in 2. telefonudur.
+
+| Ölçüt | Sonuç | Sınır |
+|---|---|---|
+| Çevirdikten sonra sayfanın çizilmesi (1,8 ve 0,7 sn arayla 24 çevirme) | sayfa her seferinde önceden çizilmişti, bekleme 0 | geçti (P95 100 ms) |
+| Dört sayfa birden atlayınca, çizilmemiş sayfada bekleme (15 örnek) | 82–154 ms, P95 154 ms | **aşıyor** (P95 100 ms); yalnız bu durumda |
+| Düşen kare, çevirme başına (100 çevirme; 8,3 ms kare) | ortalama 1,37, P95 2, tepe 3 | geçti (P95 2) |
+| Soğuk açılış, son sayfa Medine düzeninde görünür (20 açılış) | ortalama 1.054, P95 1.091 ms | P95 2,5 sn sınırının içinde; sınır 1. telefonda aranır |
+| Dokunma | 1 katta 44, 1,5 katta 23 dokunma; yanlış 0 | geçti (en az 40, yanlış 0) |
+
+- **Düşen kare.** Alan yüksekliği düzeltilmeden önceki derlemede P95 3'tü (160 çevirme). Akan metin aynı telefonda: ileri-geri P95 4, yalnız ileri P95 13 (60'ar çevirme).
+- **Dokunma.** Sayfalar: 2, 42, 76, 177, 223, 565, 597, 604. Beklenen yerler HarfBuzz genişliklerinden hesaplandı. En dar hedef 9,6 dp'dir. 597. sayfada dört işaretin her biri kendi âyetini seçti. Basılı tutup sürükleme seçim yaptı.
+- **Kalan (İ-38):** 1. telefon (düşük donanımlı, küçük ekranlı; bellek, soğuk açılış, dokunma), 604 sayfanın gerçek okuyucuda dolaşımı, dört işaretli satırlar (585/6), TalkBack, üç tema, kopyalama, uçak kipi, yazı tipi hatası, iki parmakla büyütme. Liste [İnsan adımları](../06-insan-adimlari.md#i̇-38-cihazda-bakılacaklar) dosyasındadır.
+- **Açık soru:** uzağa atlayınca 100 ms sınırının aşılması kabul edilir mi? Sınır değişikliği proje sahibinin kararıdır (K-59 madde 11).
 
 ## Kabul ölçütleri
-- [ ] Yazı tipi ve lisans özetleri ile telif satırı testte denetleniyor (30 Aralık 2026: tamam); uygulamada OFL metni var (Kaynak alt sayfası, A26.3).
-- [ ] Depoda ve `expo export` çıktısında QPC yazı tipi yok (test).
+- [x] Yazı tipi ve lisans özetleri ile telif satırı testte denetleniyor (`fonts.test.mjs`); uygulamada OFL metni var ("Kaynak" alt sayfası; `bundle.test.mjs` üç derlemede telif satırını arar).
+- [x] Depoda ve `expo export` çıktısında QPC yazı tipi yok: `bundle.test.mjs` depodaki ve üç paketteki her yazı tipini (WOFF ve WOFF2 dahil) `SHA256SUMS` listesiyle karşılaştırır; listede olmayan yazı tipi testi düşürür.
 - [x] 604 sayfa tarama eşleme tablosunda; 177. ve 443. sayfadaki fark baskıya göre çözüldü.
 - [x] Metin kapısı: eksik glif 0, noktalı daire 0; kapalı çizim listesi testle sabit.
 - [x] Hiçbir satır %16 küçülmeyi ve 2,4 em ek boşluğu aşmıyor; komşu kelimelerde kabul listesi dışında temas yok.
 - [x] İ-37 tamam: satır ve ilk sayfa ölçümleri sınırların içinde, ayrışan biçimler incelendi. Sayfa çizimi SM-S938B'de geçti, orta sınıf telefonda kaldı; bellek SM-S938B'de kaldı. İkisinin kesin sonucu İ-38'dedir.
-- [ ] 6.236 işaretin her biri tam bir kez, doğru yerde ve doğru âyetle çiziliyor (5.670 ve 566).
+- [x] 6.236 işaretin her biri tam bir kez, doğru yerde ve doğru âyetle çiziliyor (5.670 ve 566): `line-layout.test.ts` ve `row-items.test.ts`, gerçek `core` ile.
 - [x] A26.2'nin her durma koşulu için bir bozuk örnek testi var; `dev` yayını ve `public --dry-run` 0 ile bitiyor.
 - [x] `mushaf-a-cuz` paket türü kod ve şemada yok.
-- [ ] Tablosuz, tam ve bozuk `core` için Yayınlayıcı ve uygulama testleri yeşil.
-- [ ] Kopyalama, arama ve çapa Tanzil metnini kullanıyor (kapalı listedeki kelimeler dahil; test).
-- [ ] İsabet ve jest testleri yakınlaştırma, kaydırma, taşıma ve yön değişiminden sonra da yeşil.
-- [ ] Android erişilebilirlik ağacında Arapça metin yok (test); Android açıkken iOS kapalı kalabiliyor (test).
-- [ ] İ-38 tamam.
+- [x] Tablosuz, tam ve bozuk `core` için testler yeşil: Yayınlayıcıda `MushafLayoutCheckTests` ve `MushafCorePackTests`, uygulamada `line-layout.test.ts` ve `reader-medine-setting.test.tsx`.
+- [x] Kopyalama, arama ve çapa Tanzil metnini kullanıyor: `row-items.test.ts` 6.236 âyette kopyalanan metni `unit.text` ile karşılaştırır, çizimde değişen kelimeler tam olarak 350 kelimelik listedir; `reader-mushaf-a.test.tsx` böyle bir kelimeyi kopyalar. Arama çizim metnini hiç görmez: çizim metni yalnız ekranda üretilir, `core`'a yazılmaz.
+- [x] İsabet ve jest testleri yakınlaştırma, kaydırma, taşıma ve alan değişiminden sonra da yeşil: `hit-test.test.ts`, `reader-mushaf-a.test.tsx` ("what a finger hits").
+- [x] Android erişilebilirlik ağacında Arapça metin yok (`reader-mushaf-a.test.tsx`, ekran okuyucu açıkken ve kapalıyken); Android açıkken iOS kapalı kalabiliyor (`flags.test.ts`).
+- [ ] İ-38 tamam. 2. telefonun ölçümleri A26.5'tedir; 1. telefon ve elle bakılacaklar kaldı.
 
 ## Doğrulama
 ```bash
