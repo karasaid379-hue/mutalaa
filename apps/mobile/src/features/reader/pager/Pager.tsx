@@ -1,7 +1,11 @@
 // The horizontal pager of the reader (A24.4). The list does not scroll by itself: one pan gesture moves it, so that a
 // finger movement belongs to one axis and one swipe turns one page at most (the choice made at İ-33). The gesture
 // decides on the UI thread, before the scroll view inside a page sees the movement. Buttons turn it by its handle.
-import { useImperativeHandle, type ReactElement, type Ref } from 'react';
+//
+// With a screen reader there is no list, only the open page: on Android a horizontal scroll view that does not scroll
+// by itself passes no hover event to its children (ReactHorizontalScrollView.dispatchGenericMotionEvent, React Native
+// 0.88), so that TalkBack found nothing of a page under the finger.
+import { useImperativeHandle, useState, type ReactElement, type Ref } from 'react';
 import {
   View,
   type FlatList,
@@ -16,6 +20,8 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
+
+import { useScreenReader } from '@/lib/screen-reader';
 
 import { axisOf, dragOffset, targetIndex } from './turn';
 
@@ -66,19 +72,29 @@ export function Pager<T>({
   const rest = useSharedValue(initialIndex);
   /** Where the finger went down, and whether its axis is decided. */
   const touch = useSharedValue({ x: 0, y: 0, decided: false });
+  const listed = !useScreenReader();
+  /** The item that was last come to rest on: the one that is drawn without a list. */
+  const [shown, setShown] = useState(initialIndex);
 
-  useImperativeHandle(
-    ref,
-    () => ({
-      turnTo: (index) => {
-        const target = Math.min(count - 1, Math.max(0, index));
-        rest.set(target);
-        list.current?.scrollToOffset({ offset: target * width, animated: !reduceMotion });
-        onSettle(target);
-      },
-    }),
-    [count, list, onSettle, reduceMotion, rest, width],
-  );
+  const settle = (index: number) => {
+    setShown(index);
+    // No list says where it is: say it for it, as it would have before the turn is taken.
+    if (!listed) {
+      onScroll?.({
+        nativeEvent: { contentOffset: { x: index * width, y: 0 } },
+      } as NativeSyntheticEvent<NativeScrollEvent>);
+    }
+    onSettle(index);
+  };
+
+  useImperativeHandle(ref, () => ({
+    turnTo: (index) => {
+      const target = Math.min(count - 1, Math.max(0, index));
+      rest.set(target);
+      list.current?.scrollToOffset({ offset: target * width, animated: !reduceMotion });
+      settle(target);
+    },
+  }));
 
   const pan = usePanGesture({
     testID: `${testID}-surukleme`,
@@ -89,7 +105,7 @@ export function Pager<T>({
       if (event.numberOfTouches !== 1 || first === undefined) return;
       touch.value = { x: first.absoluteX, y: first.absoluteY, decided: false };
       // A finger on a page that is still sliding lands it, so that the other axis cannot move at the same time.
-      scrollTo(list, rest.value * width, 0, false);
+      if (listed) scrollTo(list, rest.value * width, 0, false);
     },
     onTouchesMove: (event) => {
       'worklet';
@@ -115,6 +131,7 @@ export function Pager<T>({
       'worklet';
       const from = rest.value;
       const start = from * width;
+      if (!listed) return;
       scrollTo(
         list,
         dragOffset({ start, translation: event.translationX, from, width, count }),
@@ -131,8 +148,8 @@ export function Pager<T>({
         ? from
         : targetIndex({ from, position: offset / width, velocity: event.velocityX, count });
       rest.set(target);
-      scrollTo(list, target * width, 0, !reduceMotion);
-      scheduleOnRN(onSettle, target);
+      if (listed) scrollTo(list, target * width, 0, !reduceMotion);
+      scheduleOnRN(settle, target);
       if (onDrag !== undefined) scheduleOnRN(onDrag, false);
     },
   });
@@ -140,22 +157,28 @@ export function Pager<T>({
   return (
     <GestureDetector gesture={pan}>
       <View collapsable={false} style={{ flex: 1 }}>
-        <Animated.FlatList
-          ref={list}
-          testID={testID}
-          data={data}
-          horizontal
-          scrollEnabled={false}
-          initialScrollIndex={initialIndex}
-          getItemLayout={(_, index) => ({ length: width, offset: width * index, index })}
-          windowSize={3}
-          initialNumToRender={1}
-          removeClippedSubviews={false}
-          keyExtractor={keyExtractor}
-          scrollEventThrottle={16}
-          onScroll={onScroll}
-          renderItem={({ item }) => renderItem(item)}
-        />
+        {listed ? (
+          <Animated.FlatList
+            ref={list}
+            testID={testID}
+            data={data}
+            horizontal
+            scrollEnabled={false}
+            initialScrollIndex={shown}
+            getItemLayout={(_, index) => ({ length: width, offset: width * index, index })}
+            windowSize={3}
+            initialNumToRender={1}
+            removeClippedSubviews={false}
+            keyExtractor={keyExtractor}
+            scrollEventThrottle={16}
+            onScroll={onScroll}
+            renderItem={({ item }) => renderItem(item)}
+          />
+        ) : (
+          <View key={keyExtractor(data[shown] as T)} testID={testID} style={{ flex: 1, width }}>
+            {renderItem(data[shown] as T)}
+          </View>
+        )}
       </View>
     </GestureDetector>
   );

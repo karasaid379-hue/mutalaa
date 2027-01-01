@@ -351,6 +351,8 @@ function Reader({ unit, pages, surahs, juzStarts }: ReaderProps) {
     fontScale,
     mealShown,
     medine,
+    // With a screen reader the pager has no list; a page that is made again must find its place.
+    screenReader,
     jumps,
   ].join('-');
 

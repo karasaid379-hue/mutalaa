@@ -1166,6 +1166,13 @@ describe('a screen reader', () => {
     expect(screen.getByTestId('ayet-q:2:1')).toHaveProp('accessibilityLabel', '2. sûre, 1. âyet');
   });
 
+  it('turns a page with no slide that would hold the drawing back', async () => {
+    readerOn();
+    await open();
+    await fireEvent.press(screen.getByTestId('sonraki-sayfa'));
+    expect(useReader.getState()).toMatchObject({ page: 2, sliding: false });
+  });
+
   it('gets the canonical text of each ayah on iOS', async () => {
     jest.replaceProperty(Platform, 'OS', 'ios');
     readerOn();
