@@ -11,7 +11,16 @@ import {
   jest,
 } from '@jest/globals';
 import { act, fireEvent, renderRouter, screen, within } from 'expo-router/testing-library';
-import { AccessibilityInfo, Dimensions, Platform, StyleSheet, Text } from 'react-native';
+import { Children, Component } from 'react';
+import {
+  AccessibilityInfo,
+  Dimensions,
+  Platform,
+  StyleSheet,
+  Text,
+  View,
+  type ViewProps,
+} from 'react-native';
 import type { TestInstance } from 'test-renderer';
 
 import { mockGate } from './router-setup';
@@ -632,6 +641,28 @@ describe('a finger', () => {
   });
 });
 
+describe('what Reanimated keeps of a page', () => {
+  it('puts the page under its animated view only once the view stands', async () => {
+    // It keeps the view as it was when the style was bound, with all under it, long after the page is gone (İ-38).
+    const underAtMount: number[] = [];
+    class Bound extends Component<ViewProps> {
+      override componentDidMount() {
+        if (this.props.testID !== 'sayfa-icerik-1') return;
+        underAtMount.push(Children.count(this.props.children));
+      }
+      override render() {
+        return <View {...this.props} />;
+      }
+    }
+    jest
+      .spyOn(reanimated().default, 'View')
+      .mockImplementation(((props: ViewProps) => <Bound {...props} />) as never);
+    await open();
+    expect(underAtMount).toEqual([0]);
+    expect(screen.getByTestId('sayfa-icerik-1', hidden).children).not.toHaveLength(0);
+  });
+});
+
 describe('an enlarged page', () => {
   const press = (testID: string) => fireEvent.press(screen.getByTestId(testID));
 
@@ -648,27 +679,6 @@ describe('an enlarged page', () => {
     expect(useReader.getState().zoom).toBe(2.5);
     const style = StyleSheet.flatten(screen.getByTestId('sayfa-buyut').props.style);
     expect(style).toMatchObject({ minWidth: 48, minHeight: 48 });
-  });
-
-  it('binds an animated style only once the fingers move it', async () => {
-    // Reanimated keeps the tree of every view with such a style long after it is gone (İ-38).
-    await open();
-    // The live style of the mock reads its values with a getter; a plain style holds them.
-    const bound = () => {
-      const [, , placed] = screen.getByTestId('sayfa-icerik-1', hidden).props.style as object[];
-      return Object.getOwnPropertyDescriptor(placed, 'transform')?.get !== undefined;
-    };
-    await press('sayfa-buyut');
-    expect(view().scale).toBe(1.5);
-    expect(bound()).toBe(false);
-    const fingers = new Fingers(1);
-    await fingers.down(1, 180, 300);
-    await fingers.move([1, 200, 300]);
-    expect(bound()).toBe(true);
-    await fingers.up(1);
-    await press('sayfa-buyut');
-    expect(view().scale).toBe(2);
-    expect(bound()).toBe(true);
   });
 
   it('is moved by a drag and is not turned, up to its border', async () => {

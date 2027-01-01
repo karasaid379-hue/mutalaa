@@ -46,7 +46,6 @@ import {
   View,
   type LayoutChangeEvent,
   type ScrollViewInstance,
-  type ViewStyle,
 } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
@@ -203,11 +202,13 @@ function FingerPane({
   const y = useSharedValue(first.y);
   /** Between onMove and onRest the values belong to the fingers or to a fling. */
   const moves = useRef(false);
-  // Reanimated keeps the native tree of every view that an animated style is bound to, for long after the view is gone:
-  // over the pages of the mushaf that is hundreds of megabytes (İ-38). So a page stands with a plain style until the
-  // fingers move it; most pages are only read and turned.
-  const [resting, setResting] = useState(first);
-  const [held, setHeld] = useState(false);
+  // Reanimated keeps the view of an animated style as it was when the style was bound, with all that was under it, and
+  // long after it is gone: over the pages of the mushaf that is hundreds of megabytes (İ-38). So the view is bound
+  // empty and the page is put into it right after.
+  const [filled, setFilled] = useState(false);
+  // Two commits are the point. A child is mounted before the effect of its parent, so the view is bound first.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useLayoutEffect(() => setFilled(true), []);
   useLayoutEffect(() => {
     nowRef.current = () =>
       moves.current ? { scale: scale.get(), x: x.get(), y: y.get() } : viewRef.current;
@@ -216,16 +217,8 @@ function FingerPane({
       scale.set(next.scale);
       x.set(next.x);
       y.set(next.y);
-      setResting((was) =>
-        was.scale === next.scale && was.x === next.x && was.y === next.y ? was : next,
-      );
     };
   }, [goRef, nowRef, scale, viewRef, x, y]);
-  // A style that is bound late shows what it was made with until a value changes: this tells the values again.
-  useEffect(() => {
-    if (!held) return;
-    for (const value of [scale, x, y]) value.modify(undefined, true);
-  }, [held, scale, x, y]);
   // A fling that ends because its page is gone tells nothing: another page may stand here already.
   useEffect(
     () => () => {
@@ -246,7 +239,6 @@ function FingerPane({
     onPress,
     onMove: () => {
       moves.current = true;
-      setHeld(true);
       onMove();
     },
     onRest: () => {
@@ -273,18 +265,14 @@ function FingerPane({
         <Animated.View
           testID={`sayfa-icerik-${page}`}
           pointerEvents="none"
-          style={[styles.page, { width }, held ? placed : plainStyle(resting)]}
+          style={[styles.page, { width }, placed]}
         >
-          {children}
+          {filled ? children : null}
         </Animated.View>
       </View>
     </GestureDetector>
   );
 }
-
-const plainStyle = ({ scale, x, y }: PageTransform): ViewStyle => ({
-  transform: [{ translateX: x }, { translateY: y }, { scale }],
-});
 
 /** With a screen reader there are no gestures (K-59 item 9): the page scrolls, and its elements are pressed. */
 function SpokenPane({

@@ -13,13 +13,7 @@ export function keepSharedValues(): void {
   const make = reanimated().useSharedValue;
   jest.spyOn(reanimated(), 'useSharedValue').mockImplementation(<Value>(init: Value) => {
     const kept = useRef<ReturnType<typeof make<Value>>>(undefined);
-    if (kept.current === undefined) {
-      const value = make(init);
-      // The mock has no `modify`; nothing listens to its values, so telling them again does nothing.
-      kept.current = new Proxy(value, {
-        get: (target, key) => (key === 'modify' ? () => {} : (Reflect.get(target, key) as unknown)),
-      });
-    }
+    kept.current ??= make(init);
     return kept.current as never;
   });
 }
