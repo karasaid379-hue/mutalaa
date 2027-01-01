@@ -26,4 +26,6 @@ export { default as SearchIcon } from 'lucide-react-native/icons/search';
 export { default as SettingsIcon } from 'lucide-react-native/icons/settings';
 export { default as ShareIcon } from 'lucide-react-native/icons/share-2';
 export { default as UndoIcon } from 'lucide-react-native/icons/undo-2';
+export { default as ZoomInIcon } from 'lucide-react-native/icons/zoom-in';
+export { default as ZoomOutIcon } from 'lucide-react-native/icons/zoom-out';
 export type { LucideIcon } from 'lucide-react-native';

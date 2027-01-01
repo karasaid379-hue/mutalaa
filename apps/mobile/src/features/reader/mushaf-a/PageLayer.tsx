@@ -7,12 +7,14 @@ import {
   pageBands,
   quranText,
   type DrawnAyahLine,
+  type DrawnLine,
   type PageBand,
   type PageSize,
   type SegmentedAyah,
 } from '@mutalaa/reader-core';
-import { memo, useMemo } from 'react';
+import { memo, useMemo, type ComponentProps } from 'react';
 import {
+  AccessibilityInfo,
   Platform,
   Pressable,
   StyleSheet,
@@ -97,6 +99,31 @@ function LineWords({
   );
 }
 
+/** The ayah as a button: it does what its end mark does, and stays where it is. */
+function AyahButton({
+  anchor,
+  label,
+  onPress,
+  ...props
+}: Omit<ComponentProps<typeof Pressable>, 'onPress'> & {
+  anchor: string;
+  label: string;
+  onPress: (ayah: string) => void;
+}) {
+  const selected = useSelectedParts('kuran')?.has(anchor) ?? false;
+  return (
+    <Pressable
+      {...props}
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
+      onPress={() => {
+        onPress(anchor);
+        AccessibilityInfo.announceForAccessibility(t('secim.secildi', { ad: label }));
+      }}
+    />
+  );
+}
+
 export interface PageLayerProps {
   page: number;
   drawn: LinedPage;
@@ -115,63 +142,67 @@ export const PageLayer = memo(function PageLayer({
 }: PageLayerProps) {
   const bands = useMemo(() => pageBands(lines), [lines]);
   // Only on the open page: a neighbour would build a hundred elements for nothing.
-  const selecting = useReader((state) => state.selecting && state.page === page);
-  const byWord = selecting && onWordPress !== undefined && onEndPress !== undefined;
+  const picking = useReader((state) => state.selecting && state.picking && state.page === page);
+  const byWord = picking && onWordPress !== undefined && onEndPress !== undefined;
   const place = (from: number, to: number): ViewStyle => ({
     top: lineTop(lines, size, from),
     height: (to - from) * size.rowHeight,
   });
 
+  const bandOf = (band: PageBand) => {
+    const { kind, anchor, from, to } = band;
+    const ayah = ayahs.find(({ address }) => address.anchor === anchor);
+    const shared = {
+      testID: `${LAYER_ID[kind]}-${anchor}`,
+      accessible: true,
+      accessibilityLabel: labelOf(band, surahs),
+      style: [styles.band, place(from, to)],
+    };
+    if (kind !== 'ayet') {
+      return (
+        <View
+          key={`${kind}-${anchor}`}
+          {...shared}
+          accessibilityRole={kind === 'sure_adi' ? 'header' : undefined}
+        />
+      );
+    }
+    const spoken = arabic(ayah === undefined ? '' : quranText(ayah, null));
+    return onEndPress === undefined ? (
+      <View key={anchor} {...shared} {...spoken} />
+    ) : (
+      <AyahButton
+        key={anchor}
+        {...shared}
+        {...spoken}
+        anchor={anchor}
+        label={shared.accessibilityLabel}
+        onPress={onEndPress}
+      />
+    );
+  };
+  const wordsOf = (line: DrawnLine, row: number) => {
+    if (!byWord) return null;
+    // From the top down, the headings between the words.
+    if (line.kind !== 'ayet') {
+      const band = bands.find(({ kind, from }) => kind !== 'ayet' && from === row);
+      return band === undefined ? null : bandOf(band);
+    }
+    return (
+      <LineWords
+        key={line.line}
+        line={line}
+        ayahs={ayahs}
+        surahs={surahs}
+        style={place(row, row + 1)}
+        onWordPress={onWordPress}
+        onEndPress={onEndPress}
+      />
+    );
+  };
   return (
     <View pointerEvents="box-none" style={StyleSheet.absoluteFill}>
-      {bands.map((band) => {
-        const { kind, anchor, from, to } = band;
-        if (byWord && kind === 'ayet') return null;
-        const ayah = ayahs.find(({ address }) => address.anchor === anchor);
-        const shared = {
-          testID: `${LAYER_ID[kind]}-${anchor}`,
-          accessible: true,
-          accessibilityLabel: labelOf(band, surahs),
-          style: [styles.band, place(from, to)],
-        };
-        if (kind !== 'ayet') {
-          return (
-            <View
-              key={`${kind}-${anchor}`}
-              {...shared}
-              accessibilityRole={kind === 'sure_adi' ? 'header' : undefined}
-            />
-          );
-        }
-        const spoken = arabic(ayah === undefined ? '' : quranText(ayah, null));
-        return onEndPress === undefined ? (
-          <View key={anchor} {...shared} {...spoken} />
-        ) : (
-          // As its end mark does: it selects the ayah.
-          <Pressable
-            key={anchor}
-            {...shared}
-            {...spoken}
-            accessibilityRole="button"
-            onPress={() => onEndPress(anchor)}
-          />
-        );
-      })}
-      {byWord
-        ? lines.map((line, row) =>
-            line.kind === 'ayet' ? (
-              <LineWords
-                key={line.line}
-                line={line}
-                ayahs={ayahs}
-                surahs={surahs}
-                style={place(row, row + 1)}
-                onWordPress={onWordPress}
-                onEndPress={onEndPress}
-              />
-            ) : null,
-          )
-        : null}
+      {byWord ? lines.map(wordsOf) : bands.map(bandOf)}
     </View>
   );
 });

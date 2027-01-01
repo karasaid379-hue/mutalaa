@@ -40,6 +40,7 @@ import {
 } from 'react';
 import {
   PixelRatio,
+  Pressable,
   ScrollView,
   StyleSheet,
   useWindowDimensions,
@@ -117,9 +118,23 @@ export function MushafAPane({ content, medine, ...props }: MushafAPaneProps) {
   const allowed = useSyncExternalStore(queue.subscribe, () => queue.isDrawn(page));
   if (lines.state !== 'hazir' || fontFamily === null || !allowed) {
     return (
-      <View testID={`sayfa-kaydirici-${page}`} style={{ width }}>
-        <Ready content={lines.state === 'hata' ? lines : WAITING}>{() => null}</Ready>
-      </View>
+      <ScrollView
+        testID={`sayfa-kaydirici-${page}`}
+        style={{ width }}
+        contentContainerStyle={styles.grow}
+      >
+        {/* As in PaneScroller: a tap brings the bars back, and a screen reader does not find the box. */}
+        <Pressable
+          accessible={false}
+          importantForAccessibility="no"
+          focusable={false}
+          android_disableSound
+          style={styles.grow}
+          onPress={toggleBars}
+        >
+          <Ready content={lines.state === 'hata' ? lines : WAITING}>{() => null}</Ready>
+        </Pressable>
+      </ScrollView>
     );
   }
   return (
@@ -148,8 +163,10 @@ interface MoverProps {
   space: PageSpace;
   /** Where the page is when the mover is made. */
   first: PageTransform;
-  /** Where the page is; the mover writes it when the reader moved it. */
+  /** Where the page came to rest last, or was put. */
   viewRef: RefObject<PageTransform>;
+  /** Where the page is now, also while it moves; the mover fills it in. */
+  nowRef: RefObject<() => PageTransform>;
   /** Puts the page somewhere; the mover fills it in. */
   goRef: RefObject<(view: PageTransform) => void>;
   onLayout: (event: LayoutChangeEvent) => void;
@@ -166,6 +183,7 @@ function FingerPane({
   pane,
   first,
   viewRef,
+  nowRef,
   goRef,
   locked,
   onLayout,
@@ -183,14 +201,26 @@ function FingerPane({
   const scale = useSharedValue(first.scale);
   const x = useSharedValue(first.x);
   const y = useSharedValue(first.y);
+  /** Between onMove and onRest the values belong to the fingers or to a fling. */
+  const moves = useRef(false);
   useLayoutEffect(() => {
+    nowRef.current = () =>
+      moves.current ? { scale: scale.get(), x: x.get(), y: y.get() } : viewRef.current;
     goRef.current = (next) => {
       viewRef.current = next;
       scale.set(next.scale);
       x.set(next.x);
       y.set(next.y);
     };
-  }, [goRef, scale, viewRef, x, y]);
+  }, [goRef, nowRef, scale, viewRef, x, y]);
+  // A fling that ends because its page is gone tells nothing: another page may stand here already.
+  useEffect(
+    () => () => {
+      if (moves.current) setMoving(false);
+      moves.current = false;
+    },
+    [],
+  );
 
   const gesture = usePageGesture({
     testID: `sayfa-jest-${page}`,
@@ -201,8 +231,13 @@ function FingerPane({
     reduceMotion,
     onTouch,
     onPress,
-    onMove,
+    onMove: () => {
+      moves.current = true;
+      onMove();
+    },
     onRest: () => {
+      if (!moves.current) return;
+      moves.current = false;
       const from = viewRef.current;
       // Read here and not sent along: the app may have moved the page since.
       viewRef.current = { scale: scale.get(), x: x.get(), y: y.get() };
@@ -240,6 +275,7 @@ function SpokenPane({
   space,
   first,
   viewRef,
+  nowRef,
   goRef,
   onLayout,
   onTouch,
@@ -250,13 +286,14 @@ function SpokenPane({
   const scroller = useRef<ScrollViewInstance>(null);
   const sent = useRef<number | null>(null);
   useLayoutEffect(() => {
+    nowRef.current = () => viewRef.current;
     goRef.current = (next) => {
       // The fingers may have left it enlarged.
       viewRef.current = { scale: MIN_ZOOM, x: 0, y: Math.min(0, next.y / next.scale) };
       sent.current = -viewRef.current.y;
       scroller.current?.scrollTo({ y: sent.current, animated: false });
     };
-  }, [goRef, viewRef]);
+  }, [goRef, nowRef, viewRef]);
   const [start] = useState({ x: 0, y: Math.max(0, -first.y) });
   return (
     <ScrollView
@@ -340,6 +377,7 @@ function DrawnPane({
     );
   });
   const viewRef = useRef(first);
+  const nowRef = useRef(() => first);
   const goRef = useRef<(view: PageTransform) => void>(() => {});
   const drawing = useRef<DrawingHandle>(null);
 
@@ -351,6 +389,11 @@ function DrawnPane({
     return () => cancelAnimationFrame(frame);
   }, [onShown, page]);
 
+  // A screen reader scrolls the page in its usual size; the buttons go on from there when it is off again.
+  useEffect(() => {
+    if (screenReader && useReader.getState().page === page) useReader.setState({ zoom: MIN_ZOOM });
+  }, [page, screenReader]);
+
   // A place is shown once.
   useEffect(() => {
     if (restoreRef.current?.page === page) restoreRef.current.done.add(PANE);
@@ -358,24 +401,24 @@ function DrawnPane({
 
   // Another size of the page or of the pane, or another mover: no border may show.
   useLayoutEffect(() => {
-    goRef.current(settle(viewRef.current, space, pane));
+    goRef.current(settle(nowRef.current(), space, pane));
   }, [pane, screenReader, space]);
 
   // "Büyüt" and "Küçült" write what they ask for; the middle of the pane stays where it is.
   useEffect(
     () =>
       useReader.subscribe((state) => {
-        const now = viewRef.current;
-        if (state.page !== page || state.zoom === now.scale || screenReader) return;
+        // Not the scale under two fingers: they have not written theirs yet.
+        if (state.page !== page || state.zoom === viewRef.current.scale || screenReader) return;
         const middle = { x: pane.width / 2, y: pane.height / 2 };
-        goRef.current(zoomAt(now, state.zoom, middle, space, pane));
+        goRef.current(zoomAt(nowRef.current(), state.zoom, middle, space, pane));
       }),
     [page, pane, screenReader, space],
   );
 
   /** The first row of which more than half is seen. */
   const placeNow = useCallback((): ReadingPlace | null => {
-    const { scale, y } = viewRef.current;
+    const { scale, y } = nowRef.current();
     const top = -y / scale;
     const row = lines.findIndex((_, i) => lineTop(lines, size, i + 0.5) > top);
     return row < 0 ? null : placeOfRow(lines, ayahs, row);
@@ -388,7 +431,7 @@ function DrawnPane({
       alignTo: (anchor, view) => {
         const row = rowOfPlace(lines, ayahs, { anchor, ratio: 0, view });
         if (row === null) return;
-        const now = viewRef.current;
+        const now = nowRef.current();
         goRef.current(settle({ ...now, y: -startOf(row, lines, size) * now.scale }, space, pane));
       },
       place: placeNow,
@@ -397,7 +440,7 @@ function DrawnPane({
         // Not from 0: that is the heading above the first word.
         const row = ayah === undefined ? null : rowOfOffset(lines, ayah, Math.max(1, offset));
         if (row === null) return;
-        const now = viewRef.current;
+        const now = nowRef.current();
         const top = now.y + lineTop(lines, size, row) * now.scale;
         if (top >= 0 && top + size.rowHeight * now.scale <= pane.height * SEEN) return;
         goRef.current(settle({ ...now, y: now.y - top + pane.height * PLACED }, space, pane));
@@ -455,6 +498,7 @@ function DrawnPane({
     space,
     first,
     viewRef,
+    nowRef,
     goRef,
     onLayout: ({ nativeEvent }: LayoutChangeEvent) => setPaneHeight(nativeEvent.layout.height),
     onTouch: () => onTouch(PANE),
@@ -529,6 +573,7 @@ function wordNo({ kind, anchor }: RowItem): number | null {
 }
 
 const styles = StyleSheet.create({
+  grow: { flexGrow: 1 },
   pane: { overflow: 'hidden' },
   page: { transformOrigin: 'top left' },
 });

@@ -9,7 +9,7 @@ import { captureError } from '@/lib/telemetry';
 export type MushafAFont =
   | { readonly state: 'yukleniyor' }
   | { readonly state: 'hazir'; readonly family: string }
-  /** The reader takes the flowing text; a new reader asks for the font again. */
+  /** The reader takes the flowing text. Choosing the lines again asks for the font again. */
   | { readonly state: 'hata' };
 
 const LOADING: MushafAFont = { state: 'yukleniyor' };
@@ -18,6 +18,7 @@ export function useMushafAFont(wanted: boolean): MushafAFont {
   const [font, setFont] = useState<MushafAFont>(() =>
     wanted && isMushafAFontLoaded() ? { state: 'hazir', family: MUSHAF_A_FAMILY } : LOADING,
   );
+  if (!wanted && font.state === 'hata') setFont(LOADING);
   const waits = wanted && font.state === 'yukleniyor';
   useEffect(() => {
     if (!waits) return;

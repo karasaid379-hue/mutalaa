@@ -180,6 +180,14 @@ describe('a whole core', () => {
     await open();
     expect(await flowing()).toBeTruthy();
     expect(screen.getByTestId('baglanti-uyarisi')).toHaveTextContent(/yazı tipi açılamadı/);
+    // The sizes are those of what is drawn, and choosing the lines again asks for the font again.
+    await openSettings();
+    expect(screen.getByTestId('arapca-artir')).toBeOnTheScreen();
+    mockFont.mockResolvedValue('DigitalKhattOldMadina');
+    await press('cizim-C');
+    await press('cizim-A');
+    expect(await medine()).toBeTruthy();
+    expect(screen.queryByTestId('arapca-artir')).toBeNull();
   });
 });
 

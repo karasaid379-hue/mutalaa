@@ -191,7 +191,9 @@ function Reader({ unit, pages, surahs, juzStarts }: ReaderProps) {
   const medine = lined && !fontFailed;
   const screenReader = useScreenReader();
   useEffect(() => {
-    if (fontFailed) useReader.setState({ warning: 'okuyucu.medineAcilamadi' });
+    useReader.setState(
+      fontFailed ? { fontFailed, warning: 'okuyucu.medineAcilamadi' } : { fontFailed },
+    );
   }, [fontFailed]);
   /** The text that a page starts with. */
   const startView = panesKey === 'meal' ? 'meal' : 'mushaf-c';

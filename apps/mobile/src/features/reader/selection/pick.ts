@@ -28,11 +28,11 @@ const CLEARED = { from: null, selection: null, notice: null } as const;
 export function startSelecting(): void {
   // The toolbar belongs to the bars: focus mode ends.
   useFocusMode.setState({ hidden: false });
-  useReader.setState({ ...CLEARED, selecting: true, sheet: null });
+  useReader.setState({ ...CLEARED, selecting: true, picking: true, sheet: null });
 }
 
 export function stopSelecting(): void {
-  useReader.setState({ ...CLEARED, selecting: false });
+  useReader.setState({ ...CLEARED, selecting: false, picking: false });
 }
 
 /** null for ends of two different texts: the Quran and a translation, or two translations. */
@@ -79,7 +79,13 @@ export function touchEnd(point: WordPoint): void {
   const result = selectWords(point, point);
   if (!result.ok) return;
   useFocusMode.setState({ hidden: false });
-  useReader.setState({ ...CLEARED, selecting: true, selection: result.selection });
+  // The word card would cover the toolbar.
+  useReader.setState({
+    ...CLEARED,
+    selecting: true,
+    selection: result.selection,
+    sheet: null,
+  });
 }
 
 /** A selection that a finger draws after it was held down (A26 "Dokunma ve jestler"). */
@@ -108,7 +114,8 @@ export function startHold(start: WordPoint): Hold {
     to,
     end: () => {
       useFocusMode.setState({ hidden: false });
-      useReader.setState({ selecting: true });
+      // The word card would cover the toolbar.
+      useReader.setState({ selecting: true, sheet: null });
     },
     cancel: () => useReader.setState({ selecting, from, selection, notice }),
   };

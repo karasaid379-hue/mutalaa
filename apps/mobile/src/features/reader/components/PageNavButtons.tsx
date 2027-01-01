@@ -4,7 +4,7 @@
 // own and the arrows go: beside them a word of a label would be cut in two.
 import { MAX_ZOOM, MIN_ZOOM, ZOOM_STEP } from '@mutalaa/reader-core';
 import { touchTarget } from '@mutalaa/ui-tokens/tokens';
-import { View, type ViewStyle } from 'react-native';
+import { useWindowDimensions, View, type ViewStyle } from 'react-native';
 
 import type { TurnDirection } from '@/features/settings';
 import { t } from '@/lib/i18n';
@@ -13,10 +13,10 @@ import {
   ForwardIcon,
   Icon,
   IconButton,
-  MinusIcon,
-  PlusIcon,
   ThemedText,
   useFontScale,
+  ZoomInIcon,
+  ZoomOutIcon,
 } from '@/lib/ui';
 import { Button } from '@/lib/ui/reusables/button';
 import { Text } from '@/lib/ui/reusables/text';
@@ -65,6 +65,9 @@ function TurnButton({
   );
 }
 
+/** In dp: below this the two zoom buttons leave too little beside them for "Sonraki sayfa" without cutting a word. */
+const roomWithZoom = (fontScale: number) => 175 + 145 * fontScale;
+
 /** "Büyüt" or "Küçült" (K-59 item 8): what two fingers do on a page of Mushaf A. The page follows the store. */
 function ZoomButton({ by }: { by: 1 | -1 }) {
   const zoom = useReader((state) => state.zoom);
@@ -72,7 +75,7 @@ function ZoomButton({ by }: { by: 1 | -1 }) {
   return (
     <IconButton
       testID={by > 0 ? 'sayfa-buyut' : 'sayfa-kucult'}
-      icon={by > 0 ? PlusIcon : MinusIcon}
+      icon={by > 0 ? ZoomInIcon : ZoomOutIcon}
       label={t(by > 0 ? 'okuyucu.buyut' : 'okuyucu.kucult')}
       accessibilityValue={{ text: t('genel.yuzde', { deger: Math.round(zoom * 100) }) }}
       disabled={next === zoom}
@@ -111,7 +114,9 @@ export function PageNavButtons({
     to: page - 1,
   };
   const [left, right] = direction === 'rtl' ? [next, previous] : [previous, next];
-  const large = useFontScale() >= ONE_COLUMN_SCALE;
+  const fontScale = useFontScale();
+  const { width } = useWindowDimensions();
+  const large = fontScale >= ONE_COLUMN_SCALE || (zoom && width < roomWithZoom(fontScale));
   const number = (
     <ThemedText
       testID="sayfa-numarasi"

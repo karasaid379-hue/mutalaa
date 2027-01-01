@@ -3,10 +3,11 @@
 // dist/public); running this file alone needs those exports first.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { git, repoRoot } from '../../scripts/lib/repo.mjs';
 
 const projectDir = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const read = (...parts) => readFileSync(resolve(projectDir, ...parts));
@@ -103,6 +104,43 @@ for (const flavor of ['dev', 'internal', 'public']) {
     assert.ok(bundle(flavor).includes(needle(copyright)), `missing in ${flavor}: ${copyright}`);
   });
 }
+
+// K-42 item 9, K-59 item 2: what is not in the list has no checked licence, whatever its name is (QPC, Surahs ...).
+const KNOWN_FONTS = new Set(
+  read('assets', 'fonts', 'SHA256SUMS')
+    .toString('utf8')
+    .split(/\r?\n/)
+    .filter((line) => /\.ttf$/.test(line))
+    .map((line) => line.slice(0, 64)),
+);
+const FONT_STARTS = ['\x00\x01\x00\x00', 'OTTO', 'true', 'ttcf', 'wOFF', 'wOF2'];
+const isUnknownFont = (bytes) =>
+  FONT_STARTS.includes(bytes.toString('latin1', 0, 4)) &&
+  !KNOWN_FONTS.has(createHash('sha256').update(bytes).digest('hex'));
+
+test('a font is known by its digest, also a compressed one', () => {
+  assert.equal(KNOWN_FONTS.size, 24);
+  assert.ok(!isUnknownFont(read('assets', 'fonts', 'Amiri-Regular.ttf')));
+  for (const start of FONT_STARTS)
+    assert.ok(isUnknownFont(Buffer.from(`${start} deneme`, 'latin1')));
+  assert.ok(!isUnknownFont(Buffer.from('const a = 1;')));
+});
+
+test('no bundle and no tracked file is a font that is not in SHA256SUMS', () => {
+  const tracked = git(['ls-files', '-z'], { cwd: repoRoot })
+    .split('\0')
+    .filter((path) => path !== '')
+    .map((path) => resolve(repoRoot, path));
+  const exported = ['dev', 'internal', 'public'].flatMap((flavor) =>
+    readdirSync(resolve(projectDir, 'dist', flavor), { recursive: true, withFileTypes: true })
+      .filter((entry) => entry.isFile())
+      .map((entry) => resolve(entry.parentPath, entry.name)),
+  );
+  const unknown = [...tracked, ...exported].filter(
+    (file) => existsSync(file) && statSync(file).isFile() && isUnknownFont(readFileSync(file)),
+  );
+  assert.deepEqual(unknown, []);
+});
 
 test('the public bundle holds neither the developer tools nor the showcase', () => {
   const bytes = bundle('public');

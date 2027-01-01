@@ -102,8 +102,12 @@ export interface ReaderState {
   sliding: boolean;
   /** How much the open page of Mushaf A is enlarged; the buttons write what they ask for. */
   zoom: number;
+  /** Mushaf A is chosen and its font could not be opened: the page is the flowing text. */
+  fontFailed: boolean;
   /** "Seç" (K-58 item 2): a press on a word picks an end of the selection; the words are spans at once. */
   selecting: boolean;
+  /** "Seç" itself was pressed, so words are picked. An ayah that was selected at once leaves it false. */
+  picking: boolean;
   /** The first end, while the second one is waited for. */
   from: Touched | null;
   /** The finished selection; turning the page keeps it. */
@@ -138,7 +142,9 @@ export const useReader = create<ReaderState>()(() => ({
   moving: false,
   sliding: false,
   zoom: 1,
+  fontFailed: false,
   selecting: false,
+  picking: false,
   from: null,
   selection: null,
   notice: null,

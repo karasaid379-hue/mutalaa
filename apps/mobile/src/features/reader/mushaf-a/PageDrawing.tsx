@@ -55,13 +55,34 @@ export const PageDrawing = memo(function PageDrawing({
     [lines, size],
   );
 
+  const looks = lines.map((line) =>
+    line.kind === 'ayet' ? looksOf(line.items, selected, activeAyah) : undefined,
+  );
   return (
     <View
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
       style={[styles.page, { height: size.rowHeight * PAGE_ROWS }]}
     >
-      {rows.map(({ line, drawn, keep }) =>
+      {rows.map(({ line, drawn }, index) =>
+        line.kind === 'ayet' && looks[index] !== undefined ? (
+          <View
+            key={`zemin-${line.line}`}
+            style={[styles.ground, { top: lineTop(lines, size, index) }]}
+          >
+            <MushafRow
+              ground
+              items={line.items}
+              drawn={drawn!}
+              width={size.column}
+              height={size.rowHeight}
+              fontFamily={fontFamily}
+              looks={looks[index]}
+            />
+          </View>
+        ) : null,
+      )}
+      {rows.map(({ line, drawn, keep }, index) =>
         line.kind === 'ayet' ? (
           <MushafRow
             key={line.line}
@@ -71,7 +92,7 @@ export const PageDrawing = memo(function PageDrawing({
             width={size.column}
             height={size.rowHeight}
             fontFamily={fontFamily}
-            looks={looksOf(line.items, selected, activeAyah)}
+            looks={looks[index]}
           />
         ) : (
           <HeadRow key={line.line} line={line} size={size} fontFamily={fontFamily} />
@@ -107,4 +128,5 @@ function looksOf(
 
 const styles = StyleSheet.create({
   page: { alignItems: 'center', justifyContent: 'center', overflow: 'visible' },
+  ground: { position: 'absolute', left: 0, right: 0, alignItems: 'center', overflow: 'visible' },
 });

@@ -152,6 +152,14 @@ describe('the reading place', () => {
     expect(rowOfOffset(DRAWN, AYAHS[2]!, PREFIX.length)).toBe(4);
   });
 
+  it('stays on the page for a heading at its foot, whose surah begins on the next one', () => {
+    const ayahs = AYAHS.slice(0, 2);
+    const drawn = drawLines(LINES.slice(0, 3), ayahs, () => 'Deneme ad');
+    const last = placeOfRow(drawn, ayahs, 1);
+    expect(last?.anchor).toBe('q:2:286');
+    expect(placeOfRow(drawn, ayahs, 2)).toEqual(last);
+  });
+
   it('takes the start of the ayah for a ratio in a translation', () => {
     expect(rowOfPlace(DRAWN, AYAHS, { anchor: 'q:2:286', ratio: 0.9, view: 'meal' })).toBe(0);
     expect(rowOfPlace(DRAWN, AYAHS, { anchor: 'q:2:286', ratio: 0.9, view: 'mushaf-c' })).toBe(1);

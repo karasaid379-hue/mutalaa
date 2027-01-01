@@ -288,11 +288,19 @@ describe('the page', () => {
     await tap(middle('kelime-q:1:1:2', 1));
     const style = (testID: string) =>
       StyleSheet.flatten(screen.getByTestId(testID, hidden).props.style) as object;
-    expect(style('kelime-q:1:1:2')).toMatchObject({
-      textDecorationLine: 'underline',
+    expect(style('kelime-q:1:1:2')).toMatchObject({ textDecorationLine: 'underline' });
+    expect(style('kelime-q:1:1:1')).not.toHaveProperty('textDecorationLine');
+    // The ground is below all rows: it would cover what the row above hangs down.
+    expect(style('zemin-kelime-q:1:1:2')).toMatchObject({
+      color: 'transparent',
       backgroundColor: expect.any(String),
     });
-    expect(style('kelime-q:1:1:1')).not.toHaveProperty('textDecorationLine');
+    expect(style('zemin-kelime-q:1:1:1')).not.toHaveProperty('backgroundColor');
+    expect(screen.queryByTestId('zemin-kelime-q:1:4:1', hidden)).toBeNull();
+    const order = screen
+      .getAllByTestId(/^(zemin-)?kelime-q:/, hidden)
+      .map((node) => String(node.props.testID).startsWith('zemin-'));
+    expect(order.lastIndexOf(true)).toBeLessThan(order.indexOf(false));
   });
 });
 
@@ -531,6 +539,18 @@ describe('a finger', () => {
     expect(useReader.getState().moving).toBe(false);
   });
 
+  it('that selects takes the word card away, which would cover the toolbar', async () => {
+    await open();
+    await act(() => openWordCard('q:1:3:1'));
+    const fingers = new Fingers(1);
+    const { x, y } = middle('kelime-q:1:1:1', 1);
+    await fingers.down(1, x, y);
+    await wait(350);
+    expect(useReader.getState().sheet).toBe('kelime');
+    await fingers.up(1);
+    expect(useReader.getState()).toMatchObject({ sheet: null, selecting: true });
+  });
+
   it('that is dragged after it was held extends the selection, forwards and back', async () => {
     await open();
     const from = middle('kelime-q:1:1:2', 1);
@@ -677,9 +697,10 @@ describe('an enlarged page', () => {
   });
 
   describe('that is thrown', () => {
+    let ends: ((finished: boolean) => void)[] = [];
     /** The decay does not end by itself here. Before the page is drawn: its gesture keeps what it saw then. */
     const throws = () => {
-      const ends: ((finished: boolean) => void)[] = [];
+      ends = [];
       const decay = jest.spyOn(reanimated(), 'withDecay').mockImplementation(((
         _: object,
         end: (finished: boolean) => void,
@@ -718,6 +739,35 @@ describe('an enlarged page', () => {
       // It stands where it was stopped; the next touch is a press again.
       await tap(at);
       expect(card.mock.calls).toEqual([['q:1:1:1']]);
+    });
+
+    it('is enlarged from where it is, not from where the finger took it', async () => {
+      throws();
+      await open();
+      await press('sayfa-buyut');
+      await press('sayfa-buyut');
+      await drag({ x: -900, y: 10 });
+      const from = view();
+      expect(from.x).toBe(-200);
+      await press('sayfa-buyut');
+      const to = view();
+      expect(to.scale).toBeGreaterThan(from.scale);
+      // The middle of the pane stays.
+      const middleOf = (at: typeof from) => (WIDTH / 2 - at.x) / at.scale;
+      expect(middleOf(to)).toBeCloseTo(middleOf(from), 5);
+    });
+
+    it('tells nothing any more when its page is gone', async () => {
+      throws();
+      await open();
+      await press('sayfa-buyut');
+      await drag({ x: -900, y: 10 });
+      expect(useReader.getState().moving).toBe(true);
+      await screen.unmount();
+      expect(useReader.getState().moving).toBe(false);
+      useReader.setState({ zoom: 1, place: null });
+      await act(async () => ends.splice(0).forEach((end) => end(false)));
+      expect(useReader.getState()).toMatchObject({ zoom: 1, place: null });
     });
 
     it('stops at once when motion is reduced', async () => {
@@ -936,23 +986,50 @@ describe('two panes', () => {
     expect(card.mock.calls).toEqual([['q:1:3:1']]);
     const ground = (testID: string) =>
       (
-        StyleSheet.flatten(screen.getByTestId(testID, hidden).props.style) as {
-          backgroundColor?: string;
-        }
-      ).backgroundColor;
+        StyleSheet.flatten(screen.queryByTestId(`zemin-${testID}`, hidden)?.props.style) as
+          { backgroundColor?: string } | undefined
+      )?.backgroundColor;
     expect(ground('kelime-q:1:3:2')).toBeDefined();
     expect(ground('ayet-sonu-q:1:3')).toBeDefined();
     expect(ground('ayet-sonu-q:1:2')).toBeUndefined();
   });
 });
 
-describe('copying', () => {
-  it('gives the canonical text', async () => {
+describe('a word that is drawn with other code points', () => {
+  // Made up: a letter with a tanween and the small meem, a pause sign and a second word.
+  const TEXT = '\u0628\u064C\u06E2 \u06DA kelime';
+  const DRAWN = '\u0628\u064F\u06E2\u06DA';
+  const write = (text: string, first: string, second: number) => {
+    core.db.prepare("UPDATE unit SET text = ? WHERE anchor = 'q:1:2'").run(text);
+    const word = core.db.prepare(
+      'UPDATE quran_word SET text_uthmani = ?, char_start = ?, char_end = ? WHERE anchor = ?',
+    );
+    word.run(first, 0, first.length, 'q:1:2:1');
+    word.run('kelime', second, second + 6, 'q:1:2:2');
+  };
+  beforeEach(() => write(TEXT, TEXT.slice(0, 3), 6));
+  afterEach(() => write('Deneme kelime', 'Deneme', 7));
+
+  it('is copied as the canonical text', async () => {
     await open();
+    expect(screen.getByTestId('kelime-q:1:2:1', hidden)).toHaveTextContent(DRAWN);
     await tap(middle('ayet-sonu-q:1:2', 2));
     await fireEvent.press(screen.getByTestId('secim-kopyala'));
     await wait(50);
-    expect(mockCopy).toHaveBeenCalledWith(expect.stringContaining('Deneme kelime'));
+    const copied = String(mockCopy.mock.calls[0]![0]);
+    expect(copied.split('\n')).toContain(TEXT);
+    expect(copied).not.toContain(DRAWN);
+  });
+
+  it('is the canonical text for a screen reader on iOS, by ayah and by word', async () => {
+    jest.replaceProperty(Platform, 'OS', 'ios');
+    jest.mocked(AccessibilityInfo.isScreenReaderEnabled).mockResolvedValueOnce(true);
+    await open();
+    expect(screen.getByTestId('ayet-q:1:2')).toHaveProp('accessibilityValue', { text: TEXT });
+    await act(() => useReader.setState({ selecting: true, picking: true }));
+    expect(screen.getByTestId('okunur-kelime-q:1:2:1')).toHaveProp('accessibilityValue', {
+      text: TEXT.slice(0, 3),
+    });
   });
 });
 
@@ -990,7 +1067,7 @@ describe('a screen reader', () => {
     const ayah = within(pane).getByTestId('ayet-q:2:1');
     expect(ayah).toHaveProp('accessibilityLabel', '2. sûre, 1. âyet');
     expect(ayah).toHaveProp('accessibilityHint', 'Arapça metin bu sürümde seslendirilmiyor.');
-    await act(() => useReader.setState({ selecting: true }));
+    await act(() => useReader.setState({ selecting: true, picking: true }));
     expect(spoken(pane).filter(canonical)).toEqual([]);
   });
 
@@ -1020,14 +1097,26 @@ describe('a screen reader', () => {
     ]);
     expect(screen.getByTestId('sure-etiketi-q:1:1')).toHaveProp('accessibilityRole', 'header');
     // A double tap on an ayah is what its end mark does.
+    const said = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
     await fireEvent.press(screen.getByTestId('ayet-q:1:3'));
     expect(segments()).toEqual(['q:1:3']);
+    // The element stays under the finger and says what happened.
+    expect(screen.getByTestId('ayet-q:1:3').props.accessibilityState).toEqual({ selected: true });
+    expect(screen.getByTestId('ayet-q:1:2').props.accessibilityState).toEqual({ selected: false });
+    expect(screen.queryByTestId('okunur-kelime-q:1:1:1')).toBeNull();
+    expect(said).toHaveBeenCalledWith(expect.stringMatching(/3\. âyet seçildi\.$/));
   });
 
   it('finds each word and mark while "Seç" waits', async () => {
     readerOn();
     await open();
     await fireEvent.press(screen.getByTestId('secim-ac'));
+    // The headings are between the words, from the top down.
+    const ids = screen
+      .getAllByTestId(/^(okunur-kelime|sure-etiketi|besmele-etiketi)-q:/)
+      .map((node) => String(node.props.testID));
+    expect(ids.indexOf('okunur-kelime-q:1:7:2')).toBeLessThan(ids.indexOf('sure-etiketi-q:2:1'));
+    expect(ids.indexOf('besmele-etiketi-q:2:1')).toBeLessThan(ids.indexOf('okunur-kelime-q:2:1:1'));
     const word = screen.getByTestId('okunur-kelime-q:1:1:2');
     expect(word).toHaveProp('accessibilityLabel', 'Deneme A 1, 2. kelime');
     await fireEvent.press(word);

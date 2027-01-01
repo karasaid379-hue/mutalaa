@@ -79,6 +79,7 @@ export const tr = {
   'secim.paylas': 'Paylaş',
   'secim.tefsir': 'Tefsir',
   'secim.vazgec': 'Vazgeç',
+  'secim.secildi': '{ad} seçildi.',
   'secim.sinir': 'En çok {sayi} âyet seçilebilir.',
   'secim.kopyalandi': 'Kopyalandı.',
   'secim.eksikMeal': 'Meali okunamayan âyetler metne alınmadı.',
@@ -209,7 +210,9 @@ export const tr = {
   'ayarlar.cizimAkan': 'Akan metin',
   'ayarlar.cizimMedine': 'Medine düzeni',
   'ayarlar.medineBoyut':
-    'Medine düzeninde satırlar sabittir, Arapça yazı boyutu değişmez. Sayfayı “Büyüt” ile yakınlaştırın ya da “Akan metin”i seçin.',
+    'Medine düzeninde satırlar sabittir, Arapça yazı boyutu değişmez. Sayfayı “Büyüt” ile yakınlaştır ya da “Akan metin”i seç.',
+  'ayarlar.medineBoyutSesli':
+    'Medine düzeninde satırlar sabittir, Arapça yazı boyutu değişmez. Boyut için “Akan metin”i seç.',
   'ayarlar.turkceBoyut': 'Türkçe yazı boyutu',
   'ayarlar.kucult': '{ad}: küçült',
   'ayarlar.buyut': '{ad}: büyüt',

@@ -48,6 +48,8 @@ export interface MushafRowProps {
   fontFamily: string;
   /** A LOOK for each item; left out: none is marked. */
   looks?: string;
+  /** Only the grounds of the marked items: they lie below every row, or they would cover what the row above hangs down. */
+  ground?: boolean;
   /** Left edge from the left end of the column, and width. Only for measuring: an event for each word costs time. */
   onItemLayout?: (index: number, x: number, width: number) => void;
   /**
@@ -65,6 +67,7 @@ export const MushafRow = memo(function MushafRow({
   height,
   fontFamily,
   looks,
+  ground = false,
   onItemLayout,
   onItemAdvance,
 }: MushafRowProps) {
@@ -91,7 +94,12 @@ export const MushafRow = memo(function MushafRow({
   );
 
   const { fontSize, gap, spread } = drawn;
-  const text = { color: tokens.metin, fontFamily, fontSize, lineHeight: height };
+  const text = {
+    color: ground ? 'transparent' : tokens.metin,
+    fontFamily,
+    fontSize,
+    lineHeight: height,
+  };
   // An automatic margin at the right of an item takes its share of what is left of the column.
   const pushed = [text, styles.pushed];
   const pushes = (index: number) =>
@@ -99,12 +107,9 @@ export const MushafRow = memo(function MushafRow({
   /** As in Mod C: the line under the text says it without the colour. */
   const lookOf = (index: number, mark: boolean): TextStyle | undefined => {
     const look = looks?.[index];
-    if (look === LOOK.picked) {
-      return { backgroundColor: tokens.secim, textDecorationLine: 'underline' };
-    }
-    if (look !== LOOK.active) return undefined;
-    const ground = { backgroundColor: tokens.sesAyet };
-    return mark ? { ...ground, textDecorationLine: 'underline' } : ground;
+    if (look === undefined || look === LOOK.none) return undefined;
+    if (ground) return { backgroundColor: look === LOOK.picked ? tokens.secim : tokens.sesAyet };
+    return look === LOOK.picked || mark ? styles.underlined : undefined;
   };
   return (
     <View
@@ -120,7 +125,7 @@ export const MushafRow = memo(function MushafRow({
           ref={(node) => {
             texts.current[index] = node;
           }}
-          testID={`${item.kind === 'kelime' ? 'kelime' : 'ayet-sonu'}-${item.anchor}`}
+          testID={`${ground ? 'zemin-' : ''}${item.kind === 'kelime' ? 'kelime' : 'ayet-sonu'}-${item.anchor}`}
           // As in QuranText: Android 15 clips a selectable text and one that hides its overflow.
           selectable={false}
           allowFontScaling={false}
@@ -150,4 +155,5 @@ const styles = StyleSheet.create({
   row: { direction: 'ltr', flexDirection: 'row-reverse', overflow: 'visible' },
   item: { writingDirection: 'rtl', overflow: 'visible' },
   pushed: { marginRight: 'auto' },
+  underlined: { textDecorationLine: 'underline' },
 });

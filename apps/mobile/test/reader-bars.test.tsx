@@ -23,6 +23,24 @@ const styleOf = (testID: string) =>
 const arrows = (testID: string) =>
   screen.getByTestId(testID).queryAll((node) => node.type === 'RNSVGSvgView').length;
 
+it.each([
+  [320, 1, true],
+  [320, 1.1, false],
+  [360, 1.2, true],
+  [360, 1.3, false],
+  [411, 1.45, true],
+])('at %s dp and %s the zoom buttons stand between the others: %s', async (width, scale, one) => {
+  const window = Dimensions.get('window');
+  Dimensions.set({ window: { ...window, width, fontScale: scale } });
+  await renderWithCss(
+    <PageNavButtons page={42} count={604} direction="rtl" zoom onTurn={jest.fn()} />,
+  );
+  const row = screen.getByTestId('sonraki-sayfa').parent!;
+  expect(within(row).queryByTestId('sayfa-buyut') !== null).toBe(one);
+  expect(screen.getByTestId('sayfa-buyut')).toHaveAccessibleName('Büyüt');
+  Dimensions.set({ window });
+});
+
 describe.each([
   ['the usual font', 1, false],
   ['200%', 2, true],

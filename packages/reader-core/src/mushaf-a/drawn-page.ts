@@ -108,7 +108,13 @@ export function placeOfRow(
   if (row <= 0) return ayahs[0] === undefined ? null : start(ayahs[0].address.anchor);
   const line = lines[row];
   if (line === undefined) return null;
-  if (line.kind !== 'ayet') return start(ayahAnchor(line.sure, 1));
+  if (line.kind !== 'ayet') {
+    const anchor = ayahAnchor(line.sure, 1);
+    // A heading at the foot of the page: its surah begins on the next one.
+    return ayahs.some(({ address }) => address.anchor === anchor)
+      ? start(anchor)
+      : placeOfRow(lines, ayahs, row - 1);
+  }
   const anchor = line.words.firstWord;
   const ayah = ayahs.find(
     ({ address }) => address.anchor === ayahOfItem({ kind: 'kelime', anchor }),

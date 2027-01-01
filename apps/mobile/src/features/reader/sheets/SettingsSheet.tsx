@@ -6,6 +6,7 @@ import { useWindowDimensions, View } from 'react-native';
 
 import { useSettings, type MealId, type ReadingLayout } from '@/features/settings';
 import { t, type MessageKey } from '@/lib/i18n';
+import { useScreenReader } from '@/lib/screen-reader';
 import { THEME_PREFERENCES, type ThemePreference } from '@/lib/theme';
 import { IconButton, MinusIcon, PlusIcon, ThemedText } from '@/lib/ui';
 import { Switch } from '@/lib/ui/reusables/switch';
@@ -153,6 +154,9 @@ export function SettingsSheet() {
   // The ayah by ayah list has no mushaf page.
   const offered = useMedineOffered() && form !== 'ayet_ayet';
   const medine = offered && render === 'A';
+  // Without its font the page is the flowing text, which has a size.
+  const screenReader = useScreenReader();
+  const sized = useReader((state) => state.fontFailed) || !medine;
   const { width, fontScale } = useWindowDimensions();
   // The room of the pages can be narrower than the window (a notch beside a turned screen).
   const room = useReader((state) => state.areaWidth) || width;
@@ -209,9 +213,7 @@ export function SettingsSheet() {
         options={THEME_PREFERENCES.map((each) => [each, THEMES[each]] as const)}
         onChange={(next) => update({ theme: next })}
       />
-      {medine ? (
-        <ThemedText testID="arapca-sabit">{t('ayarlar.medineBoyut')}</ThemedText>
-      ) : (
+      {sized ? (
         <Size
           id="arapca"
           title={t('ayarlar.arapcaBoyut')}
@@ -219,6 +221,10 @@ export function SettingsSheet() {
           sizes={steps.arapca}
           onChange={(next) => update({ arabicScale: next })}
         />
+      ) : (
+        <ThemedText testID="arapca-sabit" rol="aciklama" ton="metinIkincil">
+          {t(screenReader ? 'ayarlar.medineBoyutSesli' : 'ayarlar.medineBoyut')}
+        </ThemedText>
       )}
       <Size
         id="turkce"

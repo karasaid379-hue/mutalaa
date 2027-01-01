@@ -5,11 +5,15 @@ import {
   drawnMark,
   drawnWords,
   loadAyahs,
+  quranText,
   rowItems,
   segmentAyah,
   startsGroup,
   type RowWords,
 } from '../src/index.js';
+import { tryParse } from '@mutalaa/anchors';
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
 import { executorOf, hasRealCore, openRealCore } from './support/db.js';
 
 /** Every ayah has three words here. */
@@ -91,6 +95,55 @@ test('drawnWords: a sign stays with its word, the space before the next word doe
 
 test('drawnMark: U+06DD and the digits, without a space', () => {
   expect(drawnMark(255)).toBe('\u06DD\u0662\u0665\u0665');
+});
+
+// Failures name anchors, never the text.
+describe.skipIf(!hasRealCore)('the closed list of K-59 with core.db', () => {
+  const root = dirname(
+    createRequire(import.meta.url).resolve('@mutalaa/test-vectors/package.json'),
+  );
+  const listed = new Map(
+    readFileSync(join(root, 'mushaf-a', 'cizim.jsonl'), 'utf8')
+      .split('\n')
+      .filter((line) => line !== '')
+      .map((line) => JSON.parse(line) as { input: { capa: string }; expected: string })
+      .map(({ input, expected }) => [input.capa, expected]),
+  );
+
+  it('is what the drawing changes, and nothing that is copied or read aloud', async () => {
+    const db = openRealCore();
+    const ayahs = await loadAyahs(executorOf(db), { first: 1, last: 6236 });
+    const textOf = new Map(
+      (
+        db.prepare("SELECT anchor, text FROM unit WHERE kind = 'ayet'").all() as {
+          anchor: string;
+          text: string;
+        }[]
+      ).map(({ anchor, text }) => [anchor, text]),
+    );
+    db.close();
+    const changed: string[] = [];
+    const leaked: string[] = [];
+    for (const ayah of ayahs) {
+      const text = textOf.get(ayah.address.anchor)!;
+      const words = ayah.pieces.filter((piece) => piece.kind === 'kelime');
+      // To the end of the ayah: the signs after the last word belong to it.
+      if (!text.endsWith(quranText(ayah, null))) leaked.push(ayah.address.anchor);
+      drawnWords(ayah).forEach(({ anchor, text: drawn }, i) => {
+        const end = words[i + 1]?.start ?? ayah.canonical.offsets.length;
+        const slice = ayah.canonical.offsets.slice(words[i]!.start, end).trimEnd();
+        if (drawn === slice.replace(/ (?=[\u06D6-\u06DC])/g, '')) return;
+        changed.push(anchor);
+        if (drawn !== listed.get(anchor)) leaked.push(anchor);
+        const ref = tryParse(anchor)?.anchor;
+        const no = ref?.t === 'q' ? ref.ilk! : 0;
+        const copied = quranText(ayah, { first: no, last: no });
+        if (!slice.startsWith(copied) || !text.includes(copied)) leaked.push(anchor);
+      });
+    }
+    expect(leaked).toEqual([]);
+    expect(changed.sort()).toEqual([...listed.keys()].sort());
+  }, 60_000);
 });
 
 // The rows of the mushaf, as the pipeline wrote them for the measuring screen: [page, line, start mark, first word,
