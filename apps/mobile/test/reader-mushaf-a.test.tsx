@@ -883,6 +883,27 @@ describe('what a finger hits', () => {
     expect(card.mock.calls).toEqual([['q:1:1:1']]);
   });
 
+  it('has rows for the room that is left when the tabs come, and keeps them beside the toolbar', async () => {
+    await open();
+    const area = (height: number) =>
+      fireEvent(screen.getByTestId('sayfa-alani'), 'layout', layoutOf(WIDTH, height));
+    const rowHeight = () =>
+      (
+        StyleSheet.flatten(screen.getByTestId('kelime-q:1:1:1', hidden).parent!.props.style) as {
+          height: number;
+        }
+      ).height;
+    // "Sayfa | Meal" is drawn after the first layout and stays.
+    await area(570);
+    expect(rowHeight()).toBe(38);
+    await act(() => useReader.setState({ selecting: true }));
+    await area(500);
+    expect(rowHeight()).toBe(38);
+    await act(() => useReader.setState({ selecting: false }));
+    await area(570);
+    expect(rowHeight()).toBe(38);
+  });
+
   it('is nothing while the new places are not there', async () => {
     await open();
     phone.laidOut = false;

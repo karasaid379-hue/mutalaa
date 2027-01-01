@@ -367,12 +367,14 @@ function Reader({ unit, pages, surahs, juzStarts }: ReaderProps) {
           const room = `${next}-${window.height}`;
           const same = areaOf.current === room;
           areaOf.current = room;
-          // Without the tab bar there is more room for a while; the rows of a page must not grow for it.
+          // For a while there is more room without the tab bar, or less beside the toolbar and the warning: the rows of
+          // a page must not change for that. What stays counts, also when it comes after the first layout (the tabs).
           const { hidden } = useFocusMode.getState();
-          useReader.setState(({ areaHeight }) => ({
-            areaWidth: next,
-            areaHeight: !same ? height : hidden ? areaHeight : Math.max(areaHeight, height),
-          }));
+          useReader.setState(({ areaHeight, selecting, warning }) => {
+            const brief = selecting || warning !== null;
+            const kept = hidden ? areaHeight : brief ? Math.max(areaHeight, height) : height;
+            return { areaWidth: next, areaHeight: same ? kept : height };
+          });
         }}
       >
         {/* No list before its width is known: its items are as wide as it is. Nor before it is known how it is drawn. */}
