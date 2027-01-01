@@ -318,9 +318,16 @@ Kapı geçmeden sonraki adım başlamaz.
 
 - **Düşen kare.** Alan yüksekliği düzeltilmeden önceki derlemede P95 3'tü (160 çevirme). Akan metin aynı telefonda: ileri-geri P95 4, yalnız ileri P95 13 (60'ar çevirme).
 - **Dokunma.** Sayfalar: 2, 42, 76, 177, 223, 565, 597, 604. Beklenen yerler HarfBuzz genişliklerinden hesaplandı. En dar hedef 9,6 dp'dir. 597. sayfada dört işaretin her biri kendi âyetini seçti. Basılı tutup sürükleme seçim yaptı.
-- **Kalan (İ-38):** gerçek telefonda TalkBack ile parmakla gezinme ve çift dokunuşla seçme. Liste [İnsan adımları](../06-insan-adimlari.md#i̇-38-cihazda-bakılacaklar) dosyasındadır.
+- **TalkBack (İ-38).** 1–2 Ocak ölçümlerinde açık kalmıştı; aşağıdaki son denemede geçti.
 
 **Kararlar ve son deneme** (1–2 Ocak 2027). Bellek sınırı 300 / 350 / 400 MB'a çıkarıldı, uzağa atlama beklemesi kabul edildi, büyütme yeni sayfada korunur ve secde âyeti ekran okuyucuda söylenir (K-59 madde 8, 9, 11). Aşağıdaki tablodaki sınır sütunu ölçüm günündeki sınırlardır; yeni sınırlarla bellek geçer. Medine düzeni Android `public` derlemesinde açıldı (`flags.ts`). Xiaomi 22101316UP'de (sürüm derlemesi) iki parmakla büyütme, büyükken taşıma, sonraki sayfada büyütmenin korunması ve 7:206 etiketindeki "Secde âyeti" denendi. Mobil testler: 54 dosya, 1.129 geçti.
+
+**TalkBack, gerçek telefonda** (2 Ocak 2027; Xiaomi 22101316UP, sürüm derlemesi; dokunuşlar `adb shell uinput` ile sanal dokunmatik ekrandan gönderildi, çünkü `input` ve enjeksiyon TalkBack'i atlar).
+
+- **Bulunan hata.** Parmakla gezinme sayfanın içindeki hiçbir öğeyi odaklamıyordu (Medine düzeni, Akan metin ve Meal). Neden yatay sayfalayıcıydı; düzeltme [Mobil mimari §8](../../06-mobil/01-mobil-mimari.md#8-sağdan-sola-sayfalayıcı) içindedir.
+- **Düzeltmeden sonra geçti:** parmakla gezinme âyeti ve sûre başlığını odaklıyor; çift dokunuş âyeti seçiyor; sayfa çevrilince yeni sayfada da çalışıyor; TalkBack kapatılınca kaydırma iki yönde çalışıyor; "Seç" akışında başlangıç ve bitiş kelimesi seçiliyor. Konuşulan ses dinlenmedi; etiketler erişilebilirlik ağacından okundu. TalkBack açılıp kapanınca konumun korunması testtedir (`reader-screen.test.tsx`).
+- **Aynı satırdaki âyetler.** 597. sayfanın üç âyetli satırında her âyete ulaşıldı. Âyetler satırın yüksekliğini paylaşır; her şerit burada yaklaşık 13 dp'dir. Parmakla bulmak bu yüzden incedir, sırayla gezinme etkilenmez.
+- Mobil testler: 54 dosya, 1.133 geçti.
 
 **1. telefonda ölçüm** (1 Ocak 2027; Redmi 12, Helio G88, 8 GB, 1080 × 2460, 90 Hz, Android 14; sürüm derlemesi). Küçük ekran koşulu, proje sahibinin isteğiyle sanal telefonda (Android Studio, 320 × 568 ve 360 × 640) denendi.
 
@@ -357,7 +364,7 @@ Kapı geçmeden sonraki adım başlamaz.
 - [x] Kopyalama, arama ve çapa Tanzil metnini kullanıyor: `row-items.test.ts` 6.236 âyette kopyalanan metni `unit.text` ile karşılaştırır, çizimde değişen kelimeler tam olarak 350 kelimelik listedir; `reader-mushaf-a.test.tsx` böyle bir kelimeyi kopyalar. Arama çizim metnini hiç görmez: çizim metni yalnız ekranda üretilir, `core`'a yazılmaz.
 - [x] İsabet ve jest testleri yakınlaştırma, kaydırma, taşıma ve alan değişiminden sonra da yeşil: `hit-test.test.ts`, `reader-mushaf-a.test.tsx` ("what a finger hits").
 - [x] Android erişilebilirlik ağacında Arapça metin yok (`reader-mushaf-a.test.tsx`, ekran okuyucu açıkken ve kapalıyken); Android açıkken iOS kapalı kalabiliyor (`flags.test.ts`).
-- [ ] İ-38 tamam. Ölçümler ve kararlar A26.5'tedir; TalkBack ile parmakla gezinme ve çift dokunuş kaldı.
+- [x] İ-38 tamam (2 Ocak 2027). Ölçümler, kararlar ve TalkBack denemesi A26.5'tedir.
 
 ## Doğrulama
 ```bash
