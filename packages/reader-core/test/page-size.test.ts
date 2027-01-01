@@ -18,10 +18,36 @@ describe('pageSize', () => {
     expect(page.column * density).toBeCloseTo(Math.round(page.column * density), 6);
   });
   it('a row is a fifteenth of the pane, but not lower than its signs need', () => {
-    expect(pageSize({ width: 360, height: 600 }, 1).rowHeight).toBe(40);
+    // 4 dp above the rows and 7 below them.
+    expect(pageSize({ width: 360, height: 611 }, 1)).toMatchObject({
+      head: 4,
+      foot: 7,
+      rowHeight: 40,
+      height: 611,
+    });
     // 344 dp of column: 20 dp of font, 36 dp of row.
     expect(pageSize({ width: 360, height: 300 }, 3).rowHeight).toBe(36);
   });
+  it.each([
+    [320, 340, 2],
+    [360, 440, 2],
+    [393, 609, 2.75],
+    [411.43, 700, 2.625],
+  ])(
+    '%d x %d dp: the signs of the first and the last row stay in the page',
+    (width, height, density) => {
+      const page = pageSize({ width, height }, density);
+      const em = page.fontSize;
+      // The font reaches 1.5 em up and 0.7 em down; the platform puts that in the middle of the row.
+      const baseline = (page.rowHeight + (1.5 - 0.7) * em) / 2;
+      // Highest and lowest sign of those rows over the 604 pages.
+      expect(page.head + baseline).toBeGreaterThanOrEqual(1.493 * em - 1 / density);
+      expect(page.foot + page.rowHeight - baseline).toBeGreaterThanOrEqual(
+        0.823 * em - 1 / density,
+      );
+      expect(page.height).toBeCloseTo(page.head + 15 * page.rowHeight + page.foot, 9);
+    },
+  );
 });
 
 describe('drawnRow', () => {

@@ -8,7 +8,6 @@ import {
   ayahOfItem,
   hitTest,
   MIN_ZOOM,
-  PAGE_ROWS,
   pageSize,
   placeOfRow,
   rowOfOffset,
@@ -350,10 +349,7 @@ function DrawnPane({
     [areaHeight, width],
   );
   const room = covered ? window.height * CARD : 0;
-  const space = useMemo(
-    () => ({ width, height: size.rowHeight * PAGE_ROWS + room }),
-    [room, size, width],
-  );
+  const space = useMemo(() => ({ width, height: size.height + room }), [room, size, width]);
   // The room that focus mode adds stays empty below the page, so that the text does not jump under the eyes.
   const height = Math.min(paneHeight, areaHeight);
   const pane = useMemo(() => ({ width, height }), [height, width]);
@@ -543,9 +539,12 @@ function DrawnPane({
   );
 }
 
-/** What to put at the top for a row: the page itself for its first one, with the empty part above eight rows. */
+/**
+ * What to put at the top for a row: the page itself for its first one, with the empty part above eight rows. The others
+ * get the room of the first one above them, for their highest signs.
+ */
 const startOf = (row: number, lines: readonly DrawnLine[], size: PageSize): number =>
-  row === 0 ? 0 : lineTop(lines, size, row);
+  row === 0 ? 0 : lineTop(lines, size, row) - size.head;
 
 /** The word or the mark at a point of the page; null: none. undefined: the row is not laid out. */
 function itemAt(

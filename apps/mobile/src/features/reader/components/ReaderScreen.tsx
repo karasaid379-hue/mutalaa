@@ -64,6 +64,8 @@ export const ANNOUNCE_MS = 500;
 const KEEP_AWAKE = 'okuyucu';
 const NO_JUZ: readonly QuranMarker[] = [];
 const WHOLE_WIDTH = { sayfa: undefined, meal: undefined, ayetler: undefined } as const;
+const ALL_EDGES = ['top', 'right', 'bottom', 'left'] as const;
+const EDGES_ABOVE_TABS = ['top', 'right', 'left'] as const;
 const ignore = () => {};
 
 /** Says the latest message only; an older one that still waits is dropped. */
@@ -475,9 +477,14 @@ function Content() {
 
 export function ReaderScreen() {
   const tokens = useThemeTokens();
+  const barsHidden = useBarsHidden();
   useBackKey();
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: tokens.yuzey }}>
+    <SafeAreaView
+      // The tab bar below stands on the lower inset already; only without it the reader keeps clear of it.
+      edges={barsHidden ? ALL_EDGES : EDGES_ABOVE_TABS}
+      style={{ flex: 1, backgroundColor: tokens.yuzey }}
+    >
       <View testID="ekran-oku" style={{ flex: 1 }}>
         <LinkWarning />
         <Content />

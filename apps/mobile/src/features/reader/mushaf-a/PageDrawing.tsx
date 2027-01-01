@@ -22,7 +22,7 @@ export interface DrawingHandle {
 
 /** Top of a line in the page; a line number may have a fraction. A page of eight lines stands in the middle. */
 export const lineTop = (lines: readonly DrawnLine[], size: PageSize, line: number): number =>
-  ((PAGE_ROWS - lines.length) / 2 + line) * size.rowHeight;
+  size.head + ((PAGE_ROWS - lines.length) / 2 + line) * size.rowHeight;
 
 export interface PageDrawingProps {
   ref: Ref<DrawingHandle>;
@@ -62,7 +62,10 @@ export const PageDrawing = memo(function PageDrawing({
     <View
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      style={[styles.page, { height: size.rowHeight * PAGE_ROWS }]}
+      style={[
+        styles.page,
+        { height: size.height, paddingTop: size.head, paddingBottom: size.foot },
+      ]}
     >
       {rows.map(({ line, drawn }, index) =>
         line.kind === 'ayet' && looks[index] !== undefined ? (

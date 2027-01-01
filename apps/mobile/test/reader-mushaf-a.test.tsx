@@ -72,11 +72,13 @@ jest.mock('../src/lib/mushaf-a-font', () => ({
 }));
 
 const WIDTH = 360;
-const HEIGHT = 600;
+const HEIGHT = 611;
 /** Of a row, with this width and height. */
 const ROW = 40;
+/** Room for the signs above the first row; 7 dp are below the last one. */
+const HEAD = 4;
 /** A page of eight rows starts under the empty part of fifteen. */
-const TOP = 3.5 * ROW;
+const TOP = HEAD + 3.5 * ROW;
 const COLUMN = 344;
 const SIDE = (WIDTH - COLUMN) / 2;
 /** A made-up word is this wide, with this much between two. */
@@ -251,7 +253,9 @@ describe('the page', () => {
     const drawing = page.children[0] as TestInstance;
     expect(drawing.children).toHaveLength(8);
     expect(StyleSheet.flatten(drawing.props.style)).toMatchObject({
-      height: 15 * ROW,
+      height: HEIGHT,
+      paddingTop: HEAD,
+      paddingBottom: HEIGHT - 15 * ROW - HEAD,
       justifyContent: 'center',
     });
     const heading = screen.getByTestId('sure-basi-1', hidden);
@@ -655,14 +659,14 @@ describe('an enlarged page', () => {
     await fingers.move([1, 192, 300]);
     expect(fingers.taken).toEqual(['sayfa-jest-1']);
     // It was enlarged around its middle, and the first 12 dp only decided what the finger does.
-    expect(view()).toEqual({ x: -180, y: -300, scale: 2 });
+    expect(view()).toEqual({ x: -180, y: -HEIGHT / 2, scale: 2 });
     await fingers.move([1, 212, 330]);
-    expect(view()).toEqual({ x: -160, y: -270, scale: 2 });
+    expect(view()).toEqual({ x: -160, y: 30 - HEIGHT / 2, scale: 2 });
     // No further than its border; the way back starts at once.
     await fingers.move([1, 212 + 300, 330]);
-    expect(view()).toEqual({ x: 0, y: -270, scale: 2 });
+    expect(view()).toEqual({ x: 0, y: 30 - HEIGHT / 2, scale: 2 });
     await fingers.move([1, 212 + 290, 330]);
-    expect(view()).toEqual({ x: -10, y: -270, scale: 2 });
+    expect(view()).toEqual({ x: -10, y: 30 - HEIGHT / 2, scale: 2 });
     await fingers.up(1);
     expect(useReader.getState()).toMatchObject({ page: 1, zoom: 2, moving: false });
     expect(card).not.toHaveBeenCalled();
@@ -883,6 +887,21 @@ describe('what a finger hits', () => {
     expect(card.mock.calls).toEqual([['q:1:1:1']]);
   });
 
+  it('is there once when the app is opened at its start', async () => {
+    await renderRouter('./src/app', { initialUrl: '/' });
+    await screen.findAllByTestId('ekran-oku', hidden);
+    await wait(100);
+    expect(screen.getAllByTestId('ekran-oku', hidden)).toHaveLength(1);
+  });
+
+  it('leaves the lower inset to the tab bar, and keeps clear of it without the bar', async () => {
+    await open();
+    const edges = () => screen.getByTestId('ekran-oku').parent!.props.edges as object;
+    expect(edges()).toMatchObject({ top: 'additive', bottom: 'off' });
+    await tap({ x: 180, y: 20 });
+    expect(edges()).toMatchObject({ top: 'additive', bottom: 'additive' });
+  });
+
   it('has rows for the room that is left when the tabs come, and keeps them beside the toolbar', async () => {
     await open();
     const area = (height: number) =>
@@ -894,13 +913,13 @@ describe('what a finger hits', () => {
         }
       ).height;
     // "Sayfa | Meal" is drawn after the first layout and stays.
-    await area(570);
+    await area(581);
     expect(rowHeight()).toBe(38);
     await act(() => useReader.setState({ selecting: true }));
     await area(500);
     expect(rowHeight()).toBe(38);
     await act(() => useReader.setState({ selecting: false }));
-    await area(570);
+    await area(581);
     expect(rowHeight()).toBe(38);
   });
 
@@ -952,6 +971,7 @@ describe('a page taller than its pane', () => {
     freeze();
   };
   const height = Math.floor((((1000 - 2 * SIDE) * 1000) / 17_200) * 1.8 * 2) / 2;
+  const [head, foot] = [11.5, 19];
 
   it('opens at the stored place, once', async () => {
     await tall('q:2:20', 3);
@@ -964,9 +984,9 @@ describe('a page taller than its pane', () => {
     await act(() => useReader.getInitialState().openWordCard('q:2:23:1'));
     await wait(50);
     // The row stands at 15 % of the pane, although the page ends below it.
-    expect(view(3).y).toBeCloseTo(300 * 0.15 - 14 * height);
+    expect(view(3).y).toBeCloseTo(300 * 0.15 - head - 14 * height);
     await act(() => useReader.setState({ sheet: null, study: null }));
-    expect(view(3).y).toBeCloseTo(300 - 15 * height);
+    expect(view(3).y).toBeCloseTo(300 - head - 15 * height - foot);
   });
 
   it('goes back to its top once it is out of sight', async () => {
@@ -998,8 +1018,9 @@ describe('two panes', () => {
     await screen.findByTestId('sayfa-icerik-1');
     freeze();
     phone.column = 500 - 2 * SIDE;
-    const row = Math.floor((1000 / 15) * 2) / 2;
-    const offset = (1000 - 15 * row) / 2;
+    const [head, foot] = [6, 9.5];
+    const row = Math.floor(((1000 - head - foot) / 15) * 2) / 2;
+    const offset = (1000 - head - 15 * row - foot) / 2 + head;
     await tap({
       x: SIDE + place('kelime-q:1:3:1').x + ITEM / 2,
       y: offset + (3.5 + 2.5) * row,
