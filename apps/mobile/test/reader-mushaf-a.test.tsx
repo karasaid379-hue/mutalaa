@@ -650,6 +650,27 @@ describe('an enlarged page', () => {
     expect(style).toMatchObject({ minWidth: 48, minHeight: 48 });
   });
 
+  it('binds an animated style only once the fingers move it', async () => {
+    // Reanimated keeps the tree of every view with such a style long after it is gone (İ-38).
+    await open();
+    // The live style of the mock reads its values with a getter; a plain style holds them.
+    const bound = () => {
+      const [, , placed] = screen.getByTestId('sayfa-icerik-1', hidden).props.style as object[];
+      return Object.getOwnPropertyDescriptor(placed, 'transform')?.get !== undefined;
+    };
+    await press('sayfa-buyut');
+    expect(view().scale).toBe(1.5);
+    expect(bound()).toBe(false);
+    const fingers = new Fingers(1);
+    await fingers.down(1, 180, 300);
+    await fingers.move([1, 200, 300]);
+    expect(bound()).toBe(true);
+    await fingers.up(1);
+    await press('sayfa-buyut');
+    expect(view().scale).toBe(2);
+    expect(bound()).toBe(true);
+  });
+
   it('is moved by a drag and is not turned, up to its border', async () => {
     await open();
     await press('sayfa-buyut');
