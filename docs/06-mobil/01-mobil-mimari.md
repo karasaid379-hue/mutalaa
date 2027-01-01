@@ -444,7 +444,7 @@ Bu bölüm [K-59](../00-ozet/02-karar-defteri.md#k-59--mushaf-a-a26) kararının
 **Geometri.** Temel yazı boyutu bütün sayfalarda ortaktır: sütun genişliği 17,2 em'dir. Kural `packages/reader-core` içindeki `rowLayout` işlevidir.
 - Sığmayan satırda önce öğeler arasındaki boşluk 0,2 em'den 0,15 em'e daralır, sonra yalnız o satırın yazısı küçülür (en çok %16); harfler yatay ölçeklenmez.
 - Dar satırda öbekler arasına eşit boşluk eklenir ve satır sütunu doldurur: `(sütun − doğal genişlik) / (k − 1)`, en çok 2,4 em. İşaret önündeki kelimeyle tek öbektir. `centered` satır ortalanır, boşluk eklenmez.
-- Satır yüksekliği kullanılabilir yüksekliğin 1/15'idir; harekelerin sığacağı alt sınırın altına inmez, o zaman sayfa dikey kayar. Sekiz satırlı 1. ve 2. sayfa dikey ortalanır. Yükseklik kalıcı alandan alınır (`areaHeight`, bölüm 5).
+- Satır yüksekliği kullanılabilir yüksekliğin 1/15'idir; harekelerin sığacağı alt sınırın altına inmez, o zaman sayfa dikey kayar. Sekiz satırlı 1. ve 2. sayfa dikey ortalanır; sayfaları, kendi satırları daha çok yer istemedikçe bölmeden yüksek değildir. Yükseklik kalıcı alandan alınır (`areaHeight`, bölüm 5).
 - Sure başlığı, besmele ve âyet sonu işareti de aynı yazı tipiyle çizilir; sure başlığı tek satırlık yalın biçimdedir.
 - Seçili ve etkin kelimelerin zemini ayrı katmandadır ve bütün satırların altındadır; üst satırdan sarkan harfleri örtmez. Seçili kelime ayrıca alt çizgi taşır.
 
@@ -469,6 +469,8 @@ Bu bölüm [K-59](../00-ozet/02-karar-defteri.md#k-59--mushaf-a-a26) kararının
 | İkinci parmak | Seçim iptal olur, yakınlaştırma başlar (1–3 kat) |
 
 "Seç" düğmesi ile "Büyüt" ve "Küçült" düğmeleri jestlerin karşılığıdır. Büyüteç simgeli iki düğme sayfa numarasının yanındadır ve yarım kat adımla çalışır. Yanlarında "Sonraki sayfa" sığmayacak kadar dar ekranda sayfa düğmeleri iki satıra geçer. Büyükken sürükleme sayfayı taşır ve çevirmez; yeni sayfa normal boyutta açılır.
+
+**Reanimated ve bellek.** Reanimated, animasyon stili bağlanan görünümü bağlandığı andaki alt ağacıyla birlikte, görünüm atıldıktan çok sonra da tutar. Büyük alt ağacı olan bir görünüm animasyonlu yapılacaksa stil boş görünüme bağlanır, içerik hemen ardından konur (`MushafAPane` `FingerPane`; 604 sayfada ortalama bellek 406 MB'tan 291 MB'a indi).
 
 **Yazı tipi yükleme.** Beklerken yer tutucu görünür; yanlış yazı tipiyle sayfa gösterilmez. Tek istek paylaşılır, eski sayfanın sonucu yenisini etkilemez. Yüklemeden önce dosyanın boyutu denetlenir; boş ya da yarım kopya hata sayılır. Hatada Mod C ve kısa bir açıklama gelir. Medine düzenini yeniden seçmek yazı tipini yeniden dener.
 
@@ -638,6 +640,7 @@ export const indexToPage = (index: number, direction: TurnDirection, count = PAG
   - 24 çevirmenin hepsinde sayfa önceden çizilmişti. Dört sayfa birden atlayınca bekleme P95 154 ms'dir ve 100 ms sınırını aşar (15 örnek; Açık soru, proje sahibinin kararı).
   - Düşen kare: 100 çevirmede ortalama 1,37, P95 2. Mod C aynı telefonda ileri-geri P95 4, yalnız ileri P95 13 (60'ar çevirme); Mod C bu telefonda sınırı aşar.
   - Soğuk açılış: 20 açılışta ortalama 1.054, P95 1.091 ms.
+- 1 Ocak 2027, düşük donanımlı telefon (Redmi 12, Android 14, sürüm derlemesi), 604 sayfalık dolaşım: Mod A ortalama 291, P95 328, tepe 338 MB; Mod C 259 / 325 / 343 MB. İki mod da bellek sınırını aşar; ikinci dolaşım artmaz. Soğuk açılış (30 açılış, `speed-profile`): ortalama 2229, P95 2497 ms. Sınır kararı bekliyor (İ-38; [A26](../10-claude-code/asamalar/A26-mushaf-a.md#a265--kapanış) A26.5).
 
 Uygulama kuralları:
 - Sayfa bileşeni `React.memo` ile sarılır. Veri çizimden önce sorgudan gelir; ses ilerlemesi sayfa özelliklerine girmez.

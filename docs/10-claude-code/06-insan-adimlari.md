@@ -68,18 +68,17 @@ Dokunma ve sayfa geçişi iki telefonda da denenir. Dokunma sayıları telefon b
 - Soğuk açılış P95 1.091 ms (20 açılış).
 - Dokunma: 1 katta 44, 1,5 katta 23; yanlış 0. Basılı tutup sürükleme seçim yaptı.
 
-**Bakılacaklar.** 1. telefonda (düşük donanımlı, küçük ekranlı) hepsi; 2. telefonda yukarıda yazılmayanlar:
+**1. telefonda ölçüldü** (1 Ocak 2027; Redmi 12, Android 14, sürüm derlemesi; küçük ekran sanal telefonda). Geçenler: ikinci dolaşım, düşen kare P95 2, 131 dokunmada yanlış 0, dört işaretli satırlar, örnek sayfalar, üç tema, kopyalama, uçak kipi, yazı tipi hatası, TalkBack ile sırayla gezinme, soğuk açılış (P95 2497 ms; sınır 2500, pay çok az).
 
-- 604 sayfanın otomatik dolaşımı: iki telefonda da hata 0. Bellek ve soğuk açılış sınırları 1. telefonda (düşük donanımlı), düşen kare sınırı 2. telefonda tutar; öteki değerler de yazılır. Bellek 1. telefonda da tutmazsa konu proje sahibine götürülür (İ-37'de 1440 × 3120 ekranlı telefonda ortalama 277 MB ölçüldü). Sınırlar [Mobil mimari §9](../06-mobil/01-mobil-mimari.md#9-performans-bütçeleri)'dadır.
-- Yakınlaştırmadan en az 40 dokunma, farklı sayfalarda: dar kelime, iki dar komşu, hareke bölgesi, satır sınırı, âyet sonu işareti. Yanlış kelime 0, komşu satır 0, yanlış işaret 0. Nedeni ne olursa olsun hata varsa kabul geçmez.
-- 585. sayfanın 6. satırında dört işarete ayrı ayrı dokunma: her biri kendi âyetini seçer (dört işaretli öteki satırlar: 575/10, 585/10).
-- TalkBack: düğmeler, adresler ve "Seç" akışı çalışıyor mu. Arapça okuma için "desteklenmiyor" yazılır.
-- Aynı satırı paylaşan âyetlerde TalkBack ile parmakla gezinme: her âyete ulaşılıyor mu.
-- Seçili kelimenin üst satırı eksiksiz görünüyor mu.
-- İki parmakla büyütme, büyükken taşıma ve "Büyüt", "Küçült" düğmeleri.
-- Üç tema, seçim ve kopyalama (kapalı çizim listesinden bir kelimeyle de), uçak kipi, yazı tipi hatasında Mod C'ye dönüş.
-- Sûre başlığı: ad ince çerçevede, tek satırda ve tam çiziliyor mu (İ-37'de görülmedi: `sure` tablosu İ-23 bitene kadar boştur).
-- Örnek sayfalar: 1, 2, 27, 42, 45, 76–77, 145, 177, 187, 223, 254, 443, 451, 565, 577, 597, 604; en kısa ve en geniş satırlar.
+**Karar bekleyenler** (sınır değişikliği proje sahibinindir, [K-59](../00-ozet/02-karar-defteri.md#k-59--mushaf-a-a26) madde 11):
+- Bellek: ortalama 291, P95 328, tepe 338 MB (sınır 200 / 250 / 300). Akan metin aynı telefonda 259 / 325 / 343 MB; aşım okuyucunun bütününe aittir.
+- Dört sayfa atlayınca bekleme 290–611 ms (2. telefonda P95 154 ms; sınır 100 ms).
+
+**Elle bakılacaklar** (gerçek telefonda):
+- TalkBack ile parmakla gezinme: âyetlerin üzerine dokununca odak geliyor mu; bir âyete çift dokununca seçiliyor mu. Sanal telefonda sayfa alanı iki çizimde de odak vermedi.
+- Aynı satırı paylaşan âyetlerde (ör. 2. sayfanın 1. ve 2. âyeti) her âyete parmakla ulaşılıyor mu.
+- İki parmakla büyütme ve büyükken taşıma.
+- Sûre başlığının adı İ-23 bitince bakılır; şimdi "N. sûre" yazar.
 
 ## Nasıl güncellenir
 

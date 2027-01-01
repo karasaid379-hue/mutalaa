@@ -137,7 +137,7 @@ Uygulama tablosuz `core`'da sessizce Akan metni çizer. Bozuk tabloda da Akan me
 - Dar satırda öbekler arasına eşit boşluk eklenir ve satır sütunu doldurur: `(sütun − doğal genişlik) / (k − 1)`; `k` öbek sayısıdır. Âyet sonu işareti önündeki kelimeyle tek öbektir; satır başındaki işaret kendi başına öbektir. `centered` satıra boşluk eklenmez.
 - Kapı sınırları ölçülen uçların hemen üstündedir: küçülme en çok **%16** (ölçülen %15,6; 163 satır %5'i, 34 satır %10'u aşar), eklenen boşluk en çok **2,4 em** (ölçülen 2,32; 1.201 satır 0,6 em'i aşar). Aşan satır olursa kapı geçmez.
 - Kural `rowLayout` (`packages/reader-core/src/mushaf-a/row-layout.ts`) ve hattaki `yerlestir` işlevidir; ortak vektörü `shared/test-vectors/mushaf-a/yerlesim.jsonl` dosyasıdır.
-- Sayfanın üstünde 0,2 em, altında 0,33 em pay vardır: ilk ve son satırın işaretleri kutusundan en çok 0,192 ve 0,323 em taşar (604 sayfanın ölçümü), pay olmadan bölme onları kırpar. Satır yüksekliği bu paylar düşüldükten sonra kalan kullanılabilir yüksekliğin 1/15'idir; harekelerin sığacağı alt sınırın altına inmez, o zaman sayfa dikey kayar. Sekiz satırlı iki sayfa aynı satır yüksekliğini kullanır ve dikey ortalanır. Kullanılabilir yükseklik kalıcı alandır (`useReader` `areaHeight`): odak kipi, seçim çubuğu ve uyarı geçici sayılır, satırların boyu onlarla değişmez.
+- Sayfanın üstünde 0,2 em, altında 0,33 em pay vardır: ilk ve son satırın işaretleri kutusundan en çok 0,192 ve 0,323 em taşar (604 sayfanın ölçümü), pay olmadan bölme onları kırpar. Satır yüksekliği bu paylar düşüldükten sonra kalan kullanılabilir yüksekliğin 1/15'idir; harekelerin sığacağı alt sınırın altına inmez, o zaman sayfa dikey kayar. Sekiz satırlı iki sayfa aynı satır yüksekliğini kullanır ve dikey ortalanır; sayfaları, kendi satırları daha çok yer istemedikçe bölmeden yüksek değildir (küçük ekranda boş satırlar kaydırılmaz). Kullanılabilir yükseklik kalıcı alandır (`useReader` `areaHeight`): odak kipi, seçim çubuğu ve uyarı geçici sayılır, satırların boyu onlarla değişmez.
 - **Yön.** Öğeler okuma sırasıyla verilir. Satır kapsayıcısı `direction: 'ltr'` ve `flexDirection: 'row-reverse'`, her metin `writingDirection: 'rtl'` taşır. `I18nManager` kullanılmaz; sıra başka yerde çevrilmez.
 - Sure başlığı, besmele ve âyet sonu işareti de DigitalKhatt Old Madina ile çizilir. Sure başlığının Mod A'da tek satırlık yalın biçimi vardır.
 
@@ -318,8 +318,29 @@ Kapı geçmeden sonraki adım başlamaz.
 
 - **Düşen kare.** Alan yüksekliği düzeltilmeden önceki derlemede P95 3'tü (160 çevirme). Akan metin aynı telefonda: ileri-geri P95 4, yalnız ileri P95 13 (60'ar çevirme).
 - **Dokunma.** Sayfalar: 2, 42, 76, 177, 223, 565, 597, 604. Beklenen yerler HarfBuzz genişliklerinden hesaplandı. En dar hedef 9,6 dp'dir. 597. sayfada dört işaretin her biri kendi âyetini seçti. Basılı tutup sürükleme seçim yaptı.
-- **Kalan (İ-38):** 1. telefon (düşük donanımlı, küçük ekranlı; bellek, soğuk açılış, dokunma), 604 sayfanın gerçek okuyucuda dolaşımı, dört işaretli satırlar (585/6), TalkBack, üç tema, kopyalama, uçak kipi, yazı tipi hatası, iki parmakla büyütme. Liste [İnsan adımları](../06-insan-adimlari.md#i̇-38-cihazda-bakılacaklar) dosyasındadır.
+- **Kalan (İ-38):** bellek ve uzağa atlama sınırları için proje sahibinin kararı; gerçek telefonda TalkBack ile parmakla gezinme ve çift dokunuşla seçme; iki parmakla büyütme. Liste [İnsan adımları](../06-insan-adimlari.md#i̇-38-cihazda-bakılacaklar) dosyasındadır.
 - **Açık soru:** uzağa atlayınca 100 ms sınırının aşılması kabul edilir mi? Sınır değişikliği proje sahibinin kararıdır (K-59 madde 11).
+
+**1. telefonda ölçüm** (1 Ocak 2027; Redmi 12, Helio G88, 8 GB, 1080 × 2460, 90 Hz, Android 14; sürüm derlemesi). Küçük ekran koşulu, proje sahibinin isteğiyle sanal telefonda (Android Studio, 320 × 568 ve 360 × 640) denendi.
+
+| Ölçüt | Sonuç | Sınır |
+|---|---|---|
+| Bellek, 604 sayfa ileri (ort / P95 / tepe) | 291 / 328 / 338 MB | 200 / 250 / 300 MB: **aşıyor** |
+| Aynı dolaşım, Akan metin | 259 / 325 / 343 MB | Akan metin de aşıyor |
+| İkinci dolaşım (geri) | sonu 319 MB, birincinin sonu 327 MB | en çok %5 artış: geçti |
+| Düşen kare, çevirme başına (100 çevirme) | ortalama 0,45, P95 2, tepe 4 | P95 2: geçti |
+| Çevirme sonrası hazır sayfa (1,8 / 0,7 / 0,25 sn arayla 12 çevirme) | 12 / 11 / 2 | |
+| Dört sayfa atlayınca bekleme | 290–611 ms | P95 100 ms: **aşıyor** |
+| Soğuk açılış, son sayfa Medine düzeninde (30 açılış, `speed-profile` ile derlenmiş) | ortalama 2229, P95 2497, tepe 2520 ms | P95 2,5 sn: geçti, sınırda |
+| Dokunma | 1 katta 100, 1,5 katta 31; yanlış 0 (en dar hedef 9,5 dp) | en az 40, yanlış 0: geçti |
+
+- **Bellek düzeltmesi.** İlk ölçüm ortalama 406, P95 527, tepe 566 MB idi. Neden: Reanimated, animasyon stili bağlanan görünümü bağlandığı andaki alt ağacıyla birlikte, görünüm atıldıktan çok sonra da tutar. Sayfa görünümü artık boşken bağlanır ve sayfa hemen ardından içine konur (`MushafAPane`, `FingerPane`). Kalan aşım Akan metinde de vardır ve okuyucunun bütününe aittir; ikinci dolaşım belleğin sınırlı kaldığını gösterir.
+- **Soğuk açılış sınırdadır.** Aynı telefonda yeni kurulumdan hemen sonra (profil derlemesi yok, 20 açılış) P95 2782 ms ölçüldü. Bellek düzeltmesinden önceki kodla, profilli ölçüm P95 2532 ms idi.
+- **Cihazda bulunup düzeltilenler:** ilk ve son satırın işaretlerinin kırpılması, sekme çubuğu üstünde iki kez boşluk, açılışta ve "bulunamadı" ekranından dönüşte iki okuyucu, küçük ekranda sekiz satırlı sayfaların aşağı itilmesi.
+- **Dokunma.** Sayfalar: 2, 42, 76, 177, 223, 565, 575, 585, 597, 604. 585/6, 575/10 ve 585/10'un dört işaretinin her biri kendi âyetini seçti. Basılı tutup sürükleme seçim yaptı.
+- **Örnek sayfalar** (1, 2, 27, 42, 45, 76, 77, 145, 177, 187, 223, 254, 443, 451, 565, 577, 597, 604; en dar satır 604/15, en geniş 577/10): eksik harf, taşma ve üst üste binme görülmedi.
+- **Sanal telefonda:** üç tema; 11:13:3'ün kopyalanan metni Tanzil kod noktalarıyla aynı; uçak kipinde sayfa çiziliyor; yazı tipi açılamayınca (beklenen boyutu bozulmuş derleme) açıklama ve Akan metin geliyor, konum korunuyor.
+- **TalkBack (sanal telefon).** Sırayla gezinme sûre başlığına, besmeleye ve her âyete okuma sırasıyla ulaşır; erişilebilirlik ağacında Arapça metin yoktur. Parmakla gezinmede sayfa alanı Medine düzeninde de Akan metinde de odak almadı. Bunun sanal telefona mı uygulamaya mı ait olduğu gerçek telefonda bakılacak; çift dokunuşla seçme de orada denenecek.
 
 ## Kabul ölçütleri
 - [x] Yazı tipi ve lisans özetleri ile telif satırı testte denetleniyor (`fonts.test.mjs`); uygulamada OFL metni var ("Kaynak" alt sayfası; `bundle.test.mjs` üç derlemede telif satırını arar).
@@ -335,7 +356,7 @@ Kapı geçmeden sonraki adım başlamaz.
 - [x] Kopyalama, arama ve çapa Tanzil metnini kullanıyor: `row-items.test.ts` 6.236 âyette kopyalanan metni `unit.text` ile karşılaştırır, çizimde değişen kelimeler tam olarak 350 kelimelik listedir; `reader-mushaf-a.test.tsx` böyle bir kelimeyi kopyalar. Arama çizim metnini hiç görmez: çizim metni yalnız ekranda üretilir, `core`'a yazılmaz.
 - [x] İsabet ve jest testleri yakınlaştırma, kaydırma, taşıma ve alan değişiminden sonra da yeşil: `hit-test.test.ts`, `reader-mushaf-a.test.tsx` ("what a finger hits").
 - [x] Android erişilebilirlik ağacında Arapça metin yok (`reader-mushaf-a.test.tsx`, ekran okuyucu açıkken ve kapalıyken); Android açıkken iOS kapalı kalabiliyor (`flags.test.ts`).
-- [ ] İ-38 tamam. 2. telefonun ölçümleri A26.5'tedir; 1. telefon ve elle bakılacaklar kaldı.
+- [ ] İ-38 tamam. İki telefonun ölçümleri A26.5'tedir; iki sınır için karar ve elle bakılacak iki madde kaldı.
 
 ## Doğrulama
 ```bash
