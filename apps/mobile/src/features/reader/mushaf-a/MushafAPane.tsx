@@ -352,8 +352,8 @@ function DrawnPane({
   const { lines, ayahs } = drawn;
 
   const size = useMemo(
-    () => pageSize({ width, height: areaHeight }, PixelRatio.get()),
-    [areaHeight, width],
+    () => pageSize({ width, height: areaHeight }, PixelRatio.get(), lines.length),
+    [areaHeight, lines.length, width],
   );
   const room = covered ? window.height * CARD : 0;
   const space = useMemo(() => ({ width, height: size.height + room }), [room, size, width]);

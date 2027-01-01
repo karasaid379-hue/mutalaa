@@ -28,6 +28,14 @@ describe('pageSize', () => {
     // 344 dp of column: 20 dp of font, 36 dp of row.
     expect(pageSize({ width: 360, height: 300 }, 3).rowHeight).toBe(36);
   });
+  // 4 dp above, 7 below, rows of 40 dp (36 dp in the short panes).
+  it.each([
+    ['as high as fifteen rows where they fit the pane', 611, 611],
+    ['as high as the pane where only its own eight rows fit it', 400, 400],
+    ['as high as its own rows where even they do not fit', 250, 4 + 8 * 36 + 7],
+  ])('a page of eight rows is %s', (_, height, expected) => {
+    expect(pageSize({ width: 360, height }, 1, 8).height).toBe(expected);
+  });
   it.each([
     [320, 340, 2],
     [360, 440, 2],

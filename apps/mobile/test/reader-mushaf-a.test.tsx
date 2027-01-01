@@ -890,11 +890,12 @@ describe('what a finger hits', () => {
     // The rows are higher and the words wider in the wide pane.
     Object.assign(phone, { item: 120, column: 720 - 2 * SIDE });
     const height = Math.floor((phone.column / 17.2) * 1.8 * 2) / 2;
-    // From its top, with the empty part above the eight rows.
+    // From its top. Fifteen such rows do not fit the pane and the eight do: they are not pushed down by the empty part.
     expect(view()).toEqual({ x: 0, y: 0, scale: 1 });
+    const head = Math.ceil((phone.column / 17.2) * 0.2 * 2) / 2;
     for (const [testID, row] of items.slice(0, 3)) {
       card.mockClear();
-      await tap({ x: SIDE + place(testID).x + 60, y: (3.5 + row + 0.5) * height });
+      await tap({ x: SIDE + place(testID).x + 60, y: head + (row + 0.5) * height });
       expect(card.mock.calls).toEqual([[testID.slice('kelime-'.length)]]);
     }
   });

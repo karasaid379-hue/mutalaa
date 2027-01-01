@@ -27,7 +27,7 @@ export interface PageSize {
   /** Room above the first row and below the last one. */
   readonly head: number;
   readonly foot: number;
-  /** The whole page: fifteen rows and the room around them. */
+  /** The whole page: its rows stand in the middle of it, between the room above and the room below. */
   readonly height: number;
   /** Pixels in a dp. */
   readonly density: number;
@@ -39,10 +39,15 @@ const upToPixel = (dp: number, density: number) => Math.ceil(dp * density - 1e-6
 /** Slightly under the whole pixel, so that rounding up in the arithmetic of the platform gives that pixel. */
 const fontPixels = (dp: number, density: number) => downToPixel(dp, density) - 0.01 / density;
 
-/** `width` and `height` are those of the pane that holds the page. */
+/**
+ * `width` and `height` are those of the pane that holds the page; `rows` is the number of its lines. A page of fewer than
+ * fifteen rows is as high as fifteen, but no higher than its pane unless its own rows need more: on a small screen it
+ * is not scrolled past empty rows.
+ */
 export function pageSize(
   { width, height }: { readonly width: number; readonly height: number },
   density: number,
+  rows = PAGE_ROWS,
 ): PageSize {
   const column = downToPixel(width - 2 * PAGE_SIDE, density);
   const em = (column * 1000) / COLUMN_MILLI;
@@ -50,13 +55,14 @@ export function pageSize(
   const foot = upToPixel(em * PAGE_FOOT_EMS, density);
   const row = Math.max((height - head - foot) / PAGE_ROWS, em * MIN_ROW_EMS);
   const rowHeight = downToPixel(row, density);
+  const needed = head + rows * rowHeight + foot;
   return {
     column,
     fontSize: fontPixels(em, density),
     rowHeight,
     head,
     foot,
-    height: head + PAGE_ROWS * rowHeight + foot,
+    height: Math.max(needed, Math.min(head + PAGE_ROWS * rowHeight + foot, height)),
     density,
   };
 }

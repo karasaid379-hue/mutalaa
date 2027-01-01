@@ -1,6 +1,5 @@
 // The rows of a page of Mushaf A (A26.3). Only the eyes find this layer: a screen reader has PageLayer beside it.
 import {
-  PAGE_ROWS,
   type DrawnItem,
   type DrawnLine,
   type ItemBox,
@@ -22,7 +21,9 @@ export interface DrawingHandle {
 
 /** Top of a line in the page; a line number may have a fraction. A page of eight lines stands in the middle. */
 export const lineTop = (lines: readonly DrawnLine[], size: PageSize, line: number): number =>
-  size.head + ((PAGE_ROWS - lines.length) / 2 + line) * size.rowHeight;
+  size.head +
+  (size.height - size.head - size.foot - lines.length * size.rowHeight) / 2 +
+  line * size.rowHeight;
 
 export interface PageDrawingProps {
   ref: Ref<DrawingHandle>;
