@@ -38,14 +38,15 @@ function arabic(text: string): AccessibilityProps {
     : { accessibilityHint: t('okuyucu.arapcaSessiz') };
 }
 
-function labelOf({ kind, anchor }: PageBand, surahs: Surahs): string {
+function labelOf({ kind, anchor }: PageBand, { surahs, secde }: LinedPage): string {
   const ref = tryParse(anchor)?.anchor;
   if (ref?.t !== 'q') return '';
   if (kind === 'besmele') return t('okuyucu.besmele');
   const name = surahTitle(ref.sure, surahs);
-  return kind === 'ayet'
-    ? t('okuyucu.ayetAdresi', { ad: name, ayet: ref.ayet })
-    : `${name}, ${t('okuyucu.ayetSayisi', { sayi: ayahCount(ref.sure) })}`;
+  if (kind !== 'ayet') return `${name}, ${t('okuyucu.ayetSayisi', { sayi: ayahCount(ref.sure) })}`;
+  const address = t('okuyucu.ayetAdresi', { ad: name, ayet: ref.ayet });
+  // The flowing text says it in words behind the ayah (SecdeMarker); here only the sign is drawn.
+  return secde.has(anchor) ? `${address}, ${t('okuyucu.secdeAyeti')}` : address;
 }
 
 const LAYER_ID = { ayet: 'ayet', sure_adi: 'sure-etiketi', besmele: 'besmele-etiketi' } as const;
@@ -135,11 +136,12 @@ export interface PageLayerProps {
 
 export const PageLayer = memo(function PageLayer({
   page,
-  drawn: { lines, ayahs, surahs },
+  drawn,
   size,
   onWordPress,
   onEndPress,
 }: PageLayerProps) {
+  const { lines, ayahs, surahs } = drawn;
   const bands = useMemo(() => pageBands(lines), [lines]);
   // Only on the open page: a neighbour would build a hundred elements for nothing.
   const picking = useReader((state) => state.selecting && state.picking && state.page === page);
@@ -155,7 +157,7 @@ export const PageLayer = memo(function PageLayer({
     const shared = {
       testID: `${LAYER_ID[kind]}-${anchor}`,
       accessible: true,
-      accessibilityLabel: labelOf(band, surahs),
+      accessibilityLabel: labelOf(band, drawn),
       style: [styles.band, place(from, to)],
     };
     if (kind !== 'ayet') {

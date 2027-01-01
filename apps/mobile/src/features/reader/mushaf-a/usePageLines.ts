@@ -15,6 +15,8 @@ export interface LinedPage {
   readonly lines: readonly DrawnLine[];
   readonly ayahs: readonly SegmentedAyah[];
   readonly surahs: Surahs;
+  /** Anchors of the ayahs of prostration: a screen reader says so (K-57 item 2). */
+  readonly secde: ReadonlySet<string>;
 }
 
 export type PageLines =
@@ -34,16 +36,27 @@ export function usePageLines(page: number, content: AyahContent): PageLines {
   const ready = content.state === 'hazir' ? content : null;
   const ayahs = ready?.ayahs;
   const surahs = ready?.surahs;
+  const markers = ready?.markers;
   const made = useMemo((): LinedPage | { readonly error: unknown } | null => {
-    if (lines === undefined || ayahs === undefined || surahs === undefined) return null;
+    if (
+      lines === undefined ||
+      ayahs === undefined ||
+      surahs === undefined ||
+      markers === undefined
+    ) {
+      return null;
+    }
     try {
       const nameOf = (sure: number) => surahs.get(sure)?.name_ar;
-      return { lines: drawLines(lines, ayahs, nameOf), ayahs, surahs };
+      const secde = new Set(
+        markers.filter(({ kind }) => kind === 'secde').map(({ anchor }) => anchor),
+      );
+      return { lines: drawLines(lines, ayahs, nameOf), ayahs, surahs, secde };
     } catch (error) {
       // The lines and the text of the pack do not belong together: the page is not drawn with a hole.
       return { error };
     }
-  }, [ayahs, lines, surahs]);
+  }, [ayahs, lines, markers, surahs]);
 
   const failure = query.error ?? (made !== null && 'error' in made ? made.error : null);
   useEffect(() => {

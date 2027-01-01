@@ -209,7 +209,7 @@ describe.each(CORES)('a core with %s', (_name, change, reported) => {
 it.each([
   ['internal', 'android', true],
   ['internal', 'ios', false],
-  ['public', 'android', false],
+  ['public', 'android', true],
   ['public', 'ios', false],
 ] as const)('in the %s build on %s: %s', async (flavor, os, drawn) => {
   mockEnv.flavor = flavor;

@@ -263,8 +263,8 @@ function Reader({ unit, pages, surahs, juzStarts }: ReaderProps) {
     (next: number, place: ReadingPlace) => {
       const range = pageRange(pages, next);
       if (range === null) return;
-      // Another page opens in its usual size.
-      useReader.setState({ page: next, zoom: 1 });
+      // The enlargement stays: who needs it needs it on every page (K-59 item 8).
+      useReader.setState({ page: next });
       record(next, place);
       const first = ayahByIndex(range.first);
       const last = ayahByIndex(range.last);

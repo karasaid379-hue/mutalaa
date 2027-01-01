@@ -365,14 +365,14 @@ function DrawnPane({
   // eslint-disable-next-line react-hooks/refs
   const [first] = useState((): PageTransform => {
     const state = useReader.getState();
-    const scale = state.page === page && !screenReader ? state.zoom : MIN_ZOOM;
+    const scale = screenReader ? MIN_ZOOM : state.zoom;
     const target = restoreRef.current;
     const wanted = target?.page === page && !target.done.has(PANE) ? target.place : null;
     const row = wanted === null ? null : rowOfPlace(lines, ayahs, wanted);
     return settle(
       {
         scale,
-        x: (width - width * scale) / 2,
+        x: atRight(width, scale),
         y: row === null ? 0 : -startOf(row, lines, size) * scale,
       },
       space,
@@ -407,16 +407,22 @@ function DrawnPane({
     goRef.current(settle(nowRef.current(), space, pane));
   }, [pane, screenReader, space]);
 
-  // "Büyüt" and "Küçült" write what they ask for; the middle of the pane stays where it is.
+  // "Büyüt" and "Küçült" write what they ask for; the middle of the pane stays where it is. The pages beside the open
+  // one take the same size, and show where their first line begins.
   useEffect(
     () =>
       useReader.subscribe((state) => {
         // Not the scale under two fingers: they have not written theirs yet.
-        if (state.page !== page || state.zoom === viewRef.current.scale || screenReader) return;
+        if (state.zoom === viewRef.current.scale || screenReader) return;
+        if (state.page !== page) {
+          const { zoom: scale } = state;
+          goRef.current(settle({ scale, x: atRight(width, scale), y: 0 }, space, pane));
+          return;
+        }
         const middle = { x: pane.width / 2, y: pane.height / 2 };
         goRef.current(zoomAt(nowRef.current(), state.zoom, middle, space, pane));
       }),
-    [page, pane, screenReader, space],
+    [page, pane, screenReader, space, width],
   );
 
   /** The first row of which more than half is seen. */
@@ -430,7 +436,11 @@ function DrawnPane({
   useImperativeHandle(
     ref,
     () => ({
-      toTop: () => goRef.current(settle({ scale: MIN_ZOOM, x: 0, y: 0 }, space, pane)),
+      toTop: () => {
+        // The pager calls this for the pages that are left and for the one that comes in: the size stays.
+        const { zoom: scale } = useReader.getState();
+        goRef.current(settle({ scale, x: atRight(width, scale), y: 0 }, space, pane));
+      },
       alignTo: (anchor, view) => {
         const row = rowOfPlace(lines, ayahs, { anchor, ratio: 0, view });
         if (row === null) return;
@@ -449,7 +459,7 @@ function DrawnPane({
         goRef.current(settle({ ...now, y: now.y - top + pane.height * PLACED }, space, pane));
       },
     }),
-    [ayahs, lines, pane, placeNow, size, space],
+    [ayahs, lines, pane, placeNow, size, space, width],
   );
 
   const hold = useRef<{ selection: Hold; item: string } | null>(null);
@@ -545,6 +555,9 @@ function DrawnPane({
     </FingerPane>
   );
 }
+
+/** Where an enlarged page stands when its right edge is seen: the side where a line begins. */
+const atRight = (width: number, scale: number): number => width - width * scale;
 
 /**
  * What to put at the top for a row: the page itself for its first one, with the empty part above eight rows. The others

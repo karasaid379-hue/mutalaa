@@ -816,11 +816,22 @@ describe('an enlarged page', () => {
     });
   });
 
-  it('opens the next page in the usual size', async () => {
+  it('keeps the enlargement on the next page, which begins at its right', async () => {
     await open();
+    await neighbours();
+    await wait(NEIGHBOUR_AFTER_MS);
+    expect(view(2)).toEqual({ x: 0, y: 0, scale: 1 });
     await press('sayfa-buyut');
+    await press('sayfa-buyut');
+    // The page beside takes the same size, at the side where its first line begins.
+    expect(view(2)).toEqual({ x: -WIDTH, y: 0, scale: 2 });
     await press('sonraki-sayfa');
-    expect(useReader.getState()).toMatchObject({ page: 2, zoom: 1 });
+    await scrollList(2);
+    await wait(NEIGHBOUR_AFTER_MS);
+    expect(useReader.getState()).toMatchObject({ page: 2, zoom: 2 });
+    expect(view(2)).toEqual({ x: -WIDTH, y: 0, scale: 2 });
+    // A page that is drawn only now starts there too.
+    expect(view(3)).toEqual({ x: -WIDTH, y: 0, scale: 2 });
   });
 
   it('has no buttons on the flowing text or with a screen reader', async () => {
@@ -1143,6 +1154,16 @@ describe('a screen reader', () => {
     expect(ayah).toHaveProp('accessibilityHint', 'Arapça metin bu sürümde seslendirilmiyor.');
     await act(() => useReader.setState({ selecting: true, picking: true }));
     expect(spoken(pane).filter(canonical)).toEqual([]);
+  });
+
+  it('is told of an ayah of prostration, and of no other', async () => {
+    readerOn();
+    await open();
+    expect(screen.getByTestId('ayet-q:2:2')).toHaveProp(
+      'accessibilityLabel',
+      '2. sûre, 2. âyet, Secde âyeti',
+    );
+    expect(screen.getByTestId('ayet-q:2:1')).toHaveProp('accessibilityLabel', '2. sûre, 1. âyet');
   });
 
   it('gets the canonical text of each ayah on iOS', async () => {

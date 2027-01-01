@@ -83,7 +83,7 @@ describe('flags.ts', () => {
     ['dev', 'ios', true],
     ['internal', 'android', true],
     ['internal', 'ios', false],
-    ['public', 'android', false],
+    ['public', 'android', true],
     ['public', 'ios', false],
   ])('mushafA in the %s build on %s: %s', (flavor, platform, enabled) => {
     const packVisible = () => true; // no pack stands behind it

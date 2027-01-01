@@ -8,11 +8,11 @@ import { flavor as currentFlavor, type Flavor } from './env';
 type Rule = boolean | 'paket' | { android: boolean; ios: boolean };
 
 const MATRIX = {
-  // K-59: Android opens in public after İ-38, iOS outside dev after İ-39. The reader also needs the line tables of core.
+  // K-59: Android is open since İ-38 passed, iOS outside dev waits for İ-39. The reader also needs the line tables of core.
   mushafA: {
     dev: true,
     internal: { android: true, ios: false },
-    public: { android: false, ios: false },
+    public: { android: true, ios: false },
   },
   mushafB: { dev: 'paket', internal: 'paket', public: 'paket' },
   kelimeKok: { dev: 'paket', internal: 'paket', public: 'paket' }, // every build; a separate, optional pack
