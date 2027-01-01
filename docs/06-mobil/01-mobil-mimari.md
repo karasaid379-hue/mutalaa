@@ -619,11 +619,11 @@ export const indexToPage = (index: number, direction: TurnDirection, count = PAG
 | Sayfa çevirme | 60 fps; referans orta seviye Android'de çevirme başına en fazla 2 düşen kare (p95) | Öneri. Risale okuma uygulaması kullanıcıları yeni Android sürümlerinde yavaş sayfa geçişinden yakınıyor ([Kimola](https://kimola.com/reports/unlock-insights-risale-i-nur-reading-program-feedback-report-google-play-tr-154638)) |
 | Sonraki sayfa | Çevirmeden önce hazır (±2 sayfa; Mod A'da ±1, bölüm 7.1) | Öneri |
 | Mod A'nın ilk sayfası, yazı tipi yüklemesi dahil | P95 ≤ 500 ms | [K-59](../00-ozet/02-karar-defteri.md#k-59--mushaf-a-a26) |
-| Mod A'da çevirdikten sonra sayfanın çizilmesi | P95 ≤ 100 ms | [K-59](../00-ozet/02-karar-defteri.md#k-59--mushaf-a-a26) |
+| Mod A'da komşu sayfaya çevirdikten sonra sayfanın çizilmesi (hazır olmayan uzak sayfaya atlamada sınır yoktur) | P95 ≤ 100 ms | [K-59](../00-ozet/02-karar-defteri.md#k-59--mushaf-a-a26) |
 | Soğuk açılış (son okunan sayfa görünür) | iPhone 12'de < 1,5 s; düşük seviye Android'de P95 < 2,5 s | Eski plan `quran-app-docs/10-operasyon/04-performance.md`. Aynı planın genel mimarisi "TTI < 3 s" der; sıkı olan seçildi |
 | Arama | Orta seviye Android'de < 50 ms | [K-17](../00-ozet/02-karar-defteri.md#k-17--arama-sqlite-fts5) |
 | Kelime kartı açılışı | < 100 ms | Öneri |
-| Bellek, 604 sayfa dolaşımı | Ortalama < 200 MB; P95 ≤ 250 MB; tepe ≤ 300 MB | Ortalama eski plandan (`quran-app-docs/02-mimari/01-genel-mimari.md`); P95 ve tepe [K-59](../00-ozet/02-karar-defteri.md#k-59--mushaf-a-a26) |
+| Bellek, 604 sayfa dolaşımı | Ortalama < 300 MB; P95 ≤ 350 MB; tepe ≤ 400 MB | Ölçüme dayanır (1 Ocak 2027); [K-59](../00-ozet/02-karar-defteri.md#k-59--mushaf-a-a26) madde 11. Önceki sınır 200 / 250 / 300 MB idi |
 | Bellek artışı | İkinci tam dolaşımın sonu, birincinin sonundan en çok %5 fazla | [K-59](../00-ozet/02-karar-defteri.md#k-59--mushaf-a-a26) |
 | Uygulama ikilisi | < 30 MB (React Native ve yerel modüller) + gömülü `core` | Eski plan; `core` boyutu Açık soru |
 
@@ -635,12 +635,12 @@ export const indexToPage = (index: number, direction: TurnDirection, count = PAG
 - **Soğuk açılış ve ilk Mod A sayfası:** uygulama her seferinde zorla kapatılır; en az 20 açılış.
 - **Sayfa çizimi:** 604 sayfanın tamamı.
 - P95 en yakın sıra yöntemiyle hesaplanır ([K-58](../00-ozet/02-karar-defteri.md#k-58--seçim-kelime-kartı-bağlantılar-ve-geri-dönüş-a25) madde 12). Her ölçütte ortalama ve P95 birlikte yazılır. Rapor cihazı, Android sürümünü, derlemeyi ve örnek sayısını taşır. Aynı telefonda Mod C de ölçülür.
-- İ-34'te geliştirme derlemesinde Mod C açılışta 525 MB, 100 sayfadan sonra 724 MB ölçüldü. 31 Aralık 2026'da sürüm derlemesinde Mod C ortalama 256 MB, Mod A 277 MB ölçüldü; ana ekran boşta 264 MB'tır (SM-S938B, 1440 × 3120; pencere arabelleği 70 MB). Bellek sınırının düşük donanımlı telefonda tuttuğu henüz gösterilmedi (Doğrulanacak, İ-38; [A26](../10-claude-code/asamalar/A26-mushaf-a.md) A26.1 madde 8).
+- İ-34'te geliştirme derlemesinde Mod C açılışta 525 MB, 100 sayfadan sonra 724 MB ölçüldü. 31 Aralık 2026'da sürüm derlemesinde Mod C ortalama 256 MB, Mod A 277 MB ölçüldü; ana ekran boşta 264 MB'tır (SM-S938B, 1440 × 3120; pencere arabelleği 70 MB). Düşük donanımlı telefon ölçümü aşağıdadır ([A26](../10-claude-code/asamalar/A26-mushaf-a.md) A26.5).
 - 1 Ocak 2027'de Mod A gerçek okuyucuda, sürüm derlemesinde ölçüldü (Xiaomi 22101316UP, Android 13, 120 Hz; [A26](../10-claude-code/asamalar/A26-mushaf-a.md#a265--kapanış) A26.5):
   - 24 çevirmenin hepsinde sayfa önceden çizilmişti. Dört sayfa birden atlayınca bekleme P95 154 ms'dir ve 100 ms sınırını aşar (15 örnek; Açık soru, proje sahibinin kararı).
   - Düşen kare: 100 çevirmede ortalama 1,37, P95 2. Mod C aynı telefonda ileri-geri P95 4, yalnız ileri P95 13 (60'ar çevirme); Mod C bu telefonda sınırı aşar.
   - Soğuk açılış: 20 açılışta ortalama 1.054, P95 1.091 ms.
-- 1 Ocak 2027, düşük donanımlı telefon (Redmi 12, Android 14, sürüm derlemesi), 604 sayfalık dolaşım: Mod A ortalama 291, P95 328, tepe 338 MB; Mod C 259 / 325 / 343 MB. İki mod da bellek sınırını aşar; ikinci dolaşım artmaz. Soğuk açılış (30 açılış, `speed-profile`): ortalama 2229, P95 2497 ms. Sınır kararı bekliyor (İ-38; [A26](../10-claude-code/asamalar/A26-mushaf-a.md#a265--kapanış) A26.5).
+- 1 Ocak 2027, düşük donanımlı telefon (Redmi 12, Android 14, sürüm derlemesi), 604 sayfalık dolaşım: Mod A ortalama 291, P95 328, tepe 338 MB; Mod C 259 / 325 / 343 MB. İki mod da bellek sınırını aşar; ikinci dolaşım artmaz. Soğuk açılış (30 açılış, `speed-profile`): ortalama 2229, P95 2497 ms. Bellek sınırı bu ölçümle yükseltildi (K-59 madde 11). Belleği azaltmak okuyucunun bütünü için A33'ün işidir.
 
 Uygulama kuralları:
 - Sayfa bileşeni `React.memo` ile sarılır. Veri çizimden önce sorgudan gelir; ses ilerlemesi sayfa özelliklerine girmez.

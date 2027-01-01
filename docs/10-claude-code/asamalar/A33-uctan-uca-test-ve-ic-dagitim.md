@@ -87,6 +87,7 @@ Kendimiz yapacağımız işler: dokuz Maestro akışı ve göç akışı, eksik 
 - Kıyas ekranına kelime kartı açılışı ve Bağlantılar ilk sonuç süresi eklenir; hedef ≤ 100 ms (öneri).
 - Sayfa çevirme: Flashlight ile `perf-sayfa-cevir.yaml` koşulur; `gfxinfo` sıfırlanır ve takılan kare oranı ≤ %5 (öneri) okunur. iOS Instruments Mac ister.
 - Soğuk açılış ≤ 2,5 s (B-13, öneri), bellek ve Mod A ölçümleri Mobil mimari §9 sınırları ve yöntemiyle, uygulama boyutu kaydı; yöntemler A33.1 doğrulamasıyla.
+- Okuyucunun bellek kullanımını azaltma ([K-59](../../00-ozet/02-karar-defteri.md#k-59--mushaf-a-a26) madde 11): düşük donanımlı telefonda (Redmi 12) 604 sayfada Mod A 291 / 328 / 338 MB, Mod C 259 / 325 / 343 MB ölçüldü (ortalama / P95 / tepe; [A26](./A26-mushaf-a.md#a265--kapanış) A26.5). Aşım okuyucunun bütününe aittir; nedeni ölçülür ve azaltılır.
 - Claude Code komutları, rapor şablonunu ve kıyas ekranı kodunu hazırlar; ölçümü kullanıcı referans cihazda yapar.
 - **Bitti sayılır:** Ölçüm düzeni ve rapor şablonu hazır; ölçümler cihaz modeli, derleme ve paket sürümleriyle rapora işlendi ya da kullanıcıya bırakıldı olarak yazılı; bütçeyi aşan ölçü için Arama §6'daki sırayla iş kaydı yazılı.
 

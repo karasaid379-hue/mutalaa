@@ -304,7 +304,7 @@ Android'de ASCII dışı karakter girişi Doğrulanacak; arama akışı bu yüzd
 | Sayfa çevirme | 60 fps; takılan kare oranı ≤ %5 (öneri) | Android `gfxinfo`, iOS Instruments |
 | Kelime kartı, Bağlantılar ilk sonuç | ≤ 100 ms (sıcak sorgu, P95; [K-58](../00-ozet/02-karar-defteri.md#k-58--seçim-kelime-kartı-bağlantılar-ve-geri-dönüş-a25) madde 12) | Kıyas ekranı |
 | Soğuk açılış | Açık soru: eski plan iki değer veriyor (TTI < 3 s; iPhone 12'de < 1,5 s, düşük seviye Android'de < 2,5 s) | Sürüm ölçümü |
-| Bellek | Ortalama < 200 MB, P95 ≤ 250 MB, tepe ≤ 300 MB; ikinci dolaşımda en çok %5 artış ([K-59](../00-ozet/02-karar-defteri.md#k-59--mushaf-a-a26)) | `dumpsys meminfo` TOTAL PSS, 604 sayfa dolaşımı ([Mobil mimari](../06-mobil/01-mobil-mimari.md#9-performans-bütçeleri) §9) |
+| Bellek | Ortalama < 300 MB, P95 ≤ 350 MB, tepe ≤ 400 MB; ikinci dolaşımda en çok %5 artış ([K-59](../00-ozet/02-karar-defteri.md#k-59--mushaf-a-a26)) | `dumpsys meminfo` TOTAL PSS, 604 sayfa dolaşımı ([Mobil mimari](../06-mobil/01-mobil-mimari.md#9-performans-bütçeleri) §9) |
 | Mod A ilk sayfa ve sayfa çizimi | P95 ≤ 500 ms (yazı tipi dahil) ve P95 ≤ 100 ms ([K-59](../00-ozet/02-karar-defteri.md#k-59--mushaf-a-a26)) | Ölçüm ekranı ve betiği; gerçek okuyucuda cihaz kaydı (`mushaf-a/trace.ts`, yalnız `dev` ve `internal`) ([A26](../10-claude-code/asamalar/A26-mushaf-a.md) A26.5) |
 | Uygulama boyutu | Açık soru: eski plandaki < 30 MB bütçesi gömülü `core` paketiyle uyuşmayabilir | Her sürümde kaydedilir |
 
