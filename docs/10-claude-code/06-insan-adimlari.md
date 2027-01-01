@@ -70,14 +70,13 @@ Dokunma ve sayfa geçişi iki telefonda da denenir. Dokunma sayıları telefon b
 
 **1. telefonda ölçüldü** (1 Ocak 2027; Redmi 12, Android 14, sürüm derlemesi; küçük ekran sanal telefonda). Geçenler: ikinci dolaşım, düşen kare P95 2, 131 dokunmada yanlış 0, dört işaretli satırlar, örnek sayfalar, üç tema, kopyalama, uçak kipi, yazı tipi hatası, TalkBack ile sırayla gezinme, soğuk açılış (P95 2497 ms; sınır 2500, pay çok az).
 
-**Karar bekleyenler** (sınır değişikliği proje sahibinindir, [K-59](../00-ozet/02-karar-defteri.md#k-59--mushaf-a-a26) madde 11):
-- Bellek: ortalama 291, P95 328, tepe 338 MB (sınır 200 / 250 / 300). Akan metin aynı telefonda 259 / 325 / 343 MB; aşım okuyucunun bütününe aittir.
-- Dört sayfa atlayınca bekleme 290–611 ms (2. telefonda P95 154 ms; sınır 100 ms).
+**Kararlar verildi** (1 Ocak 2027, [K-59](../00-ozet/02-karar-defteri.md#k-59--mushaf-a-a26) madde 8, 9 ve 11): bellek sınırı 300 / 350 / 400 MB; uzağa atlama beklemesi kabul edildi; secde âyeti ekran okuyucuda söylenir; büyütme yeni sayfada korunur. Bellek bu sınırların içindedir.
 
-**Elle bakılacaklar** (gerçek telefonda):
-- TalkBack ile parmakla gezinme: âyetlerin üzerine dokununca odak geliyor mu; bir âyete çift dokununca seçiliyor mu. Sanal telefonda sayfa alanı iki çizimde de odak vermedi.
-- Aynı satırı paylaşan âyetlerde (ör. 2. sayfanın 1. ve 2. âyeti) her âyete parmakla ulaşılıyor mu.
-- İki parmakla büyütme ve büyükken taşıma.
+**Telefonda denendi** (2 Ocak 2027; Xiaomi 22101316UP, sürüm derlemesi): iki parmakla büyütme, büyükken taşıma, sonraki sayfada büyütmenin korunması, 7:206'nın erişilebilirlik etiketinde "Secde âyeti".
+
+**Kalan, elle bakılacak** (TalkBack dokunuşları bilgisayardan gönderilemiyor):
+- TalkBack ile parmakla gezinme: parmak âyetlerin üzerinde gezerken odak ve okunan adres geliyor mu; aynı satırı paylaşan âyetlerde her âyete ulaşılıyor mu.
+- Bir âyete çift dokununca seçiliyor mu.
 - Sûre başlığının adı İ-23 bitince bakılır; şimdi "N. sûre" yazar.
 
 ## Nasıl güncellenir

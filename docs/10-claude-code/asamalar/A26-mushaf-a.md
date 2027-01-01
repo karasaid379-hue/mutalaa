@@ -318,8 +318,9 @@ Kapı geçmeden sonraki adım başlamaz.
 
 - **Düşen kare.** Alan yüksekliği düzeltilmeden önceki derlemede P95 3'tü (160 çevirme). Akan metin aynı telefonda: ileri-geri P95 4, yalnız ileri P95 13 (60'ar çevirme).
 - **Dokunma.** Sayfalar: 2, 42, 76, 177, 223, 565, 597, 604. Beklenen yerler HarfBuzz genişliklerinden hesaplandı. En dar hedef 9,6 dp'dir. 597. sayfada dört işaretin her biri kendi âyetini seçti. Basılı tutup sürükleme seçim yaptı.
-- **Kalan (İ-38):** bellek ve uzağa atlama sınırları için proje sahibinin kararı; gerçek telefonda TalkBack ile parmakla gezinme ve çift dokunuşla seçme; iki parmakla büyütme. Liste [İnsan adımları](../06-insan-adimlari.md#i̇-38-cihazda-bakılacaklar) dosyasındadır.
-- **Açık soru:** uzağa atlayınca 100 ms sınırının aşılması kabul edilir mi? Sınır değişikliği proje sahibinin kararıdır (K-59 madde 11).
+- **Kalan (İ-38):** gerçek telefonda TalkBack ile parmakla gezinme ve çift dokunuşla seçme. Liste [İnsan adımları](../06-insan-adimlari.md#i̇-38-cihazda-bakılacaklar) dosyasındadır.
+
+**Kararlar ve son deneme** (1–2 Ocak 2027). Bellek sınırı 300 / 350 / 400 MB'a çıkarıldı, uzağa atlama beklemesi kabul edildi, büyütme yeni sayfada korunur ve secde âyeti ekran okuyucuda söylenir (K-59 madde 8, 9, 11). Aşağıdaki tablodaki sınır sütunu ölçüm günündeki sınırlardır; yeni sınırlarla bellek geçer. Medine düzeni Android `public` derlemesinde açıldı (`flags.ts`). Xiaomi 22101316UP'de (sürüm derlemesi) iki parmakla büyütme, büyükken taşıma, sonraki sayfada büyütmenin korunması ve 7:206 etiketindeki "Secde âyeti" denendi. Mobil testler: 54 dosya, 1.129 geçti.
 
 **1. telefonda ölçüm** (1 Ocak 2027; Redmi 12, Helio G88, 8 GB, 1080 × 2460, 90 Hz, Android 14; sürüm derlemesi). Küçük ekran koşulu, proje sahibinin isteğiyle sanal telefonda (Android Studio, 320 × 568 ve 360 × 640) denendi.
 
@@ -356,7 +357,7 @@ Kapı geçmeden sonraki adım başlamaz.
 - [x] Kopyalama, arama ve çapa Tanzil metnini kullanıyor: `row-items.test.ts` 6.236 âyette kopyalanan metni `unit.text` ile karşılaştırır, çizimde değişen kelimeler tam olarak 350 kelimelik listedir; `reader-mushaf-a.test.tsx` böyle bir kelimeyi kopyalar. Arama çizim metnini hiç görmez: çizim metni yalnız ekranda üretilir, `core`'a yazılmaz.
 - [x] İsabet ve jest testleri yakınlaştırma, kaydırma, taşıma ve alan değişiminden sonra da yeşil: `hit-test.test.ts`, `reader-mushaf-a.test.tsx` ("what a finger hits").
 - [x] Android erişilebilirlik ağacında Arapça metin yok (`reader-mushaf-a.test.tsx`, ekran okuyucu açıkken ve kapalıyken); Android açıkken iOS kapalı kalabiliyor (`flags.test.ts`).
-- [ ] İ-38 tamam. İki telefonun ölçümleri A26.5'tedir; iki sınır için karar ve elle bakılacak iki madde kaldı.
+- [ ] İ-38 tamam. Ölçümler ve kararlar A26.5'tedir; TalkBack ile parmakla gezinme ve çift dokunuş kaldı.
 
 ## Doğrulama
 ```bash
