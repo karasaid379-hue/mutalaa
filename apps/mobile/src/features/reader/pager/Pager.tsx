@@ -9,7 +9,12 @@ import {
   type NativeSyntheticEvent,
 } from 'react-native';
 import { GestureDetector, GestureStateManager, usePanGesture } from 'react-native-gesture-handler';
-import Animated, { scrollTo, useAnimatedRef, useSharedValue } from 'react-native-reanimated';
+import Animated, {
+  scrollTo,
+  useAnimatedRef,
+  useSharedValue,
+  type SharedValue,
+} from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { axisOf, dragOffset, targetIndex } from './turn';
@@ -34,6 +39,11 @@ export interface PagerProps<T> {
   onSettle: (index: number) => void;
   /** A finger took the pager, or let it go. */
   onDrag?: (held: boolean) => void;
+  /**
+   * Given by pages that take fingers themselves (Mushaf A): while it is true, and with a second finger, the pager lets
+   * go of the touch.
+   */
+  locked?: SharedValue<boolean>;
 }
 
 export function Pager<T>({
@@ -48,6 +58,7 @@ export function Pager<T>({
   onScroll,
   onSettle,
   onDrag,
+  locked,
 }: PagerProps<T>) {
   const count = data.length;
   const list = useAnimatedRef<FlatList<T>>();
@@ -85,6 +96,11 @@ export function Pager<T>({
       const first = event.allTouches[0];
       const start = touch.value;
       if (start.decided || first === undefined) return;
+      if (locked !== undefined && (locked.value || event.numberOfTouches > 1)) {
+        touch.value = { ...start, decided: true };
+        GestureStateManager.fail(event.handlerTag);
+        return;
+      }
       const axis = axisOf(first.absoluteX - start.x, first.absoluteY - start.y);
       if (axis === null) return;
       touch.value = { ...start, decided: true };

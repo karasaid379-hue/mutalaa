@@ -1,32 +1,13 @@
 // A page of Mushaf A for the trial (A26.1): its rows in their real sizes, and the places that the phone gave to its
-// items. The page of the reader is written in A26.3; it shares MushafRow with this one.
-import {
-  drawnRow,
-  PAGE_ROWS,
-  rowLayout,
-  startsGroup,
-  type DrawnRow,
-  type PageSize,
-} from '@mutalaa/reader-core';
+// items. It shares the rows with the page of the reader (features/reader/mushaf-a).
+import { PAGE_ROWS, type PageSize } from '@mutalaa/reader-core';
 import { useMemo, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { MushafRow, type RowText } from '@/features/reader';
-import { useThemeTokens } from '@/lib/theme';
-import { ThemedText } from '@/lib/ui';
+import { HeadRow, MushafRow, sizeRow } from '@/features/reader';
 
 import type { Box } from '../mushaf-a-measure';
-import type { AyahLine, DrawnLine, HeadLine } from '../mushaf-a-pages';
-import { texts } from '../texts';
-
-const t = texts.mushafA;
-
-export function sizeRow(line: AyahLine, items: readonly RowText[], size: PageSize): DrawnRow {
-  const { widthMilli, centered } = line;
-  const groups = items.filter((_, i) => startsGroup(items, i)).length;
-  const layout = rowLayout({ widthMilli, items: items.length, groups, centered });
-  return drawnRow(layout, centered, size);
-}
+import type { DrawnLine } from '../mushaf-a-pages';
 
 /**
  * Collects the boxes of a page and says once when the last of them is there. With `advances` an item is there when both
@@ -62,74 +43,6 @@ function collector(
       check(line, item);
     },
   };
-}
-
-/** Text in the font of Mushaf A outside a row. */
-export function DrawnText({
-  text,
-  fontFamily,
-  fontSize,
-  lineHeight,
-  onLayout,
-}: {
-  text: string;
-  fontFamily: string;
-  fontSize: number;
-  lineHeight: number;
-  onLayout?: () => void;
-}) {
-  const { metin: color } = useThemeTokens();
-  return (
-    <Text
-      selectable={false}
-      allowFontScaling={false}
-      style={[styles.text, { color, fontFamily, fontSize, lineHeight }]}
-      onLayout={onLayout}
-    >
-      {text}
-    </Text>
-  );
-}
-
-/** The name of a surah in a thin frame, or its besmele. */
-function HeadRow({
-  line,
-  size,
-  fontFamily,
-  onLayout,
-}: {
-  line: HeadLine & { readonly text: string | null };
-  size: PageSize;
-  fontFamily: string;
-  onLayout: () => void;
-}) {
-  const tokens = useThemeTokens();
-  const { column, rowHeight, fontSize } = size;
-  const framed = line.kind === 'sure_adi';
-  return (
-    <View
-      testID={`${framed ? 'sure-basi' : 'besmele'}-${line.sure}`}
-      style={[
-        styles.head,
-        { width: column, height: rowHeight },
-        framed && { borderWidth: StyleSheet.hairlineWidth, borderColor: tokens.cizgiGuclu },
-      ]}
-    >
-      {line.text === null ? (
-        <ThemedText rol="etiket" onLayout={onLayout}>
-          {t.sureAdiYok.replace('{no}', String(line.sure))}
-        </ThemedText>
-      ) : (
-        <DrawnText
-          text={line.text}
-          fontFamily={fontFamily}
-          fontSize={fontSize}
-          lineHeight={rowHeight}
-          onLayout={onLayout}
-        />
-      )}
-    </View>
-  );
 }
 
 export interface MushafAPageProps {
@@ -192,6 +105,4 @@ export function MushafAPage({ lines, size, fontFamily, advances, onDone }: Musha
 
 const styles = StyleSheet.create({
   page: { alignSelf: 'center', justifyContent: 'center', overflow: 'visible' },
-  head: { alignItems: 'center', justifyContent: 'center', overflow: 'visible' },
-  text: { writingDirection: 'rtl', overflow: 'visible' },
 });

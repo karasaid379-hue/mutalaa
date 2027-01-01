@@ -1,5 +1,5 @@
 // "Kaynak" (A24.5; K-42): the credit of the Quran text with its link and its notice as `core` carries them, and the
-// licence text of Amiri Quran. Nothing of it is written or shortened here. The full list of sources comes with A32.
+// licence texts of its fonts. Nothing of it is written or shortened here. The full list of sources comes with A32.
 import { loadSourceCredit } from '@mutalaa/reader-core';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect } from 'react';
@@ -7,7 +7,7 @@ import { Linking, View } from 'react-native';
 
 import { useDatabases } from '@/db/DbGate';
 import { AppError } from '@/lib/errors';
-import { AMIRI_QURAN_NOTICE } from '@/lib/font-notice';
+import { AMIRI_QURAN_NOTICE, MUSHAF_A_NOTICE } from '@/lib/font-notice';
 import { t } from '@/lib/i18n';
 import { contentQuery, qk } from '@/lib/query';
 import { captureError } from '@/lib/telemetry';
@@ -88,6 +88,14 @@ export function SourceSheet() {
         </ThemedText>
         <ThemedText testID="kaynak-yazi-tipi" rol="dipnot" selectable>
           {AMIRI_QURAN_NOTICE}
+        </ThemedText>
+      </View>
+      <View className="gap-2">
+        <ThemedText rol="alt-baslik" accessibilityRole="header">
+          {t('kaynak.yaziTipiMedine')}
+        </ThemedText>
+        <ThemedText testID="kaynak-yazi-tipi-medine" rol="dipnot" selectable>
+          {MUSHAF_A_NOTICE}
         </ThemedText>
       </View>
     </>

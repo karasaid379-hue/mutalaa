@@ -18,6 +18,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useDatabases } from '@/db/DbGate';
+import { sizeRow } from '@/features/reader';
 import { isMushafAFontLoaded, loadMushafAFont } from '@/lib/mushaf-a-font';
 import { useThemeTokens } from '@/lib/theme';
 import { Button, ThemedText } from '@/lib/ui';
@@ -39,7 +40,6 @@ import {
 import { mushafPages } from '../mushaf-a-pages';
 import { texts } from '../texts';
 import { MushafAForms } from './MushafAForms';
-import { sizeRow } from './MushafAPage';
 import { MushafASamples } from './MushafASamples';
 import { MushafATrial, type TrialResult } from './MushafATrial';
 import { Steps } from './Steps';

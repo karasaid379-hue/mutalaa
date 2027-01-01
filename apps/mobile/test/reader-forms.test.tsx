@@ -773,6 +773,18 @@ describe('"Kaynak"', () => {
     expect(screen.getByText("Kur'an yazı tipi: Amiri Quran")).toBeOnTheScreen();
   });
 
+  it('shows the licence of the letters of Mushaf A exactly as the file has it', async () => {
+    await openSource();
+    const file = readFileSync(
+      join(__dirname, '../assets/fonts/notices/DigitalKhattOldMadina-LICENSE.txt'),
+      'utf8',
+    );
+    expect(screen.getByTestId('kaynak-yazi-tipi-medine').props.children).toBe(file);
+    expect(
+      screen.getByText('Medine düzeninin yazı tipi: DigitalKhatt Old Madina'),
+    ).toBeOnTheScreen();
+  });
+
   it('says so when the core has no credit', async () => {
     use(plain);
     await openSource();

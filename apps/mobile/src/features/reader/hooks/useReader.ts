@@ -80,6 +80,11 @@ export interface ReaderState {
   place: ReadingPlace | null;
   /** Width of the room the pages are drawn in, in dp; 0 until it has been measured. */
   areaWidth: number;
+  /**
+   * The height that the pages have in this window beside the bars alone, in dp. The toolbar of a selection takes a part
+   * of it for a while and focus mode adds the tab bar; the rows of Mushaf A keep their height meanwhile.
+   */
+  areaHeight: number;
   /** Which of "Sayfa | Meal" is shown on a narrow screen. */
   tab: MealTab;
   sheet: ReaderSheet | null;
@@ -93,6 +98,10 @@ export interface ReaderState {
   study: Study | null;
   /** A finger or a fling is moving the reader; the words of a page wait for it to end (useWordNodes). */
   moving: boolean;
+  /** The pager slides to the open page by itself; only told while Mushaf A is drawn (draw-queue.ts). */
+  sliding: boolean;
+  /** How much the open page of Mushaf A is enlarged; the buttons write what they ask for. */
+  zoom: number;
   /** "Seç" (K-58 item 2): a press on a word picks an end of the selection; the words are spans at once. */
   selecting: boolean;
   /** The first end, while the second one is waited for. */
@@ -110,6 +119,7 @@ export const useReader = create<ReaderState>()(() => ({
   unit: 'sayfa',
   place: null,
   areaWidth: 0,
+  areaHeight: 0,
   tab: 'sayfa',
   sheet: null,
   jump: null,
@@ -126,6 +136,8 @@ export const useReader = create<ReaderState>()(() => ({
     }),
   study: null,
   moving: false,
+  sliding: false,
+  zoom: 1,
   selecting: false,
   from: null,
   selection: null,

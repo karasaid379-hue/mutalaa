@@ -1,9 +1,7 @@
 // The numbers of the trial of Mushaf A (A26.1 items 5 and 8; İ-37). Pure: the screen gives the places that the phone
 // measured, this module compares them with the HarfBuzz widths and writes the report. A report holds anchors, page and
 // line numbers and lengths, never the text.
-import { itemPositions, startsGroup, type DrawnRow } from '@mutalaa/reader-core';
-
-import type { RowText } from '@/features/reader';
+import { itemPositions, startsGroup, type DrawnItem, type DrawnRow } from '@mutalaa/reader-core';
 
 import { percentile } from './link-timing';
 import type { AyahLine } from './mushaf-a-pages';
@@ -82,7 +80,7 @@ export function addRow(
   measures: Measures,
   page: number,
   line: AyahLine,
-  items: readonly RowText[],
+  items: readonly DrawnItem[],
   drawn: DrawnRow,
   boxes: readonly Box[],
 ): void {

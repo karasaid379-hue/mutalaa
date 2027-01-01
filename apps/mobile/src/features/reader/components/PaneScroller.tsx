@@ -34,27 +34,22 @@ import {
 import { useFocusMode } from '@/lib/focus-mode';
 import { useScreenReader } from '@/lib/screen-reader';
 
+import { HIDE_AFTER, toggleBars } from '../bars';
 import { setMoving, useReader } from '../hooks/useReader';
 import type { Pane } from '../layout';
 import { MeasureContext, type PageMeasure } from './measure';
-
-/** A drag that has taken a pane this far down hides the bars, in dp. */
-const HIDE_AFTER = 24;
 
 /** A short content fills the screen too, so that a tap below its text counts. */
 const grow: ViewStyle = { flexGrow: 1 };
 
 /** How much of a pane the card leaves free, and where the line of its word is put (K-58 item 5). */
-const SEEN = 0.45;
-const PLACED = 0.15;
+export const SEEN = 0.45;
+export const PLACED = 0.15;
 /** The height of the card as a part of the window: the room that is added below the text. */
-const CARD = 0.4;
+export const CARD = 0.4;
 
 /** A long press on the page does nothing. */
 const ignore = () => {};
-
-/** A tap on a pane that is not on a word: the bars go or come back. */
-const toggleBars = () => useFocusMode.setState((state) => ({ hidden: !state.hidden }));
 
 const offsetOf = ({ nativeEvent }: NativeSyntheticEvent<NativeScrollEvent>) =>
   nativeEvent.contentOffset.y;

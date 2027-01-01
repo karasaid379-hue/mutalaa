@@ -4,8 +4,7 @@
 // With a screen reader there are no word spans: it would stop at every word. Neither on a page that has not rested yet
 // (useWordNodes): React Native then makes one piece of the strings of an ayah. The ayah spans stay. "Seç" needs the
 // words and builds them at once, for a screen reader too (K-58 item 2).
-import { tryParse } from '@mutalaa/anchors';
-import { drawnText, type FlowPart, type SelectionPart } from '@mutalaa/reader-core';
+import { drawnText, type FlowPart } from '@mutalaa/reader-core';
 import { createContext, useContext } from 'react';
 import { Text } from 'react-native';
 
@@ -13,7 +12,7 @@ import { useScreenReader } from '@/lib/screen-reader';
 import { useThemeTokens } from '@/lib/theme';
 
 import { useReader } from '../hooks/useReader';
-import { useSelectedParts } from '../selection/pick';
+import { isSelected, useSelectedParts } from '../selection/pick';
 import { AyahMarker } from './AyahMarker';
 import { QuranText, type QuranTextProps } from './QuranText';
 
@@ -48,14 +47,6 @@ function byAyah(parts: readonly FlowPart[]): { anchor: string; parts: FlowPart[]
     else ayahs.push({ anchor: part.ayah, parts: [part] });
   }
   return ayahs;
-}
-
-function isSelected(part: SelectionPart | undefined, word: string): boolean {
-  if (part === undefined) return false;
-  if (part.words === null) return true;
-  const ref = tryParse(word)?.anchor;
-  const no = ref?.t === 'q' ? ref.ilk : undefined;
-  return no !== undefined && no >= part.words.first && no <= part.words.last;
 }
 
 export function AyahFlow({

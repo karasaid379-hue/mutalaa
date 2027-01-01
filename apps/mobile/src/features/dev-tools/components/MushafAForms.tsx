@@ -5,11 +5,11 @@ import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
 import { useDatabases } from '@/db/DbGate';
+import { DrawnText } from '@/features/reader';
 import { ThemedText } from '@/lib/ui';
 
 import { formAnchors, loadForm } from '../mushaf-a-pages';
 import { texts } from '../texts';
-import { DrawnText } from './MushafAPage';
 import { Steps } from './Steps';
 
 const t = texts.mushafA;

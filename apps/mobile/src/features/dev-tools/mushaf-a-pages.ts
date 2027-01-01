@@ -3,17 +3,17 @@
 // A26.2 brings the rows into `core` (page_line).
 import { ayahIndex, tryParse } from '@mutalaa/anchors';
 import {
+  drawLines,
   drawnMark,
   drawnWords,
   loadAyahs,
   loadSurah,
-  rowItems,
+  type AyahLine as CoreAyahLine,
+  type DrawnLine as CoreDrawnLine,
   type DrawnWord,
-  type RowWords,
+  type HeadLine,
   type SqlExecutor,
 } from '@mutalaa/reader-core';
-
-import type { RowText } from '@/features/reader';
 
 /** Page, line, ayah of the mark at the start or '', first word, last word, centered, width, widths of the items. */
 export type LayoutRow = readonly [
@@ -27,20 +27,9 @@ export type LayoutRow = readonly [
   readonly number[],
 ];
 
-export interface AyahLine {
-  readonly kind: 'ayet';
-  readonly line: number;
-  readonly words: RowWords;
-  readonly centered: boolean;
-  /** HarfBuzz widths in thousandths of an em: of the row with normal spaces, and of every item. */
-  readonly widthMilli: number;
+export interface AyahLine extends CoreAyahLine {
+  /** HarfBuzz widths of every item, in thousandths of an em, as `widthMilli` of the row. */
   readonly widths: readonly number[];
-}
-
-export interface HeadLine {
-  readonly kind: 'sure_adi' | 'besmele';
-  readonly line: number;
-  readonly sure: number;
 }
 
 export type PageLine = AyahLine | HeadLine;
@@ -105,10 +94,7 @@ export function formAnchors(): string[] {
   return rows.map((row) => (typeof row === 'string' ? row : row[0]));
 }
 
-export type DrawnLine =
-  | (AyahLine & { readonly items: readonly RowText[] })
-  /** `text` null: the pack has no name for the surah. */
-  | (HeadLine & { readonly text: string | null });
+export type DrawnLine = CoreDrawnLine<AyahLine>;
 
 function indexOf(anchor: string): number {
   const ref = tryParse(anchor)?.anchor;
@@ -129,26 +115,13 @@ export async function loadLines(
   });
   const first = Math.min(...wanted);
   const ayahs = await loadAyahs(sql, { first, last: Math.max(...wanted) });
-  const words = ayahs.map(drawnWords);
-  const texts = new Map(words.flat().map(({ anchor, text }) => [anchor, text]));
-  return Promise.all(
-    lines.map(async (line): Promise<DrawnLine> => {
-      if (line.kind === 'ayet') {
-        const items = rowItems(line.words, (index) => words[index - first]?.length ?? 0);
-        return {
-          ...line,
-          items: items.map((item) => ({
-            ...item,
-            text: item.kind === 'isaret' ? markOf(item.anchor) : texts.get(item.anchor)!,
-          })),
-        };
-      }
-      if (line.kind === 'besmele') {
-        return { ...line, text: ayahs[ayahIndex(line.sure, 1) - first]?.besmele?.text ?? null };
-      }
-      return { ...line, text: (await loadSurah(sql, line.sure))?.name_ar || null };
-    }),
-  );
+  const names = new Map<number, string | undefined>();
+  for (const line of lines) {
+    if (line.kind === 'sure_adi') {
+      names.set(line.sure, (await loadSurah(sql, line.sure))?.name_ar);
+    }
+  }
+  return drawLines(lines, ayahs, (sure) => names.get(sure));
 }
 
 /** What Mushaf A draws for the anchor of a word, or of an ayah: its end mark. */

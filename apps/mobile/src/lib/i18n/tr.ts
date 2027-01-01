@@ -62,6 +62,14 @@ export const tr = {
   'okuyucu.sekmeSayfa': 'Sayfa',
   'okuyucu.sekmeMeal': 'Meal',
   'okuyucu.sayfadaGoster': 'Âyeti sayfada gösterir.',
+  // The lines of the Medina mushaf (K-59). Its Arabic is not spoken on Android yet (K-57 item 13).
+  'okuyucu.ayetAdresi': '{ad}, {ayet}. âyet',
+  'okuyucu.besmele': 'Besmele',
+  'okuyucu.arapcaSessiz': 'Arapça metin bu sürümde seslendirilmiyor.',
+  'okuyucu.buyut': 'Büyüt',
+  'okuyucu.kucult': 'Küçült',
+  'okuyucu.medineAcilamadi':
+    'Medine düzeninin yazı tipi açılamadı. Sayfa akan metinle gösteriliyor.',
   // Selection (K-58). "Seç" asks for the first and the last word.
   'secim.sec': 'Seç',
   'secim.baslangic': 'Başlangıç kelimesine dokun',
@@ -211,6 +219,7 @@ export const tr = {
   'kaynak.baglanti': 'Kaynağın sitesini aç',
   'kaynak.bulunamadi': 'Kaynak bilgisi okunamadı.',
   'kaynak.yaziTipi': "Kur'an yazı tipi: Amiri Quran",
+  'kaynak.yaziTipiMedine': 'Medine düzeninin yazı tipi: DigitalKhatt Old Madina',
   // Sizes of packs: thousand based, with a decimal comma.
   'genel.megabayt': '{deger} MB',
   // An address that names no ayah and no page.

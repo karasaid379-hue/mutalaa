@@ -82,6 +82,47 @@ export function touchEnd(point: WordPoint): void {
   useReader.setState({ ...CLEARED, selecting: true, selection: result.selection });
 }
 
+/** A selection that a finger draws after it was held down (A26 "Dokunma ve jestler"). */
+export interface Hold {
+  /** The finger came to this word, or to the end sign of an ayah. */
+  to: (point: WordPoint) => void;
+  /** Lifted: the selection stays, with its toolbar. */
+  end: () => void;
+  /** A second finger or the system took the touch: all is as it was before. */
+  cancel: () => void;
+}
+
+/** Until the end the toolbar stays away: it would push the page from under the finger. */
+export function startHold(start: WordPoint): Hold {
+  const { selecting, from, selection, notice } = useReader.getState();
+  const to = (point: WordPoint) => {
+    const result = selectWords(start, point);
+    useReader.setState(
+      result.ok
+        ? { from: null, selection: result.selection, notice: null }
+        : { notice: 'secim.sinir' },
+    );
+  };
+  to(start);
+  return {
+    to,
+    end: () => {
+      useFocusMode.setState({ hidden: false });
+      useReader.setState({ selecting: true });
+    },
+    cancel: () => useReader.setState({ selecting, from, selection, notice }),
+  };
+}
+
+/** Whether the selected part of an ayah holds a word of it. */
+export function isSelected(part: SelectionPart | undefined, word: string): boolean {
+  if (part === undefined) return false;
+  if (part.words === null) return true;
+  const ref = tryParse(word)?.anchor;
+  const no = ref?.t === 'q' ? ref.ilk : undefined;
+  return no !== undefined && no >= part.words.first && no <= part.words.last;
+}
+
 /** What is drawn as selected: the selection, or the word that was picked first. */
 export function shownSelection(
   selection: TextSelection | null,

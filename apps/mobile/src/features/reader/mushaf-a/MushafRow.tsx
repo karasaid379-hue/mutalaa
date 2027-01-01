@@ -3,26 +3,52 @@
 // that a phone in Arabic draws the same.
 //
 // A screen reader must not find this layer: the page hides it.
-import { startsGroup, type DrawnRow, type RowItem } from '@mutalaa/reader-core';
-import { memo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import {
+  drawnRow,
+  rowLayout,
+  startsGroup,
+  type AyahLine,
+  type DrawnItem,
+  type DrawnRow,
+  type ItemBox,
+  type PageSize,
+} from '@mutalaa/reader-core';
+import { memo, useImperativeHandle, useRef, type ComponentRef, type Ref } from 'react';
+import { StyleSheet, Text, View, type TextStyle } from 'react-native';
 
 import { useThemeTokens } from '@/lib/theme';
 
-/** An item with the text that is drawn (`drawnWords`, `drawnMark`), which is not always the canonical one. */
-export interface RowText extends RowItem {
-  readonly text: string;
+/** The font size and the spaces of a row in a page of this size. */
+export function sizeRow(line: AyahLine, items: readonly DrawnItem[], size: PageSize): DrawnRow {
+  const { widthMilli, centered } = line;
+  const groups = items.filter((_, i) => startsGroup(items, i)).length;
+  const layout = rowLayout({ widthMilli, items: items.length, groups, centered });
+  return drawnRow(layout, centered, size);
+}
+
+/** How an item is marked, one letter for each: a string, so that a row with the same marks is not drawn again. */
+export const LOOK = { none: '-', picked: 's', active: 'a' } as const;
+
+export interface RowHandle {
+  /**
+   * The places of the items from the left end of the row, in reading order. They are asked for when a finger needs them
+   * and read from the layout that is on the screen, so they are never those of an older size. null: not laid out yet.
+   */
+  boxes: () => readonly ItemBox[] | null;
 }
 
 export interface MushafRowProps {
-  items: readonly RowText[];
+  ref?: Ref<RowHandle>;
+  items: readonly DrawnItem[];
   drawn: DrawnRow;
   /** Width of the column in dp. */
   width: number;
   height: number;
   /** From `loadMushafAFont`. */
   fontFamily: string;
-  /** Left edge from the left end of the column, and width. */
+  /** A LOOK for each item; left out: none is marked. */
+  looks?: string;
+  /** Left edge from the left end of the column, and width. Only for measuring: an event for each word costs time. */
   onItemLayout?: (index: number, x: number, width: number) => void;
   /**
    * Width of the text itself. The box of `onItemLayout` is rounded up to whole pixels, which adds up over a row. Only for
@@ -32,23 +58,57 @@ export interface MushafRowProps {
 }
 
 export const MushafRow = memo(function MushafRow({
+  ref,
   items,
   drawn,
   width,
   height,
   fontFamily,
+  looks,
   onItemLayout,
   onItemAdvance,
 }: MushafRowProps) {
-  const { metin: color } = useThemeTokens();
+  const tokens = useThemeTokens();
+  const row = useRef<ComponentRef<typeof View>>(null);
+  const texts = useRef<(ComponentRef<typeof Text> | null)[]>([]);
+  useImperativeHandle(
+    ref,
+    () => ({
+      boxes: () => {
+        const from = row.current;
+        const boxes: ItemBox[] = [];
+        if (from === null) return null;
+        // measureLayout answers at once, and leaves the transform of the page out.
+        items.forEach((item, index) =>
+          texts.current[index]?.measureLayout(from, (x, _y, itemWidth) => {
+            boxes.push({ item, x, width: itemWidth });
+          }),
+        );
+        return boxes.length === items.length ? boxes : null;
+      },
+    }),
+    [items],
+  );
+
   const { fontSize, gap, spread } = drawn;
-  const text = { color, fontFamily, fontSize, lineHeight: height };
+  const text = { color: tokens.metin, fontFamily, fontSize, lineHeight: height };
   // An automatic margin at the right of an item takes its share of what is left of the column.
   const pushed = [text, styles.pushed];
   const pushes = (index: number) =>
     index > 0 && (spread === 'oge' || (spread === 'obek' && startsGroup(items, index)));
+  /** As in Mod C: the line under the text says it without the colour. */
+  const lookOf = (index: number, mark: boolean): TextStyle | undefined => {
+    const look = looks?.[index];
+    if (look === LOOK.picked) {
+      return { backgroundColor: tokens.secim, textDecorationLine: 'underline' };
+    }
+    if (look !== LOOK.active) return undefined;
+    const ground = { backgroundColor: tokens.sesAyet };
+    return mark ? { ...ground, textDecorationLine: 'underline' } : ground;
+  };
   return (
     <View
+      ref={row}
       style={[
         styles.row,
         { width, height, columnGap: gap, justifyContent: spread === 'orta' ? 'center' : undefined },
@@ -57,11 +117,18 @@ export const MushafRow = memo(function MushafRow({
       {items.map((item, index) => (
         <Text
           key={`${item.kind}-${item.anchor}`}
+          ref={(node) => {
+            texts.current[index] = node;
+          }}
           testID={`${item.kind === 'kelime' ? 'kelime' : 'ayet-sonu'}-${item.anchor}`}
           // As in QuranText: Android 15 clips a selectable text and one that hides its overflow.
           selectable={false}
           allowFontScaling={false}
-          style={[styles.item, pushes(index) ? pushed : text]}
+          style={[
+            styles.item,
+            pushes(index) ? pushed : text,
+            lookOf(index, item.kind === 'isaret'),
+          ]}
           onLayout={
             onItemLayout &&
             (({ nativeEvent: { layout } }) => onItemLayout(index, layout.x, layout.width))

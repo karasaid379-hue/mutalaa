@@ -114,7 +114,6 @@ export const texts = {
     sonraki: 'Sonraki sayfa',
     sayfa: 'Sayfa {no}',
     cizimSuresi: 'Çizim {sure} ms',
-    sureAdiYok: '{no}. sûre',
     // Speed.
     basarimSinir:
       'Sınırlar: ilk sayfa, yazı tipi dahil, en çok {ilk} ms; sonraki sayfaların %95’i (P95) en çok {sayfa} ms. Geliştirme derlemesindeki sonuç ön elemedir.',
