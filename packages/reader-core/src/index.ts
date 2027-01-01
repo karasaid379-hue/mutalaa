@@ -148,3 +148,18 @@ export { hitTest, TARGET_WIDTH } from './mushaf-a/hit-test.js';
 export type { ItemBox, RowBox } from './mushaf-a/hit-test.js';
 export { HOLD_MS, NO_PRESS, press, PRESS_SLOP } from './mushaf-a/press.js';
 export type { PressAction, PressEvent, PressState, PressStep } from './mushaf-a/press.js';
+export {
+  ayahOfItem,
+  drawLines,
+  pageBands,
+  placeOfRow,
+  rowOfOffset,
+  rowOfPlace,
+} from './mushaf-a/drawn-page.js';
+export type {
+  DrawnAyahLine,
+  DrawnHeadLine,
+  DrawnItem,
+  DrawnLine,
+  PageBand,
+} from './mushaf-a/drawn-page.js';

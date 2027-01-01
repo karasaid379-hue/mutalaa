@@ -4,6 +4,7 @@
 //   moved before 350 ms    the page (turning, scrolling or moving it); no press follows
 //   held for 350 ms        a selection starts; lifting ends it and is no press
 //   second finger          a selection is dropped, the page is enlarged; no press follows
+// The app runs it on its UI thread, where the pager decides too; see page-view.ts about 'worklet'.
 import type { Point } from './page-view.js';
 
 export const HOLD_MS = 350;
@@ -43,12 +44,13 @@ export interface PressStep {
 export const NO_PRESS: PressState = { phase: 'bos' };
 const LET_GO: PressState = { phase: 'birakildi' };
 
-const step = (state: PressState, action: PressAction | null = null): PressStep => ({
-  state,
-  action,
-});
+function step(state: PressState, action: PressAction | null = null): PressStep {
+  'worklet';
+  return { state, action };
+}
 
 export function press(state: PressState, event: PressEvent): PressStep {
+  'worklet';
   switch (event.type) {
     case 'bas':
       return state.phase === 'bos' ? step({ phase: 'basili', at: event.at }) : step(state);
