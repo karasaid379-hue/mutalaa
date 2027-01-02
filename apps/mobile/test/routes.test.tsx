@@ -85,6 +85,7 @@ const ROUTES: readonly (readonly [string, string, string])[] = [
     '/ayarlar/gelistirici/baglanti-olcumu',
     'ekran-baglanti-olcumu',
   ],
+  ['(tabs)/ayarlar/gelistirici/mushaf-a.tsx', '/ayarlar/gelistirici/mushaf-a', 'ekran-mushaf-a'],
   ['not/[id].tsx', '/not/yeni', 'ekran-not'],
   ['hatim/yeni.tsx', '/hatim/yeni', 'ekran-hatim-yeni'],
 ];
@@ -232,6 +233,8 @@ describe('a path that is not there', () => {
     await fireEvent.press(screen.getByTestId(button));
     expect(router.getPathname()).toBe(pathname);
     expect(screen.getByTestId(testID)).toBeOnTheScreen();
+    // No second set of tabs with a second reader below or above the first one.
+    expect(screen.getAllByTestId('ekran-oku', { includeHiddenElements: true })).toHaveLength(1);
   });
 
   it('has a header for screen readers', async () => {

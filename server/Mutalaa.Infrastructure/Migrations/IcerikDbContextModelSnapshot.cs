@@ -789,6 +789,11 @@ namespace Mutalaa.Infrastructure.Migrations
                         .HasColumnName("start_anchor")
                         .UseCollation("C");
 
+                    b.Property<string>("StartMarkAyah")
+                        .HasColumnType("text")
+                        .HasColumnName("start_mark_ayah")
+                        .UseCollation("C");
+
                     b.Property<int?>("StartOffset")
                         .HasColumnType("integer")
                         .HasColumnName("start_offset");
@@ -796,6 +801,10 @@ namespace Mutalaa.Infrastructure.Migrations
                     b.Property<short?>("Volume")
                         .HasColumnType("smallint")
                         .HasColumnName("volume");
+
+                    b.Property<int?>("WidthMilli")
+                        .HasColumnType("integer")
+                        .HasColumnName("width_milli");
 
                     b.Property<uint>("xmin")
                         .IsConcurrencyToken()

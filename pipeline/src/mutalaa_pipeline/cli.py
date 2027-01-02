@@ -412,6 +412,34 @@ def ingest_sure_adlari(
         raise typer.Exit(code=kod)
 
 
+@ingest_app.command("mushaf-a")
+def ingest_mushaf_a(
+    gelen_tarih: Annotated[
+        str | None,
+        typer.Option(
+            "--gelen-tarih",
+            help="data/gelen/medine-604-duzen altindaki tarih klasoru; verilmezse en yenisi.",
+        ),
+    ] = None,
+    dry_run: Annotated[
+        bool, typer.Option("--dry-run", help="raw ve staged'e yazmaz; kilit yine denetlenir.")
+    ] = False,
+    force: Annotated[
+        bool, typer.Option("--force", help="Parmak izi ayni olsa da calistirir.")
+    ] = False,
+    config: Annotated[Path | None, typer.Option("--config", help="Baska bir mutalaa.toml.")] = None,
+    kok: KokSecenegi = None,
+) -> None:
+    """Mushaf A satir duzenini (medine-604-duzen, 604 sayfa) alir. Cikis 0 ya da 2."""
+    from mutalaa_pipeline.ingest import medine_duzen
+
+    kod = medine_duzen.komut_ingest_mushaf_a(
+        gelen_tarih=gelen_tarih, dry_run=dry_run, force=force, config=config, kok=kok
+    )
+    if kod != cikis.BASARILI:
+        raise typer.Exit(code=kod)
+
+
 @ingest_app.command("meal")
 def ingest_meal(
     source: Annotated[
@@ -641,6 +669,7 @@ def anchor_komutu(
     from mutalaa_pipeline.adimlar import anchor_sure_adlari, anchor_tanzil, anchor_ust_veri
     from mutalaa_pipeline.ingest.sure_adlari import KAYNAK as SURE_ADLARI_KAYNAGI
     from mutalaa_pipeline.ingest.tanzil_ust_veri import KAYNAK as UST_VERI_KAYNAGI
+    from mutalaa_pipeline.qa import MUSHAF_A_KAYNAGI
 
     try:
         _limit_reddet(limit)
@@ -650,6 +679,12 @@ def anchor_komutu(
         raise _hata(hata) from hata
     if source == UST_VERI_KAYNAGI:  # isaret ve sayfa satirlari (A11.4, A11.5)
         kod = anchor_ust_veri.komut_anchor_ust_veri(
+            dry_run=dry_run, force=force, config=config, kok=kok
+        )
+    elif source == MUSHAF_A_KAYNAGI:  # Mushaf A satirlari ve genislikleri (A26.2)
+        from mutalaa_pipeline.adimlar import anchor_mushaf_a
+
+        kod = anchor_mushaf_a.komut_anchor_mushaf_a(
             dry_run=dry_run, force=force, config=config, kok=kok
         )
     elif source == SURE_ADLARI_KAYNAGI:  # sure adi adaylari (A11.3)

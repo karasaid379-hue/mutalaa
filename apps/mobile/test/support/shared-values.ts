@@ -4,13 +4,30 @@
 import { jest } from '@jest/globals';
 import { useRef } from 'react';
 
-export function keepSharedValues(): void {
+/** The mock itself: a spy needs the object that the app reads from. */
+export const reanimated = () =>
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const reanimated = require('react-native-reanimated') as typeof import('react-native-reanimated');
-  const make = reanimated.useSharedValue;
-  jest.spyOn(reanimated, 'useSharedValue').mockImplementation(<Value>(init: Value) => {
+  require('react-native-reanimated') as typeof import('react-native-reanimated');
+
+export function keepSharedValues(): void {
+  const make = reanimated().useSharedValue;
+  jest.spyOn(reanimated(), 'useSharedValue').mockImplementation(<Value>(init: Value) => {
     const kept = useRef<ReturnType<typeof make<Value>>>(undefined);
     kept.current ??= make(init);
     return kept.current as never;
   });
+}
+
+/** The mock works an animated style out when the component is drawn; this one does it whenever the style is read. */
+export function liveAnimatedStyles(): void {
+  jest.spyOn(reanimated(), 'useAnimatedStyle').mockImplementation(((updater: () => object) => {
+    const style = {};
+    for (const key of Object.keys(updater())) {
+      Object.defineProperty(style, key, {
+        enumerable: true,
+        get: () => (updater() as Record<string, unknown>)[key],
+      });
+    }
+    return style;
+  }) as never);
 }

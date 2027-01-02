@@ -1,11 +1,11 @@
 # A06 (2026-10-26) · A11.0 (2026-11-08) · kaynak: docs/04-icerik/01-kaynaklar.md §3.1
 slug = "medine-604-duzen"
 tur = "mushaf_duzeni"
-baslik = "Mushaf A sayfa düzeni ve kelime-glif eşlemesi"
+baslik = "Mushaf A sayfa ve satır düzeni"
 surum = "421e9eaa991897ecd50d7abb79160651a45976d3"
 provider = "zonetecde"
 kaynak_url = "https://github.com/zonetecde/mushaf-layout"
-atif_metni = "Mushaf sayfa düzeni verisi: Quran Foundation."
+atif_metni = "Mushaf sayfa düzeni verisi: zonetecde/mushaf-layout; kaynağı Quran Foundation."
 notlar = '''
 GitHub zonetecde/mushaf-layout, dal v2, klasör mushaf/QPC1 (604 sayfa dosyası). A11 yalnız her sayfanın ilk ve son kelimesini okur ve Tanzil sayfa başlangıçlarını bununla doğrular.
-Mushaf A (A26) QPC V1 ya da V2 seçimini ve atıf metnini A26.0'da günceller. Aşamalar: A11, A24, A26.'''
+Mushaf A'nın satır düzeni budur (QPC V1, 1405 baskısı; K-59). Yalnız satır, tür, konum ve ayrı âyet sonu işaretinin yeri okunur; word, text ve qpcV1 alanları alınmaz. Aşamalar: A11, A24, A26.'''

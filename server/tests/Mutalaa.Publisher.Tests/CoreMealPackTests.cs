@@ -4,6 +4,7 @@ using Mutalaa.Domain.Releases;
 using Mutalaa.Domain.Releases.Gate;
 using Mutalaa.Infrastructure.Packs;
 using Mutalaa.Infrastructure.Releases;
+using Mutalaa.Publisher.Tests.Support;
 
 namespace Mutalaa.Publisher.Tests;
 
@@ -89,9 +90,9 @@ public class CoreMealPackTests
         Assert.Equal("Kur'an ve Elmalılı mealleri", core.Title);
         // qursim (K-51 madde 3): benzer_ayet satirlarinin kaynagi, atif rolunde ve istege bagli.
         Assert.Equal(
-            [OriginalSlug, PlainSlug, "qursim"],
+            [OriginalSlug, PlainSlug, MushafLayout.Default.Source, "qursim"],
             core.Sources.Where(s => !s.Required).Select(s => s.Slug).Order(StringComparer.Ordinal));
-        Assert.All(core.Sources.Where(s => !s.Required && s.Slug != "qursim"), s => Assert.Equal(PackSourceRole.Content, s.Role));
+        Assert.All(core.Sources.Where(s => !s.Required && s.Slug != "qursim" && s.Slug != MushafLayout.Default.Source), s => Assert.Equal(PackSourceRole.Content, s.Role));
         Assert.Equal(PackSourceRole.Attribution, core.Sources.Single(s => s.Slug == "qursim").Role);
         Assert.Equal(
             ["elmalili-meal", "elmalili-sade-meal", "tanzil-uthmani"],
@@ -286,10 +287,10 @@ public class CoreMealPackTests
         SqlitePackWriter writer = new(PackTestData.Definitions());
         using PackTestData.TempDir temp = new();
 
-        PackContent dev = AssembleCore(BuildFlavor.Dev, snapshot);
-        PackFile devFile = await writer.WriteAsync(dev, PackTestData.Request(temp.Path, "2026.11.0", [.. snapshot.Sources.Where(s => dev.PackSources.Any(p => p.SourceId == s.Slug))]), ct);
-        PackContent pub = AssembleCore(BuildFlavor.Public, snapshot);
-        PackFile publicFile = await writer.WriteAsync(pub, PackTestData.Request(temp.Path, "2026.11.0", [.. snapshot.Sources.Where(s => pub.PackSources.Any(p => p.SourceId == s.Slug))]), ct);
+        PackContent dev = MushafTestData.Attach(AssembleCore(BuildFlavor.Dev, snapshot));
+        PackFile devFile = await writer.WriteAsync(dev, PackTestData.Request(temp.Path, "2026.11.0", [.. snapshot.Sources.Append(MushafTestData.Source()).Where(s => dev.PackSources.Any(p => p.SourceId == s.Slug))]), ct);
+        PackContent pub = MushafTestData.Attach(AssembleCore(BuildFlavor.Public, snapshot));
+        PackFile publicFile = await writer.WriteAsync(pub, PackTestData.Request(temp.Path, "2026.11.0", [.. snapshot.Sources.Append(MushafTestData.Source()).Where(s => pub.PackSources.Any(p => p.SourceId == s.Slug))]), ct);
 
         Assert.True(devFile.SelfCheck.Passed, devFile.SelfCheck.ToJson());
         Assert.True(publicFile.SelfCheck.Passed, publicFile.SelfCheck.ToJson());
@@ -318,12 +319,12 @@ public class CoreMealPackTests
     {
         // A24: suzme calistigi surece public core yazilir (oz denetim unit_approved yesil); onaysiz meal dev ve internal'da approved = 0 ile gelir.
         EditorialSnapshot snapshot = WithMeals();
-        PackContent core = AssembleCore(flavor, snapshot);
+        PackContent core = MushafTestData.Attach(AssembleCore(flavor, snapshot));
         using PackTestData.TempDir temp = new();
 
         PackFile file = await new SqlitePackWriter(PackTestData.Definitions()).WriteAsync(
             core,
-            PackTestData.Request(temp.Path, "2026.11.0", [.. snapshot.Sources.Where(s => core.PackSources.Any(p => p.SourceId == s.Slug))]),
+            PackTestData.Request(temp.Path, "2026.11.0", [.. snapshot.Sources.Append(MushafTestData.Source()).Where(s => core.PackSources.Any(p => p.SourceId == s.Slug))]),
             TestContext.Current.CancellationToken);
 
         Assert.True(file.SelfCheck.Passed, file.SelfCheck.ToJson());

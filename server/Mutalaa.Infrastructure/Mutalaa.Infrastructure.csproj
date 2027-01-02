@@ -20,6 +20,8 @@
   <!-- Risale kitap tablosu (87 kitap) gomulu kaynaktir; PackCatalog buradan uretilir, elle yazilmaz (A20.4). Docker baglami shared/data dosyasini icermelidir. -->
   <ItemGroup>
     <EmbeddedResource Include="../../shared/data/risale-kitaplar.json" LogicalName="risale-kitaplar.json" />
+    <!-- Mushaf A duzen kimligi, olcum profili ve beklenen sayilar (A26.2, K-59; MushafLayout). -->
+    <EmbeddedResource Include="../../shared/data/mushaf-a-duzen.json" LogicalName="mushaf-a-duzen.json" />
   </ItemGroup>
 
 </Project>

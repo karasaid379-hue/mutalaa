@@ -28,11 +28,11 @@ const CLEARED = { from: null, selection: null, notice: null } as const;
 export function startSelecting(): void {
   // The toolbar belongs to the bars: focus mode ends.
   useFocusMode.setState({ hidden: false });
-  useReader.setState({ ...CLEARED, selecting: true, sheet: null });
+  useReader.setState({ ...CLEARED, selecting: true, picking: true, sheet: null });
 }
 
 export function stopSelecting(): void {
-  useReader.setState({ ...CLEARED, selecting: false });
+  useReader.setState({ ...CLEARED, selecting: false, picking: false });
 }
 
 /** null for ends of two different texts: the Quran and a translation, or two translations. */
@@ -79,7 +79,55 @@ export function touchEnd(point: WordPoint): void {
   const result = selectWords(point, point);
   if (!result.ok) return;
   useFocusMode.setState({ hidden: false });
-  useReader.setState({ ...CLEARED, selecting: true, selection: result.selection });
+  // The word card would cover the toolbar.
+  useReader.setState({
+    ...CLEARED,
+    selecting: true,
+    selection: result.selection,
+    sheet: null,
+  });
+}
+
+/** A selection that a finger draws after it was held down (A26 "Dokunma ve jestler"). */
+export interface Hold {
+  /** The finger came to this word, or to the end sign of an ayah. */
+  to: (point: WordPoint) => void;
+  /** Lifted: the selection stays, with its toolbar. */
+  end: () => void;
+  /** A second finger or the system took the touch: all is as it was before. */
+  cancel: () => void;
+}
+
+/** Until the end the toolbar stays away: it would push the page from under the finger. */
+export function startHold(start: WordPoint): Hold {
+  const { selecting, from, selection, notice } = useReader.getState();
+  const to = (point: WordPoint) => {
+    const result = selectWords(start, point);
+    useReader.setState(
+      result.ok
+        ? { from: null, selection: result.selection, notice: null }
+        : { notice: 'secim.sinir' },
+    );
+  };
+  to(start);
+  return {
+    to,
+    end: () => {
+      useFocusMode.setState({ hidden: false });
+      // The word card would cover the toolbar.
+      useReader.setState({ selecting: true, sheet: null });
+    },
+    cancel: () => useReader.setState({ selecting, from, selection, notice }),
+  };
+}
+
+/** Whether the selected part of an ayah holds a word of it. */
+export function isSelected(part: SelectionPart | undefined, word: string): boolean {
+  if (part === undefined) return false;
+  if (part.words === null) return true;
+  const ref = tryParse(word)?.anchor;
+  const no = ref?.t === 'q' ? ref.ilk : undefined;
+  return no !== undefined && no >= part.words.first && no <= part.words.last;
 }
 
 /** What is drawn as selected: the selection, or the word that was picked first. */

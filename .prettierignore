@@ -33,3 +33,6 @@ apps/editor/src/api/schema.d.ts
 # A23: drizzle-kit writes the migrations, gen-manifest-validator.mjs writes the manifest validator
 apps/mobile/src/db/migrations/
 apps/mobile/src/packs/manifest-schema.generated.js
+# A26: written by mutalaa_pipeline.mushaf_a (olcum_verisi: one row of the mushaf per line; kapi: the looked-at words)
+apps/mobile/src/features/dev-tools/mushaf-a-olcum.json
+apps/mobile/src/features/dev-tools/mushaf-a-ayrisma.json

@@ -45,6 +45,7 @@ from mutalaa_pipeline.qa import (
     KAPILAR,
     LUGAT_KAYNAGI,
     LUGAT_KAYNAK_KIMLIKLERI,
+    MUSHAF_A_KAYNAGI,
     QA_KOMUTU,
     QAC_KAYNAGI,
     QURANWBW_KAYNAGI,
@@ -320,6 +321,10 @@ def komut_qa_run(
         from mutalaa_pipeline.qa.run_ust_veri import komut_qa_run_ust_veri
 
         return komut_qa_run_ust_veri(run=run, gate=gate, config=config, kok=kok)
+    if source == MUSHAF_A_KAYNAGI:  # Mushaf A satir duzeni: G-KAY, G-BUT, G-CAP (A26.2)
+        from mutalaa_pipeline.qa.run_mushaf_a import komut_qa_run_mushaf_a
+
+        return komut_qa_run_mushaf_a(run=run, gate=gate, config=config, kok=kok)
     if source == SURE_ADI_KAYNAGI:  # sure adi adaylari: G-KAY, G-BUT (A11.3)
         from mutalaa_pipeline.qa.run_sure_adlari import komut_qa_run_sure_adlari
 

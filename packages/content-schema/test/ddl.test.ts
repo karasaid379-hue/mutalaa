@@ -46,6 +46,8 @@ const BEKLENEN_TABLOLAR: Record<string, string[]> = {
     'quran_marker',
     'sure',
     'page_map',
+    'page_line',
+    'page_layout',
   ],
   metin: [
     ...ORTAK,
@@ -79,7 +81,6 @@ const BEKLENEN_TABLOLAR: Record<string, string[]> = {
     'tr_form',
     'tr_root_index',
   ],
-  'mushaf-a-cuz': [...ORTAK, 'page_font', 'page_line', 'glyph_word'],
   'mushaf-b': [...ORTAK, 'page_image', 'ayah_box', 'page_map'],
   'ses-katalog': [...ORTAK, 'okuyucu', 'kayit', 'kayit_sure'],
   'ses-zaman': [...ORTAK, 'ayet_zaman', 'kelime_zaman', 'ozel_bolut'],
@@ -188,9 +189,32 @@ const BEKLENEN_SUTUNLAR: Record<string, string[]> = {
     'version',
     'content_hash',
   ],
-  page_font: ['page', 'format', 'data', 'sha256'],
-  page_line: ['page', 'line', 'line_type', 'centered', 'sure'],
-  glyph_word: ['page', 'line', 'pos', 'anchor', 'ayah', 'glyph', 'is_ayah_end'],
+  page_line: [
+    'page',
+    'line',
+    'kind',
+    'sure',
+    'first_word',
+    'last_word',
+    'start_mark_ayah',
+    'centered',
+    'width_milli',
+  ],
+  page_layout: [
+    'id',
+    'layout',
+    'source',
+    'source_commit',
+    'font_sha256',
+    'font_wght',
+    'harfbuzz',
+    'direction',
+    'script',
+    'language',
+    'features',
+    'word_separator',
+    'text_rule',
+  ],
   page_image: ['page', 'format', 'width', 'height', 'data', 'sha256'],
   ayah_box: ['page', 'anchor', 'seq', 'x', 'y', 'w', 'h'],
   okuyucu: ['id', 'ad', 'ad_ar', 'sira'],
@@ -246,13 +270,11 @@ const BELGELI_ROWIDSIZ = [
 /**
  * WITHOUT ROWID tables of the mushaf and audio packs and the Risale lugat table (K-52 madde 9; its table options
  * follow the other keyed lookup tables). The documents give no table options for
- * the mushaf and audio tables (Mobil mimari 11 marks its page_line / glyph_word draft as a proposal, without the
- * option); the DDL files declare them WITHOUT ROWID and this list pins that.
+ * the mushaf and audio tables (the documents list their columns without the option); the DDL files declare them WITHOUT ROWID and this list pins that.
  */
 const DDL_ROWIDSIZ = [
   'lugat',
   'page_line',
-  'glyph_word',
   'ayah_box',
   'okuyucu',
   'kayit',
@@ -275,13 +297,6 @@ const ORNEK_PACK_ID: Record<string, string[]> = {
   'risale-kitap': ['risale-sozler', 'risale-mektubat', 'risale-dizin2'],
   'risale-dizin': ['risale-dizin'],
   'kelime-kok': ['kelime-kok'],
-  'mushaf-a-cuz': [
-    'mushaf-a-cuz-01',
-    'mushaf-a-cuz-09',
-    'mushaf-a-cuz-10',
-    'mushaf-a-cuz-29',
-    'mushaf-a-cuz-30',
-  ],
   'mushaf-b': ['mushaf-b'],
   'ses-katalog': ['ses-katalog'],
   'ses-zaman': ['ses-zaman-ornek-kayit'],
@@ -353,7 +368,6 @@ describe('paketler.json', () => {
       'risale-kitap',
       'risale-dizin',
       'kelime-kok',
-      'mushaf-a-cuz',
       'mushaf-b',
       'ses-katalog',
       'ses-zaman',
@@ -398,16 +412,6 @@ describe('paketler.json', () => {
     expect(kitap.test('risale-dizin')).toBe(false);
     expect(kitap.test('risale-sozler')).toBe(true);
 
-    const cuz = new RegExp(PAKETLER.turler['mushaf-a-cuz']?.desen ?? '^$');
-    for (const kotu of [
-      'mushaf-a-cuz-31',
-      'mushaf-a-cuz-00',
-      'mushaf-a-cuz-1',
-      'mushaf-a-cuz-100',
-    ]) {
-      expect(cuz.test(kotu), kotu).toBe(false);
-    }
-
     const hicbiri = [
       'Core',
       'core-x',
@@ -415,6 +419,7 @@ describe('paketler.json', () => {
       'test-',
       'Test-kucuk',
       'test_kucuk',
+      'mushaf-a-cuz-01',
       'hadis_tecrid',
       'ses-zaman-',
       'kelime-kok-2',
@@ -853,6 +858,76 @@ describe('FTS5 behaviour', () => {
     expect(
       rowidler(db, 'SELECT rowid FROM unit_tri WHERE unit_tri MATCH ?', `"${onekli}"`),
     ).toEqual([2]);
+  });
+
+  describe('page_line and page_layout (K-59)', () => {
+    const SUTUNLAR = BEKLENEN_SUTUNLAR['page_line'] ?? [];
+    type Satir = Record<string, string | number | null>;
+    const AYET: Satir = {
+      page: 1,
+      line: 2,
+      kind: 'ayet',
+      sure: null,
+      first_word: 'q:1:1:1',
+      last_word: 'q:1:1:4',
+      start_mark_ayah: null,
+      centered: 0,
+      width_milli: 15000,
+    };
+    const BASLIK: Satir = {
+      ...AYET,
+      line: 1,
+      kind: 'sure_adi',
+      sure: 1,
+      first_word: null,
+      last_word: null,
+      width_milli: null,
+    };
+    const ekle = (satir: Satir) => () => {
+      yeniVeritabani('core')
+        .prepare(`INSERT INTO page_line VALUES (${SUTUNLAR.map(() => '?').join(',')})`)
+        .run(...SUTUNLAR.map((s) => satir[s] ?? null));
+    };
+
+    it('accepts ayah, surah name and basmala lines', () => {
+      expect(ekle(AYET)).not.toThrow();
+      expect(ekle({ ...AYET, start_mark_ayah: 'q:2:30' })).not.toThrow();
+      expect(ekle(BASLIK)).not.toThrow();
+      expect(ekle({ ...BASLIK, kind: 'besmele', sure: 2 })).not.toThrow();
+    });
+
+    it.each<[string, Satir]>([
+      ['page 0', { ...AYET, page: 0 }],
+      ['page 605', { ...AYET, page: 605 }],
+      ['line 0', { ...AYET, line: 0 }],
+      ['line 16', { ...AYET, line: 16 }],
+      ['unknown kind', { ...BASLIK, kind: 'text' }],
+      ['ayah line with a surah', { ...AYET, sure: 1 }],
+      ['ayah line without a first word', { ...AYET, first_word: null }],
+      ['ayah line without a last word', { ...AYET, last_word: null }],
+      ['ayah line without a width', { ...AYET, width_milli: null }],
+      ['ayah line of zero width', { ...AYET, width_milli: 0 }],
+      ['ayah anchor as a word', { ...AYET, first_word: 'q:1:1' }],
+      ['mark that is not an ayah', { ...AYET, start_mark_ayah: '30' }],
+      ['centered outside 0 and 1', { ...AYET, centered: 2 }],
+      ['surah name without a surah', { ...BASLIK, sure: null }],
+      ['surah 115', { ...BASLIK, sure: 115 }],
+      ['surah name with words', { ...BASLIK, first_word: 'q:1:1:1', last_word: 'q:1:1:1' }],
+      ['surah name with a mark', { ...BASLIK, start_mark_ayah: 'q:1:1' }],
+      ['surah name with a width', { ...BASLIK, width_milli: 1 }],
+    ])('rejects %s', (_ad, satir) => {
+      expect(ekle(satir)).toThrow(/constraint/i);
+    });
+
+    it('keeps page_layout to a single row', () => {
+      const db = yeniVeritabani('core');
+      const yaz = db.prepare(
+        "INSERT INTO page_layout VALUES (?, 'd', 's', 'c', ?, 400, '1', 'rtl', 'Arab', 'ar', '[]', 'U+0020', 'verbatim')",
+      );
+      yaz.run(1, 'a'.repeat(64));
+      expect(() => yaz.run(2, 'a'.repeat(64))).toThrow(/constraint/i);
+      expect(() => yaz.run(1, 'a'.repeat(64))).toThrow(/constraint/i);
+    });
   });
 
   it('rejects rebuild on the contentless tables of risale-dizin (K-44 item 4)', () => {

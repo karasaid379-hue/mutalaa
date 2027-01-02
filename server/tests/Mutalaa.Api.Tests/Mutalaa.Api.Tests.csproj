@@ -29,6 +29,7 @@
   <!-- Yayin onizleme testleri Publisher.Tests'in sentetik icerik tohumunu baglantili dosya olarak kullanir (Publisher'a bagimlilik yok). -->
   <ItemGroup>
     <Compile Include="..\Mutalaa.Publisher.Tests\Support\EndToEndData.cs" Link="Support\EndToEndData.cs" />
+    <Compile Include="..\Mutalaa.Publisher.Tests\Support\MushafTestData.cs" Link="Support\MushafTestData.cs" />
   </ItemGroup>
 
   <!-- Ortak enum JSON'u cikti klasorune kopyalanir (data\enums.json). -->

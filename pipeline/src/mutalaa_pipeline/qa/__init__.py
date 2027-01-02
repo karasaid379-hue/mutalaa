@@ -22,6 +22,8 @@ KAPILAR: Final = ("G-KAY", "G-BUT", "G-CAP", "G-NOR")
 # Ust veri (yapi) kaynaginda normalizasyon yoktur: ar_norm/search_text uretilmez, G-NOR uygulanmaz.
 UST_VERI_KAYNAGI: Final = "tanzil-ust-veri"
 YAPI_KAPILARI: Final = ("G-KAY", "G-BUT", "G-CAP")
+# Mushaf A satir duzeni (A26.2, K-59): ayni uc kapi; satirlar metin tasimaz, G-NOR yok.
+MUSHAF_A_KAYNAGI: Final = "medine-604-duzen"
 # Sure adi adaylari (A11.3): capa uretilmez (G-CAP yok), arama metni uretilmez (G-NOR yok).
 SURE_ADI_KAYNAGI: Final = "sure-adlari-vikipedi"
 SURE_ADI_KAPILARI: Final = ("G-KAY", "G-BUT")
@@ -70,6 +72,7 @@ def kaynak_kapilari(source_id: object) -> tuple[str, ...]:
         return kapilar(HADIS_KAYNAKLARI[str(source_id)])
     if source_id in (
         UST_VERI_KAYNAGI,
+        MUSHAF_A_KAYNAGI,
         QAC_KAYNAGI,
         QURANWBW_KAYNAGI,
         TR_ROOTS_KAYNAGI,

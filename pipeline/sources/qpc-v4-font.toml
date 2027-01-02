@@ -6,4 +6,4 @@ provider = "quran_foundation"
 kaynak_url = "https://api-docs.quran.foundation/docs/tutorials/fonts/font-rendering/"
 atif_metni = "Mushaf sayfa fontları: King Fahd Glorious Qur'an Printing Complex; Quran Foundation aracılığıyla."
 notlar = '''
-Mushaf A çevrimdışı paketi A26'da ele alınır.'''
+Kullanılmaz (K-59, 30 Aralık 2026): dağıtım izni bulunamadı, sonuç "belirsiz" (K-42 madde 9). Depoya, EAS arşivine, expo export çıktısına ve pakete girmez. Yalnız inceleme kaydıdır; Mushaf A digitalkhatt-old-madina-font ile çizilir.'''

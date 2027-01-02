@@ -272,8 +272,13 @@ public class ReleasePreviewTests(SeededReleaseDatabase<ReleasePreviewTests> fixt
 
         using HttpResponseMessage response = await PreviewAsync(admin, new { derleme = "dev" });
 
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.False((await BodyAsync(response)).GetProperty("kapi_raporu").GetProperty("rejected").GetBoolean());
+        // Gercek katalog 604 sayfalik satir duzeni bekler (A26.2), fikstur 40 ayettir: onizleme calisir ve yalniz satir duzeni ihlalleriyle reddeder.
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        JsonElement report = (await BodyAsync(response)).GetProperty("kapi_raporu");
+        AssertRow(report, "paket", "core", "girdi");
+        string[] reasons = [.. report.GetProperty("violations").EnumerateArray().Select(v => v.GetProperty("reason").GetString()!)];
+        Assert.Contains("mushaf-a:sayfa-satir-sayisi", reasons);
+        Assert.All(reasons, r => Assert.StartsWith("mushaf-a:", r, StringComparison.Ordinal));
     }
 
     [Fact]

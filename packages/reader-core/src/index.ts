@@ -107,3 +107,59 @@ export type {
   ResolveFault,
   ResolveResult,
 } from './resolve.js';
+export { drawnWord } from './mushaf-a/drawn-word.js';
+export { COLUMN_MILLI, MIN_SPACE_MILLI, rowLayout, SPACE_MILLI } from './mushaf-a/row-layout.js';
+export type { RowLayout, RowSize } from './mushaf-a/row-layout.js';
+export { drawnMark, drawnWords, rowItems, startsGroup } from './mushaf-a/row-items.js';
+export type { DrawnWord, RowItem, RowWords } from './mushaf-a/row-items.js';
+export {
+  drawnRow,
+  itemPositions,
+  MIN_ROW_EMS,
+  PAGE_ROWS,
+  PAGE_SIDE,
+  pageSize,
+} from './mushaf-a/page-size.js';
+export type { DrawnRow, PageSize } from './mushaf-a/page-size.js';
+export {
+  checkLineLayout,
+  LINE_LAYOUT,
+  linesOnPage,
+  loadPageLines,
+} from './mushaf-a/line-layout.js';
+export type {
+  AyahLine,
+  HeadLine,
+  LineLayoutFault,
+  LineLayoutState,
+  PageLine,
+} from './mushaf-a/line-layout.js';
+export {
+  MAX_ZOOM,
+  MIN_ZOOM,
+  settle,
+  toPage,
+  toScreen,
+  ZOOM_STEP,
+  zoomAt,
+} from './mushaf-a/page-view.js';
+export type { PageSpace, PageTransform, Point } from './mushaf-a/page-view.js';
+export { hitTest, TARGET_WIDTH } from './mushaf-a/hit-test.js';
+export type { ItemBox, RowBox } from './mushaf-a/hit-test.js';
+export { HOLD_MS, NO_PRESS, press, PRESS_SLOP } from './mushaf-a/press.js';
+export type { PressAction, PressEvent, PressState, PressStep } from './mushaf-a/press.js';
+export {
+  ayahOfItem,
+  drawLines,
+  pageBands,
+  placeOfRow,
+  rowOfOffset,
+  rowOfPlace,
+} from './mushaf-a/drawn-page.js';
+export type {
+  DrawnAyahLine,
+  DrawnHeadLine,
+  DrawnItem,
+  DrawnLine,
+  PageBand,
+} from './mushaf-a/drawn-page.js';

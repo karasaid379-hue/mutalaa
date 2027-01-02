@@ -1,6 +1,6 @@
 # A11 · Kur'an yapısı: sure adları, cüz, secde, sayfa eşlemesi
 
-> **Sürüm:** 1.5 · **Tarih:** 13 Kasım 2026 · **Durum:** Taslak · **Bağlı kararlar:** [K-51](../../00-ozet/02-karar-defteri.md#k-51--bağlantı-katmanı-ofsetli-tabloların-korunması-otomatik-türkçe--kök-onayı-değerlendirme-setleri-ve-yayın-kapısı) · [K-26](../../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-07](../../00-ozet/02-karar-defteri.md#k-07--mushaf-görünümü-üç-seçenek) · [K-42](../../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-43](../../00-ozet/02-karar-defteri.md#k-43--kuran-yapı-verisi-kelime-numarası-işaret-tablosu-ve-aday-satırları)
+> **Sürüm:** 1.6 · **Tarih:** 30 Aralık 2026 · **Durum:** Taslak · **Bağlı kararlar:** [K-59](../../00-ozet/02-karar-defteri.md#k-59--mushaf-a-a26) · [K-51](../../00-ozet/02-karar-defteri.md#k-51--bağlantı-katmanı-ofsetli-tabloların-korunması-otomatik-türkçe--kök-onayı-değerlendirme-setleri-ve-yayın-kapısı) · [K-26](../../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-07](../../00-ozet/02-karar-defteri.md#k-07--mushaf-görünümü-üç-seçenek) · [K-42](../../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-43](../../00-ozet/02-karar-defteri.md#k-43--kuran-yapı-verisi-kelime-numarası-işaret-tablosu-ve-aday-satırları)
 > **Faz:** 1 · İçerik hattı · **Önkoşul:** [A10](./A10-tanzil-alimi.md) · **İnsan adımı:** İ-23
 > **Ajanlar:** `hat-gelistirici` · `arastirmaci` · `sunucu-gelistirici` (şema eki gerekirse) · `test-yazari` · `inceleyici` · **Beceriler:** `icerik-hatti` · `capa-gramer` · `metin-butunlugu` · `ef-goc` · **Tahmini oturum:** 2–3
 > **Başlat:** `/asama A11`
@@ -27,7 +27,7 @@ Okuyucunun, aramanın ve atıf ayrıştırıcısının ihtiyaç duyduğu Kur'an 
 
 **Yapılmaz**
 - `quran_word`'ün QAC alanları (kök, lemma, morfoloji) ve QAC karşılaştırması (A17). Açık atıf ayrıştırıcısı (A18).
-- Mod A satır düzeni ve glif verisi, `mushaf-a-cuz-*` paketleri (A26). Mod B (A40). Bu aşama QPC1 düzen dosyalarından yalnız her sayfanın ilk ve son kelimesini okur.
+- Mod A satır düzeni (A26; ayrı paketi yoktur, [K-59](../../00-ozet/02-karar-defteri.md#k-59--mushaf-a-a26)). Mod B (A40). Bu aşama QPC1 düzen dosyalarından yalnız her sayfanın ilk ve son kelimesini okur.
 - `core` paketine yazma: A13 bu aşamanın çıktısını okur; A12 ve A13 önceden bittiyse küçük ek A11.4'te yapılır ve `publish --flavor dev` yeniden çalışır.
 
 ## Tedarik
@@ -135,7 +135,7 @@ dotnet test --solution server/Mutalaa.slnx
 ## Dikkat
 - Sure adları, âyet sayıları, cüz, hizb, secde ve sayfa sınırları hafızadan yazılmaz; testler de sabit değer ezberlemez, kaynak dosyadan ve yapısal kurallardan türetir.
 - Kur'an metni değişmez: kelime bölme yalnız aralık hesaplar, metni kopyalamaz ya da normalize etmez (`metin-butunlugu`).
-- Sayfa düzeni sürümü: QPC2 düzeni QPC1'den 25 sayfada ayrılır. `medine-604` yalnız QPC1 ve Tanzil düzenidir; Mod A (A26) QPC2 ya da başka bir basımın glifleriyle çalışacaksa ayrı düzen kimliği ve ayrı `page_map` satırları gerekir.
+- Sayfa düzeni sürümü: QPC2 düzeni QPC1'den 25 sayfada ayrılır. `medine-604` yalnız QPC1 ve Tanzil düzenidir; Mod A (A26) QPC1 düzenini kullanır ([K-59](../../00-ozet/02-karar-defteri.md#k-59--mushaf-a-a26)); başka bir basım ayrı düzen kimliği ve ayrı `page_map` satırları ister.
 - Vikipedi listesi ve yönlendirmeleri aday kaynağıdır, kanonik değildir: adlar editör onayına kadar `aday` kalır; liste kendi yazımını (ör. şapkasız "Nisa") taşıyabilir, yazımı editör seçer.
 - `alias_key` için yalnız A05 normalleştiricisi kullanılır (Türkçe: geniş anahtar; Arapça: `normalize_ar`); yerel ayarlı küçük harf dönüşümü yasaktır.
 - Riskli adlar (Nûr, Fecr …) yalnız güçlü ipucuyla atıf sayılır; bu kural A18'in ayrıştırıcısında uygulandı (`enrich/citations/gramer.py`; A18.4), burada yalnız işaretlenir.

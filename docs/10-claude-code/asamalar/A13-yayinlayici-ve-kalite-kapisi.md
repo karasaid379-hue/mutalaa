@@ -1,6 +1,6 @@
 # A13 · Yayınlayıcı ve kalite kapısı (ilk `dev` `core`)
 
-> **Sürüm:** 1.7 · **Tarih:** 9 Kasım 2026 · **Durum:** Taslak · **Bağlı kararlar:** [K-47](../../00-ozet/02-karar-defteri.md#k-47--yayın-kapsamı-tutarlılığı-sarkan-bağlantı-ve-çapa-sürekliliği) · [K-46](../../00-ozet/02-karar-defteri.md#k-46--yayın-kaydı-içerik-özetleri-ve-fikstürler) · [K-45](../../00-ozet/02-karar-defteri.md#k-45--manifest-imzası-ve-kanonik-json) · [K-42](../../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-41](../../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme) · [K-37](../../00-ozet/02-karar-defteri.md#k-37--editoryal-şema-ayrıntıları) · [K-21](../../00-ozet/02-karar-defteri.md#k-21--i̇çerik-dağıtımı) · [K-26](../../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-27](../../00-ozet/02-karar-defteri.md#k-27--tek-bağlantı-tablosu)
+> **Sürüm:** 1.8 · **Tarih:** 30 Aralık 2026 · **Durum:** Taslak · **Bağlı kararlar:** [K-59](../../00-ozet/02-karar-defteri.md#k-59--mushaf-a-a26) · [K-47](../../00-ozet/02-karar-defteri.md#k-47--yayın-kapsamı-tutarlılığı-sarkan-bağlantı-ve-çapa-sürekliliği) · [K-46](../../00-ozet/02-karar-defteri.md#k-46--yayın-kaydı-içerik-özetleri-ve-fikstürler) · [K-45](../../00-ozet/02-karar-defteri.md#k-45--manifest-imzası-ve-kanonik-json) · [K-42](../../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-41](../../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme) · [K-37](../../00-ozet/02-karar-defteri.md#k-37--editoryal-şema-ayrıntıları) · [K-21](../../00-ozet/02-karar-defteri.md#k-21--i̇çerik-dağıtımı) · [K-26](../../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-27](../../00-ozet/02-karar-defteri.md#k-27--tek-bağlantı-tablosu)
 > **Faz:** 1 · İçerik hattı · **Önkoşul:** [A07](./A07-editoryal-veritabani.md) · [A12](./A12-arama-indeksi-ve-paket-semasi.md) · **İnsan adımı:** —
 > **Ajanlar:** `sunucu-gelistirici` · `test-yazari` · `hat-gelistirici` (fikstür kaynakları) · `arastirmaci` · `inceleyici` · **Beceriler:** `paket-yayini` · `ef-goc` · `icerik-hatti` · `metin-butunlugu` · `windows-sorun` · **Tahmini oturum:** 4–5
 > **Başlat:** `/asama A13`
@@ -29,7 +29,7 @@
 
 **Yapılmaz**
 - `apps/mobile/scripts/fetch-core.mjs`, `keys.ts` ve uygulamadaki imza doğrulaması (A23).
-- `risale-dizin` ve `risale-{kitap}` paket tanımları (A20). `mushaf-a-cuz-*` (A26). `ses-katalog` ve `ses-zaman-{kayit}` paketleri, ayna yüklemesi ve `ses-test` fikstürü (A27.2; K-41).
+- `risale-dizin` ve `risale-{kitap}` paket tanımları (A20). Mushaf A satır düzeni (`core` içindeki `page_line` ve `page_layout`; A26, [K-59](../../00-ozet/02-karar-defteri.md#k-59--mushaf-a-a26)). `ses-katalog` ve `ses-zaman-{kayit}` paketleri, ayna yüklemesi ve `ses-test` fikstürü (A27.2; K-41).
 - API'nin yayın uçları (A14); `watch` onların bıraktığı kayıtları işler. Canlı depo ve `internal` erişim yöntemi (İ-18, A34).
 - `server/Mutalaa.Publisher/Dockerfile` ve compose `publisher` servisinin imaja bağlanması (`app` profili, `command: ["watch"]`): A14'e devredildi (A03 bu Dockerfile'ı A13'e yazmıştı). A13'te Yayınlayıcı ana makinede `dotnet run` ile çalışır.
 

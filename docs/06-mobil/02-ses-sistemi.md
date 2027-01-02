@@ -283,7 +283,7 @@ Makine `createPlayerMachine(engine, resolveTracks, saved)` fabrikasıyla kurulur
 
 ## 6. Vurgu: âyet ve kelime
 
-- **Âyet vurgusu** bütün v1 kayıtlarında çalışır. `usePlayback` konumu `ayet_zaman` dizisinde ikili aramayla âyete çevrilir; okuyucuya giden çapa vurgulanır: Mushaf A'da âyetin glifleri, Mushaf B'de `ayah_box` kutuları, Mushaf C'de metin parçaları ([Mobil mimari](./01-mobil-mimari.md), bölüm 7).
+- **Âyet vurgusu** bütün v1 kayıtlarında çalışır. `usePlayback` konumu `ayet_zaman` dizisinde ikili aramayla âyete çevrilir; okuyucuya giden çapa vurgulanır: Mushaf A'da âyetin kelimeleri, Mushaf B'de `ayah_box` kutuları, Mushaf C'de metin parçaları ([Mobil mimari](./01-mobil-mimari.md), bölüm 7).
 - **Kelime takibi** `kelimeTakibi` bayrağıyla sonra açılır. QUD kelime numarası âyet içinde 1 tabanlıdır ve QPC/DigitalKhatt kelime bölünmesine göredir; Tanzil kelime çapalarıyla (A11, A17) eşlemesi içerik hattında doğrulanır, eşleşmeyen âyette kelime vurgusu yapılmaz (SK-5). Mushaf B'de kelime kutusu olmadığı için yalnız âyet vurgusu vardır.
 - **Görünüm.** Âyette zemin tonu, kelimede zemin ile alt çizgi; renk tek başına anlam taşımaz. Hareketi Azalt açıkken yumuşak kaydırma yerine doğrudan atlanır.
 - `packages/player/src/timing.ts`: `activeFrameAt(frames, tMs)` ve `activeWordAt(segments, tMs)` ikili aramayla çalışır. `currentTime` ortam zamanı olduğu için hız değişse de bölütler geçerlidir. Vurgu gecikmesi 100 ms güncelleme ile zamanlama sapmasının toplamıdır; her güncellemede yalnız durumu değişen bileşen yeniden çizilir.

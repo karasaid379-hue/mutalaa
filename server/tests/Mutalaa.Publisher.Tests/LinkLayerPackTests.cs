@@ -479,10 +479,10 @@ public class LinkLayerPackTests
         CancellationToken ct = TestContext.Current.CancellationToken;
         using PackTestData.TempDir dir = new();
         EditorialSnapshot snapshot = Snapshot([Gate("benzer_ayet", "silver", "gecti"), Gate("benzer_ayet", "silver", "gecti", "alim")]);
-        PackContent content = Assemble(BuildFlavor.Public, snapshot, "core");
+        PackContent content = MushafTestData.Attach(Assemble(BuildFlavor.Public, snapshot, "core"));
         SqlitePackWriter writer = new(PackTestData.Definitions(), new FixedClock(new DateTimeOffset(2026, 11, 13, 9, 0, 0, TimeSpan.Zero)));
 
-        PackFile file = await writer.WriteAsync(content, new PackWriteRequest(dir.Path, "2026.11.0", "2026.11.13-abcdef0", snapshot.Sources), ct);
+        PackFile file = await writer.WriteAsync(content, new PackWriteRequest(dir.Path, "2026.11.0", "2026.11.13-abcdef0", [.. snapshot.Sources, MushafTestData.Source()]), ct);
 
         Assert.True(file.SelfCheck.Passed, file.SelfCheck.FailedNames);
         SqliteConnectionStringBuilder builder = new() { DataSource = file.Path, Pooling = false, Mode = SqliteOpenMode.ReadOnly };

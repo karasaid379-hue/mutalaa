@@ -133,8 +133,8 @@ describe('Reusables files', () => {
 });
 
 describe('icons', () => {
-  it('the 26 icons of the design are in the library', () => {
-    expect(Object.keys(icons)).toHaveLength(26);
+  it('the 28 icons of the design are in the library', () => {
+    expect(Object.keys(icons)).toHaveLength(28);
     for (const [name, icon] of Object.entries(icons)) {
       expect({ name, type: typeof icon }).not.toEqual({ name, type: 'undefined' });
     }

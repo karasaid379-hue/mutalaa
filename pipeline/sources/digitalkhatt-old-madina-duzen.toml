@@ -1,0 +1,11 @@
+# A26.0 (2026-12-30) · kaynak: docs/04-icerik/01-kaynaklar.md §3.1 · karar: K-59
+slug = "digitalkhatt-old-madina-duzen"
+tur = "mushaf_duzeni"
+baslik = "DigitalKhatt Old Madina sınama metni ve satır düzeni"
+surum = "37d0f140511ba87a4a8a05995c5b9d8abd582f3d"
+provider = "DigitalKhatt"
+kaynak_url = "https://github.com/DigitalKhatt/digitalkhatt-js/tree/37d0f140511ba87a4a8a05995c5b9d8abd582f3d/apps/site-angular/src/app/services/oldmadina"
+atif_metni = "Mushaf sayfa düzeni karşılaştırması: DigitalKhatt."
+notlar = '''
+Yalnız karşılaştırma girdisidir; metin olarak alınmaz ve pakete girmez. v1.json: 604 sayfanın satır düzeni ve ortalanan satırlar; corpus.json: yazı tipinin kendi sınama metni (çizim eşlemesinin denetimi).
+Alma: data/gelen/digitalkhatt-old-madina-metin/2026-12-30/ (SHA-256 SHA256SUMS dosyasında).'''

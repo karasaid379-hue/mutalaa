@@ -1,0 +1,13 @@
+# A26.0 (2026-12-30) · kaynak: docs/04-icerik/01-kaynaklar.md §3.1 · karar: K-59
+slug = "medine-1405-tarama"
+tur = "baski"
+baslik = "Medine mushafı, 1405 (1984) baskısı, tarama"
+surum = "sha256-f950d1ba3e4ab11ca77f2ec5bb997c044fa4a0dd60fcaf8ffc8794fe7c18f72d"
+provider = "archive.org"
+kaynak_url = "https://archive.org/details/mushaf_madinah_tercetak"
+atif_metni = "Baskı karşılaştırması: Medine mushafı, 1405 baskısı (archive.org taraması)."
+baski_bilgisi = { yayinevi = "Mücemma'u'l-Melik Fehd" }
+notlar = '''
+Yalnız yerel kıyas içindir: satır bölünmesi ve ortalanan satırlar bununla doğrulanır (A26.1). Pakete ve uygulamaya girmez.
+Künyede 1406 yazar; inceleme kurulunun kararı 1405 tarihlidir. Sayfa p, görüntü p + 4'tür (604 sayfada doğrulandı).
+Alma: data/gelen/medine-1405-tarama/2026-12-30/ (212.698.127 bayt zip, 627 jp2; archive.org SHA-1 değeriyle doğrulandı). Yedek: aynı öğedeki 1405 (1985) baskısı.'''

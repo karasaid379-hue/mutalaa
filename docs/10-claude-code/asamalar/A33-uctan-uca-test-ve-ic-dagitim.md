@@ -1,7 +1,7 @@
 # A33 · Uçtan uca testler, performans, iç dağıtım
 
-> **Sürüm:** 1.4 · **Tarih:** 28 Aralık 2026 · **Durum:** Taslak · **Bağlı kararlar:** [K-58](../../00-ozet/02-karar-defteri.md#k-58--seçim-kelime-kartı-bağlantılar-ve-geri-dönüş-a25) · [K-54](../../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) · [K-42](../../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-17](../../00-ozet/02-karar-defteri.md#k-17--arama-sqlite-fts5) · [K-15](../../00-ozet/02-karar-defteri.md#k-15--hesap-ve-senkron-v1xte) · [K-09](../../00-ozet/02-karar-defteri.md#k-09--mobil-teknoloji)
-> **Faz:** 2 · **Önkoşul:** [A24](./A24-okuyucu-mushaf-c.md) · [A25](./A25-secim-kelime-karti-baglantilar.md) · [A26](./A26-mushaf-a.md) · [A27](./A27-ses-sistemi.md) · [A28](./A28-arama-ekrani.md) · [A29](./A29-kutuphane-ve-depolama.md) · [A30](./A30-defterim-ve-ilerleme.md) · [A31](./A31-hadis-ve-risale-okuyuculari.md) · [A32](./A32-ayarlar-erisilebilirlik-oz-test.md) · **İnsan adımı:** İ-21
+> **Sürüm:** 1.6 · **Tarih:** 1 Ocak 2027 · **Durum:** Taslak · **Bağlı kararlar:** [K-59](../../00-ozet/02-karar-defteri.md#k-59--mushaf-a-a26) · [K-58](../../00-ozet/02-karar-defteri.md#k-58--seçim-kelime-kartı-bağlantılar-ve-geri-dönüş-a25) · [K-54](../../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) · [K-42](../../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-17](../../00-ozet/02-karar-defteri.md#k-17--arama-sqlite-fts5) · [K-15](../../00-ozet/02-karar-defteri.md#k-15--hesap-ve-senkron-v1xte) · [K-09](../../00-ozet/02-karar-defteri.md#k-09--mobil-teknoloji)
+> **Faz:** 2 · **Önkoşul:** [A24](./A24-okuyucu-mushaf-c.md) · [A25](./A25-secim-kelime-karti-baglantilar.md) · [A26](./A26-mushaf-a.md) · [A27](./A27-ses-sistemi.md) · [A28](./A28-arama-ekrani.md) · [A29](./A29-kutuphane-ve-depolama.md) · [A30](./A30-defterim-ve-ilerleme.md) · [A31](./A31-hadis-ve-risale-okuyuculari.md) · [A32](./A32-ayarlar-erisilebilirlik-oz-test.md) · **İnsan adımı:** İ-21, İ-39 (yalnız iOS'ta Mushaf A görünürlüğünü bekletir)
 > **Ajanlar:** `test-yazari` · `arayuz-denetcisi` · `arastirmaci` · `mobil-gelistirici` · `inceleyici` · `belge-bekcisi` · **Beceriler:** `mobil-ekran` · `paket-yayini` · `windows-sorun` · **Tahmini oturum:** 3–5
 > **Başlat:** `/asama A33`
 
@@ -86,14 +86,15 @@ Kendimiz yapacağımız işler: dokuz Maestro akışı ve göç akışı, eksik 
 - Arama: A28 ekranı ve sorgu kümesi, sürüm kipinde, `core` ve üç isteğe bağlı paket bağlıyken (B-02; Arama §6); hedef 50 ms altı, p95 < 50 ms (K-17). B-02 üç paketi adıyla vermez; bağlanan paketler ve sürümleri raporda yazılır. Açılıştan sonraki ilk sorgu ayrı yazılır; JSON rapora eklenir.
 - Kıyas ekranına kelime kartı açılışı ve Bağlantılar ilk sonuç süresi eklenir; hedef ≤ 100 ms (öneri).
 - Sayfa çevirme: Flashlight ile `perf-sayfa-cevir.yaml` koşulur; `gfxinfo` sıfırlanır ve takılan kare oranı ≤ %5 (öneri) okunur. iOS Instruments Mac ister.
-- Soğuk açılış ≤ 2,5 s (B-13, öneri), bellek < 200 MB (öneri), uygulama boyutu kaydı; yöntemler A33.1 doğrulamasıyla.
+- Soğuk açılış ≤ 2,5 s (B-13, öneri), bellek ve Mod A ölçümleri Mobil mimari §9 sınırları ve yöntemiyle, uygulama boyutu kaydı; yöntemler A33.1 doğrulamasıyla.
+- Okuyucunun bellek kullanımını azaltma ([K-59](../../00-ozet/02-karar-defteri.md#k-59--mushaf-a-a26) madde 11): düşük donanımlı telefonda (Redmi 12) 604 sayfada Mod A 291 / 328 / 338 MB, Mod C 259 / 325 / 343 MB ölçüldü (ortalama / P95 / tepe; [A26](./A26-mushaf-a.md#a265--kapanış) A26.5). Aşım okuyucunun bütününe aittir; nedeni ölçülür ve azaltılır.
 - Claude Code komutları, rapor şablonunu ve kıyas ekranı kodunu hazırlar; ölçümü kullanıcı referans cihazda yapar.
 - **Bitti sayılır:** Ölçüm düzeni ve rapor şablonu hazır; ölçümler cihaz modeli, derleme ve paket sürümleriyle rapora işlendi ya da kullanıcıya bırakıldı olarak yazılı; bütçeyi aşan ölçü için Arama §6'daki sırayla iş kaydı yazılı.
 
 ### A33.4 · Erişilebilirlik ölçümü
 - Otomatik: `ui-tokens` kontrast testi (4,5:1 eşiği; altın yalnız süs).
 - Android Erişilebilirlik Tarayıcısı ve Xcode Accessibility Inspector taramalarını kullanıcı yapar; bulgular rapora girer.
-- Elle kontrol listesi (Test stratejisi §11, Tasarım sistemi §9): TalkBack ve VoiceOver ile dört E2E akışı (1–4); Mod A'da glif katmanı gizli ve her âyet tek öğe; metin %200; dokunma hedefi 48 (K-54); Hareketi Azalt; her jestin düğmesi; renk tek başına anlam taşımaz; Fâtiha ve Bakara 255 üç çizim yolunda okunur (B-10). Claude Code listeyi `.tmp/a33/erisilebilirlik.md` olarak hazırlar, kullanıcı cihazda doldurur; `arayuz-denetcisi` kaynak kodda erişilebilirlik etiketlerini, rolleri ve dokunma hedeflerini denetler.
+- Elle kontrol listesi (Test stratejisi §11, Tasarım sistemi §9): TalkBack ve VoiceOver ile dört E2E akışı (1–4); Mod A'da çizim katmanı gizli ve her âyet tek öğe (Android'de yalnız Türkçe adres); metin %200; dokunma hedefi 48 (K-54; Mod A'da yükseklik istisnası, [K-59](../../00-ozet/02-karar-defteri.md#k-59--mushaf-a-a26)); Hareketi Azalt; her jestin düğmesi; renk tek başına anlam taşımaz; Fâtiha ve Bakara 255 üç çizim yolunda okunur (B-10; Android'de Mod A yalnız Türkçe adresi okur, K-59 istisnası). Claude Code listeyi `.tmp/a33/erisilebilirlik.md` olarak hazırlar, kullanıcı cihazda doldurur; `arayuz-denetcisi` kaynak kodda erişilebilirlik etiketlerini, rolleri ve dokunma hedeflerini denetler.
 - **Bitti sayılır:** Liste hazır; dolu kısmı rapora bağlı; açık bulgular iş olarak yazılı.
 
 ### A33.5 · İç dağıtım ve dış test
@@ -111,6 +112,7 @@ Kendimiz yapacağımız işler: dokuz Maestro akışı ve göç akışı, eksik 
   - Sentry yerel katmanı yeniden değerlendirilir (K-54 madde 10; `/karar`).
 - Dış test: davetli kullanıcılar aynı `internal` derlemeyi kullanır. Android'de EAS iç dağıtım bağlantısı verilir; iOS'ta cihaz `eas device:create` ile kaydedilir ya da kullanıcı derlemeyi TestFlight'a elle yükler. Davet listesi ve geri bildirim kanalı kullanıcının işidir.
 - **A25'ten iOS cihaz listesi** ([K-58](../../00-ozet/02-karar-defteri.md#k-58--seçim-kelime-kartı-bağlantılar-ve-geri-dönüş-a25) madde 11). iOS derlemesi olunca kullanıcı yürütür: "Seç" kipi, VoiceOver ile seçim, kelime kartı ve Bağlantılar paneli, dinamik yazı boyutu, kenardan geri kaydırma, alt sayfa hareketleri, derin bağlantı ve paylaşım. Liste yürütülmeden iOS desteği ilan edilmez.
+- **A26'dan iOS listesi (İ-39; [K-59](../../00-ozet/02-karar-defteri.md#k-59--mushaf-a-a26)).** iOS derlemesi olunca kullanıcı yürütür: VoiceOver'ın Mod A'da Arapça metni okuması, "Seç" kipinde VoiceOver sırası, yazı tipinin çizimi, dokunma ve yakınlaştırma. Geçmeden Mod A iOS'ta `internal` ve `public` derlemede kapalı kalır; A33'ün Android işleri beklemez.
 - **Bitti sayılır:** `internal` derleme ekip cihazında açılıyor; kalite kapısı temiz; dış test durumu ilerleme dosyasında yazılı.
 
 ### A33.6 · B tablosu ve rapor
@@ -127,6 +129,7 @@ Kendimiz yapacağımız işler: dokuz Maestro akışı ve göç akışı, eksik 
 - [ ] `verify --flavor internal` 0 ile bitiyor; `internal` derleme ekip cihazına kurulup açıldı.
 - [ ] Dış test durumu ilerleme dosyasında yazılı.
 - [ ] A25'in iOS listesi yürütüldü; yürütülmediyse raporda yazılı ve iOS desteği ilan edilmedi (K-58 madde 11).
+- [ ] İ-39 (Mushaf A iOS listesi) yürütüldü; yürütülmediyse raporda yazılı ve Mod A iOS'ta kapalı (K-59).
 - [ ] B-01…B-04 ve B-07…B-13 tablosunda her satır durum ve kanıt taşıyor.
 
 ## Doğrulama
@@ -160,6 +163,7 @@ adb shell dumpsys gfxinfo <paket-adi> | grep -i "janky"
 
 ## İnsan adımları
 - İ-21 · Referans cihazların seçimi: A33.3'ten önce gerekir.
+- İ-39 · Mushaf A iOS listesi: iOS derlemesi ister; yalnız iOS'ta Mod A görünürlüğünü bekletir.
 - İ-15 · Expo hesabı ve `eas login` (iOS için Apple Developer): A33.5'ten önce. İ-18 · Canlı içerik deposu: `internal` derlemenin paket indirmesi için. İ-22 · "Öneri" hedeflerin onayı: B tablosu kapanmadan önce.
 - Maestro akışlarının emülatörde koşumu, referans cihazdaki ölçümler, elle erişilebilirlik denetimi (TalkBack, VoiceOver) ve tarayıcı taramaları kullanıcıyla yapılır.
 

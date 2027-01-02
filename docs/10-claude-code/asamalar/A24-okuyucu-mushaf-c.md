@@ -88,7 +88,7 @@ React Native 0.88.2'de Android 15 (API 35) ve üstünde satır başındaki harfi
 Expo SDK 59 kararlı olunca (React Native 0.89) seçim yeniden değerlendirilir ([K-09](../../00-ozet/02-karar-defteri.md#k-09--mobil-teknoloji)).
 
 ## Adımlar
-### A24.0 · Kararlar, tedarik ve kapı ekranı
+### A24.0 · Tedarik, kararlar ve kapı ekranı
 - Kararlar (K-57; K-42, K-46, K-47, K-54) ve BÇ-20, BÇ-38, BÇ-51 işlenir; yazı tipi indirilir ve lisansı incelenir.
 - Geliştirici menüsüne "Çizim sınaması" ekranı:
   - Matris: Amiri Quran × üç hizalama × `overflow` açık ve kapalı × %100 ve %200. U+0671 ve lam-elif `core` metninden, U+0622 sentetik metinden gelir. Kutunun sağ kenarı ince çizgiyle işaretlenir, aynı kelime satır ortasında da çizilir.

@@ -24,8 +24,10 @@ import {
   type SyntheticCore,
 } from './support/quran-core';
 
-// The pager stands behind the public API of the reader and is not drawn here; it would load Gesture Handler.
+// The pager and the pane of Mushaf A stand behind the public API of the reader and are not drawn here; they would load
+// Gesture Handler.
 jest.mock('../src/features/reader/pager/Pager', () => ({ Pager: () => null }));
+jest.mock('../src/features/reader/mushaf-a/MushafAPane', () => ({ MushafAPane: () => null }));
 
 const mockFont = { loaded: true };
 jest.mock('expo-font', () => ({

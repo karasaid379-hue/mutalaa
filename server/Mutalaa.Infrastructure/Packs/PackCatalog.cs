@@ -21,6 +21,11 @@ public enum PackSourceRole
 
     /// <summary>Lugat maddesi kaynagi (risale-dizin'de lugat-rnk, lugat-sozluk-rganeyev ve risale-kelime-frekans; K-52 madde 9 ve 14): kaynagin lugat_madde satirlari pakete lugat tablosuna girer.</summary>
     Glossary = 4,
+
+    /// <summary>
+    /// Mushaf A satir duzeni (core'da medine-604-duzen; K-59): kaynagin page_map satirlari pakete page_line olarak girer, page_map tablosuna girmez.
+    /// </summary>
+    MushafLines = 5,
 }
 
 /// <summary>
@@ -44,6 +49,7 @@ public sealed record PackSourceBinding(string Slug, PackSourceRole Role, bool Re
 /// CarriesLexicon: paket word_morph, root, lemma (QAC Arapca ve Turkce, K-51 madde 9), lemma_gloss, tr_root_index ve tr_form tablolarini doldurur (yalniz kelime-kok).
 /// Book: Risale kitap paketi (risale-{kitap}, A20.4): yalniz unit tasir (arama tablosu, xref_idx ve page_map yoktur); birimleri kaynagin (93 kitap tek
 /// kaynaktan, risale-rnk-metin, gelir) capa oneki <see cref="AnchorPrefix"/> ile ayrilir; dil ve yon pack_meta'ya yazilir.
+/// Mushaf: paketin tasidigi Mushaf A satir duzeninin beklenen kimligi ve sayilari (yalniz core; A26.2).
 /// IndexesBooks: risale-dizin: unit yerine unit_ref ile icerigi olmayan unit_fts ve unit_tri satirlari, Risale uclu xref_idx, page_map ve lugat (Glossary kaynaklari) tasir.
 /// </summary>
 public sealed record PackDefinition(
@@ -55,7 +61,8 @@ public sealed record PackDefinition(
     bool CarriesQuranStructure = false,
     bool CarriesLexicon = false,
     RisaleBook? Book = null,
-    bool IndexesBooks = false)
+    bool IndexesBooks = false,
+    MushafLayout? Mushaf = null)
 {
     public int SchemaVersion => PackFormat.SchemaVersion;
 
@@ -206,8 +213,12 @@ public sealed class PackCatalog
                 new PackSourceBinding("tanzil-simple-clean", PackSourceRole.Attribution, Required: true),
                 new PackSourceBinding("tanzil-ust-veri", PackSourceRole.Structure, Required: true, PageMapLayout: "medine-604"),
                 new PackSourceBinding(QursimSlug, PackSourceRole.Attribution, Required: false),
+
+                // Required: false, cunku tablosuz internal yayin terfi edilebilir; yeni uretimde satirsiz core'u MushafLayoutCheck reddeder.
+                new PackSourceBinding(MushafLayout.Default.Source, PackSourceRole.MushafLines, Required: false),
             ],
-            CarriesQuranStructure: true),
+            CarriesQuranStructure: true,
+            Mushaf: MushafLayout.Default),
         new PackDefinition(
             KelimeKokPackId,
             "Kelime, kök ve lemma (QAC)",

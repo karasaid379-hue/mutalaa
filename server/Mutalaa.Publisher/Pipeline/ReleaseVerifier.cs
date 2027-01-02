@@ -302,7 +302,7 @@ public sealed class ReleaseVerifier(PublisherContext context)
         }
     }
 
-    private static void InspectPackFile(string path, string label, BuildFlavor flavor, ManifestPack pack, PackDefinitions definitions, List<VerifyFinding> findings)
+    private void InspectPackFile(string path, string label, BuildFlavor flavor, ManifestPack pack, PackDefinitions definitions, List<VerifyFinding> findings)
     {
         PackFileMeta meta;
         IReadOnlyList<string> sources;
@@ -329,11 +329,20 @@ public sealed class ReleaseVerifier(PublisherContext context)
                         a.SourceId, "kitap", a.Title, null, a.Version ?? string.Empty, null, a.SourceUrl, null, null, null, a.RequiredCredit, null, a.NoticeText, null)),
                 ];
 
+                // A26.2'den once yayimlanmis core'da satir duzeni tablolari yoktur (K-59): ikisi de yoksa kabul edilir, biri varsa ikisi de tam olmalidir.
                 // Kismi yayinda tasinan eski paket kendi semasiyla dogrulanir. Okunamayan sema surumu guncel sema sayilir: user_version maddesi kirmizi olur.
                 int schema = PackFormat.IsReadable(pack.SchemaVersion) ? pack.SchemaVersion : PackFormat.SchemaVersion;
                 report = PackSelfCheck.RunOnFile(
                     path,
-                    new PackSelfCheckExpectations(pack.PackId, pack.Version, definitions.ExpectedTables(type, schema), expectedMeta, sourceRows, schema));
+                    new PackSelfCheckExpectations(
+                        pack.PackId,
+                        pack.Version,
+                        definitions.ExpectedTables(type, schema),
+                        expectedMeta,
+                        sourceRows,
+                        schema,
+                        context.Catalog.TryGet(pack.PackId, out PackDefinition? definition) ? definition.Mushaf : null,
+                        AllowsMissingMushaf: true));
             }
             else
             {

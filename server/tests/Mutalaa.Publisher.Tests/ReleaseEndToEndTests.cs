@@ -390,7 +390,7 @@ public class ReleaseEndToEndTests(PublishedWorld world, PostgresFixture postgres
             // Ayet etiketi "{s}:{a}" (sure adlari onaylanana kadar), sure tablosu bos.
             Assert.Equal("1:1", db.Column("SELECT label FROM unit WHERE anchor = 'q:1:1'").Single());
             Assert.Equal(0, db.Scalar<int>("SELECT count(*) FROM sure"));
-            Assert.Equal(["tanzil-simple-clean", "tanzil-ust-veri", "tanzil-uthmani"], db.Column("SELECT source_id FROM pack_source ORDER BY source_id"));
+            Assert.Equal(["medine-604-duzen", "tanzil-simple-clean", "tanzil-ust-veri", "tanzil-uthmani"], db.Column("SELECT source_id FROM pack_source ORDER BY source_id"));
         });
     }
 

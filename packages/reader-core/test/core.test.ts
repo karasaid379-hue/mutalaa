@@ -47,7 +47,7 @@ describe.skipIf(!hasRealCore)('core.db', () => {
     const map = await loadPageMap(sql);
     pages = map.state === 'hazir' ? map.pages : [];
     expect(map.state).toBe('hazir');
-  });
+  }, 60_000);
   afterAll(() => db.close());
 
   it('all 6,236 ayahs are cut without a loss, and all 77,429 words have their text', () => {

@@ -192,13 +192,13 @@ describe('PackConnections', () => {
     const packs = new PackConnections();
     opened.push(packs);
     for (const n of [1, 2, 3, 4]) {
-      const pack = ref(`mushaf-a-cuz-0${n}`);
+      const pack = ref(`tefsir-deneme-${n}`);
       install(pack);
       expect(await packs.use(pack, (sql) => sql.get('PRAGMA query_only'))).toEqual({
         query_only: 1,
       });
     }
-    expect(packs.openPacks).toEqual(['mushaf-a-cuz-02', 'mushaf-a-cuz-03', 'mushaf-a-cuz-04']);
+    expect(packs.openPacks).toEqual(['tefsir-deneme-2', 'tefsir-deneme-3', 'tefsir-deneme-4']);
     expect(content.attachedPacks).toEqual([]);
   });
 });

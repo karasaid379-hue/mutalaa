@@ -28,6 +28,7 @@ import { useBlocks } from '../hooks/usePageContent';
 import { useReader } from '../hooks/useReader';
 import { useWordNodes } from '../hooks/useWordNodes';
 import type { Pane } from '../layout';
+import { MushafAPane, type MushafALook } from '../mushaf-a/MushafAPane';
 import { WordSpans } from '../mushaf-c/AyahFlow';
 import { touch as touchSelection, touchEnd } from '../selection/pick';
 import { ayahItems, AyahList, ayahParagraphs } from './AyahList';
@@ -42,7 +43,7 @@ export type { RestoreTarget } from './PaneScroller';
 /** The text of a pane: the ayah by ayah list starts with the Arabic. */
 const viewOf = (pane: Pane): ReadingView => (pane === 'meal' ? 'meal' : 'mushaf-c');
 
-/** The list that waits for its meal. */
+/** A list that waits for its meal, and a page that is drawn in another way. */
 const WAITING = { state: 'yukleniyor' } as const;
 
 /** `q:2:255` of the word `q:2:255:3`. */
@@ -84,6 +85,8 @@ export interface ReaderPageProps {
   restoreRef: RefObject<RestoreTarget | null>;
   /** The reader moved: the place that is now at the top of the driving pane. */
   onPlace: (page: number, place: ReadingPlace) => void;
+  /** The page is drawn in the lines of the Medina mushaf; left out: as flowing text. */
+  medine?: MushafALook;
 }
 
 export const ReaderPage = memo(function ReaderPage({
@@ -99,13 +102,15 @@ export const ReaderPage = memo(function ReaderPage({
   topsRef,
   restoreRef,
   onPlace,
+  medine,
 }: ReaderPageProps) {
   const words = useWordNodes(page);
   const content = useAyahs(range);
   const withMeal = panes.includes('meal') || panes.includes('ayetler');
   const read = useMeals(withMeal ? meal : null, range);
   const meals: Meals = withMeal && mealFailed ? { state: 'hata', retry: onRetryMeal } : read;
-  const drawn = useBlocks(page, content);
+  // The blocks are those of the flowing text.
+  const drawn = useBlocks(page, medine === undefined ? content : WAITING);
 
   const ayahs = content.state === 'hazir' ? content.ayahs : undefined;
   const markers = content.state === 'hazir' ? content.markers : undefined;
@@ -289,73 +294,94 @@ export const ReaderPage = memo(function ReaderPage({
   return (
     <WordSpans.Provider value={words}>
       <View style={{ width, flexDirection: 'row' }}>
-        {panes.map((pane) => (
-          <PaneScroller
-            key={pane}
-            ref={(handle) => {
-              handles.current[pane] = handle;
-            }}
-            pane={pane}
-            page={page}
-            width={paneWidth}
-            column={columns[pane]}
-            testID={`${pane === 'ayetler' ? 'ayet' : pane}-kaydirici-${page}`}
-            paragraphs={paragraphs[pane]}
-            restoreRef={restoreRef}
-            onTouch={touch}
-            onPlace={moved}
-          >
-            {pane === 'sayfa' ? (
-              <PageView
-                content={drawn}
-                activeAyah={marked}
-                onWordPress={pressWord}
-                onEndPress={pressEnd}
-              />
-            ) : pane === 'meal' ? (
-              <Ready content={content}>
-                {({ ayahs: shownAyahs }) =>
-                  meals.state === 'hata' ? (
-                    <MealProblem onRetry={meals.retry} />
-                  ) : (
-                    <Ready content={meals}>
-                      {(found) => (
-                        <MealList
-                          page={page}
-                          ayahs={shownAyahs}
-                          results={found.results}
-                          active={marked}
-                          onPress={pressEntry}
-                          onLink={follow}
-                        />
-                      )}
-                    </Ready>
-                  )
-                }
-              </Ready>
-            ) : (
-              <Ready content={content} quran>
-                {({ surahs }) =>
-                  items === undefined ? (
-                    <Ready content={WAITING}>{() => null}</Ready>
-                  ) : (
-                    <AyahList
-                      page={page}
-                      items={items}
-                      surahs={surahs}
-                      // Inside the list: its boxes are measured from the top of the pane.
-                      notice={meals.state === 'hata' ? <MealProblem onRetry={meals.retry} /> : null}
-                      noMeal={meal === null}
-                      onWordPress={pressWord}
-                      onEndPress={pressEnd}
-                      onLink={follow}
-                    />
-                  )
-                }
-              </Ready>
-            )}
-          </PaneScroller>
-        ))}
+        {panes.map((pane) => {
+          const keepHandle = (handle: PaneHandle | null) => {
+            handles.current[pane] = handle;
+          };
+          return pane === 'sayfa' && medine !== undefined ? (
+            <MushafAPane
+              key={pane}
+              ref={keepHandle}
+              page={page}
+              width={paneWidth}
+              content={content}
+              medine={medine}
+              activeAyah={marked}
+              restoreRef={restoreRef}
+              onWordPress={pressWord}
+              onEndPress={pressEnd}
+              pointOf={pointOf}
+              onTouch={touch}
+              onPlace={moved}
+            />
+          ) : (
+            <PaneScroller
+              key={pane}
+              ref={keepHandle}
+              pane={pane}
+              page={page}
+              width={paneWidth}
+              column={columns[pane]}
+              testID={`${pane === 'ayetler' ? 'ayet' : pane}-kaydirici-${page}`}
+              paragraphs={paragraphs[pane]}
+              restoreRef={restoreRef}
+              onTouch={touch}
+              onPlace={moved}
+            >
+              {pane === 'sayfa' ? (
+                <PageView
+                  content={drawn}
+                  activeAyah={marked}
+                  onWordPress={pressWord}
+                  onEndPress={pressEnd}
+                />
+              ) : pane === 'meal' ? (
+                <Ready content={content}>
+                  {({ ayahs: shownAyahs }) =>
+                    meals.state === 'hata' ? (
+                      <MealProblem onRetry={meals.retry} />
+                    ) : (
+                      <Ready content={meals}>
+                        {(found) => (
+                          <MealList
+                            page={page}
+                            ayahs={shownAyahs}
+                            results={found.results}
+                            active={marked}
+                            onPress={pressEntry}
+                            onLink={follow}
+                          />
+                        )}
+                      </Ready>
+                    )
+                  }
+                </Ready>
+              ) : (
+                <Ready content={content} quran>
+                  {({ surahs }) =>
+                    items === undefined ? (
+                      <Ready content={WAITING}>{() => null}</Ready>
+                    ) : (
+                      <AyahList
+                        page={page}
+                        items={items}
+                        surahs={surahs}
+                        // Inside the list: its boxes are measured from the top of the pane.
+                        notice={
+                          meals.state === 'hata' ? <MealProblem onRetry={meals.retry} /> : null
+                        }
+                        noMeal={meal === null}
+                        onWordPress={pressWord}
+                        onEndPress={pressEnd}
+                        onLink={follow}
+                      />
+                    )
+                  }
+                </Ready>
+              )}
+            </PaneScroller>
+          );
+        })}
       </View>
     </WordSpans.Provider>
   );

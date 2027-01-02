@@ -39,6 +39,9 @@ public class VectorCoverageTests
         ["manifest/schema.jsonl"] = "Mutalaa.Publisher.Tests kosar",
         // Hibrit mantiksal saat (K-56 madde 6): C# uygulamasi senkron ucuyla gelir ve vektoru o zaman kosar.
         ["hlc/hlc.jsonl"] = "C# uygulamasi henuz yok (A35)",
+        // Mushaf A cizimi ve satir geometrisi (K-59) yalniz hatta ve uygulamada; C# cizim yapmaz.
+        ["mushaf-a/cizim.jsonl"] = "yalniz Python ve TypeScript kosar",
+        ["mushaf-a/yerlesim.jsonl"] = "yalniz Python ve TypeScript kosar",
     };
 
     // Acikca atlanan klasorler (on ek). arama/ olcum kumesidir (basari olcusu); dosyalari henuz yok, kural ileriye donuktur.

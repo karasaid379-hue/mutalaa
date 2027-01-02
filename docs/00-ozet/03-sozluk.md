@@ -1,7 +1,7 @@
 # Sözlük
 
-> **Sürüm:** 1.1 · **Tarih:** 1 Kasım 2026 · **Durum:** Onaylı
-> **Bağlı kararlar:** [K-42](./02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük)
+> **Sürüm:** 1.2 · **Tarih:** 30 Aralık 2026 · **Durum:** Onaylı
+> **Bağlı kararlar:** [K-59](./02-karar-defteri.md#k-59--mushaf-a-a26) · [K-42](./02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük)
 
 Dokümanlarda geçen terimler, alfabetik sırayla. Kod içinde geçen değerler `kod` biçiminde yazılmıştır.
 
@@ -19,7 +19,7 @@ Dokümanlarda geçen terimler, alfabetik sırayla. Kod içinde geçen değerler 
 | **Editör paneli** | Otomatik üretilen bağlantıları, kelime anlamlarını ve OCR satırlarını insanın onayladığı iç web aracı. |
 | **Editoryal veritabanı** | İçeriğin ana kopyasının tutulduğu PostgreSQL 18 veritabanı. Uygulamalar buna doğrudan bağlanmaz; paketleri kullanır. |
 | **FTS5** | SQLite'ın tam metin arama eklentisi. |
-| **Glif fontu (QPC)** | Her mushaf sayfası için ayrı font; her kelime tek bir glif olarak çizilir. Mushaf A bu yolla çalışır. |
+| **Glif fontu (QPC)** | Her mushaf sayfası için ayrı font; her kelime tek bir glif olarak çizilir. Dağıtım izni belirsiz olduğu için kullanılmaz ([K-59](./02-karar-defteri.md#k-59--mushaf-a-a26)). |
 | **HLC** | Hybrid Logical Clock. Cihaz saatine güvenmeden olayları sıralayan mantıksal saat. Senkron birleştirmede kullanılır. |
 | **İçerik hattı** | Kaynak metinleri alan, temizleyen, adresleyen, zenginleştiren ve editoryal veritabanına yazan Python programı. |
 | **İçerik paketi** | Cihaza inen sürümlü SQLite dosyası (`core`, `tefsir-elmalili`, `hadis-tecrid` vb.). |
@@ -34,7 +34,7 @@ Dokümanlarda geçen terimler, alfabetik sırayla. Kod içinde geçen değerler 
 | **LWW** | Last Writer Wins. Aynı kayıt iki yerde değiştiğinde son yazanın geçerli olduğu birleştirme kuralı. |
 | **Manifest** | Paketlerin sürümünü, özetini (SHA-256), boyutunu, bağımlılıklarını ve adresini listeleyen, her derlemede imzalı `manifest.json` dosyası. |
 | **Meal** | Kur'an âyetlerinin Türkçe anlamı. Bu projede şimdilik Elmalılı meali. |
-| **Mushaf A / B / C** | Üç mushaf görünümü: A · Medine düzeni (QPC sayfa fontları), B · Türk hattı (sayfa görselleri), C · akan Unicode metin. |
+| **Mushaf A / B / C** | Üç mushaf görünümü: A · Medine düzeni (basılı mushafla aynı satır bölünmesi), B · Türk hattı (sayfa görselleri), C · akan Unicode metin. |
 | **QAC** | Quranic Arabic Corpus. Kur'an'daki her kelime için kök, lemma ve dil bilgisi etiketi veren veri seti. |
 | **QF** | Quran Foundation (Quran.com). Font, ses ve veri API'leri sunar. |
 | **QUL** | Quranic Universal Library (Tarteel). Kur'an verilerini SQLite ve JSON olarak dağıtır. |

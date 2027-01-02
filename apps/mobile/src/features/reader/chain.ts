@@ -15,6 +15,7 @@ const CLOSED = {
   sheet: null,
   study: null,
   selecting: false,
+  picking: false,
   from: null,
   selection: null,
   notice: null,

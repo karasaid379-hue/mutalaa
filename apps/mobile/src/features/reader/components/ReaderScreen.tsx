@@ -31,7 +31,7 @@ import { showsPanel } from '@/features/crossref';
 import { useSettings } from '@/features/settings';
 import { useBarsHidden, useFocusMode } from '@/lib/focus-mode';
 import { t } from '@/lib/i18n';
-import { useAnnounced } from '@/lib/screen-reader';
+import { useAnnounced, useScreenReader } from '@/lib/screen-reader';
 import { useThemeTokens } from '@/lib/theme';
 import { Button, EmptyState, Skeleton, ThemedText, useFontScale } from '@/lib/ui';
 
@@ -41,6 +41,8 @@ import { useShownMeal } from '../hooks/useMeals';
 import { useJuzStarts, usePageMap, useSurahs } from '../hooks/useQuranIndex';
 import { useReader, type Jump, type PageUnit, type ReaderState } from '../hooks/useReader';
 import { columnWidth, readerLayout, type Pane } from '../layout';
+import { useMushafDrawing } from '../mushaf-a/drawing';
+import { useMushafAFont } from '../mushaf-a/useMushafAFont';
 import { pageToIndex } from '../pager/mapping';
 import type { PagerHandle } from '../pager/Pager';
 import { ReaderPager } from '../pager/ReaderPager';
@@ -62,6 +64,8 @@ export const ANNOUNCE_MS = 500;
 const KEEP_AWAKE = 'okuyucu';
 const NO_JUZ: readonly QuranMarker[] = [];
 const WHOLE_WIDTH = { sayfa: undefined, meal: undefined, ayetler: undefined } as const;
+const ALL_EDGES = ['top', 'right', 'bottom', 'left'] as const;
+const EDGES_ABOVE_TABS = ['top', 'right', 'left'] as const;
 const ignore = () => {};
 
 /** Says the latest message only; an older one that still waits is dropped. */
@@ -164,6 +168,8 @@ function Reader({ unit, pages, surahs, juzStarts }: ReaderProps) {
   const barsHidden = useBarsHidden();
   const announce = useAnnouncement();
   const [width, setWidth] = useState(0);
+  /** The room that `areaHeight` was measured in. */
+  const areaOf = useRef('');
   /** Jumps to another page: the pager is made again and shows the place. */
   const [jumps, setJumps] = useState(0);
   const pager = useRef<PagerHandle>(null);
@@ -178,6 +184,19 @@ function Reader({ unit, pages, surahs, juzStarts }: ReaderProps) {
   const layout = readerLayout(form, width || window.width, tab, window.fontScale);
   const panesKey = layout.panes.join(',');
   const panes = useMemo(() => panesKey.split(',') as Pane[], [panesKey]);
+  // The lines of the Medina mushaf, when they are chosen. Without their font the page is the flowing text at the same
+  // place, and the reader says so (K-59; A26 "Yazı tipi yükleme").
+  const drawing = useMushafDrawing();
+  const lined = drawing !== 'akan' && unit === 'sayfa' && panes.includes('sayfa');
+  const font = useMushafAFont(lined);
+  const fontFailed = lined && font.state === 'hata';
+  const medine = lined && !fontFailed;
+  const screenReader = useScreenReader();
+  useEffect(() => {
+    useReader.setState(
+      fontFailed ? { fontFailed, warning: 'okuyucu.medineAcilamadi' } : { fontFailed },
+    );
+  }, [fontFailed]);
   /** The text that a page starts with. */
   const startView = panesKey === 'meal' ? 'meal' : 'mushaf-c';
   const columns = useMemo(() => {
@@ -244,6 +263,7 @@ function Reader({ unit, pages, surahs, juzStarts }: ReaderProps) {
     (next: number, place: ReadingPlace) => {
       const range = pageRange(pages, next);
       if (range === null) return;
+      // The enlargement stays: who needs it needs it on every page (K-59 item 8).
       useReader.setState({ page: next });
       record(next, place);
       const first = ayahByIndex(range.first);
@@ -322,9 +342,19 @@ function Reader({ unit, pages, surahs, juzStarts }: ReaderProps) {
   }
   // Everything that changes where the lines break, or what is drawn: the pager is made again and shows the place.
   const mealShown = panes.some((pane) => pane !== 'sayfa') ? chosenMeal : '';
-  const key = [unit, width, panesKey, arabicScale, turkishScale, fontScale, mealShown, jumps].join(
-    '-',
-  );
+  const key = [
+    unit,
+    width,
+    panesKey,
+    arabicScale,
+    turkishScale,
+    fontScale,
+    mealShown,
+    medine,
+    // With a screen reader the pager has no list; a page that is made again must find its place.
+    screenReader,
+    jumps,
+  ].join('-');
 
   return (
     <>
@@ -335,14 +365,24 @@ function Reader({ unit, pages, surahs, juzStarts }: ReaderProps) {
         testID="sayfa-alani"
         style={{ flex: 1 }}
         onLayout={({ nativeEvent }) => {
-          const next = nativeEvent.layout.width;
+          const { width: next, height } = nativeEvent.layout;
           if (next <= 0) return;
           setWidth(next);
-          useReader.setState({ areaWidth: next });
+          const room = `${next}-${window.height}`;
+          const same = areaOf.current === room;
+          areaOf.current = room;
+          // For a while there is more room without the tab bar, or less beside the toolbar and the warning: the rows of
+          // a page must not change for that. What stays counts, also when it comes after the first layout (the tabs).
+          const { hidden } = useFocusMode.getState();
+          useReader.setState(({ areaHeight, selecting, warning }) => {
+            const brief = selecting || warning !== null;
+            const kept = hidden ? areaHeight : brief ? Math.max(areaHeight, height) : height;
+            return { areaWidth: next, areaHeight: same ? kept : height };
+          });
         }}
       >
-        {/* No list before its width is known: its items are as wide as it is. */}
-        {width > 0 ? (
+        {/* No list before its width is known: its items are as wide as it is. Nor before it is known how it is drawn. */}
+        {width > 0 && !(lined && drawing === 'bekliyor') ? (
           <ReaderPager
             key={key}
             ref={pager}
@@ -355,6 +395,7 @@ function Reader({ unit, pages, surahs, juzStarts }: ReaderProps) {
             mealFailed={shown.failed}
             onRetryMeal={shown.retry}
             linked={linked}
+            mushafAFont={medine ? (font.state === 'hazir' ? font.family : null) : undefined}
             onTurn={turned}
             onPlace={record}
           />
@@ -371,6 +412,7 @@ function Reader({ unit, pages, surahs, juzStarts }: ReaderProps) {
         group={
           unit === 'bolum' ? { first: first.ayet, last: ayahByIndex(range.last).ayet } : undefined
         }
+        zoom={medine && !screenReader}
         onTurn={(next) => pager.current?.turnTo(pageToIndex(next, direction, pages.length))}
       />
       <ChipSlot />
@@ -437,9 +479,14 @@ function Content() {
 
 export function ReaderScreen() {
   const tokens = useThemeTokens();
+  const barsHidden = useBarsHidden();
   useBackKey();
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: tokens.yuzey }}>
+    <SafeAreaView
+      // The tab bar below stands on the lower inset already; only without it the reader keeps clear of it.
+      edges={barsHidden ? ALL_EDGES : EDGES_ABOVE_TABS}
+      style={{ flex: 1, backgroundColor: tokens.yuzey }}
+    >
       <View testID="ekran-oku" style={{ flex: 1 }}>
         <LinkWarning />
         <Content />

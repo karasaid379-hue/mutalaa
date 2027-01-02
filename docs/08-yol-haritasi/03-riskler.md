@@ -1,7 +1,7 @@
 # Riskler
 
-> **Sürüm:** 1.6 · **Tarih:** 22 Aralık 2026 · **Durum:** Taslak
-> **Bağlı kararlar:** [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-49](../00-ozet/02-karar-defteri.md#k-49--elmalılı-mealleri-hazır-metin-yolu-ve-ocrın-proje-sonuna-ertelenmesi) · [K-25](../00-ozet/02-karar-defteri.md#k-25--i̇lkeler) · [K-28](../00-ozet/02-karar-defteri.md#k-28--ses) · [K-30](../00-ozet/02-karar-defteri.md#k-30--eski-plandan-çıkarılanlar) · [K-38](../00-ozet/02-karar-defteri.md#k-38--kaynak-edinimi-dijital-öncelikli-kanıtla-yükseltme) · [K-41](../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme)
+> **Sürüm:** 1.7 · **Tarih:** 30 Aralık 2026 · **Durum:** Taslak
+> **Bağlı kararlar:** [K-59](../00-ozet/02-karar-defteri.md#k-59--mushaf-a-a26) · [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-49](../00-ozet/02-karar-defteri.md#k-49--elmalılı-mealleri-hazır-metin-yolu-ve-ocrın-proje-sonuna-ertelenmesi) · [K-25](../00-ozet/02-karar-defteri.md#k-25--i̇lkeler) · [K-28](../00-ozet/02-karar-defteri.md#k-28--ses) · [K-30](../00-ozet/02-karar-defteri.md#k-30--eski-plandan-çıkarılanlar) · [K-38](../00-ozet/02-karar-defteri.md#k-38--kaynak-edinimi-dijital-öncelikli-kanıtla-yükseltme) · [K-41](../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme)
 
 Bu dosya risk kaydıdır. Olasılık ve etki 1–5 arası puanlanır; skor ikisinin çarpımıdır. Puanlar değerlendirmedir (tahmin) ve gözden geçirmede değişebilir.
 
@@ -69,8 +69,8 @@ Tek geliştiricili dönemde bir kişi birden çok rolü taşır.
 - **Tetik.** Bir vektörün herhangi bir dilde kırılması; "bulunamadı" geri bildirimi.
 
 ### R-10 · Uygulama boyutu
-- **Açıklama.** QPC V2 sayfa fontlarının tam seti woff2 biçiminde 93,2 MB, tek Unicode font 87.760 bayt ([Quran.com font klasörü](https://github.com/quran/quran.com-frontend-next/tree/production/public/fonts/quran/hafs)). Araştırma notu bütün metinlerin FTS indeksleriyle cihazda 60–120 MB tutabileceğini, bir hafızın tam kaydının 0,5–1,5 GB olabileceğini tahmin ediyor.
-- **Önlem.** `core` küçük tutulur; fontlar cüz başına iner (cüz başına ~3 MB, tahmin); ses ve paketler isteğe bağlıdır; Depolama yöneticisi ([K-18](../00-ozet/02-karar-defteri.md#k-18--depolama-yöneticisi-v1de)); yalnız Wi-Fi ile indirme; her sürümde boyut kaydı. Boyut bütçesi Açık soru.
+- **Açıklama.** Mushaf A tek yazı tipiyle (903.040 bayt) ve `core` içindeki satır düzeniyle gelir ([K-59](../00-ozet/02-karar-defteri.md#k-59--mushaf-a-a26)); düzenin `core`'a etkisi 372.736 bayttır (A26.2; sınır 1 MB). Araştırma notu bütün metinlerin FTS indeksleriyle cihazda 60–120 MB tutabileceğini, bir hafızın tam kaydının 0,5–1,5 GB olabileceğini tahmin ediyor.
+- **Önlem.** `core` küçük tutulur; ses ve paketler isteğe bağlıdır; Depolama yöneticisi ([K-18](../00-ozet/02-karar-defteri.md#k-18--depolama-yöneticisi-v1de)); yalnız Wi-Fi ile indirme; her sürümde boyut kaydı. Boyut bütçesi Açık soru.
 - **Tetik.** İndirme boyutunun bütçeyi aşması; mağaza yorumlarında boyut şikâyeti.
 
 ### R-11 · iOS 16.4 asgari sürümü

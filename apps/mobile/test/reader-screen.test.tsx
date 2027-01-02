@@ -522,6 +522,53 @@ describe('the reading position', () => {
     });
   });
 
+  // A horizontal list that does not scroll by itself hides its pages from a finger of TalkBack on Android.
+  it('turn the one page that is drawn for a screen reader, which has no list', async () => {
+    jest.mocked(AccessibilityInfo.isScreenReaderEnabled).mockResolvedValueOnce(true);
+    await open();
+    expect(screen.getByTestId('sayfalar').props.horizontal).toBeUndefined();
+    await next();
+    expect(pageNumber()).toHaveTextContent('2');
+    expect(screen.getByTestId('sayfa-kaydirici-2')).toBeOnTheScreen();
+    expect(screen.queryByTestId('sayfa-kaydirici-1')).toBeNull();
+  });
+
+  it('are swiped without a list too', async () => {
+    jest.mocked(AccessibilityInfo.isScreenReaderEnabled).mockResolvedValueOnce(true);
+    await open();
+    await act(() =>
+      fireGestureHandler(getByGestureTestId('sayfalar-surukleme'), [
+        { state: State.BEGAN },
+        { state: State.ACTIVE, translationX: 0, velocityX: 0 },
+        { translationX: WIDTH * 0.8, velocityX: 0 },
+        { state: State.END, translationX: WIDTH * 0.8, velocityX: 0 },
+      ]),
+    );
+    await waitFor(() => expect(screen.getByTestId('sayfa-kaydirici-2')).toBeOnTheScreen());
+    expect(pageNumber()).toHaveTextContent('2');
+  });
+
+  it('keep the page and the place when a screen reader starts and stops', async () => {
+    await open();
+    await measurePage(1, 3, 50);
+    await drag(1, 250);
+    const place = useReader.getState().place;
+    const turned = jest
+      .mocked(AccessibilityInfo.addEventListener)
+      .mock.calls.filter(([name]) => String(name) === 'screenReaderChanged')
+      .at(-1)?.[1] as unknown as (on: boolean) => void;
+
+    for (const on of [true, false]) {
+      scrollTo.mockClear();
+      await act(async () => turned(on));
+      await screen.findByTestId('sayfa-icerik-1');
+      expect(list().props.horizontal).toBe(on ? undefined : true);
+      await measurePage(1, 3, 50);
+      expect(scrollsOf('sayfa-kaydirici-1')).toEqual([{ y: 250, animated: false }]);
+      expect(useReader.getState().place).toEqual(place);
+    }
+  });
+
   it('tells a developer which paragraph has lines that do not join, and no text', async () => {
     const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
     await open();

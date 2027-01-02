@@ -385,7 +385,8 @@ public sealed class EditorialSnapshotReader : IAsyncDisposable
     public async Task<IReadOnlyList<PageMapRow>> ReadPageMapsAsync(CancellationToken cancellationToken)
     {
         const string sql = $"""
-            SELECT source_id, volume::int, page, line::int, start_anchor, start_offset, end_anchor, end_offset
+            SELECT source_id, volume::int, page, line::int, start_anchor, start_offset, end_anchor, end_offset,
+                   line_type, centered, start_mark_ayah, width_milli, data_version
             FROM {Schema}.page_map
             ORDER BY source_id COLLATE "C", volume NULLS FIRST, page, line NULLS FIRST, id
             """;
@@ -403,7 +404,12 @@ public sealed class EditorialSnapshotReader : IAsyncDisposable
                 reader.GetString(4),
                 Int(reader, 5),
                 reader.GetString(6),
-                Int(reader, 7)));
+                Int(reader, 7),
+                Str(reader, 8),
+                reader.GetBoolean(9),
+                Str(reader, 10),
+                Int(reader, 11),
+                reader.GetString(12)));
         }
 
         return rows;

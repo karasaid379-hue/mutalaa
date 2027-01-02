@@ -13,6 +13,7 @@ import { runBin } from '../../scripts/lib/spawn-bin.mjs';
 const projectDir = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const fontsDir = resolve(projectDir, 'assets', 'fonts');
 const noticesDir = resolve(fontsDir, 'notices');
+const loadedDir = resolve(fontsDir, 'loaded');
 
 // Six families, 23 files (A21 "Yazı tipi kaynakları"): the name of a file is the PostScript name of the font.
 const FAMILIES = {
@@ -29,11 +30,20 @@ const EXPECTED_FILE_COUNT = Object.values(FAMILIES).reduce((sum, count) => sum +
 const EXPECTED_NOTICES = [
   'Amiri-OFL.txt',
   'AmiriQuran-OFL.txt',
+  'DigitalKhattOldMadina-LICENSE.txt',
   'IBMPlexSans-license.txt',
   'Literata-OFL.txt',
   'NotoNaskhArabic-OFL.txt',
   'ScheherazadeNew-OFL.txt',
 ];
+
+// Mushaf A (K-59): not embedded by the expo-font plugin but loaded at run time, so it is in its own folder. Both values
+// come from the release fonts-v0.1.0 and from the licence at commit 04d33f79 of oldmadinafont.
+const LOADED = {
+  'DigitalKhattOldMadina-VF.ttf':
+    '3d9e680655a5412816abb4f75fc3df9bd8f42ab69c0af686a3478f2aa526ba37',
+};
+const OLD_MADINA_NOTICE = '58e6ca87b7fb4cc354370ad91e0e8bc473172f9435bf1b910efe3de21811a5aa';
 
 const sha256 = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
 
@@ -153,6 +163,22 @@ test('every notice is in notices/, listed in SHA256SUMS and unchanged', () => {
     assert.ok(readFileSync(file).length > 0, `empty notice: ${name}`);
     assert.equal(sha256(file), sums.get(`notices/${name}`), `${name} differs from SHA256SUMS`);
   }
+});
+
+test('the fonts loaded at run time and the licence of Old Madina are the released files', () => {
+  const sums = readSums();
+  assert.deepEqual(readdirSync(loadedDir).sort(), Object.keys(LOADED).sort());
+  for (const [name, digest] of Object.entries(LOADED)) {
+    assert.equal(sha256(resolve(loadedDir, name)), digest, name);
+    assert.equal(sums.get(`loaded/${name}`), digest, name);
+  }
+  // The app takes a copy of another size for a broken one.
+  const loader = readFileSync(resolve(fontsDir, '../../src/lib/mushaf-a-font.ts'), 'utf8');
+  const bytes = Number(/MUSHAF_A_BYTES = ([0-9_]+);/.exec(loader)[1].replaceAll('_', ''));
+  assert.equal(readFileSync(resolve(loadedDir, 'DigitalKhattOldMadina-VF.ttf')).length, bytes);
+  const notice = resolve(noticesDir, 'DigitalKhattOldMadina-LICENSE.txt');
+  assert.equal(sha256(notice), OLD_MADINA_NOTICE);
+  assert.match(readFileSync(notice, 'utf8'), /Copyright © 2023-2026 DigitalKhatt contributors/);
 });
 
 test('the name of a file is the PostScript name of the font (name ID 6)', () => {

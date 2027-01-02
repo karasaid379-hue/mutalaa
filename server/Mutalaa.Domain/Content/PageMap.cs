@@ -33,5 +33,11 @@ public sealed class PageMap
     /// <summary>jsonb.</summary>
     public string? Glyphs { get; set; }
 
+    /// <summary>Yalniz Mod A ayet satiri: satir basindaki ayet sonu isaretinin ayeti (K-59).</summary>
+    public AnchorRef? StartMarkAyah { get; set; }
+
+    /// <summary>Yalniz Mod A ayet satiri: satirin dogal genisligi, em'in binde biri (K-59).</summary>
+    public int? WidthMilli { get; set; }
+
     public required string DataVersion { get; set; }
 }

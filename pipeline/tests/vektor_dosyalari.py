@@ -37,6 +37,8 @@ EXTRACT_MEAL: Final = "extract/meal.jsonl"  # K-49 madde 13: cikarim vektoru, ya
 # K-52 madde 8: Risale cumle ayirici vektoru (sentetik); cumle sinirlari yalniz hatta hesaplanir
 EXTRACT_RISALE_CUMLE: Final = "extract/risale-cumle.jsonl"
 TR_BOLME: Final = "enrich/tr-bolme.jsonl"  # A18.2: Turkce on bolme (hat ici), yalniz Python kosar
+MUSHAF_A_CIZIM: Final = "mushaf-a/cizim.jsonl"  # K-59: kapali cizim listesi
+MUSHAF_A_YERLESIM: Final = "mushaf-a/yerlesim.jsonl"  # K-59: satir geometrisi
 
 # Kosucu test dosyasi -> yukledigi vektor dosyalari.
 KOSULAN: Final[dict[str, tuple[str, ...]]] = {
@@ -45,6 +47,8 @@ KOSULAN: Final[dict[str, tuple[str, ...]]] = {
     "test_extract_meal.py": (EXTRACT_MEAL,),
     "test_risale_cumle.py": (EXTRACT_RISALE_CUMLE,),
     "test_tr_bolme.py": (TR_BOLME,),
+    "test_mushaf_a_cizim.py": (MUSHAF_A_CIZIM,),
+    "test_mushaf_a_olcu.py": (MUSHAF_A_YERLESIM,),
 }
 
 # Python'un kosmadigi dosya -> gerekce.

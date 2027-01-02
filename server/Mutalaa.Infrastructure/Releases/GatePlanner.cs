@@ -156,13 +156,29 @@ public static class GatePlanner
                 continue;
             }
 
-            if (request.SkipAssembly)
+            PackContent? content = request.SkipAssembly ? null : PackAssembler.Assemble(definition, flavor, snapshot, gate, request.Catalog);
+            if (definition.Mushaf is { } layout)
+            {
+                // Mushaf A satir duzeni (K-59): her kusur ayri ihlaldir. Tablosuz core yalniz tablosuz bir internal yayinin terfisinde uretilir.
+                MushafLayoutData mushaf = content is null ? PackAssembler.AssembleMushaf(definition, snapshot, gate) : MushafLayoutData.From(content);
+                if (mushaf.IsEmpty && IsPromotionWithoutMushaf(request.PromoteFrom, layout.Source))
+                {
+                    content = content is null ? null : content with { OmitsMushafTables = true };
+                }
+                else
+                {
+                    extra.AddRange(MushafLayoutCheck.VerifyEditorial(snapshot.PageMaps, layout)
+                        .Concat(MushafLayoutCheck.Verify(mushaf, layout))
+                        .Select(f => f.ToViolation(definition.PackId)));
+                }
+            }
+
+            if (content is null)
             {
                 planned.Add(new PlannedPack(definition, null, null));
                 continue;
             }
 
-            PackContent content = PackAssembler.Assemble(definition, flavor, snapshot, gate, request.Catalog);
             planned.Add(new PlannedPack(definition, content, PackDigest.Compute(content)));
         }
 
@@ -192,6 +208,12 @@ public static class GatePlanner
             gate.Report.WithViolations(extra),
             warnings);
     }
+
+    // Kaynak internal yayinin ozetlerinde duzen kaynagi yok ya da satirsiz: o yayinin core'u tablosuzdu. Satirli bir yayinin terfisi bu yola giremez.
+    private static bool IsPromotionWithoutMushaf(ReleaseDigests? promoteFrom, string source) =>
+        promoteFrom is not null
+        && (!promoteFrom.Sources.TryGetValue(source, out string? digest)
+            || string.Equals(digest, SourceDigests.Compute(new EditorialSnapshot(), [source])[source], StringComparison.Ordinal));
 
     private static async Task<HashSet<string>> LoadPreviousAnchorsAsync(
         string label,

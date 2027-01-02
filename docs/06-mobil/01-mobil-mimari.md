@@ -1,7 +1,7 @@
 # Mobil mimari
 
-> **Sürüm:** 2.3 · **Tarih:** 30 Aralık 2026 · **Durum:** Taslak
-> **Bağlı kararlar:** [K-58](../00-ozet/02-karar-defteri.md#k-58--seçim-kelime-kartı-bağlantılar-ve-geri-dönüş-a25) · [K-57](../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) · [K-56](../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) · [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-07](../00-ozet/02-karar-defteri.md#k-07--mushaf-görünümü-üç-seçenek) · [K-09](../00-ozet/02-karar-defteri.md#k-09--mobil-teknoloji) · [K-15](../00-ozet/02-karar-defteri.md#k-15--hesap-ve-senkron-v1xte) · [K-17](../00-ozet/02-karar-defteri.md#k-17--arama-sqlite-fts5) · [K-21](../00-ozet/02-karar-defteri.md#k-21--i̇çerik-dağıtımı) · [K-26](../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-35](../00-ozet/02-karar-defteri.md#k-35--çapa-api-ayrıntıları) · [K-28](../00-ozet/02-karar-defteri.md#k-28--ses) · [K-29](../00-ozet/02-karar-defteri.md#k-29--mobil-arayüz-kitaplıkları) · [K-30](../00-ozet/02-karar-defteri.md#k-30--eski-plandan-çıkarılanlar) · [K-41](../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme) · [K-49](../00-ozet/02-karar-defteri.md#k-49--elmalılı-mealleri-hazır-metin-yolu-ve-ocrın-proje-sonuna-ertelenmesi) · [K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) · [K-55](../00-ozet/02-karar-defteri.md#k-55--tasarım-jetonları-ve-tasarım-vitrini-a22)
+> **Sürüm:** 2.5 · **Tarih:** 1 Ocak 2027 · **Durum:** Taslak
+> **Bağlı kararlar:** [K-59](../00-ozet/02-karar-defteri.md#k-59--mushaf-a-a26) · [K-58](../00-ozet/02-karar-defteri.md#k-58--seçim-kelime-kartı-bağlantılar-ve-geri-dönüş-a25) · [K-57](../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) · [K-56](../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) · [K-42](../00-ozet/02-karar-defteri.md#k-42--kaynak-ilkesi-ve-kalite-temelli-görünürlük) · [K-07](../00-ozet/02-karar-defteri.md#k-07--mushaf-görünümü-üç-seçenek) · [K-09](../00-ozet/02-karar-defteri.md#k-09--mobil-teknoloji) · [K-15](../00-ozet/02-karar-defteri.md#k-15--hesap-ve-senkron-v1xte) · [K-17](../00-ozet/02-karar-defteri.md#k-17--arama-sqlite-fts5) · [K-21](../00-ozet/02-karar-defteri.md#k-21--i̇çerik-dağıtımı) · [K-26](../00-ozet/02-karar-defteri.md#k-26--kalıcı-adresler-çapa-şeması) · [K-35](../00-ozet/02-karar-defteri.md#k-35--çapa-api-ayrıntıları) · [K-28](../00-ozet/02-karar-defteri.md#k-28--ses) · [K-29](../00-ozet/02-karar-defteri.md#k-29--mobil-arayüz-kitaplıkları) · [K-30](../00-ozet/02-karar-defteri.md#k-30--eski-plandan-çıkarılanlar) · [K-41](../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme) · [K-49](../00-ozet/02-karar-defteri.md#k-49--elmalılı-mealleri-hazır-metin-yolu-ve-ocrın-proje-sonuna-ertelenmesi) · [K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) · [K-55](../00-ozet/02-karar-defteri.md#k-55--tasarım-jetonları-ve-tasarım-vitrini-a22)
 
 Bu dosya Expo uygulamasının iç yapısını tanımlar: klasörler, rotalar, durum yönetimi, veri erişimi, üç mushaf modunun çizimi, sağdan sola sayfalayıcı, performans bütçeleri, derleme türleri, hata yönetimi, hata izleme, erişilebilirlik ve dil. Ses ayrıntısı [Ses sistemi](./02-ses-sistemi.md), paket indirme ve silme ayrıntısı [Depolama yöneticisi](./03-depolama-yoneticisi.md) dosyasındadır. Ekranların görünüşü [Mobil ekranlar](../01-urun/03-mobil-ekranlar.md), okuma akışı [Okuma deneyimi](../01-urun/02-okuma-deneyimi.md) dosyasında anlatılır.
 
@@ -39,7 +39,7 @@ Kaynak: [Expo SDK 58 beta](https://expo.dev/changelog/sdk-58-beta).
 |---|---|---|
 | expo-audio kilit ekranında oynatma listesi (SDK 58.0.0) | `PlaylistEngine` varsayılan motor; kilit ekranında sonraki/önceki sure | [Ses sistemi](./02-ses-sistemi.md), bölüm 2 ve 4 ([K-41](../00-ozet/02-karar-defteri.md#k-41--ses-sistemi-hazır-kayıtlar-ayna-ve-çevrimiçi-öncelikli-dinleme)) |
 | expo-sqlite libSQL desteği kaldırıldı | Kullanmıyoruz | — |
-| expo-sqlite `NativeArrayBuffer` yerine `ArrayBuffer` | Mushaf A font BLOB okuma kodu etkilenir | Font önbelleği testleri yeniden koşulur |
+| expo-sqlite `NativeArrayBuffer` yerine `ArrayBuffer` | Etkisi yok: Mushaf A yazı tipini paketten okumaz | — |
 | Expo Router yerel sekmeler kararlı | Mini oynatıcı yuvasına uymaz; `expo-router/js-tabs` kullanılır | Çözüldü (22 Aralık 2026, bölüm 4) |
 | Geliştirme araçları Node.js 22.13+, 24.3+ ya da 26+ ister (kararlı sürüm 15 Ekim 2026; [SDK 58](https://expo.dev/changelog/sdk-58)) | Geliştirme ortamı | [Yerel geliştirme](../02-mimari/04-yerel-gelistirme.md) |
 | expo-sqlite için ajan becerisi (`npx @expo/agent-cli skills:sync`) | Yapay zekâ destekli geliştirmede kullanılır | İsteğe bağlı |
@@ -57,7 +57,7 @@ apps/mobile/
 ├─ eslint.config.mjs        katman kuralları (aşağıda)
 ├─ assets/
 │  ├─ db/core.db, core.json gömülü çekirdek paket ve künyesi (git dışı; `scripts/fetch-core.mjs` imzalı manifestten indirir)
-│  ├─ fonts/                altı aile, 23 statik TTF (dosya adı PostScript adı) ve `notices/` bildirimleri
+│  ├─ fonts/                altı aile, 23 statik TTF (dosya adı PostScript adı), `loaded/` (çalışma anında yüklenen Mod A yazı tipi), `SHA256SUMS` ve `notices/` bildirimleri
 │  └─ images/
 ├─ scripts/                 `fetch-core.mjs`, `verify.mjs`, `with-flavor.mjs`, üreteçler, prebuild ve EAS arşivi denetimleri (bölüm 3.1)
 ├─ test/                    Jest testleri, `test/node/` Node testleri ve `test/fixtures/` (göç, manifest, yer tutucu `core`)
@@ -88,6 +88,7 @@ apps/mobile/
 src/features/reader/
 ├─ index.ts             dışa açık API; diğer özellikler yalnız buradan alır
 ├─ components/          ReaderScreen, ReaderPage, PageView, AyahList, MealList, ReaderTopBar, PageNavButtons, ChipSlot …
+├─ mushaf-a/            Medine düzeni (A26): çizim seçimi, MushafAPane, PageDrawing, PageLayer, jest, çizim sırası, cihaz kaydı
 ├─ mushaf-c/            Unicode metin: QuranText, AyahFlow, AyahMarker, Besmele
 ├─ pager/               sağdan sola sayfalayıcı: Pager, ReaderPager, mapping, turn, settle
 ├─ sheets/              SheetHost, SettingsSheet, SourceSheet, WordSheet
@@ -100,7 +101,7 @@ src/features/reader/
 └─ reading-position.ts  okuma konumunu okuma ve yazma
 ```
 
-`mushaf-a/` (font önbelleği, satır düzeni, isabet testi) ve `mushaf-b/` (sayfa görseli, `ayah_box` katmanı) kendi aşamalarında eklenir; bugün yoktur. Sorgu anahtarları `src/lib/query.ts` içindedir (bölüm 5).
+`mushaf-b/` (sayfa görseli, `ayah_box` katmanı) A40'ta eklenir; bugün yoktur. Mod A'nın yazı tipini `src/lib/mushaf-a-font.ts` yükler. Sorgu anahtarları `src/lib/query.ts` içindedir (bölüm 5).
 
 `crossref`, `reader`'ı içe aktarmaz: sure adlarını, Arapça metin kutusunu, kopyalamayı ve atlamayı okuyucu verir. Okuyucunun deposu `crossref`'ten yalnız tip alır.
 
@@ -116,7 +117,7 @@ Kurallar:
 | `packages/anchors` | Çapa ayrıştırma, biçimlendirme, doğrulama; derin bağlantı çözümü |
 | `packages/content-schema` | Paket tablo tipleri; kullanıcı veritabanının Drizzle şeması |
 | `packages/search` | Türkçe ve Arapça normalleştirme, FTS5 sorgu kurucu ([Arama](../03-veri/05-arama-fts5.md)) |
-| `packages/reader-core` | SQL yürütücü arayüzü (`SqlExecutor`) ve HLC; A24'ten itibaren metin bölme ve bütünlük denetimi, `page_map` denetimi, sayfa yokken âyet bölümleri, meal sonucu, okuma konumu hesabı, yazılan adresin okunması, `resolveAnchor` ve içerik sorguları; A25'te seçim aralığı hesabı |
+| `packages/reader-core` | SQL yürütücü arayüzü (`SqlExecutor`) ve HLC; A24'ten itibaren metin bölme ve bütünlük denetimi, `page_map` denetimi, sayfa yokken âyet bölümleri, meal sonucu, okuma konumu hesabı, yazılan adresin okunması, `resolveAnchor` ve içerik sorguları; A25'te seçim aralığı hesabı; A26'da Mod A'nın satırları, geometrisi, isabet testi ve jest geçişleri (`mushaf-a/`) |
 | `packages/player` | XState oynatıcı makinesi ve motor arayüzü ([Ses sistemi](./02-ses-sistemi.md)) |
 | `packages/ui-tokens` | Renk, tip ölçeği ve boşluk jetonları ([Tasarım sistemi](../01-urun/04-tasarim-sistemi.md)) |
 
@@ -175,7 +176,7 @@ src/app/
 │  ├─ ayarlar/depolama/index.tsx       Depolama yöneticisi
 │  ├─ ayarlar/depolama/[packId].tsx    paket ya da okuyucu kaydı ayrıntısı
 │  ├─ ayarlar/kaynaklar.tsx            Kaynaklar: atıf satırları ve açık kaynak bağımlılık listesi
-│  └─ ayarlar/gelistirici/             yalnız dev ve internal: index, vitrin, veri-katmani, cizim-sinamasi, meal-secimi, baglanti-olcumu
+│  └─ ayarlar/gelistirici/             yalnız dev ve internal: index, vitrin, veri-katmani, cizim-sinamasi, meal-secimi, baglanti-olcumu, mushaf-a
 ├─ not/[id].tsx                        not düzenleyici; kök düzeyinde tam ekran modal
 ├─ [...capa].tsx                       derin bağlantı, tek yakalayıcı rota: mutalaa://q/2/255, mutalaa://q/2/255/3-7 …
 └─ onboarding/index.tsx
@@ -201,7 +202,7 @@ Ağacın tamamı ve eklemeleri (Fihrist, Oku içindeki tefsir, hatim modalı, di
 | Durum | Yer | Kalıcılık | Örnek |
 |---|---|---|---|
 | Tercihler | Zustand `useSettings` + MMKV; senkrona girenler ayrıca `user.db` `setting` | Kalıcı | Tema, mushaf modu, yazı boyutları, ses kaydı (okuyucu) |
-| Okuyucunun geçici durumu | Zustand `useReader` | Bellek | Açık sayfa ve üstündeki yer, "Sayfa \| Meal" sekmesi, açık alt sayfa, sıçrama isteği, geri dönüş yığını; seçim A25'te |
+| Okuyucunun geçici durumu | Zustand `useReader` | Bellek | Açık sayfa ve üstündeki yer, "Sayfa \| Meal" sekmesi, açık alt sayfa, sıçrama isteği, geri dönüş yığını; seçim A25'te; Mod A'nın alan yüksekliği (`areaHeight`), yakınlaştırması (`zoom`) ve yazı tipi hatası (`fontFailed`) A26'da |
 | Okuma konumu | `user.db` `reading_position` (cihaz başına; esas) + MMKV kopyası; atlama zinciri açıkken yazılmaz | Kalıcı | Son âyet ve karakter oranı |
 | İçerik sorguları | TanStack Query; anahtar paket sürümünü içerir | Bellek önbelleği | Sayfanın âyetleri, meal, tefsir paragrafı |
 | Kullanıcı verisi listeleri | Drizzle `useLiveQuery` | `user.db` | Vurgular, notlar, yer imleri |
@@ -217,7 +218,7 @@ Tercihler `src/features/settings/schema.ts` içindeki alanlardır. Depo `store.t
 | Alan | Değer | Varsayılan |
 |---|---|---|
 | `theme` | `sistem`, `kagit`, `ahar`, `gece` (`sistem`: açıkta Kâğıt, koyuda Gece) | `sistem` |
-| `mushafRender` | `A`, `B`, `C` | `C` (indirme gerektirmez, bölüm 7.4) |
+| `mushafRender` | `A`, `B`, `C`. Mod A çizilemezse değer korunur, sayfa Akan metinle çizilir (bölüm 7.4) | `C` (indirme gerektirmez, bölüm 7.4) |
 | `readingLayout` | `mushaf`, `mushaf_meal`, `ayet_ayet` | `mushaf_meal` ([Okuma deneyimi §2](../01-urun/02-okuma-deneyimi.md)) |
 | `mealId` | `elmalili`, `elmalili-sade` (gösterilecek meal). Pakette yoksa değer korunur, seçenek listelenmez ([K-57](../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) madde 8) | `elmalili` (orijinal meal) |
 | `panelsLinked` | açık ya da kapalı ("Panelleri bağla"; bölüm 8) | açık |
@@ -242,6 +243,8 @@ Zustand `persist` kendi depolama sarmalayıcısıyla kullanılır (`createJSONSt
 - `page_map` yoksa açıklama ekranı da isteği alır: konumu yazar ve sesli söyler; "Âyet âyet oku" oradan açılır.
 - Bugün isteği Fihrist ve başka sayfada duran birleşik meal bağlantısı yazar. A25'teki derin bağlantılar da bunu kullanır.
 - Bugün sıçrama geri dönüş yığınını doldurmaz. A25'te istek atlama ya da geçiş olduğunu da taşır: derin bağlantı, panel sonucu ve başka sayfadaki birleşik meal atlamadır; Fihrist geçiştir ve yığına yazmaz ([K-58](../00-ozet/02-karar-defteri.md#k-58--seçim-kelime-kartı-bağlantılar-ve-geri-dönüş-a25) madde 8).
+
+**Alan yüksekliği** (A26). `useReader.areaHeight` sayfa alanının kalıcı yüksekliğidir ve Mod A'nın satır boyunu belirler. Odak kipinin açtığı yer ile seçim çubuğunun ya da uyarının kapladığı yer geçici sayılır, değeri değiştirmez. "Sayfa | Meal" sekmesi gibi kalıcı parçalar sonradan gelse de sayılır. `moving` ve `sliding` parmağın ve çevirmenin sürdüğünü söyler; Mod A bu sırada sayfa çizmez (bölüm 7.1).
 
 **Okuma konumu** ([K-57](../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) madde 6). Alanların anlamı ve oran hesabı [Kullanıcı verisi ve senkron](../03-veri/04-kullanici-verisi-ve-senkron.md) §2'dedir. Uygulama kuralları:
 
@@ -269,7 +272,7 @@ export const contentQuery = { networkMode: 'always', staleTime: Infinity, gcTime
 
 export const qk = {
   manifest: (flavor: string) => ['manifest', flavor] as const,
-  // İçerik anahtarı `core` sürümüyle biter; pageMap, surahs, juz, ayahs, mealIds, meals, credit.
+  // İçerik anahtarı `core` sürümüyle biter; pageMap, surahs, juz, ayahs, lineLayout, pageLines, mealIds, meals, credit.
   ayahs: (first: number, last: number, coreVersion: string) =>
     ['kuran', 'ayetler', first, last, coreVersion] as const,
 };
@@ -290,7 +293,7 @@ Oynatıcı aktörü kökte bir kez oluşur ve gezinmeden etkilenmez. Bileşenler
 | Dosya | İçerik | Bağlantı | Yazma | Konum |
 |---|---|---|---|---|
 | `core` (`packs/core/<sürüm>/pack.db`) ve ATTACH edilen metin paketleri | Kur'an, meal, bağlantı indeksleri; `tefsir-elmalili`, `hadis-*`, `risale-*`, `kelime-kok` (QAC kaynaklı kök ve lemma ile Türkçe kelime anlamları) | Tek içerik bağlantısı; `core` `main` şemadır | Yok (`PRAGMA query_only`: uygulama düzeyinde engel) | `Paths.document/mutalaa/packs/` |
-| `mushaf-a-cuz-NN`, `mushaf-b`, `ses-katalog`, `ses-zaman-{kayit}` paketleri | Font, görsel, ses kataloğu, âyet ve kelime zamanlaması (ses dosyaları paket dışında, aynadan) | Paket başına ayrı, yazması kapalı bağlantı (LRU, en çok 3) | Yok | Aynı |
+| `mushaf-b`, `ses-katalog`, `ses-zaman-{kayit}` paketleri | Görsel, ses kataloğu, âyet ve kelime zamanlaması (ses dosyaları paket dışında, aynadan) | Paket başına ayrı, yazması kapalı bağlantı (LRU, en çok 3) | Yok | Aynı |
 | `user.db` | `bookmark`, `highlight`, `note`, `reading_position`, `hatim`, `hatim_page`, `collection`, `setting`, `vocab`; yalnız yerel `outbox`, `sync_state` | Drizzle | Var; WAL | `Paths.document/mutalaa/db/` |
 | `device.db` | `installed_pack`, `download_job`, `audio_file` | Drizzle | Var; WAL | Aynı |
 
@@ -376,7 +379,7 @@ export async function openUserDb(): Promise<UserDb> {
 
 - **Göçler** ekran çizilmeden önce `src/db/migrate.ts` içinde uygulanır; `useMigrations` kullanılmaz. Bekleyen göçler tek işlemdedir: biri hata verirse şema, satırlar ve göç tablosu değişmeden kalır ve `migration_failed` doğar.
 - **Yazma** yalnız `src/db/write.ts` ile yapılır: `writeUser(db, (writer) => …)`. `writer` `insert`, `update` ve `remove` (yumuşak silme) verir; HLC ve ortak sütunlar aynı işlemde yazılır ([Kullanıcı verisi ve senkron](../03-veri/04-kullanici-verisi-ve-senkron.md) §2). Görev eşzamanlıdır; `Promise` döndüren görev hatadır ve işlem geri alınır.
-- `useLiveQuery` canlı sorgu için `enableChangeListener: true` ister. `.sql` göçleri metin olarak içe aktarılır: Babel'de `inline-import`, Metro'da `sourceExts` ([React Native Relay](https://reactnativerelay.com/article/building-offline-first-react-native-apps-2026-expo-sqlite-drizzle-orm-sync-strategies)). Aynı yol `.txt` lisans metni için de kullanılır (A24): Amiri Quran'ın lisans metni `assets/fonts/notices/` altındaki dosyadan `src/lib/font-notice.ts` ile gelir, koda yazılmaz.
+- `useLiveQuery` canlı sorgu için `enableChangeListener: true` ister. `.sql` göçleri metin olarak içe aktarılır: Babel'de `inline-import`, Metro'da `sourceExts` ([React Native Relay](https://reactnativerelay.com/article/building-offline-first-react-native-apps-2026-expo-sqlite-drizzle-orm-sync-strategies)). Aynı yol `.txt` lisans metinleri için de kullanılır (A24, A26): Amiri Quran'ın ve DigitalKhatt Old Madina'nın lisans metni `assets/fonts/notices/` altındaki dosyalardan `src/lib/font-notice.ts` ile gelir, koda yazılmaz.
 - Bir karşılaştırmaya göre WAL ve toplu işlem, kitaplık seçiminden daha çok fark yaratır ([PowerSync](https://powersync.com/blog/react-native-database-performance-comparison)); expo-sqlite belgesi de yeni veritabanlarında WAL önerir.
 - `device.db` aynı kalıpla, değişiklik dinleyicisi olmadan açılır (`src/db/device.ts`). Şeması [Depolama yöneticisi](./03-depolama-yoneticisi.md) dosyasındadır.
 - Kullanıcı kaydı içeriğe çapa ve `content_hash` ile bağlanır. Okuma konumu her sayfa değişiminde değil, sayfa durduktan 1 saniye sonra ya da uygulama arka plana geçince yazılır (bölüm 5). Atlama zinciri açıkken (`useReader` geri dönüş yığını boş değilken) `reading_position` ve MMKV kopyası yazılmaz. "Burada kal" zinciri bitirir ve bulunulan yeri yazar; "↩ Okuduğun yere dön" başlangıca döner ([Okuma deneyimi §9](../01-urun/02-okuma-deneyimi.md#9-atla-ve-dön)).
@@ -387,14 +390,14 @@ export async function openUserDb(): Promise<UserDb> {
 
 | | A · Medine düzeni | B · Türk hattı | C · Akan Unicode |
 |---|---|---|---|
-| Kaynak | `mushaf-a-cuz-{01..30}`: QPC sayfa fontları + satır düzeni | `mushaf-b`: sayfa görselleri + `ayah_box` | `core`: Tanzil metni |
-| Font ya da görsel | Sayfa başına QPC V2 fontu, ihtiyaç anında yüklenir | expo-image | Amiri Quran ([K-57](../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) madde 10) |
-| Kelime seçimi | Var (glif başına) | Yok | Var (kelime parçası başına) |
-| Âyet vurgusu | Kelime glifleri üzerinden | `ayah_box` katmanı | Metin parçası zemini |
-| Ekran okuyucu | Paralel Unicode katmanı | Âyet başına etiket | Doğrudan metin |
-| Kullanılabilirlik | Cüz paketi kurulunca | `mushaf-b` paketi kurulunca | Her zaman |
+| Kaynak | `core`: Tanzil metni + `page_line`, `page_layout` | `mushaf-b`: sayfa görselleri + `ayah_box` | `core`: Tanzil metni |
+| Font ya da görsel | DigitalKhatt Old Madina; tek dosya, çalışma anında yüklenir ([K-59](../00-ozet/02-karar-defteri.md#k-59--mushaf-a-a26)) | expo-image | Amiri Quran ([K-57](../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) madde 10) |
+| Kelime seçimi | Var (kelime başına) | Yok | Var (kelime parçası başına) |
+| Âyet vurgusu | Kelime zemini | `ayah_box` katmanı | Metin parçası zemini |
+| Ekran okuyucu | Âyet başına öğe taşıyan kardeş katman | Âyet başına etiket | Doğrudan metin |
+| Kullanılabilirlik | `core` iki tabloyu tam taşıyorsa ve bayrak açıksa | `mushaf-b` paketi kurulunca | Her zaman |
 
-Ortak sözleşme (hedef). A24'te bu dosya yazılmadı: bugün yalnız Mod C vardır ve vurgu girdisi `mushaf-c/AyahFlow.tsx` içindeki `AyahHighlight`'tır (`activeAyah`, `activeWord`, `onWordPress`).
+Ortak sözleşme (hedef). Bu dosya A24 ve A26'da yazılmadı. Vurgu girdisi Mod C'de `mushaf-c/AyahFlow.tsx` içindeki `AyahHighlight`'tır (`activeAyah`, `activeWord`, `onWordPress`); Mod A'da `activeAyah` ve seçim deposudur. Mod A'nın kullanılabilirliğine `mushaf-a/drawing.ts`, önceden hazırlığına `mushaf-a/draw-queue.ts` bakar.
 
 ```ts
 // packages/reader-core/src/render.ts (henüz yok)
@@ -411,7 +414,7 @@ export interface HighlightInput {
 export interface MushafRenderer {
   readonly mode: 'A' | 'B' | 'C';
   isAvailable(page: number): Promise<boolean>; // paket cihazda mı
-  prefetch(page: number): Promise<void>;       // font ya da görseli ısıtır
+  prefetch(page: number): Promise<void>;       // satırları ya da görseli hazırlar
 }
 ```
 
@@ -423,141 +426,64 @@ Kök ve lemma türündeki bağlantılar (`kok`, `lemma`) ve Ara sekmesindeki kö
 
 ### 7.1 Mod A · Medine düzeni
 
-**Paket içeriği (öneri).** Her `mushaf-a-cuz-NN` paketi o cüzün sayfa fontlarını ve satır düzenini taşır. Fontlar SQLite içinde BLOB olarak durursa paket tek dosya, tek sha256 ve tek indirme olur. Biçim [İçerik paketleri](../03-veri/03-icerik-paketleri.md) dosyasında kesinleşir.
+Bu bölüm [K-59](../00-ozet/02-karar-defteri.md#k-59--mushaf-a-a26) kararının uygulamasıdır. Kod [A26](../10-claude-code/asamalar/A26-mushaf-a.md) ile yazıldı (1 Ocak 2027): `src/features/reader/mushaf-a/`, `src/lib/mushaf-a-font.ts` ve `packages/reader-core/src/mushaf-a/`. Android kabulü İ-38'i bekler. Adımlar, kapılar ve ölçümler aşama dosyasındadır.
 
-```sql
--- mushaf-a-cuz-NN içinde (öneri)
-CREATE TABLE page_font (page INTEGER PRIMARY KEY, format TEXT NOT NULL, data BLOB NOT NULL, sha256 TEXT NOT NULL);
-CREATE TABLE page_line (
-  page INTEGER NOT NULL, line INTEGER NOT NULL,
-  line_type TEXT NOT NULL,            -- 'ayet' | 'sure_adi' | 'besmele'
-  centered INTEGER NOT NULL DEFAULT 0,
-  sure INTEGER,                       -- sure_adi satırı için
-  PRIMARY KEY (page, line)
-);
-CREATE TABLE glyph_word (
-  page INTEGER NOT NULL, line INTEGER NOT NULL, pos INTEGER NOT NULL,
-  anchor TEXT,                        -- q:{sure}:{ayet}:{kelime}; âyet sonu işaretinde NULL
-  ayah TEXT NOT NULL,                 -- q:{sure}:{ayet}
-  glyph TEXT NOT NULL,                -- QPC kod noktası
-  is_ayah_end INTEGER NOT NULL DEFAULT 0,
-  PRIMARY KEY (page, line, pos)
-);
-```
+**Ne gösterir.** 604 sayfa, basılı Medine mushafının (1405 baskısı) satır bölünmesiyle çizilir. Metin Tanzil'dir. Harf biçimleri ve kelime aralıkları baskıyla birebir değildir. Tecvid renkleri v1'de yoktur (`tecvidRenkleri` kapalı).
 
-**Kaynak.** QPC sayfa fontları ve Medine satır düzeni verisi GitHub'dan ya da QUL'dan alınır. Adaylar `mustafa0x/qpc-fonts` (sayfa fontları; [örnek dosya](https://raw.githubusercontent.com/mustafa0x/qpc-fonts/f93bf5f3/mushaf-woff2/QCF_P001.woff2)), QUL (Tarteel) mushaf verisi ([QUL glif fontları](https://qul.tarteel.ai/docs/glyph-based)) ve quran.com'un açık kaynak depolarıdır. Seçim, sürüm (commit SHA) ve eksiksizlik kanıtı (604 sayfanın hepsi için font ve satır düzeni) A26'nın `## Tedarik` bölümünde yazılır. Kaynak kayıtları `qpc-v2-font` ve `medine-604-duzen`dir ([Kaynaklar](../04-icerik/01-kaynaklar.md#31-kuran-metni-fontlar-ve-mushaf-düzeni) §3.1).
+**Yazı tipi.** `DigitalKhattOldMadina-VF.ttf` (SIL OFL 1.1; kayıt `digitalkhatt-old-madina-font`, [Kaynaklar §3.1](../04-icerik/01-kaynaklar.md#31-kuran-metni-fontlar-ve-mushaf-düzeni)). Dosya değiştirilmez, varsayılan örneği (`wght=400`) kullanılır. Uygulamayla gelir, çalışma anında yüklenir; `expo-font` eklentisine girmez. Dosya ve OFL metni üç derlemede de pakettedir; metin "Kaynak" alt sayfasında görünür. QPC yazı tipleri kullanılmaz (dağıtım izni belirsiz). `test/node/bundle.test.mjs` depodaki ve paketlerdeki her yazı tipini (WOFF ve WOFF2 dahil) `assets/fonts/SHA256SUMS` listesiyle karşılaştırır.
 
-**Font yükleme.** Quran.com her sayfa için çalışma anında ayrı bir font yükler ([fontFaceHelper.ts](https://github.com/quran/quran.com-frontend-next/blob/production/src/utils/fontFaceHelper.ts)). Uygulama aynı yolu expo-font ile izler:
+**Veri.** Satırlar `core` içindeki `page_line`'dan, düzen ve ölçüm profili tek satırlık `page_layout`'tan okunur ([İçerik paketleri §3.2](../03-veri/03-icerik-paketleri.md)). Uygulama `page_layout`'taki düzen kimliğini ve yazı tipi özetini kendi yazı tipiyle karşılaştırır.
 
-```ts
-// src/features/reader/mushaf-a/fontCache.ts
-// Çözüldü (22 Aralık 2026): `File.write()` SDK 58'de asenkrondur (`Promise<void>`), eşzamanlısı `writeSync`
-// (expo-file-system 58.0.18 kaynağı: src/internal/NativeFileSystem.types.ts).
-import * as Font from 'expo-font';
-import { File, Directory, Paths } from 'expo-file-system';
-import { resolveCuzPack, openPackDb } from '@/db/packs';
-import { PackMissingError } from '@/lib/errors';
+**Çizim metni.** Saklanan metin değişmez (K-26): kopyalama, arama, çapa, ofset ve ekran okuyucu her zaman `unit.text`'i kullanır. Yalnız ekranda:
+- Durak ve sekte işareti (U+06D6–U+06DC) kelimeye boşluksuz bitişir; secde işareti (U+06E9) normal boşlukla ayrı kalır. Mod A'da U+00A0 kullanılmaz, çünkü yazı tipinde yoktur.
+- 350 kelimelik kapalı listede işaretler yazı tipi yazarının yazımıyla çizilir: 339 kelimede küçük mimden önceki tenvin tek hareke olur, 11 kelimede yazarın kod noktaları kullanılır. Bu kelimelerde ekrandaki işaret Tanzil'dekinden farklıdır. Liste testle sabittir; ekleme yeni karar ister.
+- Bilinen fark: basılı mushaf açık ve üst üste tenvini ayırır; Tanzil'de tek kodlama olduğu için Mod A da Mod C gibi tek biçim çizer.
 
-const MAX_ACTIVE = 12;                         // ölçümle ayarlanır
-const active = new Map<string, number>();      // aile adı → son kullanım
-const fontDir = new Directory(Paths.cache, 'mutalaa', 'qpc'); // sistem bu klasörü temizleyebilir; sorun değil
+**Âyet sonu işareti.** Kelimenin âyet sonu olup olmadığı `quran_word`'den bulunur. O âyet sonraki satırın `start_mark_ayah` değeriyse işaret orada, ilk kelimeden önce çizilir; değilse son kelimenin ardındadır. İşaret her zaman kendi âyetinin çapasını taşır.
 
-/** Aynı aile adı ikinci kez yüklenmez; paket sürümü bu yüzden ada girer. */
-export function familyName(page: number, packVersion: string): string {
-  return `QPC_P${String(page).padStart(3, '0')}_${packVersion.replace(/[^0-9a-z]/gi, '')}`;
-}
+**Geometri.** Temel yazı boyutu bütün sayfalarda ortaktır: sütun genişliği 17,2 em'dir. Kural `packages/reader-core` içindeki `rowLayout` işlevidir.
+- Sığmayan satırda önce öğeler arasındaki boşluk 0,2 em'den 0,15 em'e daralır, sonra yalnız o satırın yazısı küçülür (en çok %16); harfler yatay ölçeklenmez.
+- Dar satırda öbekler arasına eşit boşluk eklenir ve satır sütunu doldurur: `(sütun − doğal genişlik) / (k − 1)`, en çok 2,4 em. İşaret önündeki kelimeyle tek öbektir. `centered` satır ortalanır, boşluk eklenmez.
+- Satır yüksekliği kullanılabilir yüksekliğin 1/15'idir; harekelerin sığacağı alt sınırın altına inmez, o zaman sayfa dikey kayar. Sekiz satırlı 1. ve 2. sayfa dikey ortalanır; sayfaları, kendi satırları daha çok yer istemedikçe bölmeden yüksek değildir. Yükseklik kalıcı alandan alınır (`areaHeight`, bölüm 5).
+- Sure başlığı, besmele ve âyet sonu işareti de aynı yazı tipiyle çizilir; sure başlığı tek satırlık yalın biçimdedir.
+- Seçili ve etkin kelimelerin zemini ayrı katmandadır ve bütün satırların altındadır; üst satırdan sarkan harfleri örtmez. Seçili kelime ayrıca alt çizgi taşır.
 
-export async function ensurePageFont(page: number): Promise<string> {
-  const pack = await resolveCuzPack(page);     // sayfa → mushaf-a-cuz-NN, sürüm, yol
-  const family = familyName(page, pack.version);
-  if (Font.isLoaded(family)) { active.set(family, Date.now()); return family; }
+**Önceden çizim** (`draw-queue.ts`). Bir sayfanın çizilmesi orta sınıf telefonda 164 ms'yi bulur (P95). Bu yüzden açık sayfa hemen, sonraki ve önceki sayfa okur dururken 300 ms arayla çizilir. Parmak, kayma ya da çevirme sürerken çizim başlamaz. Dururken en çok üç çizili sayfa kalır: her biri kelime başına bir `Text` tutar. Uzağa atlanınca sayfa önceden çizilmemiştir; yer tutucu görünür.
 
-  const file = new File(fontDir, `${family}.ttf`);
-  if (!file.exists) {
-    const db = await openPackDb(pack);         // ayrı salt okunur bağlantı
-    const row = await db.getFirstAsync<{ data: Uint8Array }>(
-      'SELECT data FROM page_font WHERE page = ?', page);
-    if (!row) throw new PackMissingError(pack.packId);
-    fontDir.create({ intermediates: true, idempotent: true });
-    await file.write(row.data);
-  }
-  await Font.loadAsync({ [family]: file.uri }); // file:// kaynağı Doğrulanacak
-  active.set(family, Date.now());
-  trimActive();
-  return family;
-}
+**Yön.** Öğeler okuma sırasıyla verilir. Satır `direction: 'ltr'` ve `flexDirection: 'row-reverse'`, her metin `writingDirection: 'rtl'` taşır. `I18nManager` kullanılmaz; sıra başka yerde çevrilmez.
 
-function trimActive() {
-  while (active.size > MAX_ACTIVE) {
-    const [oldest] = [...active.entries()].sort((a, b) => a[1] - b[1])[0];
-    active.delete(oldest);
-    // expo-font'ta belgelenmiş bir boşaltma yöntemi yok. Doğrulanacak.
-  }
-}
+**Koordinat ve isabet.** Her kelime ve işaret ayrı `Text`'tir; yeri, parmak değince yalnız o satır için ekrandaki yerleşimden okunur (`measureLayout`) ve yakınlaştırılmamış sayfa koordinatındadır. Jest dinleyicisi dönüşümsüz dış görünümdedir. Dönüşüm, geometri ve `hitTest` `packages/reader-core` içinde saf işlevlerdir. Yerler saklanmaz; satır yeni boyutuyla henüz yerleşmediyse dokunma yok sayılır.
+1. Satır, y'nin düştüğü banttır. Sayfanın üstü, altı, başlık ve besmele kelime seçmez.
+2. Kelimenin ve işaretin alanı en az 48 dp genişliktedir; işaret ayrı hedeftir.
+3. Nokta hiçbir alana girmiyorsa seçim yapılmaz.
+4. Birden çok alana giriyorsa merkeze uzaklığı kendi yarı genişliğine oranla en küçük olan kazanır; eşitlikte okuma sırasında önce gelen.
 
-/** Okuma yönünde iki, geride bir sayfa ısıtılır. */
-export function prefetchAround(page: number) {
-  for (const p of [page + 1, page + 2, page - 1]) if (p >= 1 && p <= 604) void ensurePageFont(p);
-}
-```
+48 dp yükseklik normal görünümde sağlanmaz (360 × 640 dp telefonda satır yaklaşık 36 dp). Bu açık istisnadır; karşılığı yakınlaştırmadır.
 
-expo-font belgesi üç şeyi açık bırakır ([expo-font](https://docs.expo.dev/versions/latest/sdk/font/), 18 Ekim 2026'da okundu):
-1. **Biçim.** Örnekler yalnız TTF ve OTF kullanır; yerel platformlarda woff2 desteği Doğrulanacak. Brifteki "~3 MB/cüz" tahmini woff2 boyutuna dayanır (V2 tam set 93,2 MB, [Quran.com font klasörü](https://github.com/quran/quran.com-frontend-next/tree/production/public/fonts/quran/hafs)). Aynı klasörde Unicode Hafs fontu woff2'de 87.760, TTF'de 242.368 bayttır (yaklaşık 2,8 kat). TTF dağıtılırsa cüz paketleri belirgin büyüyebilir. Gerçek boyut Açık soru.
-2. **Boşaltma.** Belgede boşaltma yöntemi yok, yalnız `ERR_UNLOAD` hata kodu geçiyor. LRU disk önbelleğini ve etkin kümeyi sınırlar. Kayıtlı fontların belleği ise ancak boşaltma çalışırsa sınırlanır. Prototipte 604 sayfa baştan sona çevrilip bellek ölçülür. Bütçe aşılırsa Mod A için `@shopify/react-native-skia` ile çizim değerlendirilir. Bu yeni bir bağımlılıktır ve karar defterine girmesi gerekir (Açık soru).
-3. **Yerel dosya kaynağı.** `loadAsync` uzak ve yerel kaynak kabul eder; `file://` kullanımı açıkça yazılmamış (Doğrulanacak).
+| Hareket | Sonuç |
+|---|---|
+| Kelimeye kısa dokunma | [K-58](../00-ozet/02-karar-defteri.md#k-58--seçim-kelime-kartı-bağlantılar-ve-geri-dönüş-a25) madde 2 |
+| İşarete kısa dokunma | O âyeti seçer, eylem çubuğunu açar. "Seç" kipinde başlangıç varsa âyetin son kelimesi bitiş olur |
+| 350 ms dolmadan kayma | Sayfa çevirme ya da kaydırma |
+| 350 ms basılı tutma, sonra sürükleme | Seçim başlar ve genişler; sayfa çevirme iptal olur |
+| İkinci parmak | Seçim iptal olur, yakınlaştırma başlar (1–3 kat) |
 
-**Satır düzeni.** Her satır bir `View` içinde ayrı `Text` kelimelerinden oluşur. Kelimeler mantıksal sırayla verilir ve satır `flexDirection: 'row-reverse'` ile sağdan sola dizilir; uygulama arayüzü soldan sağa kaldığı için `I18nManager` çevrilmez. Glif metni `allowFontScaling={false}` ile çizilir; büyütme sayfa yakınlaştırmasıyla yapılır. Tam satırların iki yana yaslanması (`space-between`) ile ortalanmış satırların davranışı prototipte QPC V2 ile ölçülür (Doğrulanacak).
+"Seç" düğmesi ile "Büyüt" ve "Küçült" düğmeleri jestlerin karşılığıdır. Büyüteç simgeli iki düğme sayfa numarasının yanındadır ve yarım kat adımla çalışır. Yanlarında "Sonraki sayfa" sığmayacak kadar dar ekranda sayfa düğmeleri iki satıra geçer. Büyükken sürükleme sayfayı taşır ve çevirmez; yeni sayfa normal boyutta açılır.
 
-**Kelime isabet testi.** İç içe olmayan her `Text` `onLayout` ile kendi dikdörtgenini bildirir. Dikdörtgenler sayfa koordinatına çevrilip paylaşılan bir değerde tutulur. Dokunma arayüz iş parçacığında çözülür. İsabet alanı satır yüksekliğinin tamamına ve en az 48 genişliğe büyütülür (uygulamanın tek dokunma hedefi değeri, [K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) madde 7; [Apple HIG Erişilebilirlik](https://developer.apple.com/design/human-interface-guidelines/accessibility)).
+**Reanimated ve bellek.** Reanimated, animasyon stili bağlanan görünümü bağlandığı andaki alt ağacıyla birlikte, görünüm atıldıktan çok sonra da tutar. Büyük alt ağacı olan bir görünüm animasyonlu yapılacaksa stil boş görünüme bağlanır, içerik hemen ardından konur (`MushafAPane` `FingerPane`; 604 sayfada ortalama bellek 406 MB'tan 291 MB'a indi).
 
-```ts
-// src/features/reader/mushaf-a/hitTest.ts
-export type WordBox = { anchor: string; x: number; w: number; lineTop: number; lineBottom: number };
-const MIN_TARGET = 48;
+**Yazı tipi yükleme.** Beklerken yer tutucu görünür; yanlış yazı tipiyle sayfa gösterilmez. Tek istek paylaşılır, eski sayfanın sonucu yenisini etkilemez. Yüklemeden önce dosyanın boyutu denetlenir; boş ya da yarım kopya hata sayılır. Hatada Mod C ve kısa bir açıklama gelir. Medine düzenini yeniden seçmek yazı tipini yeniden dener.
 
-export function hitTest(boxes: WordBox[], px: number, py: number): string | null {
-  'worklet';
-  let best: string | null = null;
-  let bestDx = Number.POSITIVE_INFINITY;
-  for (let i = 0; i < boxes.length; i++) {
-    const b = boxes[i];
-    if (py < b.lineTop || py > b.lineBottom) continue;
-    const pad = Math.max(0, (MIN_TARGET - b.w) / 2);
-    if (px < b.x - pad || px > b.x + b.w + pad) continue;
-    const dx = Math.abs(px - (b.x + b.w / 2));
-    if (dx < bestDx) { bestDx = dx; best = b.anchor; }
-  }
-  return best;
-}
-```
+**Erişilebilirlik.** Çizim katmanı ekran okuyucudan gizlidir; ekran okuyucu açıkken jestler kapalıdır. Kardeş katmanda âyet başına bir öğe vardır.
 
-```tsx
-// src/features/reader/mushaf-a/useWordGestures.ts (özet)
-const boxes = useSharedValue<WordBox[]>([]);
-const tap = Gesture.Tap().onEnd((e) => {
-  const a = hitTest(boxes.value, e.x, e.y);
-  if (a) runOnJS(openWordCard)(a);
-});
-const hold = Gesture.LongPress().minDuration(350).onStart((e) => {
-  const a = hitTest(boxes.value, e.x, e.y);
-  if (a) runOnJS(beginSelection)(a);
-});
-const drag = Gesture.Pan().activateAfterLongPress(350).onUpdate((e) => {
-  const a = hitTest(boxes.value, e.x, e.y);
-  if (a) runOnJS(extendSelection)(a);   // durum yalnız kelime değişince güncellenir
-});
-export const gesture = Gesture.Exclusive(Gesture.Simultaneous(hold, drag), tap);
-// Reanimated 4'te JS'e geri çağırma API'si (runOnJS ya da react-native-worklets karşılığı) Doğrulanacak.
-```
+| | Android | iOS |
+|---|---|---|
+| Âyet öğesi | Türkçe adres ve "Arapça metin bu sürümde seslendirilmiyor"; Arapça metin ağaca konmaz | Türkçe adres ve `accessibilityLanguage="ar"` ile Tanzil metni |
+| "Seç" kipinde kelime | Türkçe adres ve kelime sırası | Aynısı, Arapça kelimeyle |
 
-Kelime aralığı seçimi ilk kelimeye uzun basıp parmağı son kelimeye sürükleyerek yapılır. Jest gerektirmeyen bir "Seç" düğmesi de vardır: başlangıç kelimesine, sonra bitiş kelimesine dokunulur. Apple her işlevin birden fazla etkileşimle erişilebilir olmasını ister ([Apple HIG Erişilebilirlik](https://developer.apple.com/design/human-interface-guidelines/accessibility)). Seçim `q:2:255:3-7` biçiminde çapaya dönüşür.
+Android'de Arapça, [K-57](../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) madde 13'teki yerel ek gelince eklenir. Âyet öğesine basmak âyeti seçer, öğe yerinde kalır ve "… seçildi" duyurulur. Kelime öğeleri yalnız "Seç" düğmesine basılınca kurulur. Ekran okuyucu açıkken sayfa kaydırılır, yakınlaştırma düğmeleri görünmez.
 
-**Paralel Unicode katmanı.** Glif kodları kelimeyle ilgisiz sunum biçimi kod noktalarıdır (örneğin U+FB51; [sample-verse.json](https://github.com/quran/quran.com-frontend-next/blob/production/src/utils/sample-verse.json)). Bu yüzden:
-- Glif katmanı ekran okuyucudan gizlenir (`aria-hidden`).
-- Her âyet için, ölçülen kelime dikdörtgenlerinin birleşiminden hesaplanan görünmez erişilebilir öğeler sayfanın üstüne konur: Türkçe adres etiketi ("Bakara Sûresi, 255. âyet") ve Arapça Unicode metin. iOS'ta `accessibilityLanguage="ar"` kullanılır; Android'de metin yerel ek ile Arapça işaretlenir ([K-57](../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) madde 13).
-- Kopyalama seçilen çapaların Tanzil Unicode metnini kopyalar. Arama sonuçları ve kullanıcı vurguları kelime çapasıyla glife eşlenir.
-
-**Tecvid renkleri (V4).** COLRv1 renkli fonttur. QUL, V4'ün düzeltme okuması bitene kadar kapalı olduğunu yazar ([QUL glif fontları](https://qul.tarteel.ai/docs/glyph-based)). Yerel metin motorlarında COLRv1 desteği Doğrulanacak. Özellik `tecvidRenkleri` bayrağıyla kapalı kalır (bölüm 10).
+**Cihaz kaydı** (`trace.ts`). Dokunulan yer, bulunan çapa ve sayfanın bekleme süresi telefonun kaydına yazılır; yalnız `gelistiriciMenusu` bayrağı açıkken. Metin yazılmaz. İ-38 ölçümleri bu kayıttan okunur.
 
 ### 7.2 Mod B · Türk hattı
 
@@ -634,8 +560,9 @@ Mod C sayfa sınırlarını (`page_map`) korur ve satırları akıtır; basılı
 
 ### 7.4 Mod seçimi ve eksik paket
 
-- Varsayılanlar [Okuma deneyimi §2](../01-urun/02-okuma-deneyimi.md#2-okuma-biçimleri) ile kesinleşti: çizim yolu C (indirme gerektirmez), okuma biçimi Mushaf + Meal (`mushaf_meal`). Tanıtım ekranı, paket manifestte varsa Mod A'yı Wi-Fi ile indirmeyi önerir.
-- Mod A seçiliyken cüz paketi yoksa sayfa Mod C ile çizilir ve üstte "Bu cüzün Medine düzeni indirilmedi · İndir" şeridi görünür. Okuma hiçbir zaman beklemez.
+- Varsayılanlar [Okuma deneyimi §2](../01-urun/02-okuma-deneyimi.md#2-okuma-biçimleri) ile kesinleşti: çizim yolu C (indirme gerektirmez), okuma biçimi Mushaf + Meal (`mushaf_meal`). Mod A indirme istemez; "Mushaf çizimi: Akan metin / Medine düzeni" ayarıyla seçilir (varsayılan Akan metin). Ayar "Aa" alt sayfasındadır; "Âyet âyet" biçiminde ve Mod A çizilemediğinde görünmez. Medine düzeni seçiliyken Arapça boyut yerine açıklama durur.
+- Kararı tek yer verir: `mushaf-a/drawing.ts` (bayrak, `core` tabloları, ayar). `page_line` ve `page_layout` yoksa Mod A sessizce kapanır; tablosuz eski `core` geçerli pakettir ([K-59](../00-ozet/02-karar-defteri.md#k-59--mushaf-a-a26)). Tablolar bozuksa Mod A kapanır ve `satir_duzeni` hatası raporlanır. İki durumda da Mod C çizilir, okura açıklama gösterilmez, kayıtlı seçim değişmez.
+- Yazı tipi yüklenemezse Mod C ve kısa bir açıklama gelir, konum korunur; Arapça boyut ayarı görünür.
 - Mod B'nin paketi manifestte yoksa seçenek listede yer almaz.
 - `page_map` eksikse bu bir veri bütünlüğü sorunudur ([K-57](../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) madde 4): Mushaf biçimi kapanır, açıklama ve "Âyet âyet oku" düğmesi görünür, konum korunur ve geliştirici günlüğüne yazılır. Biçim kendiliğinden değişmez. Âyet âyet biçiminde sayfanın yerini sure içinde 20 âyetlik bölümler alır; bölüm sure sınırını aşmaz (`reader-core` `ayahGroups`).
 - Ekran okuyucu açılınca "Erişilebilir metin modu" önerilir (bölüm 13).
@@ -674,6 +601,8 @@ export const indexToPage = (index: number, direction: TurnDirection, count = PAG
 
 - **Kitaplık seçimi** ([K-57](../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) madde 5). Çekirdek `FlatList` kullanılır: veri 604 → 1, `inverted` yok. Cihaz ölçümü (İ-33, İ-34) yetmezse `react-native-pager-view` `/karar` ile gelir.
 - **Eksen kuralı.** Bir hareket tek eksene aittir: ya sayfa çevrilir ya içerik kayar; bir kaydırma en çok bir sayfa çevirir. Yerel kaydırıcılar İ-33'te (26 Aralık 2026) iki ekseni birlikte oynattı ve hızlı kaydırmada sayfa atladı. Bu yüzden Gesture Handler ile açık eksen kilidi vardır: parmak 7 dp gidince baskın yön eksendir, eşitlikte dikey; hedef sayfa `pager/turn.ts` içindeki saf fonksiyondan gelir. Hareketi Azalt açıkken sayfa kaymadan değişir. Liste parmakla kendisi kaymadığı için görünür önceki ve sonraki sayfa düğmeleri zorunludur.
+- **Ekran okuyucu** (2 Ocak 2027). TalkBack ya da VoiceOver açıkken liste kurulmaz, yalnız açık sayfa çizilir; sayfa düğmelerle ve kaydırma hareketiyle yine çevrilir. Neden: React Native 0.88 `ReactHorizontalScrollView.dispatchGenericMotionEvent`, `scrollEnabled` kapalıyken `false` döndürür; hover olayları da bu yoldan geçtiği için Android'de TalkBack parmakla gezinmede sayfanın içine hiç ulaşmıyordu. React Native sürümü yükseltilince yeniden bakılır.
+- **Mod A ile paylaşım** (A26). Sayfanın kendi jesti dokunmayı aldığında (seçim, yakınlaştırma, taşıma) `locked` değeri açılır ve sayfalayıcı o dokunmayı bırakır; ikinci parmakta da bırakır.
 - **Dikey başlangıç.** Sayfa değişince, ileri ya da geri, yeni sayfa baştan açılır; ayrılan sayfa görünmez olunca başa alınır. Âyete dönüş yalnız açılışta, döndürmede, yazı boyutu ve biçim değişiminde ve sıçramada (bölüm 5) olur.
 - **Düğmeler.** Her zaman görünen, etiketli "Önceki sayfa" ve "Sonraki sayfa" düğmeleri bulunur. Sağdan sola düzende "Sonraki sayfa" solda durur; Apple gezinme kontrollerinin okuma yönüne göre çevrilmesini önerir ([Apple HIG RTL](https://developer.apple.com/design/human-interface-guidelines/right-to-left)).
 - **Yön değişimi.** Ayar değişince liste yeni `initialScrollIndex` ile yeniden kurulur; açık sayfa korunur.
@@ -689,21 +618,37 @@ export const indexToPage = (index: number, direction: TurnDirection, count = PAG
 | Ölçüt | Bütçe | Kaynak |
 |---|---|---|
 | Sayfa çevirme | 60 fps; referans orta seviye Android'de çevirme başına en fazla 2 düşen kare (p95) | Öneri. Risale okuma uygulaması kullanıcıları yeni Android sürümlerinde yavaş sayfa geçişinden yakınıyor ([Kimola](https://kimola.com/reports/unlock-insights-risale-i-nur-reading-program-feedback-report-google-play-tr-154638)) |
-| Sonraki sayfa | Çevirmeden önce hazır (±2 sayfa font ya da görsel ısıtma) | Öneri |
-| Soğuk açılış (son okunan sayfa görünür) | iPhone 12'de < 1,5 s; düşük seviye Android'de < 2,5 s | Eski plan `quran-app-docs/10-operasyon/04-performance.md`. Aynı planın genel mimarisi "TTI < 3 s" der; sıkı olan seçildi |
+| Sonraki sayfa | Çevirmeden önce hazır (±2 sayfa; Mod A'da ±1, bölüm 7.1) | Öneri |
+| Mod A'nın ilk sayfası, yazı tipi yüklemesi dahil | P95 ≤ 500 ms | [K-59](../00-ozet/02-karar-defteri.md#k-59--mushaf-a-a26) |
+| Mod A'da komşu sayfaya çevirdikten sonra sayfanın çizilmesi (hazır olmayan uzak sayfaya atlamada sınır yoktur) | P95 ≤ 100 ms | [K-59](../00-ozet/02-karar-defteri.md#k-59--mushaf-a-a26) |
+| Soğuk açılış (son okunan sayfa görünür) | iPhone 12'de < 1,5 s; düşük seviye Android'de P95 < 2,5 s | Eski plan `quran-app-docs/10-operasyon/04-performance.md`. Aynı planın genel mimarisi "TTI < 3 s" der; sıkı olan seçildi |
 | Arama | Orta seviye Android'de < 50 ms | [K-17](../00-ozet/02-karar-defteri.md#k-17--arama-sqlite-fts5) |
 | Kelime kartı açılışı | < 100 ms | Öneri |
-| Bellek | Ortalama < 200 MB | Eski plan `quran-app-docs/02-mimari/01-genel-mimari.md` |
+| Bellek, 604 sayfa dolaşımı | Ortalama < 300 MB; P95 ≤ 350 MB; tepe ≤ 400 MB | Ölçüme dayanır (1 Ocak 2027); [K-59](../00-ozet/02-karar-defteri.md#k-59--mushaf-a-a26) madde 11. Önceki sınır 200 / 250 / 300 MB idi |
+| Bellek artışı | İkinci tam dolaşımın sonu, birincinin sonundan en çok %5 fazla | [K-59](../00-ozet/02-karar-defteri.md#k-59--mushaf-a-a26) |
 | Uygulama ikilisi | < 30 MB (React Native ve yerel modüller) + gömülü `core` | Eski plan; `core` boyutu Açık soru |
 
-"Orta seviye Android" referans cihazı [Test stratejisi](../07-yayin/03-test-stratejisi.md) dosyasında adıyla belirlenir (Açık soru). Ölçüm yalnız sürüm (release) derlemesinde yapılır.
+"Orta seviye Android" referans cihazı [Test stratejisi](../07-yayin/03-test-stratejisi.md) dosyasında adıyla belirlenir (Açık soru). Kesin ölçüm yalnız sürüm (release) derlemesinde yapılır; geliştirme derlemesindeki ölçüm ön elemedir.
+
+**Ölçüm yöntemi** ([K-59](../00-ozet/02-karar-defteri.md#k-59--mushaf-a-a26)):
+- **Bellek:** `adb shell dumpsys meminfo` çıktısındaki TOTAL PSS, dolaşım boyunca 2 saniyede bir. RSS ve Java heap ile karıştırılmaz.
+- **Düşen kare:** pencere tek bir çevirmedir; parmak kalkınca başlar, sayfa durunca biter. Kaynak `dumpsys gfxinfo framestats`; en az 100 çevirme.
+- **Soğuk açılış ve ilk Mod A sayfası:** uygulama her seferinde zorla kapatılır; en az 20 açılış.
+- **Sayfa çizimi:** 604 sayfanın tamamı.
+- P95 en yakın sıra yöntemiyle hesaplanır ([K-58](../00-ozet/02-karar-defteri.md#k-58--seçim-kelime-kartı-bağlantılar-ve-geri-dönüş-a25) madde 12). Her ölçütte ortalama ve P95 birlikte yazılır. Rapor cihazı, Android sürümünü, derlemeyi ve örnek sayısını taşır. Aynı telefonda Mod C de ölçülür.
+- İ-34'te geliştirme derlemesinde Mod C açılışta 525 MB, 100 sayfadan sonra 724 MB ölçüldü. 31 Aralık 2026'da sürüm derlemesinde Mod C ortalama 256 MB, Mod A 277 MB ölçüldü; ana ekran boşta 264 MB'tır (SM-S938B, 1440 × 3120; pencere arabelleği 70 MB). Düşük donanımlı telefon ölçümü aşağıdadır ([A26](../10-claude-code/asamalar/A26-mushaf-a.md) A26.5).
+- 1 Ocak 2027'de Mod A gerçek okuyucuda, sürüm derlemesinde ölçüldü (Xiaomi 22101316UP, Android 13, 120 Hz; [A26](../10-claude-code/asamalar/A26-mushaf-a.md#a265--kapanış) A26.5):
+  - 24 çevirmenin hepsinde sayfa önceden çizilmişti. Dört sayfa birden atlayınca bekleme P95 154 ms'dir ve 100 ms sınırını aşar (15 örnek; Açık soru, proje sahibinin kararı).
+  - Düşen kare: 100 çevirmede ortalama 1,37, P95 2. Mod C aynı telefonda ileri-geri P95 4, yalnız ileri P95 13 (60'ar çevirme); Mod C bu telefonda sınırı aşar.
+  - Soğuk açılış: 20 açılışta ortalama 1.054, P95 1.091 ms.
+- 1 Ocak 2027, düşük donanımlı telefon (Redmi 12, Android 14, sürüm derlemesi), 604 sayfalık dolaşım: Mod A ortalama 291, P95 328, tepe 338 MB; Mod C 259 / 325 / 343 MB. İki mod da bellek sınırını aşar; ikinci dolaşım artmaz. Soğuk açılış (30 açılış, `speed-profile`): ortalama 2229, P95 2497 ms. Bellek sınırı bu ölçümle yükseltildi (K-59 madde 11). Belleği azaltmak okuyucunun bütünü için A33'ün işidir.
 
 Uygulama kuralları:
 - Sayfa bileşeni `React.memo` ile sarılır. Veri çizimden önce sorgudan gelir; ses ilerlemesi sayfa özelliklerine girmez.
 - Kelime vurgusu dar abonelikle çalışır: her ilerleme adımında yalnız durumu değişen iki kelime yeniden çizilir.
 - Font ve görsel ısıtma boşta yapılır; momentum kaydırması sırasında JS işi başlatılmaz.
 - Soğuk açılışta tema MMKV'den eşzamanlı okunur; son konum, veritabanları açılınca `user.db`'den okunur. Fontlar derlemeye gömülüdür. Manifest kontrolü, uzlaştırma ve kuyruk ilk kareden sonra başlar.
-- Mod A'da etkin font kümesi, Mod B'de çözülmüş görsel penceresi ve SQLite önbellek boyutu (`PRAGMA cache_size`) bellek bütçesine göre ayarlanır.
+- Mod B'de çözülmüş görsel penceresi ve SQLite önbellek boyutu (`PRAGMA cache_size`) bellek bütçesine göre ayarlanır.
 
 ## 10. Derleme türleri ve özellik bayrakları
 
@@ -789,7 +734,7 @@ Uygulama ses kaydetmez. `recordAudioAndroid: false` yalnız izni eklemez; başka
 
 `APP_FLAVOR` yalnız `eas.json` `env` alanında tanımlanır; yerelde varsayılan `dev`'dir ve yerel betikler `scripts/with-flavor.mjs` ile ayarlar. EAS ortam değişkenleri `MANIFEST_URL`, `SENTRY_DSN`, `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_URL` ve `SENTRY_AUTH_TOKEN` olarak adlandırılır; aynı ad iki yerde tanımlanmaz. `MANIFEST_URL` EAS'ta henüz tanımlı değildir: `internal` ve `public` depoları canlı depoyu ([İ-18](../10-claude-code/06-insan-adimlari.md)) bekler, `dev` kancası adres istemez.
 
-**Geliştirici kodu `public`'te yoktur** ([K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) madde 5). `ayarlar/gelistirici`, `ayarlar/gelistirici/veri-katmani`, `ayarlar/gelistirici/cizim-sinamasi` (İ-33 çizim sınaması), `ayarlar/gelistirici/meal-secimi` (İ-35) ve `ayarlar/gelistirici/baglanti-olcumu` (A25, İ-36 süre ölçümü) rotaları `gelistiriciMenusu` bayrağı kapalıysa `/ayarlar`'a yönlendirir. `metro.config.js` de `APP_FLAVOR=public` iken `src/features/dev-tools` içindeki her modülü boş bir modülle değiştirir. Kanıt gerçek paket testidir (`verify`). A22 aynı kuralı `src/features/vitrin` klasörüne ve `tasarimVitrini` bayrağına uygular. Dikkat: bu, ortam değişkenine bağlıdır; `eas update` `APP_FLAVOR` verilmeden çalışırsa geliştirici kodu pakete girer (A33 ve A34).
+**Geliştirici kodu `public`'te yoktur** ([K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) madde 5). `ayarlar/gelistirici`, `ayarlar/gelistirici/veri-katmani`, `ayarlar/gelistirici/cizim-sinamasi` (İ-33 çizim sınaması), `ayarlar/gelistirici/meal-secimi` (İ-35), `ayarlar/gelistirici/baglanti-olcumu` (A25, İ-36 süre ölçümü) ve `ayarlar/gelistirici/mushaf-a` (A26, İ-37) rotaları `gelistiriciMenusu` bayrağı kapalıysa `/ayarlar`'a yönlendirir. `metro.config.js` de `APP_FLAVOR=public` iken `src/features/dev-tools` içindeki her modülü boş bir modülle değiştirir. Kanıt gerçek paket testidir (`verify`). A22 aynı kuralı `src/features/vitrin` klasörüne ve `tasarimVitrini` bayrağına uygular. Dikkat: bu, ortam değişkenine bağlıdır; `eas update` `APP_FLAVOR` verilmeden çalışırsa geliştirici kodu pakete girer (A33 ve A34).
 
 ```ts
 // src/packs/visibility.ts
@@ -820,9 +765,9 @@ Manifest paket satırı kaynak bilgisi taşımaz (alanlar [İçerik paketleri](.
 
 ```ts
 // src/lib/flags.ts
-type Rule = boolean | 'paket';   // 'paket': son kabul edilen manifest paketi listeliyorsa (isFlagPackVisible) açık
+type Rule = boolean | 'paket' | { android: boolean; ios: boolean };   // 'paket': son kabul edilen manifest paketi listeliyorsa (isFlagPackVisible) açık
 const MATRIX = {
-  mushafA:           { dev: 'paket', internal: 'paket', public: 'paket' },
+  mushafA:           { dev: true, internal: { android: true, ios: false }, public: { android: false, ios: false } },   // platforma göre (aşağıda)
   mushafB:           { dev: 'paket', internal: 'paket', public: 'paket' },
   kelimeKok:         { dev: 'paket', internal: 'paket', public: 'paket' },   // her derlemede; ayrı ve isteğe bağlı paket
   tecvidRenkleri:    { dev: true,  internal: false,   public: false },   // V4 doğrulanmadı
@@ -837,6 +782,7 @@ const MATRIX = {
 Kurallar:
 - Bayraklar derleme anında sabitlenir. v1'de uzaktan bayrak servisi yoktur.
 - EAS Update yalnız JavaScript değişikliği için kullanılır. Gömülü `core` veritabanı EAS Update ile değiştirilmez; yeni içerik ya yeni ikiliyle ya da kalite kapısından geçen imzalı manifest güncellemesiyle gelir. `eas update` varlıkları da taşıdığı için kural kendiliğinden sağlanmaz: `core`'un özeti git'te izlenir ve `runtimeVersion` hesabına girer ([K-56](../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) madde 10; A33). İlk `eas update` bu önlemden önce çalıştırılmaz. Gömülü `core` her `public` sürümde Yayınlayıcının `verify --flavor public --embedded-core` komutuyla denetlenir; EAS Update bu denetimin dışında kalacağı için kural zorunludur ([Yayın süreci](../07-yayin/01-yayin-sureci.md)).
+- `mushafA` pakete bağlı değildir, platforma göredir ([K-59](../00-ozet/02-karar-defteri.md#k-59--mushaf-a-a26)). `dev`: Android ve iOS açık. `internal`: Android açık, iOS İ-39 geçince. `public`: Android İ-38 geçince, iOS İ-39 geçince. Bayrak açık olsa da `core` tabloları denetimden geçmezse Mod A kapalıdır.
 - Kütüphane sekmesi Elmalılı tefsiri, hadis ve Risale bölümlerini paket görünürlüğüne göre gösterir.
 
 ## 11. Hata ve çevrimdışı davranış
@@ -893,7 +839,7 @@ export class AppError<C extends AppErrorCode = AppErrorCode> extends Error {
 | Özellik | Çevrimdışı davranış |
 |---|---|
 | Kur'an ve Elmalılı mealleri (`core`) | Tam |
-| Mushaf A | İndirilen cüzlerde tam; diğer sayfalar Mod C ile |
+| Mushaf A | Tam (`core` ve uygulamadaki yazı tipi) |
 | Mushaf B | İndirildiyse tam |
 | Tefsir, hadis, Risale | İndirildiyse tam; değilse "İndir" kartı |
 | Arama | Cihazdaki paketlerde tam |
@@ -924,14 +870,14 @@ Kurallar [Tasarım sistemi](../01-urun/04-tasarim-sistemi.md) dosyasından ve Ap
 
 | Gereksinim | Uygulama |
 |---|---|
-| Ekran okuyucu ile mushaf | `AccessibilityInfo.isScreenReaderEnabled()` ve `screenReaderChanged` dinlenir. Açıksa bir kez "Erişilebilir metin modu" (Âyet âyet + Unicode) önerilir. Mod A'da glif katmanı `aria-hidden`, âyet başına Türkçe etiket ve `ar` dilli metin |
+| Ekran okuyucu ile mushaf | `AccessibilityInfo.isScreenReaderEnabled()` ve `screenReaderChanged` dinlenir. Açıksa bir kez "Erişilebilir metin modu" (Âyet âyet + Unicode) önerilir. Mod A'da çizim katmanı gizlidir; kardeş katmanda âyet başına bir öğe vardır (§7.1) |
 | Dil | Arayüz Türkçe. Arapça öğelerde iOS `accessibilityLanguage="ar"`. React Native 0.88.2'nin Android'de karşılığı yoktur (kaynağında `LocaleSpan` yok; 28 Aralık 2026'da bakıldı): TalkBack Arapça metinde sessiz kalır. Metni işaretleyen yerel ek sonraki derlemeye girer ([K-57](../00-ozet/02-karar-defteri.md#k-57--okuyucu-a24) madde 13) |
 | Okuma sırası | Âyet öğeleri görsel sırayla değil âyet sırasıyla dizilir |
 | Metni saran dokunma alanı | Kendisi öğe olmayan `Pressable`, `importantForAccessibility="no"` taşır. React Native her `Pressable`'a erişilebilirlik durumu ekler; Android de kaba içindeki bütün metinden bir açıklama yapar ve TalkBack paragrafları gezmez (İ-34'te görüldü) |
 | Özel eylemler | Âyet öğesinde `accessibilityActions`: "Dinle", "Meali oku", "Tefsir", "Vurgula", "Bağlantılar". "Tefsir" yalnız tefsir paketi kuruluyken görünür (tefsir v1.x) ([Okuma deneyimi §13](../01-urun/02-okuma-deneyimi.md#13-erişilebilirlik)) |
-| Dokunma hedefi | iOS 44×44 pt, Android 48×48 dp; uygulamada tek değer 48 ([K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) madde 7). Glif kelimelerinde isabet alanı genişletilir; "Âyet seç" modu büyük hedef verir |
-| Her jestin düğmesi | Sayfa çevirme için ‹ › düğmeleri, alt sayfalarda "Kapat", listelerde kaydırarak silmenin yanında "Sil" düğmesi |
-| Yazı boyutu | Arayüz metni işletim sistemi ölçeğini izler (`maxFontSizeMultiplier` ile sınırlı). Okuma metni uygulama ayarı × sistem ölçeği ile en az %200'e çıkar. Arapça ve Türkçe ayrı ayarlanır. Glif sayfası `allowFontScaling={false}` ile yakınlaştırmayla büyür |
+| Dokunma hedefi | iOS 44×44 pt, Android 48×48 dp; uygulamada tek değer 48 ([K-54](../00-ozet/02-karar-defteri.md#k-54--mobil-iskelet-a21) madde 7). Mod A'da kelime alanı en az 48 dp genişliğe büyür; 48 dp yükseklik normal görünümde sağlanmaz (açık istisna, [K-59](../00-ozet/02-karar-defteri.md#k-59--mushaf-a-a26)), karşılığı yakınlaştırmadır. "Âyet seç" modu büyük hedef verir |
+| Her jestin düğmesi | Sayfa çevirme için ‹ › düğmeleri, Mod A'da "Büyüt", "Küçült" ve "Seç", alt sayfalarda "Kapat", listelerde kaydırarak silmenin yanında "Sil" düğmesi |
+| Yazı boyutu | Arayüz metni işletim sistemi ölçeğini izler (`maxFontSizeMultiplier` ile sınırlı). Okuma metni uygulama ayarı × sistem ölçeği ile en az %200'e çıkar. Arapça ve Türkçe ayrı ayarlanır. Mod A sayfası `allowFontScaling={false}` taşır ve yakınlaştırmayla büyür (1–3 kat); yazı boyutu ayarı orada kapalıdır ve Akan metne yönlendirir |
 | Büyük yazıda düzen | Sistem yazı ölçeği 1,5 ve üstünde iki panel tek sütuna iner; okuyucunun üst çubuğu ve sayfa düğmeleri iki satıra bölünür (`features/reader/layout.ts` `ONE_COLUMN_SCALE`) |
 | Hareketi Azalt | `AccessibilityInfo.isReduceMotionEnabled()` ve `reduceMotionChanged`. A22'nin `useReduceMotion()` bağlamı sistem değerini uygulama tercihiyle VEYA'lar; A32 kalıcı ayarı aynı bağlama bağlar ([BÇ-100](../10-claude-code/07-belge-celiskileri.md#1-karar-bekleyenler)). Sayfa çevirme ve takip kaydırması animasyonsuz; alt sayfa geçişleri solma |
 | Renk | Vurgu zemin + alt çizgi; renk adları etiketli ("Önemli", "Ezber"); depolama çubuğu bölümleri yazıyla da verilir. Mod C'de etkin âyetin metni bugün yalnız zemin tonuyla belli ([BÇ-107](../10-claude-code/07-belge-celiskileri.md#1-karar-bekleyenler)) |
@@ -987,8 +933,8 @@ export function trUpper(text: string): string {
 
 | No | Konu | Tür | Nerede kapanır |
 |---|---|---|---|
-| MM-3 | expo-font yerelde woff2 kabul ediyor mu; TTF ile cüz paketi boyutu | Doğrulanacak | Prototip |
-| MM-4 | expo-font ile font boşaltma; 604 sayfalık bellek ölçümü; gerekirse Skia | Doğrulanacak / Açık soru | Prototip, karar defteri |
+| MM-3 | expo-font yerelde woff2 kabul ediyor mu; TTF ile cüz paketi boyutu | Çözüldü (30 Aralık 2026): gerekmez. Mod A tek TTF dosyasıyla çizilir, cüz paketi yoktur | [K-59](../00-ozet/02-karar-defteri.md#k-59--mushaf-a-a26) |
+| MM-4 | expo-font ile font boşaltma; 604 sayfalık bellek ölçümü; gerekirse Skia | Çözüldü (30 Aralık 2026): sayfa başına yazı tipi yüklenmediği için boşaltma ve Skia gerekmez. Bellek ölçümü İ-37 ve İ-38'dedir | [K-59](../00-ozet/02-karar-defteri.md#k-59--mushaf-a-a26) |
 | MM-5 | ATTACH sınırı ve Risale kitap paketleriyle arama | Doğrulanacak: cihazda 8 ek paket İ-32'de denenir | [İnsan adımları](../10-claude-code/06-insan-adimlari.md) İ-32; [Arama](../03-veri/05-arama-fts5.md) |
 | MM-6 | `PRAGMA query_only` ile ATTACH; URI dosya adı desteği | URI Çözüldü (23 Aralık 2026): yerel derlemede yok ([K-56](../00-ozet/02-karar-defteri.md#k-56--cihaz-veri-katmanı-a23) madde 2); `query_only` altında ATTACH cihazda Doğrulanacak | [İnsan adımları](../10-claude-code/06-insan-adimlari.md) İ-32 |
 | MM-7 | Mod B görsel biçimi (maske ve `tintColor` ya da ters çevirme filtresi) | Açık soru | A40: kaynak seçimi ve prototip |

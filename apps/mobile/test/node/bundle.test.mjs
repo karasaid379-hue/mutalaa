@@ -2,10 +2,12 @@
 // and not in the public one. The bundles are the ones `verify` has just exported (dist/dev, dist/internal,
 // dist/public); running this file alone needs those exports first.
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { git, repoRoot } from '../../scripts/lib/repo.mjs';
 
 const projectDir = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const read = (...parts) => readFileSync(resolve(projectDir, ...parts));
@@ -40,6 +42,20 @@ function needle(text) {
   return /^[\x20-\x7e]+$/.test(text) ? Buffer.from(text, 'latin1') : Buffer.from(text, 'utf16le');
 }
 
+/** SHA-256 of the font of Mushaf A. Every bundle has the font, with its licence (K-59 item 2). */
+const MUSHAF_A_FONT = createHash('sha256')
+  .update(read('assets', 'fonts', 'loaded', 'DigitalKhattOldMadina-VF.ttf'))
+  .digest('hex');
+
+/** The font is an asset of the export, under a name made of its digest. */
+function holdsMushafAFont(flavor) {
+  const folder = resolve(projectDir, 'dist', flavor, 'assets');
+  return readdirSync(folder, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => readFileSync(resolve(entry.parentPath, entry.name)))
+    .some((bytes) => createHash('sha256').update(bytes).digest('hex') === MUSHAF_A_FONT);
+}
+
 /** What only the two folders hold: markers, component names, texts, and a colour space name of culori. */
 function needles() {
   const texts = [
@@ -49,10 +65,14 @@ function needles() {
     'DrawTestScreen',
     'MealSelectionScreen',
     'LinkTimingScreen',
+    'MushafAScreen',
+    // A name in mushaf-a-olcum.json: 800 KB of measurements that only the trial screen reads.
+    'harfbuzz',
     featureText('dev-tools', 'matrisAc'),
     featureText('dev-tools', 'mealAc'),
     featureText('dev-tools', 'olcumAc'),
     featureText('dev-tools', 'sinamaCalistir'),
+    featureText('dev-tools', 'dolasimBaslat'),
     featureText('dev-tools', 'animasyonOynat'),
     featureText('dev-tools', 'moduller'),
     marker('vitrin', 'SHOWCASE_MARKER'),
@@ -75,7 +95,54 @@ for (const flavor of ['dev', 'internal']) {
   });
 }
 
-test('the public bundle holds neither of them', () => {
+for (const flavor of ['dev', 'internal', 'public']) {
+  test(`the ${flavor} bundle holds the font of Mushaf A and its licence`, () => {
+    assert.ok(holdsMushafAFont(flavor), `missing in ${flavor}: the font of Mushaf A`);
+    const notice = read('assets', 'fonts', 'notices', 'DigitalKhattOldMadina-LICENSE.txt');
+    const [copyright] = notice.toString('utf8').split(/\r?\n/);
+    assert.match(copyright, /^Copyright /);
+    assert.ok(bundle(flavor).includes(needle(copyright)), `missing in ${flavor}: ${copyright}`);
+  });
+}
+
+// K-42 item 9, K-59 item 2: what is not in the list has no checked licence, whatever its name is (QPC, Surahs ...).
+const KNOWN_FONTS = new Set(
+  read('assets', 'fonts', 'SHA256SUMS')
+    .toString('utf8')
+    .split(/\r?\n/)
+    .filter((line) => /\.ttf$/.test(line))
+    .map((line) => line.slice(0, 64)),
+);
+const FONT_STARTS = ['\x00\x01\x00\x00', 'OTTO', 'true', 'ttcf', 'wOFF', 'wOF2'];
+const isUnknownFont = (bytes) =>
+  FONT_STARTS.includes(bytes.toString('latin1', 0, 4)) &&
+  !KNOWN_FONTS.has(createHash('sha256').update(bytes).digest('hex'));
+
+test('a font is known by its digest, also a compressed one', () => {
+  assert.equal(KNOWN_FONTS.size, 24);
+  assert.ok(!isUnknownFont(read('assets', 'fonts', 'Amiri-Regular.ttf')));
+  for (const start of FONT_STARTS)
+    assert.ok(isUnknownFont(Buffer.from(`${start} deneme`, 'latin1')));
+  assert.ok(!isUnknownFont(Buffer.from('const a = 1;')));
+});
+
+test('no bundle and no tracked file is a font that is not in SHA256SUMS', () => {
+  const tracked = git(['ls-files', '-z'], { cwd: repoRoot })
+    .split('\0')
+    .filter((path) => path !== '')
+    .map((path) => resolve(repoRoot, path));
+  const exported = ['dev', 'internal', 'public'].flatMap((flavor) =>
+    readdirSync(resolve(projectDir, 'dist', flavor), { recursive: true, withFileTypes: true })
+      .filter((entry) => entry.isFile())
+      .map((entry) => resolve(entry.parentPath, entry.name)),
+  );
+  const unknown = [...tracked, ...exported].filter(
+    (file) => existsSync(file) && statSync(file).isFile() && isUnknownFont(readFileSync(file)),
+  );
+  assert.deepEqual(unknown, []);
+});
+
+test('the public bundle holds neither the developer tools nor the showcase', () => {
   const bytes = bundle('public');
   for (const [name, value] of needles()) {
     assert.ok(!bytes.includes(value), `found in public: ${name}`);

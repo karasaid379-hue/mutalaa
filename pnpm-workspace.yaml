@@ -55,3 +55,6 @@ allowBuilds:
   esbuild: false
   '@parcel/watcher': false
   '@sentry/cli': false
+
+patchedDependencies:
+  react-native-css-interop@0.2.7: patches/react-native-css-interop@0.2.7.patch

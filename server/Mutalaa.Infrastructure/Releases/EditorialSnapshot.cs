@@ -159,7 +159,10 @@ public sealed record QuranWordFixRow(Guid Id, string Anchor, string Field, strin
 /// <summary>quran_marker satiri.</summary>
 public sealed record QuranMarkerRow(string Kind, int No, string Anchor, string? SecdeTuru, string SourceId);
 
-/// <summary>page_map satiri (Line, kaynak duzene gore bos olabilir).</summary>
+/// <summary>
+/// page_map satiri (Line, kaynak duzene gore bos olabilir). LineType, Centered, StartMarkAyah ve WidthMilli yalniz Mushaf A satirlarinda anlamlidir (K-59);
+/// DataVersion o satirlarin duzen commit'ini tasir ve kapida denetlenir.
+/// </summary>
 public sealed record PageMapRow(
     string SourceId,
     int? Volume,
@@ -168,7 +171,12 @@ public sealed record PageMapRow(
     string StartAnchor,
     int? StartOffset,
     string EndAnchor,
-    int? EndOffset);
+    int? EndOffset,
+    string? LineType = null,
+    bool Centered = false,
+    string? StartMarkAyah = null,
+    int? WidthMilli = null,
+    string DataVersion = "");
 
 /// <summary>
 /// xref satiri. Uc araliklari editoryal yari acik int4range sinirlaridir (bos ise null). Score ve Confidence real (float) sutunlardir.

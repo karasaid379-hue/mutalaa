@@ -10,7 +10,8 @@ Yazma kurali (K-43 madde 3, K-39'un yapi verisine uzantisi): yukleme upsert'tir 
 staged'de olmayan bir satir varsa islem geri alinir (cikis 1, `QaKaldi`). `page_map` satirlari
 sayfa basina tektir (`volume`, `line`, `line_type`, `start_offset`, `end_offset`, `glyphs` NULL,
 `centered` false); bu sutunlarin da degismis olmasi degisiklik sayilir. Yalnizca `source` satiri
-`tanzil-ust-veri` icindir: `medine-604-duzen` ve `quran-meta` dogrulayicidir, yuklenmez.
+`tanzil-ust-veri` icindir: `quran-meta` dogrulayicidir, yuklenmez; `medine-604-duzen` burada
+dogrulayicidir, satirlarini `export/pg_mushaf_a.py` yukler.
 
 Iletiler yalniz sayi, tur/numara ve capa tasir.
 """

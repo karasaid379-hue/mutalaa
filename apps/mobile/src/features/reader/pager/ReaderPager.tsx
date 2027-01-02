@@ -1,15 +1,20 @@
 // The pages in the pager (A24.4; K-57 items 5 and 6). A page that is left goes back to its top once it is out of
 // sight, so every page opens at its top; only a stored place is shown again.
 import { pageRange, type PageRange } from '@mutalaa/reader-core';
-import { useMemo, useRef, useState, type Ref, type RefObject } from 'react';
+import { useEffect, useMemo, useRef, useState, type Ref, type RefObject } from 'react';
+import { useSharedValue } from 'react-native-reanimated';
 
 import type { TurnDirection } from '@/features/settings';
 import { useReduceMotion } from '@/lib/motion';
 
 import { ReaderPage, type ReaderPageProps, type RestoreTarget } from '../components/ReaderPage';
 import { setMoving, useReader } from '../hooks/useReader';
+import { createDrawQueue } from '../mushaf-a/draw-queue';
 import { indexToPage, pagesOf, pageToIndex } from './mapping';
 import { Pager, type PagerHandle } from './Pager';
+
+/** A turn that has not said its end after this long is over, longer than any slide. */
+const SLIDE_ENDS_MS = 700;
 
 /** What every page is drawn with. */
 export type PageLook = Pick<
@@ -23,6 +28,8 @@ export interface ReaderPagerProps extends PageLook {
   pages: readonly PageRange[];
   width: number;
   direction: TurnDirection;
+  /** The family of the font of Mushaf A, null while it is loading; undefined: the page is the flowing text. */
+  mushafAFont?: string | null;
   /** The pager came to rest on another page. */
   onTurn: (page: number) => void;
 }
@@ -37,6 +44,7 @@ function DirectedPager({
   pages,
   width,
   direction,
+  mushafAFont,
   onTurn,
   restoreRef,
   topsRef,
@@ -50,11 +58,39 @@ function DirectedPager({
   );
   const offset = useRef(initialIndex * width);
 
+  // Mushaf A: its pages are drawn while the reader rests, so the slide of a turn is told to the queue.
+  const lined = mushafAFont !== undefined;
+  const [queue] = useState(createDrawQueue);
+  const locked = useSharedValue(false);
+  const medine = useMemo(
+    () => (mushafAFont === undefined ? undefined : { fontFamily: mushafAFont, queue, locked }),
+    [locked, mushafAFont, queue],
+  );
+  const slide = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const slides = (sliding: boolean) => {
+    if (!lined) return;
+    clearTimeout(slide.current);
+    if (sliding) slide.current = setTimeout(() => slides(false), SLIDE_ENDS_MS);
+    if (useReader.getState().sliding !== sliding) useReader.setState({ sliding });
+  };
+  useEffect(() => {
+    if (!lined) return;
+    const stop = queue.start();
+    return () => {
+      stop();
+      clearTimeout(slide.current);
+      // A finger or a fling may have moved a page of this pager, and nothing would tell its end any more.
+      useReader.setState({ sliding: false, moving: false });
+    };
+  }, [lined, queue]);
+
+  const restsOn = (index: number) => Math.abs(offset.current - index * width) < 1;
+
   // When the list rests on the open page, the others are out of sight.
   const clearAway = () => {
     const open = useReader.getState().page;
-    if (open === null) return;
-    if (Math.abs(offset.current - pageToIndex(open, direction, count) * width) >= 1) return;
+    if (open === null || !restsOn(pageToIndex(open, direction, count))) return;
+    slides(false);
     for (const [page, toTop] of topsRef.current) if (page !== open) toTop();
   };
 
@@ -68,12 +104,14 @@ function DirectedPager({
       reduceMotion={reduceMotion}
       keyExtractor={String}
       onDrag={setMoving}
+      locked={lined ? locked : undefined}
       onScroll={({ nativeEvent }) => {
         offset.current = nativeEvent.contentOffset.x;
         clearAway();
       }}
       onSettle={(index) => {
         const page = indexToPage(index, direction, count);
+        if (!restsOn(index)) slides(true);
         if (page !== useReader.getState().page) {
           restoreRef.current = null;
           // It is at its top already, unless it was left a moment ago.
@@ -89,6 +127,7 @@ function DirectedPager({
           width={width}
           topsRef={topsRef}
           restoreRef={restoreRef}
+          medine={medine}
           {...look}
         />
       )}

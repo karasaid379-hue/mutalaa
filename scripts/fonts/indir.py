@@ -34,6 +34,9 @@ GOOGLE_FONTS = "6c1dbe27dcf7d817d4b62cec033ba77fa8e2a5ec"
 GF_TABAN = f"https://raw.githubusercontent.com/google/fonts/{GOOGLE_FONTS}/"
 LITERATA = "0c2761b727a1b3a7cffd313c37f0f5163dfc7a63"
 PLEX = "2e90fe366fdc27c12682db13e5aa20ded3d90908"
+# A26.0: surum eki ve onun kaynak commit'indeki lisans (surum manifesti: sourceRevision).
+DIGITALKHATT_SURUM = "fonts-v0.1.0"
+OLD_MADINA = "04d33f799965b50c10d5518a9c6bcddf508bea98"
 NOTO_ZIP_URL = (
     "https://github.com/notofonts/arabic/releases/download/"
     "NotoNaskhArabic-v2.021/NotoNaskhArabic-v2.021.zip"
@@ -44,10 +47,17 @@ NOTO_UYE_TABAN = "NotoNaskhArabic/unhinted/ttf/"
 
 @dataclass(frozen=True)
 class Dosya:
-    """Kaynaktaki yol (taban adrese gore) ve klasorde yazilacak ad."""
+    """Kaynaktaki yol (taban adrese gore) ve klasorde yazilacak ad.
+
+    `taban` verilirse kaynagin tabani yerine gecer (yazi tipi surum ekinde, lisans depoda
+    olabilir). `sha256` verilirse indirilen baytlar bununla karsilastirilir; tutmazsa hicbir
+    dosya yazilmaz.
+    """
 
     yol: str
     ad: str
+    taban: str | None = None
+    sha256: str | None = None
 
 
 @dataclass(frozen=True)
@@ -97,6 +107,22 @@ KAYNAKLAR: dict[str, Kaynak] = {
             "ofl/scheherazadenew/",
             tuple(f"ScheherazadeNew-{s}.ttf" for s in ("Regular", "Medium", "SemiBold", "Bold")),
             "ofl/scheherazadenew/OFL.txt",
+        ),
+    ),
+    "digitalkhatt-old-madina-font": Kaynak(
+        f"https://github.com/DigitalKhatt/typesetting/releases/download/{DIGITALKHATT_SURUM}/",
+        (
+            Dosya(
+                "DigitalKhattOldMadina-VF.ttf",
+                "DigitalKhattOldMadina-VF.ttf",
+                sha256="3d9e680655a5412816abb4f75fc3df9bd8f42ab69c0af686a3478f2aa526ba37",
+            ),
+            Dosya(
+                "LICENSE",
+                "LICENSE",
+                taban=f"https://raw.githubusercontent.com/DigitalKhatt/oldmadinafont/{OLD_MADINA}/",
+                sha256="58e6ca87b7fb4cc354370ad91e0e8bc473172f9435bf1b910efe3de21811a5aa",
+            ),
         ),
     ),
     # Karsilastirma ve olcum icin (data/gelen'e yazilmaz; yalniz --karsilastir ile .tmp altina).
@@ -195,15 +221,26 @@ def yaz(hedef: Path, dosyalar: dict[str, bytes]) -> None:
         print(f"{len(veri):>9}  sha256={ozet}  blob={git_blob_sha1(veri)}  {ad}")
 
 
+def dosyayi_al(k: Kaynak, d: Dosya) -> bytes:
+    """Dosyayi indirir; beklenen ozet verilmisse dogrular."""
+    veri = indir((d.taban or k.taban) + d.yol)
+    ozet = hashlib.sha256(veri).hexdigest()
+    if d.sha256 is not None and ozet != d.sha256:
+        raise Hata(f"SHA-256 beklenenle tutmuyor: {d.ad} ({ozet})")
+    return veri
+
+
 def dogrudan(kaynak: str, kok: Path, tarih: str) -> None:
     k = KAYNAKLAR[kaynak]
-    hedef = yeni_klasor(kok, kaynak, tarih)
+    if (kok / kaynak / tarih).exists():
+        raise Hata(f"hedef klasor zaten var: {(kok / kaynak / tarih).as_posix()}")
     dosyalar: dict[str, bytes] = {}
     for i, d in enumerate(k.dosyalar):
         if i:
             time.sleep(BEKLEME_SN)
-        dosyalar[d.ad] = indir(k.taban + d.yol)
-    yaz(hedef, dosyalar)
+        dosyalar[d.ad] = dosyayi_al(k, d)
+    # Klasor yalniz butun dosyalar alininca acilir: yarim klasor kalmaz.
+    yaz(yeni_klasor(kok, kaynak, tarih), dosyalar)
 
 
 def noto(kok: Path, tarih: str, sadece_liste: bool) -> None:
@@ -236,7 +273,7 @@ def karsilastir(kaynak: str, ara: Path) -> None:
     for i, d in enumerate(k.dosyalar):
         if i:
             time.sleep(BEKLEME_SN)
-        veri = indir(k.taban + d.yol)
+        veri = dosyayi_al(k, d)
         (ara / d.ad).write_bytes(veri)
         print(f"{len(veri):>9}  sha256={hashlib.sha256(veri).hexdigest()}  {d.ad}")
 

@@ -19,12 +19,11 @@ public class PackDdlSmokeTests
     // Beklenen tablo kumesi (FTS5 golge tablolari haric). Gercek DDL ile karsilastirilir.
     private static readonly Dictionary<string, string[]> ExpectedTables = new(StringComparer.Ordinal)
     {
-        ["core"] = [.. Common, "unit", "unit_redirect", "xref_idx", "unit_search", "unit_fts", "unit_tri", "quran_word", "quran_marker", "sure", "page_map"],
+        ["core"] = [.. Common, "unit", "unit_redirect", "xref_idx", "unit_search", "unit_fts", "unit_tri", "quran_word", "quran_marker", "sure", "page_map", "page_line", "page_layout"],
         ["metin"] = [.. Common, "unit", "unit_redirect", "xref_idx", "tr_root_index", "unit_search", "unit_fts", "unit_tri", "page_map"],
         ["risale-kitap"] = [.. Common, "unit", "unit_redirect"],
         ["risale-dizin"] = [.. Common, "unit_ref", "xref_idx", "tr_root_index", "unit_fts", "unit_tri", "page_map", "lugat"],
         ["kelime-kok"] = [.. Common, "xref_idx", "word_morph", "root", "lemma", "lemma_gloss", "tr_form", "tr_root_index"],
-        ["mushaf-a-cuz"] = [.. Common, "page_font", "page_line", "glyph_word"],
         ["mushaf-b"] = [.. Common, "page_image", "ayah_box", "page_map"],
         ["ses-katalog"] = [.. Common, "okuyucu", "kayit", "kayit_sure"],
         ["ses-zaman"] = [.. Common, "ayet_zaman", "kelime_zaman", "ozel_bolut"],
@@ -45,10 +44,6 @@ public class PackDdlSmokeTests
         ("risale-test-ornek", "risale-kitap"),
         ("risale-dizin", "risale-dizin"),
         ("kelime-kok", "kelime-kok"),
-        ("mushaf-a-cuz-01", "mushaf-a-cuz"),
-        ("mushaf-a-cuz-09", "mushaf-a-cuz"),
-        ("mushaf-a-cuz-10", "mushaf-a-cuz"),
-        ("mushaf-a-cuz-30", "mushaf-a-cuz"),
         ("mushaf-b", "mushaf-b"),
         ("ses-katalog", "ses-katalog"),
         ("ses-zaman-alafasy", "ses-zaman"),
@@ -57,10 +52,6 @@ public class PackDdlSmokeTests
     // Hicbir ture eslesmemesi gerekenler.
     private static readonly string[] PackIdNoMatch =
     [
-        "mushaf-a-cuz-00",
-        "mushaf-a-cuz-31",
-        "mushaf-a-cuz-1",
-        "mushaf-a-cuz-100",
         "Core",
         "core-x",
         "tefsir-",

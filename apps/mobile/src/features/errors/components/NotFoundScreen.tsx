@@ -11,12 +11,12 @@ export function NotFoundScreen() {
       <Button
         testID="bulunamadi-arada-dene"
         label={t('bulunamadi.aradaDene')}
-        onPress={() => router.replace('/ara')}
+        onPress={() => router.dismissTo('/ara')}
       />
       <Button
         testID="bulunamadi-okumaya-don"
         label={t('genel.okumayaDon')}
-        onPress={() => router.replace('/oku')}
+        onPress={() => router.dismissTo('/oku')}
       />
     </Screen>
   );

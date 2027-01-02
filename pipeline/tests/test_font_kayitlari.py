@@ -34,7 +34,8 @@ class Font:
     @property
     def depo_bildirimi(self) -> str:
         """`apps/mobile/assets/fonts/notices/` altindaki ad (`<aile>-<bildirim>`)."""
-        return f"{self.ttf[0].split('-')[0]}-{self.bildirim}"
+        ad = f"{self.ttf[0].split('-')[0]}-{self.bildirim}"
+        return ad if ad.endswith(".txt") else f"{ad}.txt"
 
 
 def _ttf(onek: str, *agirliklar: str) -> tuple[str, ...]:
@@ -70,6 +71,12 @@ FONTLAR = (
         "scheherazade-new-font/2026-12-21",
         "OFL.txt",
         _ttf("ScheherazadeNew", *ARAPCA4),
+    ),
+    Font(
+        "digitalkhatt-old-madina-font",
+        "digitalkhatt-old-madina-font/2026-12-30",
+        "LICENSE",
+        ("DigitalKhattOldMadina-VF.ttf",),
     ),
 )
 SLUGLAR = [f.slug for f in FONTLAR]

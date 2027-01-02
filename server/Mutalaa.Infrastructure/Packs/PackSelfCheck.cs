@@ -72,7 +72,9 @@ public sealed class PackSelfCheckReport
 /// <summary>
 /// Oz denetimin beklentileri. ExpectedMeta: pack_meta anahtari -> beklenen deger (built_at yalniz ISO 8601 UTC olarak denetlenir). ExpectedTables
 /// paketler.json turunden gelir. Sources: pakete girmesi gereken kaynak satirlari (attribution gidis-donusu ve pack_source icin).
-/// SchemaVersion: beklenen PRAGMA user_version; eski (sema 1) paket dogrulanirken 1 verilir.
+/// SchemaVersion: beklenen PRAGMA user_version; eski (sema 1) paket dogrulanirken 1 verilir. Mushaf: core'un satir duzeninin beklenen kimligi ve sayilari
+/// (null ise <see cref="MushafLayout.Default"/>). AllowsMissingMushaf: page_line ve page_layout tablolarinin ikisi de olmayan (A26.2'den once yayimlanmis) core
+/// kabul edilir; biri varsa ikisi de tam olmalidir. Yazici bunu yalniz tablosuz yayinin terfisinde verir.
 /// </summary>
 public sealed record PackSelfCheckExpectations(
     string PackId,
@@ -80,7 +82,9 @@ public sealed record PackSelfCheckExpectations(
     IReadOnlyList<string> ExpectedTables,
     IReadOnlyDictionary<string, string> ExpectedMeta,
     IReadOnlyList<SourceRow> Sources,
-    int SchemaVersion = PackFormat.SchemaVersion);
+    int SchemaVersion = PackFormat.SchemaVersion,
+    MushafLayout? Mushaf = null,
+    bool AllowsMissingMushaf = false);
 
 /// <summary>
 /// Paket oz denetimi (Backend API 10.4 adim 5, Icerik paketleri 8 madde 5). Yazicinin kapanmadan once calistirdigi denetimler; ayni sinif verify
@@ -90,6 +94,7 @@ public sealed record PackSelfCheckExpectations(
 /// (unit_ref ve icerigi olmayan unit_fts) madde icerigi okuyamaz, bu yuzden her unit_ref satirinin FTS satiri (rowid) ve satir sayilarinin esitligi denetlenir;
 /// unit_count bu pakette unit_ref satir sayisidir. unit tablosu olan pakette iki madde daha vardir: unit_approved (public pakete onaysiz birim girmez;
 /// kapinin suzmesi degil, pakete giren son satirlar denetlenir) ve unit_redirect (yonlendirmeler okunur ve gecerli; hicbir capa iki tabloda degil).
+/// core'da page_line maddesi Mushaf A satir duzenini yazilmis satirlardan yeniden denetler (<see cref="MushafLayoutCheck"/>; K-59).
 /// </summary>
 public static class PackSelfCheck
 {
@@ -117,11 +122,18 @@ public static class PackSelfCheck
         HashSet<string> tableSet = new(tables, StringComparer.Ordinal);
         Dictionary<string, string> meta = ReadMeta(connection, tableSet);
 
+        string[] mushafTables = [PackTables.PageLine, PackTables.PageLayout];
+        bool mushafExpected = mushafTables.Any(t => tableSet.Contains(t) || expectations.ExpectedTables.Contains(t, StringComparer.Ordinal));
+        bool mushafOmitted = mushafExpected && expectations.AllowsMissingMushaf && !mushafTables.Any(tableSet.Contains);
+        IReadOnlyList<string> expectedTables = mushafOmitted
+            ? [.. expectations.ExpectedTables.Except(mushafTables, StringComparer.Ordinal)]
+            : expectations.ExpectedTables;
+
         List<SelfCheckItem> items =
         [
             IntegrityCheck(connection),
             UserVersionCheck(connection, expectations.SchemaVersion),
-            TablesCheck(tables, expectations.ExpectedTables),
+            TablesCheck(tables, expectedTables),
             MetaCheck(meta, expectations.ExpectedMeta),
             UnitCountCheck(connection, tableSet, meta),
             ProbeAnchorCheck(connection, tableSet),
@@ -136,6 +148,13 @@ public static class PackSelfCheck
             items.Add(RedirectCheck(connection, tableSet));
         }
 
+        if (mushafExpected)
+        {
+            items.Add(mushafOmitted
+                ? new SelfCheckItem(PackTables.PageLine, true, "tablosuz core (A26.2 oncesi yayin)")
+                : MushafCheck(connection, tableSet, expectations.Mushaf ?? MushafLayout.Default));
+        }
+
         // Lugat (yalniz risale-dizin; K-52 madde 9): maddesi olmayan paketlerin madde listesi degismez.
         if (tableSet.Contains("lugat"))
         {
@@ -143,6 +162,29 @@ public static class PackSelfCheck
         }
 
         return new PackSelfCheckReport(expectations.PackId, expectations.Version, items);
+    }
+
+    private static SelfCheckItem MushafCheck(SqliteConnection connection, HashSet<string> tables, MushafLayout expected)
+    {
+        string[] missing = [.. new[] { PackTables.PageLine, PackTables.PageLayout, PackTables.QuranWord, PackTables.Attribution }.Where(t => !tables.Contains(t))];
+        if (missing.Length > 0)
+        {
+            return new SelfCheckItem(PackTables.PageLine, false, "tablo-yok:" + string.Join(",", missing));
+        }
+
+        try
+        {
+            MushafLayoutData data = PackInspector.ReadMushaf(connection, expected.Source);
+            IReadOnlyList<MushafFinding> findings = MushafLayoutCheck.Verify(data, expected);
+            return new SelfCheckItem(
+                PackTables.PageLine,
+                findings.Count == 0,
+                findings.Count == 0 ? Inv($"{data.Lines.Count} satir") : MushafLayoutCheck.Summarize(findings));
+        }
+        catch (Exception ex) when (ex is SqliteException or InvalidCastException or InvalidOperationException)
+        {
+            return new SelfCheckItem(PackTables.PageLine, false, "okunamadi");
+        }
     }
 
     // lugat: durum yalniz onayli ya da aday, onayli maddenin tanimi dolu, public pakette aday yok (K-52 madde 9; red hicbir pakete girmez); anahtar (basliksoz, kaynak, anlam_no)

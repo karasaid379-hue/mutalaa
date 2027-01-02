@@ -12,6 +12,7 @@ RUN dotnet restore server/Mutalaa.Publisher/Mutalaa.Publisher.csproj --locked-mo
 
 # Risale kitap tablosu Infrastructure icine gomulur (Mutalaa.Infrastructure.csproj EmbeddedResource).
 COPY shared/data/risale-kitaplar.json shared/data/risale-kitaplar.json
+COPY shared/data/mushaf-a-duzen.json shared/data/mushaf-a-duzen.json
 COPY server/Mutalaa.Domain server/Mutalaa.Domain
 COPY server/Mutalaa.Infrastructure server/Mutalaa.Infrastructure
 COPY server/Mutalaa.Publisher server/Mutalaa.Publisher

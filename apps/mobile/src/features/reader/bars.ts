@@ -7,3 +7,9 @@ export function broughtBarsBack(screenReader: boolean): boolean {
   useFocusMode.setState({ hidden: false });
   return true;
 }
+
+/** A drag that has taken a pane this far down hides the bars, in dp. */
+export const HIDE_AFTER = 24;
+
+/** A tap on a pane that is not on a word: the bars go or come back. */
+export const toggleBars = () => useFocusMode.setState((state) => ({ hidden: !state.hidden }));
